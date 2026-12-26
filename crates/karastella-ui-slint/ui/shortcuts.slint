@@ -22,7 +22,8 @@ export struct ShortcutRow { group: bool, name: string, keys: string, problem: st
 export struct ShortcutsText { title: string, action: string, keys: string, conflict: string, record: string, undo: string, clear: string, reset: string, reset-all: string, cancel: string, ok: string }
 
 export component StudioShortcutsDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <ShortcutsText> text;
     title: root.text.title;
     preferred-width: 760px;

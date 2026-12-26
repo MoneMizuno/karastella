@@ -119,7 +119,7 @@ pub fn encoding_name(label: &str) -> String {
 }
 
 /// 介面語言用的地區（時間的寫法照它；Qt 版用 `QLocale` 的短格式）。
-fn locale_name() -> &'static str {
+pub(crate) fn locale_name() -> &'static str {
     match language() {
         "ja" => "ja-JP",
         "en" => "en-US",

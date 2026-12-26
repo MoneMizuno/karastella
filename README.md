@@ -4,7 +4,9 @@ Karastella 是逐字（動態）歌詞的編輯與顯示軟體，包含編輯器
 
 Karastella is a word-by-word (karaoke-style) lyrics editor, desktop lyrics display and format converter. [English summary](#english)
 
-> **開發狀態**：Alpha 測試階段。目前僅提供 Windows 版，尚未公開發行；macOS、Linux 與 Android 版開發中。現階段尚未開放 Issues 與 Pull requests；安全性問題請依 [SECURITY.md](SECURITY.md) 私下回報。
+> **下載與介紹**：<https://karastella.github.io/karastella/>
+>
+> **開發狀態**：Alpha 測試階段。目前提供 Windows 版與 Android 版；macOS 與 Linux 版開發中。現階段尚未開放 Issues 與 Pull requests；安全性問題請依 [SECURITY.md](SECURITY.md) 私下回報。
 
 ## 組成
 
@@ -12,6 +14,7 @@ Karastella is a word-by-word (karaoke-style) lyrics editor, desktop lyrics displ
 |---|---|
 | **Karastella Studio**（歌籟史黛菈・詞光工坊） | 逐字歌詞編輯器。可依音訊播放逐字打點，並提供切分與修改文字、讀音（ルビ）、翻譯與多軌、各格式匯出等功能。 |
 | **Karastella Lyrics**（歌籟史黛菈・聚光燈） | 桌面歌詞。與 foobar2000、AIMP、Winamp、VLC 的播放同步，以透明 KTV 樣式或視窗樣式顯示逐字歌詞。 |
+| **Karastella（Android）** | 手機、平板與電視用的應用程式，包含播放器、浮動歌詞、打點與歌詞編輯器。 |
 | **`karastella` 命令列工具** | 歌詞檔的格式偵測、轉換、批次轉換與驗證。 |
 
 ## 支援的格式
@@ -25,8 +28,8 @@ Karastella is a word-by-word (karaoke-style) lyrics editor, desktop lyrics displ
 
 ## 系統需求
 
-- Windows 11（64 位元）。Windows 10 尚未完成驗證。
-- 桌面歌詞需搭配支援的播放器：foobar2000、AIMP、Winamp 或 VLC。
+- Windows 版：Windows 11（64 位元）。Windows 10 不在驗證範圍。桌面歌詞需搭配支援的播放器：foobar2000、AIMP、Winamp 或 VLC。
+- Android 版：Android 11 以上的手機、平板與電視（ARM 64 位元或 32 位元）。
 
 ## 從原始碼建置
 
@@ -72,6 +75,7 @@ Android 版在 Linux 上建置，步驟見 [crates/karastella-ui-slint/android/R
 
 ## 文件
 
+- [docs/manual/README.md](docs/manual/README.md)：使用手冊（繁體中文、英文、日文）。
 - [docs/README.md](docs/README.md)：文件索引（規格與設計圖）。
 - [release/CHANGELOG.md](release/CHANGELOG.md)：各版本的變更紀錄。
 - [CONTRIBUTING.md](CONTRIBUTING.md)：參與貢獻的授權與規定。
@@ -98,7 +102,7 @@ Android 版在 Linux 上建置，步驟見 [crates/karastella-ui-slint/android/R
 
 「Karastella」「歌籟史黛菈」名稱與本專案的圖示，用於識別本專案的官方版本。程式碼的授權允許使用、修改與散佈程式碼，但不包含名稱的使用權：
 
-- 散佈修改過的版本時，請使用不同的名稱與圖示，以免與官方版本混淆。自行建置的版本已改用中性名稱，圖示則與官方版本相同；要更換時，請修改 `assets/icons/` 的 SVG，再執行 `tools/make_icons.py` 重新產生各平台的圖示檔。
+- 散佈修改過的版本時，請使用不同的名稱與圖示，以免與官方版本混淆。自行建置的版本已改用中性名稱與另一套圖示（建置時可用 `KARASTELLA_ICONS` 選擇，見 [docs/design/branding.md](docs/design/branding.md) §2）；要使用自己的圖示時，請修改 `assets/icons/ripple/` 的 SVG，再執行 `tools/make_icons.py` 重新產生 Windows 與 Android 的圖示檔。
 - 可使用說明性的表述提及本專案，例如「for Karastella」「基於 Karastella」「與 Karastella 相容的外掛」。
 - 不得將本專案名稱作為產品名稱的一部分，例如「某某 Karastella」「Karastella 某某版」。
 - 從未經修改的原始碼自行建置並供個人使用者，不受上述限制（自行建置的版本本來即顯示非官方名稱）。
@@ -109,11 +113,14 @@ Karastella is a word-by-word (karaoke-style) lyrics toolkit:
 
 - **Karastella Studio** — an editor for timing lyrics word by word against the audio, with segmentation, text editing, readings (ruby), translations and multiple tracks, and export to standard formats.
 - **Karastella Lyrics** — desktop lyrics synchronized with foobar2000, AIMP, Winamp and VLC, shown as a transparent karaoke overlay or in a window.
+- **Karastella for Android** — an app for phones, tablets and TVs (Android 11 or later, ARM) with a player, floating lyrics, tapping and the lyrics editor.
 - **`karastella`** — a command-line tool to detect, convert, batch-convert and validate lyrics files.
 
 Supported formats: LRC (A2 word timing, the Japanese time-tag specification `[mm:ss:zz]`, millisecond timestamps and Simple LRC, with `@Ruby` readings), SRT, WebVTT and ASS (`\k` karaoke tags). Other formats can be added through format plug-ins, which are WebAssembly modules without any system permissions.
 
-**Status:** alpha. Only the Windows version exists so far and it has not been publicly released; macOS, Linux and Android versions are in development. Issues and pull requests are not open yet; report security issues privately as described in [SECURITY.md](SECURITY.md). Documentation is written in Traditional Chinese.
+**Overview and downloads:** <https://karastella.github.io/karastella/en/>
+
+**Status:** alpha. The Windows and Android versions are available; macOS and Linux versions are in development. Issues and pull requests are not open yet; report security issues privately as described in [SECURITY.md](SECURITY.md). The [user manual](docs/manual/README.md) is available in English; the rest of the documentation is written in Traditional Chinese.
 
 ### Building from source
 
@@ -149,7 +156,7 @@ Player names and other product names mentioned here are trademarks of their resp
 
 "Karastella", "歌籟史黛菈" and the project icons identify the official builds of this project. The licenses let you use, modify and redistribute the code, but **not the name**:
 
-- If you redistribute a modified version, give it a different name and icon so nobody mistakes it for an official build. Builds you make yourself already use neutral names but keep the official icons; to replace them, edit the SVG files in `assets/icons/` and run `tools/make_icons.py` to regenerate the icon files for every platform.
+- If you redistribute a modified version, give it a different name and icon so nobody mistakes it for an official build. Builds you make yourself already use neutral names and a different set of icons (pick one of four with `KARASTELLA_ICONS` when building; see [docs/design/branding.md](docs/design/branding.md) §2, in Traditional Chinese); to use your own, edit the SVG files in `assets/icons/ripple/` and run `tools/make_icons.py` to regenerate the icon files for Windows and Android.
 - You may refer to this project descriptively, e.g. "for Karastella", "based on Karastella", "a plug-in compatible with Karastella".
 - Do not use the name as part of your product's name, e.g. "Something Karastella" or "Karastella Something Edition".
 - Building unmodified source for your own use is fine (such builds already show the unofficial name).

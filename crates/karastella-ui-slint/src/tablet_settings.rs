@@ -101,7 +101,7 @@ pub(crate) fn write_dir() -> std::io::Result<std::path::PathBuf> {
 }
 
 #[cfg(target_os = "android")]
-fn work_dir_of(app: &std::path::Path) -> std::path::PathBuf {
+pub(crate) fn work_dir_of(app: &std::path::Path) -> std::path::PathBuf {
     let set = karastella_core::sandbox::ConfigDir::open(app, false)
         .map(|cd| karastella_core::settings::store::load(&cd).layer)
         .ok()

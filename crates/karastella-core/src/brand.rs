@@ -106,6 +106,26 @@ pub fn desktop_id(app: App) -> &'static str {
     }
 }
 
+/// 非官方建置可以選的圖示，第一套是預設（`tools/winres.rs`、`tools/make_icons.py` 同一份名單）。
+pub const ICON_SETS: [&str; 4] = ["ripple", "bird", "shell", "rings"];
+
+/// 這個建置用哪一套圖示（branding §1）：官方建置用正式的（空字串）；其他建置用建置時 `KARASTELLA_ICONS` 指定的一套。
+/// 圖示檔放在各個圖示資料夾底下同名的子資料夾，正式的放在最上層。
+#[must_use]
+pub fn icon_set() -> &'static str {
+    icon_set_for(official(), option_env!("KARASTELLA_ICONS"))
+}
+
+fn icon_set_for(official: bool, wanted: Option<&str>) -> &'static str {
+    if official {
+        return "";
+    }
+    ICON_SETS
+        .into_iter()
+        .find(|s| Some(*s) == wanted)
+        .unwrap_or(ICON_SETS[0])
+}
+
 /// 中文名稱（只有官方建置的 zh-TW 標題用）。
 fn chinese(app: App) -> &'static str {
     match app {
@@ -243,6 +263,30 @@ mod tests {
                     executable_for(official, app),
                     format!("{}.exe", english_for(official, app))
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn only_official_builds_use_the_official_icons() {
+        assert_eq!(icon_set_for(true, None), "");
+        assert_eq!(icon_set_for(true, Some("bird")), "");
+        assert_eq!(icon_set_for(false, None), "ripple");
+        assert_eq!(icon_set_for(false, Some("bird")), "bird");
+        assert_eq!(icon_set_for(false, Some("")), "ripple");
+        // 每一套的來源都齊
+        let icons = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/icons");
+        for set in ICON_SETS.into_iter().chain([""]) {
+            for name in [
+                "studio",
+                "studio-small",
+                "lyrics",
+                "lyrics-small",
+                "project",
+                "tray",
+            ] {
+                let f = icons.join(set).join(format!("{name}.svg"));
+                assert!(f.is_file(), "沒有 {}", f.display());
             }
         }
     }

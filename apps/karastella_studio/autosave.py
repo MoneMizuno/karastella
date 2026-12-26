@@ -10,6 +10,8 @@
   稍後再決定。清單沒處理就關掉＝稍後再決定。
 """
 
+import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -38,6 +40,8 @@ DEFAULT_MINUTES = 2
 MINUTES_RANGE = (1, 60)
 # 模態對話框開著、還在開檔時，過這麼久再試
 RETRY_MS = 5000
+# 登出、關機時寫自動存檔最多用這麼久（秒）：系統大約五秒後就強制結束
+KEEP_S = 4.0
 DIR = "autosave"
 
 
@@ -82,6 +86,10 @@ class Autosaver(QObject):
         self._written = None
         self._writing = False
         self._deferred = False
+        # 背景正在寫的那一份：（世代, 工作階段 id, 工作目錄）
+        self._flying = None
+        # 系統要登出、關機：結束時不刪自動存檔（`keep_for_next_time`）
+        self.keep = False
         # 存檔、換文件時加一：寫到一半的那一份回來時已經過時，就刪掉
         self._generation = 0
         self.timer = QTimer(self)
@@ -131,6 +139,7 @@ class Autosaver(QObject):
         key, generation = self._key(s), self._generation
         config_dir = self.doc.config_dir
         self._writing = True
+        self._flying = (generation, self.session_id, workdir)
 
         def done(written):
             self._writing = False
@@ -168,8 +177,10 @@ class Autosaver(QObject):
                 self.logger.event("warning", e.args[0] if e.args else "io.write_failed", str(e), path=str(path))
 
     def discard_own(self):
-        """刪掉這個工作階段的那一份（正常存檔、正常關閉文件時）。"""
+        """刪掉這個工作階段的那一份（正常存檔、正常關閉文件時）。之後的用新的代號：背景還在寫的那一份寫完才會刪，
+        同名的話會刪到之後新寫的。"""
         self._generation += 1
+        self.session_id = new_session_id()
         self._written = None
         if self.file is not None:
             self._remove(*self.file)
@@ -189,10 +200,48 @@ class Autosaver(QObject):
         else:
             self.session_id = new_session_id()
 
+    def keep_for_next_time(self):
+        """系統要登出、關機（更新後自動重新開機、安裝程式關閉程式也是）：不等詢問，接著就結束行程。還沒存的變更馬上寫進
+        自動存檔，結束時留著，下次啟動時列出來。打點中、對話框開著也寫；這時不能跑事件迴圈，太久就放手（不擋關機）。"""
+        s = self.doc.session
+        # 寫不進去（沒有工作目錄、磁碟滿）時，先前寫的那一份照樣留著
+        self.keep = s.dirty
+        workdir = self._workdir()
+        if not s.dirty or s.read_only is not None or workdir is None or self._key(s) == self._written:
+            return
+        end = time.monotonic() + KEEP_S
+        if self._writing and not QThreadPool.globalInstance().waitForDone(int(KEEP_S * 500)):
+            # 背景還在寫比較舊的一份：這一份用新的代號，才不會被它晚一步蓋掉；它寫完就刪掉
+            self._generation += 1
+            self.session_id = new_session_id()
+        elif self._writing and self._flying[0] != self._generation:
+            # 寫的時候文件存好了：那一份不需要，等不到它自己的回報來刪
+            self._remove(Path(self._flying[2]) / DIR / f"{self._flying[1]}.kstproj", self._flying[2])
+        kind, path = origin_of(s)
+        snap, key, config_dir, got = s.autosave_snapshot(self.session_id, kind, path), self._key(s), self.doc.config_dir, []
+
+        def write():
+            try:
+                got.append(snap.write(str(workdir), config_dir=config_dir))
+            except Exception as e:  # noqa: BLE001 — 所有失敗都記下，不影響結束
+                got.append(e)
+
+        t = threading.Thread(target=write, daemon=True)
+        t.start()
+        t.join(max(0.0, end - time.monotonic()))
+        if got and not isinstance(got[0], Exception):
+            self._written, self.file = key, (Path(got[0]), workdir)
+        elif self.logger is not None:
+            e = got[0] if got else None
+            code = e.args[0] if isinstance(e, karastella.SaveFailed) and e.args else "io.write_failed"
+            self.logger.event("warning", code, str(e) if e is not None else "autosave before logging off took too long")
+
     def shutdown(self):
-        """結束時：等寫到一半的寫完，再刪掉這個工作階段的那一份。"""
+        """結束時：等寫到一半的寫完，再刪掉這個工作階段的那一份（登出、關機時留著）。"""
         self.timer.stop()
         self._retry.stop()
+        if self.keep:
+            return
         QThreadPool.globalInstance().waitForDone(5000)
         QApplication.processEvents()
         self.discard_own()
@@ -220,6 +269,14 @@ class Entry:
 
 def collect(settings, workdir):
     """工作目錄 `autosave/` 裡的，加上待決清單裡（可能在舊的工作目錄）還在的；不見了、看不懂的從待決清單拿掉。"""
+
+    def entry(path, info, **where):
+        session_id, origin, origin_path, saved_at = info
+        # 原來的檔記在使用者沒有用過的主機上（別人給的自動存檔）：當作沒有存過，不去看它在不在
+        if origin_path is not None and settings is not None and not settings.may_look(origin_path, path):
+            origin, origin_path = "none", None
+        return Entry(path, session_id, origin, origin_path, saved_at, **where)
+
     out, seen = [], set()
     pending = settings.pending_autosaves()[0] if settings is not None else []
     pending_paths = {str(Path(p["path"])) for p in pending}
@@ -232,7 +289,7 @@ def collect(settings, workdir):
             if info is None or not f.is_file():
                 continue
             seen.add(str(f))
-            out.append(Entry(f, *info, in_workdir=True, pending=str(f) in pending_paths))
+            out.append(entry(f, info, in_workdir=True, pending=str(f) in pending_paths))
     for p in pending:
         path = Path(p["path"])
         if str(path) in seen:
@@ -241,7 +298,7 @@ def collect(settings, workdir):
         if info is None:
             settings.remove_pending_autosave(path)
             continue
-        out.append(Entry(path, *info, in_workdir=False, pending=True))
+        out.append(entry(path, info, in_workdir=False, pending=True))
     return out
 
 

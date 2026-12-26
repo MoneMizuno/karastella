@@ -943,14 +943,23 @@ pub(crate) type TapDo = Rc<dyn Fn(&dyn Fn(&mut crate::tapping::Tapper) -> String
 pub(crate) fn tap_refresh(ui: &LyricsView, t: &crate::tapping::Tapper, msg: Option<String>) {
     tap_lines(ui, t);
     let hint = t.hint();
-    ui.set_tap_status(
-        match msg {
-            // 剛做的就是移到這一站（或已到最後）：同一句不寫兩次
-            Some(m) if !m.is_empty() && m != hint => ttf("{0}\n下一站：{1}", &[&m, &hint]),
-            _ => hint,
-        }
-        .into(),
-    );
+    let text = match msg {
+        // 剛做的就是移到這一站（或已到最後）：同一句不寫兩次
+        Some(m) if !m.is_empty() && m != hint => ttf("{0}\n下一站：{1}", &[&m, &hint]),
+        _ => hint,
+    };
+    // 手機橫放只留一行的高度
+    let high = ui.window().size().height as f32 / ui.window().scale_factor().max(0.1);
+    ui.set_tap_status(if short(high) {
+        text.replace('\n', "　").into()
+    } else {
+        text.into()
+    });
+}
+
+/// 手機橫放（畫面高 `h`，邏輯像素）：打點畫面的按鈕、說明與打點區都縮小（ui/tapping.slint 的 `short`，同一個門檻）。
+fn short(h: f32) -> bool {
+    h > 0.0 && h < 500.0
 }
 
 /// 快速打點的歌詞帶：畫面寬 `w`、高 `h`（邏輯像素）。回（各列, 框與字級, 游標在第幾列〔整首打完時沒有〕）。
@@ -960,7 +969,8 @@ pub(crate) fn band_data(
     h: f32,
 ) -> (Vec<crate::TLine>, crate::TBand, Option<usize>) {
     use crate::tapping::{band, band_margin, band_scale, band_small};
-    let s = band_scale(w, h);
+    // 手機橫放：字小一點，看得到目前這一行和下一行
+    let s = band_scale(w, h) * if short(h) { 0.8 } else { 1.0 };
     let b = band(lines, w, s);
     let frame = crate::TBand {
         scale: s,

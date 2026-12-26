@@ -174,6 +174,7 @@ impl Session {
             tracks: Some(Box::new((before_tracks, self.doc.tracks.clone()))),
             settings: None,
             stakes: None,
+            source: None,
             before: self.selection,
             after: sel,
         });

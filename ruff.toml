@@ -16,6 +16,11 @@ extend-select = ["TID251"]
 "apps/tests/**" = ["TID251"]
 # 發行資料夾的建置工具（cargo xtask release 的後半）：只寫 target/ 底下（main 拒絕別的輸出位置）
 "tools/release.py" = ["TID251"]
+# 收齊下載頁的檔案：只寫發行資料夾旁邊的 assets-<版本>/
+"tools/apk_check.py" = ["TID251"]
+"tools/release_assets.py" = ["TID251"]
+"site/build.py" = ["TID251"]
+"site/text.py" = ["C408"]
 # 字型包的產生腳本：僅讀取下載資料夾、只寫 target/fontpack/（PC 打包與 Android 共用）
 "tools/fontpack.py" = ["TID251"]
 # 來源檔的下載：只寫 .toolchain/（建置工具，不是產品；產品本身不連網）

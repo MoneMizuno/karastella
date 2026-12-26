@@ -84,6 +84,8 @@ class Overlay(QObject):
 
     def __init__(self, timeout_s=30, parent=None, conf=None):
         super().__init__(parent)
+        # 桌面歌詞正在收掉（close 之後）
+        self._ending = False
         # 讀設定（桌面歌詞的 conf；沒給時全部照預設）
         self.conf = conf or (lambda _k: None)
         self.host = RenderHost(background=QColor(0, 0, 0, 0))
@@ -286,7 +288,7 @@ class Overlay(QObject):
             self.show()
             if mode == "window":
                 # 新的原生視窗顯示之前 Windows 不知道外框多大，那時放的大小會歪：顯示之後照記住的那一筆再放一次
-                QTimer.singleShot(0, self._refit_window)
+                QTimer.singleShot(0, self, self._refit_window)
 
     def set_window_style(self, opacity=None, topmost=None, background=False):
         """視窗樣式的背景不透明度（%）、置頂、背景色（QColor；None＝跟著系統；不給＝不變）。透明 KTV 時只記住。
@@ -314,7 +316,7 @@ class Overlay(QObject):
             finally:
                 self._placing = False
             if was:
-                QTimer.singleShot(0, lambda g=geo: self._restore_geometry(g))
+                QTimer.singleShot(0, self, lambda g=geo: self._restore_geometry(g))
         else:
             self.view.setColor(self._background())
 
@@ -405,7 +407,9 @@ class Overlay(QObject):
         if obj is self.view and event.type() == QEvent.Type.Close and self.mode == "window":
             event.ignore()
             self.view.hide()
-            self.closed_by_user.emit()
+            # 結束程式（選單、登出）時 Qt 也會對視窗送關閉事件，分不出是誰關的：回到事件迴圈才算使用者關的——
+            # 程式正在結束就回不去，不會把「不顯示」存進設定（不然下次啟動時不會顯示）
+            QTimer.singleShot(0, self, self._closed_by_hand)
             return True
         # 鍵盤叫出的右鍵選單：Windows 上的 Qt 把 Shift+F10（與 Menu 鍵）轉成這個事件送給視窗，Shift+F10 不會變成
         # 一般的按鍵送到 QML（否則 Shift+F10 叫不出來）。滑鼠右鍵照 QML 的 MouseArea
@@ -699,6 +703,11 @@ class Overlay(QObject):
         v = self.view
         self.context_menu.emit(v.mapToGlobal(QPoint(min(24, v.width() // 2), min(24, v.height() // 2))))
 
+    def _closed_by_hand(self):
+        if not self._ending:
+            self.closed_by_user.emit()
+
     def close(self):
+        self._ending = True
         self._idle.stop()
         self.view.close()

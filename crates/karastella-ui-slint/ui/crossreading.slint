@@ -88,7 +88,7 @@ component CrossRadio inherits Rectangle {
 }
 
 export component StudioCrossReadingDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <CrossReadingText> text;
     title: root.text.title;
     preferred-width: 560px;
@@ -222,7 +222,7 @@ component PasteGroup inherits VerticalLayout {
 }
 
 export component StudioPasteTimesDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 520px;
@@ -307,7 +307,7 @@ export component StudioPasteTimesDialog inherits KDialog {
 // Rust 版的詢問平常用系統的訊息框（按鈕字改不了），這一個要「照順序貼」當按鈕，所以用自己的小對話框
 // （藍圖 bp-timeclip-nomatch）。Enter＝照順序貼、Esc＝取消。
 export component StudioPasteNoMatch inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 380px;

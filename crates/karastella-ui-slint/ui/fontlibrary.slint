@@ -125,7 +125,8 @@ component FontTab inherits Rectangle {
 }
 
 export component FontLibraryDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+    own-scroll: true;
+    icon: @image-url("lyrics-small.svg");
     in property <FontLibText> text;
     title: root.text.title;
     preferred-width: 1000px;
@@ -181,6 +182,7 @@ export component FontLibraryDialog inherits KDialog {
         HorizontalLayout {
             spacing: Kit.gap;
             LineEdit {
+                accessible-label: root.text.search;
                 horizontal-stretch: 1;
                 min-width: 160px;
                 height: Kit.row;
@@ -189,9 +191,9 @@ export component FontLibraryDialog inherits KDialog {
                 edited => { root.filter(); }
             }
             KBuddy { natural: true; text: root.text.source; buddy-focused: src.has-focus; jump => { src.focus(); } }
-            src := ComboBox { width: root.tight ? 120px : 150px; height: Kit.row; model: root.sources; current-index <=> root.source-index; selected => { root.filter(); } }
+            src := ComboBox { accessible-label: Mn.spoken(root.text.source); width: root.tight ? 120px : 150px; height: Kit.row; model: root.sources; current-index <=> root.source-index; selected => { root.filter(); } }
             KBuddy { natural: true; text: root.text.script; buddy-focused: scr.has-focus; jump => { scr.focus(); } }
-            scr := ComboBox { width: root.tight ? 110px : 130px; height: Kit.row; model: root.scripts; current-index <=> root.script-index; selected => { root.filter(); } }
+            scr := ComboBox { accessible-label: Mn.spoken(root.text.script); width: root.tight ? 110px : 130px; height: Kit.row; model: root.scripts; current-index <=> root.script-index; selected => { root.filter(); } }
             KCheck { height: Kit.row; text: root.text.active; checked <=> root.active-only; toggled => { root.filter(); } }
         }
         HorizontalLayout {
@@ -244,6 +246,7 @@ export component FontLibraryDialog inherits KDialog {
                                 pointer-event(e) => {
                                     if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
                                         root.pick(i);
+                                        keys.focus();
                                         list-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
                                     }
                                 }
@@ -280,10 +283,12 @@ export component FontLibraryDialog inherits KDialog {
                         }
                     }
                 }
-                // 鍵盤：↑／↓ 換選的列、Home／End 到頭尾（選到的列捲進畫面）；疊在清單上面、不吃滑鼠
+                // 鍵盤：↑／↓ 換選的列、Home／End 到頭尾（選到的列捲進畫面）；疊在清單上面
                 keys := FocusScope {
                     width: parent.width;
                     height: parent.height;
+                    // 疊在清單上面：預設會吃掉拿焦點的那一下：左鍵、右鍵第一下都到不了清單
+                    focus-on-click: false;
                     if keys.has-focus: Rectangle { border-width: 2px; border-color: Palette.accent-background; }
                     function go(i: int) {
                         root.pick(i);
@@ -319,7 +324,7 @@ export component FontLibraryDialog inherits KDialog {
                     if root.face != "" && root.ruby != "": Text { text: root.ruby; font-family: root.face; font-weight: root.weight; color: root.unsung; font-size: 13px; }
                     if root.face != "": Text { text: root.line1; font-family: root.face; font-weight: root.weight; color: root.unsung; font-size: 26px; wrap: word-wrap; }
                     if root.face != "": Text { text: root.line2; font-family: root.face; font-weight: root.weight; color: root.sung; font-size: 24px; wrap: word-wrap; }
-                    if root.face != "": Text { text: "Morning light 2026"; font-family: root.face; font-weight: root.weight; color: root.unsung; font-size: 18px; wrap: word-wrap; }
+                    if root.face != "": Text { text: "Starlit song 2026"; font-family: root.face; font-weight: root.weight; color: root.unsung; font-size: 18px; wrap: word-wrap; }
                     HorizontalLayout {
                         spacing: 6px;
                         alignment: start;
@@ -358,6 +363,7 @@ export component FontLibraryDialog inherits KDialog {
                             pointer-event(e) => {
                                 if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
                                     root.dir-current = i;
+                                    dkeys.focus();
                                     dir-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
                                 }
                             }
@@ -368,6 +374,7 @@ export component FontLibraryDialog inherits KDialog {
                 dkeys := FocusScope {
                     width: parent.width;
                     height: parent.height;
+                    focus-on-click: false;
                     if dkeys.has-focus: Rectangle { border-width: 2px; border-color: Palette.accent-background; }
                     key-pressed(e) => {
                         if (root.dirs.length == 0) { return reject; }

@@ -17,10 +17,11 @@
 | 編輯器 | `apps/karastella_studio` | Karastella Studio（Qt for Python） |
 | 桌面歌詞 | `apps/karastella_lyrics` | Karastella Lyrics（Qt for Python；顯示使用 Qt Quick） |
 | 共用的介面模組 | `apps/karastella_qt` | 兩個程式共用的設定、渲染、翻譯等 |
-| Slint 版畫面 | `crates/karastella-ui-slint` | 以 Slint 實作的桌面歌詞與編輯器畫面，也是 Android 版的基礎（開發中） |
+| Slint 版畫面 | `crates/karastella-ui-slint` | 以 Slint 實作的桌面歌詞與編輯器畫面，也是 Android 版的基礎 |
 | 播放器外掛 | `adapters/` | foobar2000、AIMP、Winamp、VLC 的外掛與共用的通訊用戶端 |
 | 範例格式外掛 | `examples/` | Rust 與 C 各一個，示範格式外掛的寫法 |
 | 開發工具 | `xtask/`、`tools/` | `cargo xtask check` 等開發與發行用的任務 |
+| 介紹網頁 | `site/` | GitHub Pages 上的介紹網頁：三種語言的文字、樣式與產生工具 |
 
 ## 2. 資料流
 
@@ -68,4 +69,5 @@ Studio ──（本機通道）──> 桌面歌詞（例：從 Studio 開啟桌
 ## 6. 平台
 
 - Windows 11（x64）為目前的主要平台。
-- macOS、Linux 與 Android 版開發中。
+- Android 11 以上（ARM64、ARMv7）：以 `crates/karastella-ui-slint` 建置的單一應用程式，在 Linux 上建置。
+- macOS 與 Linux 版開發中。

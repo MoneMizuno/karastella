@@ -353,12 +353,22 @@ pub fn tray_balloon(hwnd: isize, title: &str, text: &str, warning: bool) -> bool
 /// 用關聯的程式打開 foobar2000 的外掛套件檔（`.fb2k-component`；由 foobar2000 自己安裝、在它的視窗裡確認）。
 /// 其他副檔名一律不開。回傳有沒有開起來。
 pub fn open_component(path: &std::path::Path) -> bool {
+    open_known(path, "fb2k-component")
+}
+
+/// 用瀏覽器打開使用手冊的網頁（程式資料夾的 `manual/<語言>.html`）。其他副檔名一律不開。回傳有沒有開起來。
+pub fn open_page(path: &std::path::Path) -> bool {
+    open_known(path, "html")
+}
+
+/// 用關聯的程式打開一個檔；副檔名要是 `ext`、檔案要真的在。
+fn open_known(path: &std::path::Path, ext: &str) -> bool {
     use windows::Win32::UI::Shell::ShellExecuteW;
     use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
     use windows::core::{HSTRING, PCWSTR, w};
     let known = path
         .extension()
-        .is_some_and(|e| e.eq_ignore_ascii_case("fb2k-component"));
+        .is_some_and(|e| e.eq_ignore_ascii_case(ext));
     if !known || !path.is_file() {
         return false;
     }

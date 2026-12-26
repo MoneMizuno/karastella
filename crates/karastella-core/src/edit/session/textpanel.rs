@@ -188,8 +188,11 @@ pub(super) fn fresh_line(text: &str, rules: &Rules, alloc: &mut dyn FnMut() -> I
     l
 }
 
+/// 一句歌詞裡的換行（字幕的一個 cue 有好幾行）在面板裡的樣子：面板一行就是一句。
+const BREAK: &str = "⏎";
+
 impl Session {
-    /// 面板的文字：主軌的歌詞行，一行一行。
+    /// 面板的文字：主軌的歌詞行，一行一行；一句裡的換行寫成 `⏎`，套用時換回來（[`Session::text_plan`]）。
     #[must_use]
     pub fn panel_text(&self) -> String {
         self.doc
@@ -198,7 +201,7 @@ impl Session {
                 t.lines
                     .iter()
                     .filter(|l| l.kind == LineKind::Lyric)
-                    .map(text_of)
+                    .map(|l| text_of(l).replace('\n', BREAK))
                     .collect::<Vec<_>>()
                     .join("\n")
             })
@@ -241,6 +244,12 @@ impl Session {
         let mut new: Vec<String> = body.split('\n').map(str::to_owned).collect();
         if body.is_empty() && old != [String::new()] {
             new.clear();
+        }
+        // 面板裡的 `⏎` 換回一句裡的換行；沒有這種句子的歌裡它就是歌詞的字，不動
+        if old.iter().any(|t| t.contains('\n')) {
+            for t in &mut new {
+                *t = t.replace(BREAK, "\n");
+            }
         }
         if old == new {
             return Err(TextRefusal::Unchanged);
@@ -461,6 +470,7 @@ impl Session {
             tracks: None,
             settings: None,
             stakes: None,
+            source: None,
             before: self.selection,
             after: plan.selection_after,
         });
@@ -481,6 +491,10 @@ mod tests {
     use crate::settings::Settings;
 
     fn session(text: &str) -> Session {
+        session_as(text, "lrc")
+    }
+
+    fn session_as(text: &str, ext: &str) -> Session {
         let calls = NoCalls;
         let host = Host::new(std::iter::empty(), &calls);
         let opened = open_lyrics(
@@ -488,7 +502,7 @@ mod tests {
             &Settings::default(),
             &OpenRequest {
                 bytes: text.as_bytes().to_vec(),
-                ext: "lrc".into(),
+                ext: ext.into(),
                 ..OpenRequest::default()
             },
         )
@@ -561,6 +575,42 @@ mod tests {
             .unwrap_err(),
             TextRefusal::BadPair
         );
+    }
+
+    /// 一個字幕有兩行：面板裡是一行（換行寫成 ⏎），改一個字只改那一句，時間都還在，存回去換行照舊。
+    #[test]
+    fn a_break_inside_a_line_stays_one_row_in_the_panel() {
+        let text = "1\n00:00:01,000 --> 00:00:03,000\nHello there\nmy friend\n\n2\n00:00:04,000 --> 00:00:06,000\nSee you\ntomorrow\n\n";
+        let mut s = session_as(text, "srt");
+        assert_eq!(s.panel_text(), "Hello there⏎my friend\nSee you⏎tomorrow");
+        assert_eq!(
+            s.text_plan(&s.panel_text(), &[], &[], &Rules::default())
+                .unwrap_err(),
+            TextRefusal::Unchanged
+        );
+        let plan = s
+            .text_plan(
+                "Hello there⏎my friends\nSee you⏎tomorrow",
+                &[],
+                &[],
+                &Rules::default(),
+            )
+            .unwrap();
+        assert_eq!((plan.inserted, plan.deleted, plan.modified), (0, 0, 1));
+        assert!(plan.items.iter().all(|i| i.losses.is_empty()));
+        s.text_commit(plan.revision).unwrap();
+        assert_eq!(
+            starts(&s),
+            [
+                ("Hello there\nmy friends".to_string(), Some(1000)),
+                ("See you\ntomorrow".to_string(), Some(4000)),
+            ]
+        );
+        // 沒有這種句子的歌：⏎ 就是歌詞的字
+        let mut s = session("[00:01.00]あ\n[00:02.00]い\n");
+        let plan = s.text_plan("あ⏎\nい", &[], &[], &Rules::default()).unwrap();
+        s.text_commit(plan.revision).unwrap();
+        assert_eq!(starts(&s)[0].0, "あ⏎");
     }
 
     #[test]

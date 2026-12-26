@@ -15,6 +15,12 @@ use karastella_view::fonts::FontTable;
 use karastella_view::look::{Align, Look};
 use karastella_view::present::{Host, Timeline};
 
+/// Android 的 `thread_local!` 換成共用一個位子的（一個行程最多 128 個）。巨集要給後面的模組用，排在最前面
+#[cfg(any(target_os = "android", test))]
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+#[macro_use]
+mod local;
+
 /// 印一行訊息：桌面印到標準輸出；Android 的標準輸出沒有人看，寫進系統的記錄（logcat，標籤 `Kotonoha`）。
 #[macro_export]
 macro_rules! say {
@@ -159,6 +165,9 @@ pub(crate) fn remember_folders(config: &std::path::Path) {
     intent::watch_folders(config);
     karastella_core::scan::remember_in(config);
 }
+/// 備份與還原（docs/design/backup-restore.md）
+#[cfg(all(target_os = "android", kt_studio_ui))]
+mod backup_ui;
 /// 桌面歌詞設定畫面開著時的示範文字
 #[cfg_attr(not(windows), allow(dead_code))]
 mod demo_scene;
@@ -170,6 +179,10 @@ mod live_layer;
 /// 歌詞資料夾的索引（同一個行程共用一份、在背景建）
 #[cfg_attr(not(any(windows, target_os = "android")), allow(dead_code))]
 mod lyric_index;
+/// 正在還原備份：一次一個，期間播放器不寫紀錄
+#[cfg(feature = "app-next")]
+#[cfg_attr(not(all(target_os = "android", kt_studio_ui)), allow(dead_code))]
+mod restoring;
 /// 共用空間的歌詞資料夾：專案改名以前的名稱在背景改成新的（Android）
 #[cfg(any(test, target_os = "android"))]
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
@@ -545,6 +558,8 @@ mod generated {
         StudioLinksDialog,
         StudioMessage,
         StudioAutofillIntro,
+        StudioBackupDialog,
+        StudioStartCard,
         StudioReadingTableDialog,
         StudioReadingPairDialog,
         StudioSplitDialog,
@@ -2316,11 +2331,9 @@ impl Measurer {
                         false,
                     )?
                 };
-                let blob = font.load(None)?;
-                let m = karastella_view::measure::Metrics::new(
-                    std::sync::Arc::from(blob.data()),
-                    font.index(),
-                )?;
+                // 和字型集合共用同一份，不複製
+                let (data, _) = font.load(None)?.into_raw_parts();
+                let m = karastella_view::measure::Metrics::new(data, font.index())?;
                 // 可變字型照字重量（畫面照 font-weight 畫的是那個字重的實例；靜態字型不變）
                 Some(if weight == 0 {
                     m

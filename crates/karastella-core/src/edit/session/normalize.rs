@@ -329,6 +329,7 @@ impl Session {
             tracks: None,
             settings: None,
             stakes: None,
+            source: None,
             before: sel,
             after: sel,
         });

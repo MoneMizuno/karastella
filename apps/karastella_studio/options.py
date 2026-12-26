@@ -333,7 +333,7 @@ def pages():
                         ("long_vowel", translate("Options", "長音併入前一個字(&N)")),
                         ("hatsuon", translate("Options", "撥音（ん）併入前一個字(&M)")),
                         ("vowel_long", translate("Options", "拉長的母音併入前一個字（そう、せい）(&U)")),
-                        ("vowel_pair", translate("Options", "雙母音併入前一個字（だい、こい）(&P)")),
+                        ("vowel_pair", translate("Options", "雙母音併入前一個字（だい、ない）(&P)")),
                         ("hangul_word", translate("Options", "諺文以空白分詞(&H)")),
                     ],
                 ),
@@ -1433,7 +1433,8 @@ class OptionsDialog(Dialog):
             new = self.current(key)
             if key in self.reset_shown and new == self.reset_shown[key]:
                 # 還原成出廠值：拿掉這個鍵（以後出廠值改了也跟著；設定檔本來就沒寫的不用動）
-                if self.loaded is not None and key in self.loaded.values:
+                # （`preview.*` 在整張表裡，要用 `get` 找）
+                if self.loaded is not None and self.loaded.get(key) is not None:
                     out[key] = None
                 continue
             if new != self.global_shown.get(key, self.initial.get(key)):
@@ -1532,12 +1533,14 @@ class Options(QObject):
         # 馬上套用的：外觀、文字大小、空白可視化
         vp = getattr(self.win, "viewprefs", None)
         if vp is not None:
-            if changes.get("general.appearance"):
-                vp.set_appearance(changes["general.appearance"])
+            # 還原成預設值時是 None（拿掉那個鍵）：畫面馬上照預設值
+            if "general.appearance" in changes:
+                vp.set_appearance(changes["general.appearance"] or self.defaults().get("general.appearance"))
             if any(k in changes for k in ("editor.table_font", "editor.table_font_size", "editor.table_density")):
                 vp.apply_table_prefs()
         if "editor.show_whitespace" in changes and "view.whitespace" in self.reg.ids():
-            self.reg.action("view.whitespace").setChecked(bool(changes["editor.show_whitespace"]))
+            shown = changes["editor.show_whitespace"]
+            self.reg.action("view.whitespace").setChecked(bool(self.defaults().get("editor.show_whitespace") if shown is None else shown))
         tl = getattr(self.win, "timeline", None)
         if tl is not None and any(k in changes for k in ("editor.timeline_wheel", "editor.timeline_follow")):
             tl.reload_settings()

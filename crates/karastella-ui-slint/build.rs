@@ -5,10 +5,10 @@
 //! 4. Rust 版桌面歌詞的執行檔加上圖示與版本資源（tools/winres.rs；開始功能表、工作列看得到圖示）。
 //!
 //! 只在建置時跑：讀工作區裡的 `apps/i18n/`、寫建置資料夾（`OUT_DIR`），不是產品的檔案存取，所以不經沙箱。
-#![allow(clippy::disallowed_methods)]
+#![allow(clippy::disallowed_methods, clippy::disallowed_types)]
 
 use std::fmt::Write as _;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[path = "../../tools/winres.rs"]
 mod winres;
@@ -94,6 +94,20 @@ const STD_WIDGET_TR: &[(&str, &str, &str, &str, &str, &str)] = &[
 /// Qt 的語言檔 → Slint 的語言資料夾名稱（`slint::select_bundled_translation` 用的）。
 const LANGS: &[(&str, &str)] = &[("ui_en.ts", "en"), ("ui_ja.ts", "ja"), ("ui_ko.ts", "ko")];
 
+/// 寫一個產生的檔：內容沒變就不重寫，重寫的把修改時間設成很久以前。
+/// Slint 會請 cargo 盯著它讀過的每一個檔，包括這裡剛產生的；每次都是新寫的話，cargo 當成來源變了，
+/// 每一個指令都把整個套件重編一次。真正的來源（ui/、src/*_data.rs、翻譯檔、圖示）另外列。
+fn write_generated(path: &Path, text: &str) {
+    if std::fs::read_to_string(path).is_ok_and(|old| old == text) {
+        return;
+    }
+    let old = std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(315_532_800);
+    std::fs::write(path, text)
+        .and_then(|()| std::fs::File::options().write(true).open(path))
+        .and_then(|f| f.set_modified(old))
+        .unwrap_or_else(|e| panic!("寫不出 {}：{e}", path.display()));
+}
+
 fn main() {
     winres::embed(&[winres::Bin {
         bin: "lyrics-demo",
@@ -125,8 +139,7 @@ fn main() {
     for ts in code_langs {
         println!("cargo:rerun-if-changed={}", i18n.join(ts).display());
     }
-    std::fs::write(out.join("codes_tr.rs"), codes_tr(&i18n, &code_langs))
-        .expect("寫得出 codes_tr.rs");
+    write_generated(&out.join("codes_tr.rs"), &codes_tr(&i18n, &code_langs));
 
     // 1. 字串表
     // 一張陣列（不用一長串 if：句子多時 Slint 編譯器遞迴太深、建置程式堆疊溢位）
@@ -140,13 +153,12 @@ fn main() {
         .iter()
         .map(|(_, id, text)| format!("    ({id:?}, {text:?}),\n"))
         .collect();
-    std::fs::write(
-        out.join("menu_keys.rs"),
-        format!(
+    write_generated(
+        &out.join("menu_keys.rs"),
+        &format!(
             "// build.rs 產生（選單列的指令）；別手改。\npub const MENU_KEYS: &[(&str, &str)] = &[\n{menu_keys}];\n"
         ),
-    )
-    .expect("寫得出 menu_keys.rs");
+    );
     let all = TR_KEYS
         .iter()
         .copied()
@@ -201,10 +213,10 @@ fn main() {
     tr.push_str(
         "    ];\n    public pure function get(i: int) -> string {\n        return i >= 0 && i < self.table.length ? self.table[i] : \"\";\n    }\n    public pure function get-one(i: int) -> string {\n        return i >= 0 && i < self.one.length ? self.one[i] : \"\";\n    }\n}\n",
     );
-    std::fs::write(out.join("tr.slint"), tr).expect("寫得出 tr.slint");
+    write_generated(&out.join("tr.slint"), &tr);
     let ui_path = |f: &str| manifest.join(f).display().to_string().replace('\\', "/");
     let main = format!(
-        "import {{ LyricsView }} from \"{}\";\nimport {{ ControlPanel, Notice, ChooseLyrics, LyricsWelcome, LyricsAboutWindow, WelcomePlayer, WelcomePlatform }} from \"{}\";\nimport {{ SettingsWindow }} from \"{}\";\nimport {{ FontLibraryDialog, FontLibRow, FontLibText }} from \"{}\";\nimport {{ StudioWindow, StudioCommands, DynItem, StudioTable, StudioRow, StudioUnit, StudioTransport, StudioQuick, TapCtx, StudioTimeline, StudioBlock, StudioSpan, StudioTick, StudioContext, StudioCtxAt, StudioProps, PropSinger, StudioSourceView, SourceMark, TextOps }} from \"studio.slint\";\nimport {{ StudioExportDialog, ExportExtra }} from \"{}\";\nimport {{ StudioCalibrationDialog }} from \"{}\";\nimport {{ StudioImpactDialog, ImpactRow }} from \"{}\";\nimport {{ StudioSplitDialog, SplitGap }} from \"{}\";\nimport {{ StudioTransformDialog, TransformPart }} from \"{}\";\nimport {{ StudioFindDialog, StudioGotoDialog }} from \"{}\";\nimport {{ StudioOptionsDialog, OptionField, OptionsText }} from \"{}\";\nimport {{ StudioTextPanel, StudioTextTab, TextSpace }} from \"{}\";\nimport {{ StudioShortcutsDialog, ShortcutRow, ShortcutsText }} from \"{}\";\nimport {{ StudioSourceAsk }} from \"{}\";\nimport {{ StudioOffsetDialog, OffsetText }} from \"{}\";\nimport {{ StudioValidationPanel, StudioValidationTab, ValidationRow }} from \"{}\";\nimport {{ StudioTrackDialog, TrackText, StudioTrackDeleteDialog, TrackDeleteText, StudioPairDialog, PairText }} from \"{}\";\nimport {{ StudioPairTab, PairPanelRow, PairPanelText }} from \"{}\";\nimport {{ StudioBatchDialog, BatchRow }} from \"{}\";\nimport {{ StudioAlignDialog, AlignGroupRow, AlignTableRow }} from \"{}\";\nimport {{ StudioKanaLineDialog, KanaLineText }} from \"{}\";\nimport {{ StudioRubyDialog, RubyText, RubySeg }} from \"{}\";\nimport {{ StudioHelpWindow, StudioLicensesWindow, StudioAboutWindow, HelpRow }} from \"{}\";\nimport {{ StudioSpeedDialog }} from \"{}\";\nimport {{ StudioLinksDialog, LinkRow }} from \"{}\";\nimport {{ StudioReadingTableDialog, StudioReadingPairDialog, ReadingTableRow, ReadingTableText }} from \"{}\";\nimport {{ StudioReopenDialog, ReopenRow }} from \"{}\";\nimport {{ StudioWorkspaceManage, StudioNameDialog }} from \"{}\";\nimport {{ StudioCrossReadingDialog, CrossReadingText, StudioPasteTimesDialog, StudioPasteNoMatch }} from \"{}\";\nimport {{ StudioSingersDialog, SingersText, SingerRow, StudioSingerEditDialog, SingerEditText }} from \"{}\";\nimport {{ StudioReadingTab }} from \"{}\";\nimport {{ StudioMetaDialog, MetaText, CreditRow }} from \"{}\";\nimport {{ StudioRecogDialog, RecogText, RecogRow, StudioRolesDialog, RolesText, RolesRow }} from \"{}\";\nimport {{ StudioPluginsDialog, PluginsText, PluginRow }} from \"{}\";\nimport {{ StudioRecoveryDialog, RecoveryRow, RecoveryText }} from \"{}\";\nimport {{ StudioProfilesDialog, ProfilesText }} from \"{}\";\nimport {{ StudioMessage }} from \"{}\";\nimport {{ StudioAutofillIntro, AutofillText }} from \"{}\";\nimport {{ BpStudioMain, BpRow, BpUnit, BpBlock, BpErgoSettings, BpPasteTimes, BpPasteTimes65, BpChoice, BpNoMatch, BpLinks, BpLinkRow }} from \"{}\";\nimport {{ BpTabLyrics, BpSongBrowser, BpSourceBrowser, BpPermissionCard, BpMessage, BpQuickTap, TLyric, TSong, TStation }} from \"{}\";\nimport {{ BpFontLibrary, BpFontRow, BpReadingTable, BpReadingRow, BpCreditPlates, BpCredit, BpCreditPlates, BpCredit }} from \"{}\";\nimport {{ BpStampStudio, BpStampStates, BpTouchSelect, BpTouchTimeline }} from \"{}\";\nimport {{ Player, PSong }} from \"{}\";\nimport {{ Kit, KStack }} from \"{}\";\nimport {{ Tr }} from \"tr.slint\";\nexport {{ LyricsView, ControlPanel, Notice, ChooseLyrics, LyricsWelcome, LyricsAboutWindow, WelcomePlayer, WelcomePlatform, SettingsWindow, FontLibraryDialog, FontLibRow, FontLibText, StudioWindow, StudioCommands, DynItem, StudioTable, StudioRow, StudioUnit, StudioTransport, StudioQuick, TapCtx, StudioTimeline, StudioBlock, StudioSpan, StudioTick, StudioContext, StudioCtxAt, StudioProps, PropSinger, StudioSourceView, SourceMark, TextOps, StudioExportDialog, ExportExtra, StudioCalibrationDialog, StudioImpactDialog, ImpactRow, StudioSplitDialog, SplitGap, StudioTransformDialog, TransformPart, StudioFindDialog, StudioGotoDialog, StudioOptionsDialog, OptionField, OptionsText, StudioTextPanel, StudioTextTab, TextSpace, StudioShortcutsDialog, ShortcutRow, ShortcutsText, StudioSourceAsk, StudioOffsetDialog, OffsetText, StudioValidationPanel, StudioValidationTab, ValidationRow, StudioTrackDialog, TrackText, StudioTrackDeleteDialog, TrackDeleteText, StudioPairDialog, PairText, StudioPairTab, PairPanelRow, PairPanelText, StudioBatchDialog, BatchRow, StudioAlignDialog, AlignGroupRow, AlignTableRow, StudioKanaLineDialog, KanaLineText, StudioRubyDialog, RubyText, RubySeg, StudioHelpWindow, StudioLicensesWindow, StudioAboutWindow, HelpRow, StudioSpeedDialog, StudioLinksDialog, LinkRow, StudioReadingTableDialog, StudioReadingPairDialog, ReadingTableRow, ReadingTableText, StudioReopenDialog, ReopenRow, StudioWorkspaceManage, StudioNameDialog, StudioCrossReadingDialog, CrossReadingText, StudioPasteTimesDialog, StudioPasteNoMatch, StudioSingersDialog, SingersText, SingerRow, StudioSingerEditDialog, SingerEditText, StudioReadingTab, StudioMetaDialog, MetaText, CreditRow, StudioRecogDialog, RecogText, RecogRow, StudioRolesDialog, RolesText, RolesRow, StudioPluginsDialog, PluginsText, PluginRow, StudioRecoveryDialog, RecoveryRow, RecoveryText, StudioProfilesDialog, ProfilesText, StudioMessage, StudioAutofillIntro, AutofillText, BpStudioMain, BpRow, BpUnit, BpBlock, BpErgoSettings, BpPasteTimes, BpPasteTimes65, BpChoice, BpNoMatch, BpLinks, BpLinkRow, BpTabLyrics, BpSongBrowser, BpSourceBrowser, BpPermissionCard, BpMessage, BpQuickTap, TLyric, TSong, TStation, BpStampStudio, BpStampStates, BpTouchSelect, BpTouchTimeline, BpFontLibrary, BpFontRow, BpReadingTable, BpReadingRow, BpCreditPlates, BpCredit, Player, PSong, Kit, KStack, Tr }}\n",
+        "import {{ LyricsView }} from \"{}\";\nimport {{ ControlPanel, Notice, ChooseLyrics, LyricsWelcome, LyricsAboutWindow, WelcomePlayer, WelcomePlatform }} from \"{}\";\nimport {{ SettingsWindow }} from \"{}\";\nimport {{ FontLibraryDialog, FontLibRow, FontLibText }} from \"{}\";\nimport {{ StudioWindow, StudioCommands, DynItem, StudioTable, StudioRow, StudioUnit, StudioTransport, StudioQuick, TapCtx, StudioTimeline, StudioBlock, StudioSpan, StudioTick, StudioContext, StudioCtxAt, StudioProps, PropSinger, StudioSourceView, SourceMark, TextOps }} from \"studio.slint\";\nimport {{ StudioExportDialog, ExportExtra }} from \"{}\";\nimport {{ StudioCalibrationDialog }} from \"{}\";\nimport {{ StudioImpactDialog, ImpactRow }} from \"{}\";\nimport {{ StudioSplitDialog, SplitGap }} from \"{}\";\nimport {{ StudioTransformDialog, TransformPart }} from \"{}\";\nimport {{ StudioFindDialog, StudioGotoDialog }} from \"{}\";\nimport {{ StudioOptionsDialog, OptionField, OptionsText }} from \"{}\";\nimport {{ StudioTextPanel, StudioTextTab, TextSpace }} from \"{}\";\nimport {{ StudioShortcutsDialog, ShortcutRow, ShortcutsText }} from \"{}\";\nimport {{ StudioSourceAsk }} from \"{}\";\nimport {{ StudioOffsetDialog, OffsetText }} from \"{}\";\nimport {{ StudioValidationPanel, StudioValidationTab, ValidationRow }} from \"{}\";\nimport {{ StudioTrackDialog, TrackText, StudioTrackDeleteDialog, TrackDeleteText, StudioPairDialog, PairText }} from \"{}\";\nimport {{ StudioPairTab, PairPanelRow, PairPanelText }} from \"{}\";\nimport {{ StudioBatchDialog, BatchRow }} from \"{}\";\nimport {{ StudioAlignDialog, AlignGroupRow, AlignTableRow }} from \"{}\";\nimport {{ StudioKanaLineDialog, KanaLineText }} from \"{}\";\nimport {{ StudioRubyDialog, RubyText, RubySeg }} from \"{}\";\nimport {{ StudioHelpWindow, StudioLicensesWindow, StudioAboutWindow, HelpRow }} from \"{}\";\nimport {{ StudioSpeedDialog }} from \"{}\";\nimport {{ StudioLinksDialog, LinkRow }} from \"{}\";\nimport {{ StudioReadingTableDialog, StudioReadingPairDialog, ReadingTableRow, ReadingTableText }} from \"{}\";\nimport {{ StudioReopenDialog, ReopenRow }} from \"{}\";\nimport {{ StudioWorkspaceManage, StudioNameDialog }} from \"{}\";\nimport {{ StudioCrossReadingDialog, CrossReadingText, StudioPasteTimesDialog, StudioPasteNoMatch }} from \"{}\";\nimport {{ StudioSingersDialog, SingersText, SingerRow, StudioSingerEditDialog, SingerEditText }} from \"{}\";\nimport {{ StudioReadingTab }} from \"{}\";\nimport {{ StudioMetaDialog, MetaText, CreditRow }} from \"{}\";\nimport {{ StudioRecogDialog, RecogText, RecogRow, StudioRolesDialog, RolesText, RolesRow }} from \"{}\";\nimport {{ StudioPluginsDialog, PluginsText, PluginRow }} from \"{}\";\nimport {{ StudioRecoveryDialog, RecoveryRow, RecoveryText }} from \"{}\";\nimport {{ StudioProfilesDialog, ProfilesText }} from \"{}\";\nimport {{ StudioMessage }} from \"{}\";\nimport {{ StudioAutofillIntro, AutofillText }} from \"{}\";\nimport {{ StudioBackupDialog, BackupRow, StudioStartCard }} from \"{}\";\nimport {{ BpStudioMain, BpRow, BpUnit, BpBlock, BpErgoSettings, BpPasteTimes, BpPasteTimes65, BpChoice, BpNoMatch, BpLinks, BpLinkRow }} from \"{}\";\nimport {{ BpTabLyrics, BpSongBrowser, BpSourceBrowser, BpPermissionCard, BpMessage, BpQuickTap, TLyric, TSong, TStation }} from \"{}\";\nimport {{ BpFontLibrary, BpFontRow, BpReadingTable, BpReadingRow, BpCreditPlates, BpCredit, BpCreditPlates, BpCredit }} from \"{}\";\nimport {{ BpStampStudio, BpStampStates, BpTouchSelect, BpTouchTimeline }} from \"{}\";\nimport {{ Player, PSong }} from \"{}\";\nimport {{ Kit, KStack }} from \"{}\";\nimport {{ Tr }} from \"tr.slint\";\nexport {{ LyricsView, ControlPanel, Notice, ChooseLyrics, LyricsWelcome, LyricsAboutWindow, WelcomePlayer, WelcomePlatform, SettingsWindow, FontLibraryDialog, FontLibRow, FontLibText, StudioWindow, StudioCommands, DynItem, StudioTable, StudioRow, StudioUnit, StudioTransport, StudioQuick, TapCtx, StudioTimeline, StudioBlock, StudioSpan, StudioTick, StudioContext, StudioCtxAt, StudioProps, PropSinger, StudioSourceView, SourceMark, TextOps, StudioExportDialog, ExportExtra, StudioCalibrationDialog, StudioImpactDialog, ImpactRow, StudioSplitDialog, SplitGap, StudioTransformDialog, TransformPart, StudioFindDialog, StudioGotoDialog, StudioOptionsDialog, OptionField, OptionsText, StudioTextPanel, StudioTextTab, TextSpace, StudioShortcutsDialog, ShortcutRow, ShortcutsText, StudioSourceAsk, StudioOffsetDialog, OffsetText, StudioValidationPanel, StudioValidationTab, ValidationRow, StudioTrackDialog, TrackText, StudioTrackDeleteDialog, TrackDeleteText, StudioPairDialog, PairText, StudioPairTab, PairPanelRow, PairPanelText, StudioBatchDialog, BatchRow, StudioAlignDialog, AlignGroupRow, AlignTableRow, StudioKanaLineDialog, KanaLineText, StudioRubyDialog, RubyText, RubySeg, StudioHelpWindow, StudioLicensesWindow, StudioAboutWindow, HelpRow, StudioSpeedDialog, StudioLinksDialog, LinkRow, StudioReadingTableDialog, StudioReadingPairDialog, ReadingTableRow, ReadingTableText, StudioReopenDialog, ReopenRow, StudioWorkspaceManage, StudioNameDialog, StudioCrossReadingDialog, CrossReadingText, StudioPasteTimesDialog, StudioPasteNoMatch, StudioSingersDialog, SingersText, SingerRow, StudioSingerEditDialog, SingerEditText, StudioReadingTab, StudioMetaDialog, MetaText, CreditRow, StudioRecogDialog, RecogText, RecogRow, StudioRolesDialog, RolesText, RolesRow, StudioPluginsDialog, PluginsText, PluginRow, StudioRecoveryDialog, RecoveryRow, RecoveryText, StudioProfilesDialog, ProfilesText, StudioMessage, StudioAutofillIntro, AutofillText, StudioBackupDialog, BackupRow, StudioStartCard, BpStudioMain, BpRow, BpUnit, BpBlock, BpErgoSettings, BpPasteTimes, BpPasteTimes65, BpChoice, BpNoMatch, BpLinks, BpLinkRow, BpTabLyrics, BpSongBrowser, BpSourceBrowser, BpPermissionCard, BpMessage, BpQuickTap, TLyric, TSong, TStation, BpStampStudio, BpStampStates, BpTouchSelect, BpTouchTimeline, BpFontLibrary, BpFontRow, BpReadingTable, BpReadingRow, BpCreditPlates, BpCredit, Player, PSong, Kit, KStack, Tr }}\n",
         ui_path("ui/lyrics.slint"),
         ui_path("ui/panel.slint"),
         ui_path("ui/settings.slint"),
@@ -243,6 +255,7 @@ fn main() {
         ui_path("ui/profiles.slint"),
         ui_path("ui/message.slint"),
         ui_path("ui/autofill.slint"),
+        ui_path("ui/backup.slint"),
         ui_path("ui/blueprint/studio_main_bp.slint"),
         ui_path("ui/blueprint/tablet_bp.slint"),
         ui_path("ui/blueprint/fonts_bp.slint"),
@@ -355,7 +368,7 @@ export {{ LyricsView, Player, PSong, Kit, KStack, StudioCalibrationDialog, Setti
     } else {
         main
     };
-    std::fs::write(out.join("main.slint"), main).expect("寫得出 main.slint");
+    write_generated(&out.join("main.slint"), &main);
     // Studio Rust 版的主視窗：選單列照指令表產生，嵌進 ui/studio.slint 的標記處
     let (menubar, ids) = studio_menubar();
     let studio =
@@ -369,18 +382,11 @@ export {{ LyricsView, Player, PSong, Kit, KStack, StudioCalibrationDialog, Setti
         1,
         "ui/studio.slint 要有一個選單列的標記"
     );
-    // 圖示的相對路徑是照 ui/ 寫的；產生到建置目錄後換成絕對路徑（正斜線）
-    let icons = manifest
-        .join("../../assets/icons/")
-        .to_string_lossy()
-        .replace('\\', "/");
-    println!("cargo:rerun-if-changed=../../assets/icons");
-    std::fs::write(
-        out.join("studio.slint"),
-        studio
+    write_generated(
+        &out.join("studio.slint"),
+        &studio
             .replace(mark, &menubar)
             .replace(ctx_mark, &studio_context_menus())
-            .replace("../../../assets/icons/", &icons)
             // 自己的元件（kit.slint）也換成絕對路徑：產生到建置目錄後相對路徑找不到
             .replace(
                 "from \"kit.slint\"",
@@ -502,9 +508,8 @@ export {{ LyricsView, Player, PSong, Kit, KStack, StudioCalibrationDialog, Setti
                         .replace('\\', "/")
                 ),
             ),
-    )
-    .expect("寫得出 studio.slint");
-    std::fs::write(out.join("studio_ids.rs"), ids).expect("寫得出 studio_ids.rs");
+    );
+    write_generated(&out.join("studio_ids.rs"), &ids);
 
     // 2. 翻譯檔
     let tdir = out.join("translations");
@@ -596,7 +601,7 @@ export {{ LyricsView, Player, PSong, Kit, KStack, StudioCalibrationDialog, Setti
         }
         let dir = tdir.join(lang).join("LC_MESSAGES");
         std::fs::create_dir_all(&dir).expect("建得出翻譯資料夾");
-        std::fs::write(dir.join("karastella-ui-slint.po"), po).expect("寫得出 .po");
+        write_generated(&dir.join("karastella-ui-slint.po"), &po);
     }
     // 繁中：只有 Slint 內建元件的字（其他句子的原文就是繁中）
     {
@@ -609,7 +614,7 @@ export {{ LyricsView, Player, PSong, Kit, KStack, StudioCalibrationDialog, Setti
         }
         let dir = tdir.join("zh_TW").join("LC_MESSAGES");
         std::fs::create_dir_all(&dir).expect("建得出翻譯資料夾");
-        std::fs::write(dir.join("karastella-ui-slint.po"), po).expect("寫得出 .po");
+        write_generated(&dir.join("karastella-ui-slint.po"), &po);
     }
 
     // 3. 編畫面
@@ -617,7 +622,11 @@ export {{ LyricsView, Player, PSong, Kit, KStack, StudioCalibrationDialog, Setti
     // 除錯版（含測試）多帶元素的識別資訊，畫面測試才找得到元件（測試後端的 ElementHandle 要它）；
     // 發行版（release）不帶
     let debug = std::env::var("PROFILE").as_deref() == Ok("debug");
+    // 畫面檔裡的圖示只寫檔名（`@image-url("studio-small.svg")`），由這裡指定用哪一套（官方建置才是正式的圖示）
+    let icons = manifest.join("../../assets/icons").join(winres::icon_set());
+    println!("cargo:rerun-if-changed={}", icons.display());
     let config = slint_build::CompilerConfiguration::new()
+        .with_include_paths(vec![icons])
         .with_style("fluent".into())
         // 語言版本 1.19：版面的固定尺寸、捲動區併入重複的版面、狀態保留預設值、綁定循環算錯誤。
         .with_edition((1, 19))
@@ -1069,6 +1078,44 @@ fn studio_context_menus() -> String {
 // 程式填的項目接在第幾個固定項目後面的動態子選單（沒列的在最前面）：工作區＝內建三種之後
 const DYNAMIC_AFTER: &[(&str, usize)] = &[("menu.view.workspace", 3)];
 
+/// 選單的內容有多高（觸控的字級：一項 32 px、分隔線 10 px）；照項目最多的時候算。
+fn menu_height(nodes: &[studio_menus::Node]) -> usize {
+    nodes.iter().map(node_height).sum()
+}
+fn node_height(n: &studio_menus::Node) -> usize {
+    match n {
+        studio_menus::Node::Separator => 10,
+        _ => 32,
+    }
+}
+/// 上下的邊。
+const MENU_EDGE: usize = 12;
+
+/// 介面庫的選單不會捲，比畫面高的那幾項按不到。最矮的畫面（橫放的手機）放不下時，回第幾個起可以收進最後的「更多」；
+/// 收不收照畫面：這一份自己的總高比 `StudioCommands.menu-room` 高才收。在分隔線換，前面留得太少時才切在中間。
+fn short_split(nodes: &[studio_menus::Node], depth: usize) -> Option<usize> {
+    // 最矮的手機橫放 360 px，「更多」自己佔一項
+    const ROOM: usize = 350 - MENU_EDGE;
+    let height = node_height;
+    // 選單列本身（橫的）不算
+    if depth <= 2 || menu_height(nodes) <= ROOM {
+        return None;
+    }
+    let mut used = 32;
+    let fit = nodes
+        .iter()
+        .position(|n| {
+            used += height(n);
+            used > ROOM
+        })
+        .unwrap_or(nodes.len());
+    let line = nodes[..=fit]
+        .iter()
+        .rposition(|n| matches!(n, studio_menus::Node::Separator))
+        .filter(|&k| k >= fit / 2);
+    Some(line.unwrap_or(fit))
+}
+
 // 一格「出現」的條件：項目＝做好了；子選單＝底下有出現的（動態子選單照它自己的旗標，內容接功能時再加）
 fn shown(n: &studio_menus::Node, next: &mut usize) -> Option<String> {
     match n {
@@ -1092,17 +1139,29 @@ fn shown(n: &studio_menus::Node, next: &mut usize) -> Option<String> {
 }
 fn emit(nodes: &[studio_menus::Node], next: &mut usize, depth: usize, out: &mut String) {
     let pad = "    ".repeat(depth);
+    let split = short_split(nodes, depth);
+    let tall = menu_height(nodes) + MENU_EDGE;
+    let mut tail = *next;
     // 先算每一格出現的條件（索引照走訪順序，所以另外數一次）
     let mut probe = *next;
     let conds: Vec<Option<String>> = nodes.iter().map(|n| shown(n, &mut probe)).collect();
     for (k, n) in nodes.iter().enumerate() {
+        if split == Some(k) {
+            tail = *next;
+        }
+        // 放不下的畫面上收進「更多」的，這裡不出現
+        let g = if split.is_some_and(|x| k >= x) {
+            format!("StudioCommands.menu-room >= {tall}px && ")
+        } else {
+            String::new()
+        };
         match n {
             studio_menus::Node::Item(id, text) if studio_menus::CHECKABLE.contains(id) => {
                 let i = *next;
                 *next += 1;
                 writeln!(
                     out,
-                    "{pad}if StudioCommands.shown[{i}] : MenuItem {{\n{pad}    title: @tr(\"{}\" => \"{}\");\n{pad}    enabled: StudioCommands.enabled[{i}];\n{pad}    shortcut: StudioCommands.shortcuts[{i}];\n{pad}    checkable: true;\n{pad}    property <bool> want: StudioCommands.checked[{i}];\n{pad}    checked: self.want;\n{pad}    changed want => {{ self.checked = self.want; }}\n{pad}    activated => {{ StudioCommands.activated({i}); self.checked = self.want; }}\n{pad}}}",
+                    "{pad}if {g}StudioCommands.shown[{i}] : MenuItem {{\n{pad}    title: @tr(\"{}\" => \"{}\");\n{pad}    enabled: StudioCommands.enabled[{i}];\n{pad}    shortcut: StudioCommands.shortcuts[{i}];\n{pad}    checkable: true;\n{pad}    property <bool> want: StudioCommands.checked[{i}];\n{pad}    checked: self.want;\n{pad}    changed want => {{ self.checked = self.want; }}\n{pad}    activated => {{ StudioCommands.activated({i}); self.checked = self.want; }}\n{pad}}}",
                     esc(&menu_title("Menu", id, rust_label(id, text)).0),
                     esc(&tr_braces(&menu_title("Menu", id, rust_label(id, text)).1))
                 )
@@ -1125,7 +1184,7 @@ fn emit(nodes: &[studio_menus::Node], next: &mut usize, depth: usize, out: &mut 
                 };
                 writeln!(
                     out,
-                    "{pad}if StudioCommands.shown[{i}] : MenuItem {{\n{pad}    title: @tr(\"{}\" => \"{}\"){tail};\n{pad}    enabled: StudioCommands.enabled[{i}];\n{pad}    shortcut: StudioCommands.shortcuts[{i}];\n{pad}    activated => {{ StudioCommands.activated({i}); }}\n{pad}}}",
+                    "{pad}if {g}StudioCommands.shown[{i}] : MenuItem {{\n{pad}    title: @tr(\"{}\" => \"{}\"){tail};\n{pad}    enabled: StudioCommands.enabled[{i}];\n{pad}    shortcut: StudioCommands.shortcuts[{i}];\n{pad}    activated => {{ StudioCommands.activated({i}); }}\n{pad}}}",
                     esc(&menu_title("Menu", id, rust_label(id, text)).0),
                     esc(&tr_braces(&menu_title("Menu", id, rust_label(id, text)).1))
                 )
@@ -1136,7 +1195,7 @@ fn emit(nodes: &[studio_menus::Node], next: &mut usize, depth: usize, out: &mut 
                 *next += 1;
                 writeln!(
                     out,
-                    "{pad}if {cond} : Menu {{\n{pad}    title: @tr(\"{}\" => \"{}\");",
+                    "{pad}if {g}({cond}) : Menu {{\n{pad}    title: @tr(\"{}\" => \"{}\");",
                     esc(&menu_title("Menu", m.id, m.text).0),
                     esc(&tr_braces(&menu_title("Menu", m.id, m.text).1))
                 )
@@ -1211,13 +1270,26 @@ fn emit(nodes: &[studio_menus::Node], next: &mut usize, depth: usize, out: &mut 
                 };
                 writeln!(
                     out,
-                    "{pad}if ({}) && ({}) : MenuSeparator {{}}",
+                    "{pad}if {g}({}) && ({}) : MenuSeparator {{}}",
                     j(before),
                     j(after)
                 )
                 .expect("寫得進字串");
             }
         }
+    }
+    if let Some(x) = split {
+        let any: Vec<&str> = conds[x..].iter().flatten().map(String::as_str).collect();
+        writeln!(
+            out,
+            "{pad}if StudioCommands.menu-room < {tall}px && ({}) : Menu {{\n{pad}    title: @tr(\"Tapping\" => \"更多\");",
+            any.join(" || ")
+        )
+        .expect("寫得進字串");
+        // 同一批指令再寫一次：索引從後半段的第一個起算，寫完要停在同一個地方
+        emit(&nodes[x..], &mut tail, depth + 1, out);
+        assert_eq!(tail, *next, "「更多」裡的指令和原本的對得上");
+        writeln!(out, "{pad}}}").expect("寫得進字串");
     }
 }
 

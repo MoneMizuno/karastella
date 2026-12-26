@@ -12,7 +12,7 @@
 //   │ [取消] [套用（1 處沒有讀音；覆寫 2 份讀音）] │
 //   └──────────────────────────────────────────────────┘
 import { LineEdit, Palette } from "std-widgets.slint";
-import { KDialog, Kit, KLabel, KFormLabel, KButton, KBuddy } from "kit.slint";
+import { KDialog, Kit, KLabel, KFormLabel, KButton, KBuddy, Mn } from "kit.slint";
 
 export struct KanaLineText {
     title: string,
@@ -23,7 +23,7 @@ export struct KanaLineText {
 }
 
 export component StudioKanaLineDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <KanaLineText> text;
     title: root.text.title;
     preferred-width: 620px;
@@ -49,6 +49,7 @@ export component StudioKanaLineDialog inherits KDialog {
             spacing: Kit.gap;
             KFormLabel { text: root.text.source; }
             LineEdit {
+                accessible-label: Mn.spoken(root.text.source);
                 horizontal-stretch: 1;
                 height: Kit.row;
                 text: root.source;
@@ -64,6 +65,7 @@ export component StudioKanaLineDialog inherits KDialog {
                 jump => { kana-edit.focus(); }
             }
             kana-edit := LineEdit {
+                accessible-label: Mn.spoken(root.text.kana);
                 horizontal-stretch: 1;
                 height: Kit.row;
                 text <=> root.kana;

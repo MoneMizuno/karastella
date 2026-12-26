@@ -164,8 +164,10 @@ Item {
     readonly property int rubyOutlineDirs: rubyOutlineWidth <= 1.5 ? 8 : rubyOutlineWidth <= 4 ? 16 : 24
     // layoutRuby 算好的ルビ：[{ x, w, text, qfont, start, end }]（x、w 是像素）
     property var rubySegs: []
-    // ルビ掃光的範圍（像素；最右邊那一段的結尾，至少整行寬）
-    property real rubyExtent: base.width
+    // 最右邊那一段ルビ的結尾（像素；layoutRuby 算，沒有ルビ＝0）
+    property real rubyEnd: 0
+    // ルビ掃光的範圍（像素；最右邊那一段的結尾，至少整行寬）。整行的寬一律照現在的：字級變小時不能停在舊的
+    readonly property real rubyExtent: Math.max(base.width, rubyEnd)
     readonly property real rubyHeight: (rubyBand || rubySegs.length > 0 || plateExtra > 0) ? rubyProbe.height : 0
     // 這一列所有字型段共用的基線（離上緣的像素；alignBaselines 量）：不同字型（例：中日文與拉丁字母）的上緣
     // 高度不同，各段照自己的上緣排的話基線對不齊、g、y 這類字會「飛」起來。0＝還沒量
@@ -198,6 +200,14 @@ Item {
     // ルビ整體比整行還寬（例：三個漢字上面七個假名）時推不回整行裡、凸到右邊外面：寬度照ルビ算，靠右或貼視窗邊時
     // 才不會被裁掉（例：右下那一行的ルビ右邊被切掉）
     implicitWidth: credits.length > 0 ? creditRow.width : gutter + (panning ? viewWidth - gutter : Math.max(base.width, rubyExtent))
+    // 整行排開有多寬（不夾在能用的寬裡）。先照現在的字級排好、量好高度：剛換字級時不會拿到舊的
+    function measureFull() {
+        bodyMain.settle()
+        if (faded)
+            faded.body.settle()
+        alignBaselines()
+        return credits.length > 0 ? creditRow.width : gutter + Math.max(base.width, rubyExtent)
+    }
     implicitHeight: credits.length > 0 ? Math.max(creditRow.height, bodyHeight) : rubyHeight + bodyHeight
 
     CreditPlates {
@@ -1025,7 +1035,7 @@ Item {
             }
         }
         rubySegs = out
-        rubyExtent = Math.max(base.width, prevEnd)
+        rubyEnd = prevEnd
     }
 
     // 從 clockMs 開始：playing 時在繪製執行緒上照時間掃（rate＝播放速度），否則停在 clockMs 的位置
@@ -1077,15 +1087,28 @@ Item {
 
     onUnitsChanged: {
         rubySegs = []
+        rubyEnd = 0
         place(0, 0)
     }
     // 下一輪才重排（同一輪的變化併成一次）。用這一列自己的計時器、不用 Qt.callLater：換一份畫面時這一列可能
     // 在那一輪之前就被刪掉，callLater 會在已經刪掉的物件上呼叫（「invalid context」的警告）
-    Timer { id: rubyLater; interval: 0; onTriggered: line.layoutRuby() }
+    // 字要到下一次排版才照新的大小排：先排好，ルビ的位置才對得上
+    Timer {
+        id: rubyLater
+        interval: 0
+        onTriggered: {
+            bodyMain.settle()
+            line.layoutRuby()
+        }
+    }
     Timer { id: resyncLater; interval: 0; onTriggered: line.resync() }
     Timer { id: baselineLater; interval: 0; onTriggered: line.alignBaselines() }
+    // 對過時的照「現在」重排：停著的時候掃到的地方也要跟著新的字級
     onFontSizeChanged: {
-        rubyLater.restart()
+        if (syncs > 0)
+            resyncLater.restart()
+        else
+            rubyLater.restart()
         measurePlates()
     }
     onWeightChanged: rubyLater.restart()

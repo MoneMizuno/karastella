@@ -103,6 +103,16 @@ pub(crate) fn paired(doc: &Document, opts: &WriteOptions) -> (Paired, Vec<(usize
     (map, lonely)
 }
 
+/// 這一行的文字從讀入之後沒有改過：`plain` 是它原文（raw）去掉標記的文字，同一個 cue 或事件有好幾行時 L 在最前面。
+/// 改過時原本的假名行（`reading_raw`）不能照寫——指紋只看讀音，看不出原文改了字。
+pub(crate) fn text_unchanged(l: &Line, prefix: Option<&str>, plain: &str) -> bool {
+    let text: String = l.words.iter().map(|w| w.text.as_str()).collect();
+    plain
+        .strip_prefix(prefix.unwrap_or(""))
+        .and_then(|x| x.strip_prefix(text.as_str()))
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with('\n'))
+}
+
 /// 假名行的文字（ir-reference §4.7「假名行的組成」；只有文字，不算時間）：有讀音的範圍寫讀音，
 /// 其他字寫原文；對不齊的整行假名照它的文字。
 pub(crate) fn kana_text(l: &Line) -> String {
@@ -144,6 +154,20 @@ pub(crate) fn kana_text(l: &Line) -> String {
         }
     }
     out
+}
+
+/// 主歌詞與同時歌詞整份都沒有讀音（只存時間的也算有），也沒有原本的假名行。
+pub(crate) fn no_readings(doc: &Document) -> bool {
+    doc.tracks
+        .iter()
+        .filter(|t| matches!(t.role, TrackRole::Main | TrackRole::Simultaneous))
+        .flat_map(|t| t.lines.iter())
+        .all(|l| {
+            l.reading_unaligned.is_none()
+                && l.reading_timing != crate::ir::ReadingTiming::Independent
+                && !l.format_attrs.contains_key("reading_raw")
+                && l.words.iter().all(|w| w.readings.is_empty())
+        })
 }
 
 /// 這一行有沒有自己的讀音時間（只存時間的讀音、independent、對不齊的整行假名）。

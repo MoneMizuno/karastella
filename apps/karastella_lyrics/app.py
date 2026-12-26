@@ -1384,7 +1384,7 @@ class Lyrics(QObject):
             if code == "limit.timeout" and self.slow_tries < SLOW_RETRIES:
                 self.slow_tries += 1
                 song = self.song
-                QTimer.singleShot(SLOW_RETRY_MS, lambda: self.finder.find(song) if self.song is song else None)
+                QTimer.singleShot(SLOW_RETRY_MS, self, lambda: self.finder.find(song) if self.song is song else None)
         else:
             if r.problems:
                 self.log("info", "overlay.lyrics_problems", f"{r.problems} problems in the lyrics", count=r.problems)

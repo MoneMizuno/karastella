@@ -10,6 +10,7 @@ from karastella_qt.settings import Settings
 from karastella_studio import export
 from karastella_studio.app import build_main_window
 from karastella_studio.export import ExportDialog
+from PySide6.QtCore import Qt
 
 # 合成的假名（不是歌詞）；CRLF 換行，確認沿用原檔的寫法
 LYRICS = "[00:01.00]<00:01.00>あ<00:01.50>い<00:02.00>\r\n[00:03.00]<00:03.00>う<00:03.50>え\r\n"
@@ -204,6 +205,90 @@ def test_losing_word_times_is_asked_once(qtbot, language, tmp_path, monkeypatch)
     out_time = out.stat().st_mtime_ns
     export.quick_export(win, win.document)
     assert len(reasons) == 1 and "逐字時間" in reasons[0] and (out.read_bytes(), out.stat().st_mtime_ns) == (was, out_time)
+
+
+def test_characters_the_encoding_cannot_write_are_asked_about(qtbot, language, tmp_path, monkeypatch):
+    """Big5 的舊歌詞加了 Big5 沒有的字：匯出前先問；取消就不寫，也可以直接改用 UTF-8。快速匯出不默默寫成「?」，改開對話框。"""
+    win, _lrc = open_window(qtbot, language, tmp_path)
+    doc, old, out = win.document, tmp_path / "old.lrc", tmp_path / "out.lrc"
+    old.write_bytes("[00:01.00]春天的海\n[00:02.00]看天空\n".encode("big5"))
+    doc.open_path(old)
+    qtbot.waitUntil(lambda: not doc.busy, timeout=10_000)
+    asked, answer = [], ["cancel"]
+    monkeypatch.setattr(ExportDialog, "confirm_chars", lambda _self, n: asked.append(n) or answer[0])
+    monkeypatch.setattr(ExportDialog, "confirm_replace", lambda _self, _p: True)
+
+    def run():
+        dlg = ExportDialog(win, doc)
+        qtbot.addWidget(dlg)
+        assert dlg.encoding_box.currentData() == "big5", "沿用原檔的編碼"
+        dlg.path_edit.setText(str(out))
+        dlg.main_box.setChecked(True)
+        dlg.ok.click()
+        return dlg
+
+    # 都寫得出來：不問
+    run()
+    assert asked == [] and out.read_bytes().decode("big5").startswith("[00:01.00]春天的海")
+    before = out.read_bytes()
+    row = doc.session.rows(0, 1)[0]
+    win.editing.on_click(row[1], row[2], 0)
+    qtbot.keyClick(win.document.table, Qt.Key.Key_F2)
+    win.textedit.editor.insert("한♡")
+    qtbot.keyClick(win.textedit.editor, Qt.Key.Key_Return)
+    assert "한♡" in "".join(u[1] for u in doc.session.rows(0, 1)[0][7])
+    # 快速匯出：不寫，改開對話框並說明
+    reasons = []
+    with monkeypatch.context() as m:
+        m.setattr(export, "export_dialog", lambda w, d, reason="", set_main=None: reasons.append(reason))
+        export.quick_export(win, doc)
+    assert len(reasons) == 1 and "big5" in reasons[0] and "1 處" in reasons[0] and out.read_bytes() == before
+    # 取消：不寫
+    run()
+    assert asked == [1] and out.read_bytes() == before
+    # 仍要匯出：照寫
+    answer[0] = "export"
+    run()
+    assert out.read_bytes().decode("big5").startswith("[00:01.00]春天的海??")
+    # 改用 UTF-8：不必回去找編碼的欄位，字元都在；之後快速匯出也照 UTF-8
+    answer[0] = "utf8"
+    dlg = run()
+    assert dlg.encoding_box.currentData() == "utf-8" and "春天的海한♡" in out.read_text(encoding="utf-8")
+    assert export.quick_export(win, doc) and "春天的海한♡" in out.read_text(encoding="utf-8")
+
+
+@pytest.mark.real_message_boxes
+def test_the_question_about_characters(qtbot, language, tmp_path):
+    """訊息框寫明編碼、幾處與會變成什麼；三個按鈕，預設與 Esc 是取消。"""
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
+
+    win, _lrc = open_window(qtbot, language, tmp_path)
+    dlg = ExportDialog(win, win.document)
+    qtbot.addWidget(dlg)
+    got = []
+
+    def press(label):
+        def f():
+            box = QApplication.activeModalWidget()
+            got.append((box.text(), [b.text() for b in box.buttons()], box.defaultButton().text(), box.escapeButton().text()))
+            qtbot.wait(700)
+            next(b for b in box.buttons() if b.text().startswith(label)).click()
+
+        QTimer.singleShot(100, f)
+
+    for label, want in (("取消", "cancel"), ("仍要匯出", "export"), ("改用 UTF-8", "utf8")):
+        press(label)
+        assert dlg.confirm_chars(3) == want
+    text, buttons, default, escape = got[0]
+    assert "utf-8" in text and "3 處" in text and "「?」" in text and len(buttons) == 3 and default == escape == "取消"
+
+
+def test_what_counts_as_losing_characters():
+    """UTF-8、UTF-16 寫得出所有的字（WebVTT 的特殊字元不算在這裡）；其他編碼照個數。"""
+    losses = [{"code": "loss.rounding", "count": 5}, {"code": "loss.encoding", "count": 2}]
+    assert [export.chars_lost({"losses": losses, "options": {"encoding": e}}) for e in ("big5", "shift_jis", "utf-8", "utf-16le", None)] == [2, 2, 0, 0, 0]
+    assert export.chars_lost({"losses": [], "options": {"encoding": "big5"}}) == 0
 
 
 def test_what_counts_as_losing_word_times():
@@ -564,3 +649,76 @@ def test_three_layers_load_and_store_habit(qtbot, language, tmp_path, monkeypatc
     dlg._ask = lambda box: pytest.fail("不該再問")
     dlg.store_habit()
     assert "已與目前相同" in dlg.summary.toPlainText()
+
+
+def test_only_what_the_user_changed_carries_over_to_another_format(qtbot, language, tmp_path):
+    """換格式匯出：前一種格式的預設不帶過去。先匯出 ASS（預設雙行）再匯出 LRC，每一行只寫一次；先匯出 SRT（預設不輸出讀音）
+    再匯出 LRC，讀音還在。使用者自己改過的照樣帶過去。"""
+    win, _lrc = open_window(qtbot, language, tmp_path)
+    doc = win.document
+    src = tmp_path / "two.lrc"
+    src.write_text("[00:01.00]<00:01.00>春<00:01.50>の<00:02.00>\n[00:03.00]<00:03.00>か<00:03.50>き<00:04.00>\n@Ruby1=春,はる\n", encoding="utf-8")
+    doc.open_path(src)
+    qtbot.waitUntil(lambda: not doc.busy, timeout=10_000)
+
+    def export_as(fmt, name, **change):
+        out = tmp_path / name
+        dlg = ExportDialog(win, doc)
+        qtbot.addWidget(dlg)
+        dlg.format_box.setCurrentIndex(dlg.format_box.findData(fmt))
+        for box, value in change.items():
+            w = getattr(dlg, box)
+            w.setCurrentIndex(w.findData(value))
+        dlg.path_edit.setText(str(out))
+        dlg.main_box.setChecked(False)
+        dlg.confirm_replace = lambda _p: True
+        dlg.ex.agreed = lambda _fmt: True
+        dlg.ok.click()
+        return dlg, out.read_text(encoding="utf-8-sig") if dlg.encoding_box.currentData() == "utf-8" else out.read_bytes().decode("shift_jis")
+
+    _dlg, first = export_as("a2", "first.lrc")
+    for fmt, name in (("ass", "x.ass"), ("srt", "x.srt"), ("vtt", "x.vtt")):
+        export_as(fmt, name)
+        dlg, text = export_as("a2", "again.lrc")
+        assert dlg.reading_box.currentData() == "ruby" and text == first, fmt
+        assert text.count("[00:01.00]") == 1 and "@Ruby1=春,はる" in text
+    # 使用者在 ASS 改成不輸出讀音、改了編碼：帶到 LRC
+    export_as("ass", "x.ass", reading_box="none", encoding_box="shift_jis")
+    dlg, text = export_as("a2", "again.lrc")
+    assert dlg.reading_box.currentData() == "none" and dlg.encoding_box.currentData() == "shift_jis" and "@Ruby" not in text
+
+
+def test_the_offset_a_subtitle_must_apply_is_not_carried_to_lrc(qtbot, language, tmp_path):
+    """字幕沒有偏移標籤，一律換算進時間：那不算改過的選項，之後匯出 LRC 時偏移標籤與每個時間都照舊。"""
+    win, _lrc = open_window(qtbot, language, tmp_path)
+    doc = win.document
+    src = tmp_path / "offset.lrc"
+    text = "[offset:500]\n[00:01.00]<00:01.00>春<00:01.50>の<00:02.00>\n[00:03.00]<00:03.00>か<00:03.50>き<00:04.00>\n"
+    src.write_bytes(text.encode())
+    doc.open_path(src)
+    qtbot.waitUntil(lambda: not doc.busy, timeout=10_000)
+    for fmt in ("ass", "srt", "vtt", "a2"):
+        dlg = ExportDialog(win, doc)
+        qtbot.addWidget(dlg)
+        dlg.format_box.setCurrentIndex(dlg.format_box.findData(fmt))
+        out = tmp_path / f"x-{fmt}.txt"
+        dlg.path_edit.setText(str(out))
+        dlg.main_box.setChecked(False)
+        dlg.confirm_replace = lambda _p: True
+        dlg.ex.agreed = lambda _fmt: True
+        dlg.ok.click()
+        assert out.exists(), fmt
+        again = ExportDialog(win, doc)
+        qtbot.addWidget(again)
+        again.format_box.setCurrentIndex(again.format_box.findData("a2"))
+        assert again.offset_box.currentData() == "keep_tag", fmt
+    assert out.read_bytes().decode("utf-8-sig") == text
+
+
+def test_carry_last_keeps_only_the_differences():
+    last = {"format": "ass", "options": {"reading": "dual_line", "encoding": "big5", "decimals": 2, "newline": "crlf"}}
+    before = {"reading": "dual_line", "encoding": "utf-8", "decimals": "2", "newline": "crlf"}
+    assert export.carry_last(last, "a2", {"reading": "ruby"}, before) == {"encoding": "big5"}
+    # 同一種格式全部照用；不知道那種格式的預設時照舊
+    assert export.carry_last(last, "ass", {}, {}) == last["options"]
+    assert export.carry_last(last, "a2", {"reading": "ruby"}) == last["options"]

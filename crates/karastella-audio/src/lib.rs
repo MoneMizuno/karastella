@@ -29,5 +29,5 @@ pub use peaks::Peaks;
 pub use player::{
     AudioError, Command, DeviceInfo, Pcm, Player, default_output_format, devices, output_format,
 };
-pub use resample::{ResampleError, resample};
+pub use resample::{MAX_RESAMPLED, ResampleError, resample, resampled_len};
 pub use zero::nearest_zero_crossing;

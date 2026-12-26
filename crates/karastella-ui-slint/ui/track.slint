@@ -17,7 +17,7 @@
 // 照 Qt 版改：拼寫系統是可以打字的下拉（KEditCombo，預設空白＝不指定；PV-400 撤）、
 // 新增時種類也能換（只有主軌固定）、欄位跟著視窗伸展。主軌的種類下拉停用（Qt 版 setEnabled(False)，同一種做法）。
 import { ComboBox, LineEdit, Palette } from "std-widgets.slint";
-import { KDialog, Kit, KButton, KNumber, KGlyph, KEditCombo, KBuddy } from "kit.slint";
+import { KDialog, Kit, KButton, KNumber, KGlyph, KEditCombo, KBuddy, Mn } from "kit.slint";
 
 // 「歌詞 ▸ 配對到行…」（studio-ui §2.2、design/dialogs §6；Qt 版 tracks.py 的 PairDialog）。
 // 選了一行非主軌的行（只選一行）時可用；清單是「不配對」＋主歌詞的歌詞行。
@@ -30,7 +30,7 @@ import { KDialog, Kit, KButton, KNumber, KGlyph, KEditCombo, KBuddy } from "kit.
 export struct PairText { title: string, target: string, cancel: string, apply: string }
 
 export component StudioPairDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <PairText> text;
     title: root.text.title;
     preferred-width: 560px;
@@ -55,6 +55,7 @@ export component StudioPairDialog inherits KDialog {
                 jump => { target-box.focus(); }
             }
             target-box := ComboBox {
+                accessible-label: Mn.spoken(root.text.target);
                 // 行的文字可能很長：這一個下拉比別的寬，跟著視窗伸縮（固定寬的話，視窗縮到最小寬時右邊會被切掉）
                 horizontal-stretch: 1;
                 min-width: 200px;
@@ -91,7 +92,7 @@ export struct TrackDeleteText { title: string, cancel: string }
 
 export component StudioTrackDeleteDialog inherits KDialog {
     confirm-guard: true;
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <TrackDeleteText> text;
     title: root.text.title;
     preferred-width: 480px;
@@ -134,7 +135,7 @@ export struct TrackText {
 }
 
 export component StudioTrackDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <TrackText> text;
     title: root.text.title;
     preferred-width: 560px;
@@ -172,6 +173,7 @@ export component StudioTrackDialog inherits KDialog {
                 jump => { name-edit.focus(); }
             }
             name-edit := LineEdit {
+                accessible-label: Mn.spoken(root.text.name);
                 horizontal-stretch: 1;
                 height: Kit.row;
                 placeholder-text: root.text.name-hint;
@@ -188,6 +190,7 @@ export component StudioTrackDialog inherits KDialog {
                 jump => { lang-edit.focus(); }
             }
             lang-edit := LineEdit {
+                accessible-label: Mn.spoken(root.text.lang);
                 horizontal-stretch: 1;
                 height: Kit.row;
                 placeholder-text: root.text.lang-hint;
@@ -204,6 +207,7 @@ export component StudioTrackDialog inherits KDialog {
                 jump => { role-box.focus(); }
             }
             role-box := ComboBox {
+                accessible-label: Mn.spoken(root.text.role);
                 horizontal-stretch: 1;
                 height: Kit.row;
                 enabled: root.role-enabled;
@@ -221,6 +225,7 @@ export component StudioTrackDialog inherits KDialog {
                 jump => { scheme-box.focus(); }
             }
             scheme-box := KEditCombo {
+                label: root.text.scheme;
                 horizontal-stretch: 1;
                 model: root.schemes;
                 text <=> root.scheme;
@@ -236,6 +241,7 @@ export component StudioTrackDialog inherits KDialog {
                 jump => { part-box.focus(); }
             }
             part-box := ComboBox {
+                accessible-label: Mn.spoken(root.text.part);
                 horizontal-stretch: 1;
                 height: Kit.row;
                 model: root.parts;
@@ -253,6 +259,7 @@ export component StudioTrackDialog inherits KDialog {
                 jump => { order-box.focus(); }
             }
             order-box := KNumber {
+                label: root.text.order;
                 value: root.order;
                 minimum: 1;
                 maximum: root.order-max;

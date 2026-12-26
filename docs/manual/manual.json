@@ -1,0 +1,12 @@
+{
+  "title": {"zh-TW": "Karastella｜歌籟史黛菈　使用手冊", "ja": "Karastella　ユーザーマニュアル", "en": "Karastella User Manual", "ko": "Karastella 사용 설명서"},
+  "note": {"zh-TW": "逐字歌詞編輯器與桌面歌詞", "ja": "歌詞タイムタグエディターとデスクトップ歌詞", "en": "Word-by-word lyrics editor and desktop lyrics", "ko": "글자별 가사 편집기와 데스크톱 가사"},
+  "parts": [
+    {"title": {"zh-TW": "開始使用", "ja": "はじめに", "en": "Getting Started", "ko": "시작하기"}, "chapters": ["01-install", "02-first-song", "03-screen"]},
+    {"title": {"zh-TW": "編輯歌詞", "ja": "歌詞の編集", "en": "Editing Lyrics", "ko": "가사 편집"}, "chapters": ["04-files", "05-text", "06-timing", "07-readings", "08-tracks", "09-song-info", "10-checking"]},
+    {"title": {"zh-TW": "輸出", "ja": "出力", "en": "Output", "ko": "출력"}, "chapters": ["11-export", "12-batch", "13-command-line"]},
+    {"title": {"zh-TW": "桌面歌詞", "ja": "デスクトップ歌詞", "en": "Desktop Lyrics", "ko": "데스크톱 가사"}, "chapters": ["14-players", "15-appearance", "16-finding-lyrics", "17-hotkeys"]},
+    {"title": {"zh-TW": "參考", "ja": "リファレンス", "en": "Reference", "ko": "참고"}, "chapters": ["18-shortcuts", "19-options", "20-troubleshooting", "21-privacy"]},
+    {"title": {"zh-TW": "Android", "ja": "Android", "en": "Android", "ko": "Android"}, "chapters": ["22-android"]}
+  ]
+}

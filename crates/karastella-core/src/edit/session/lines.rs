@@ -781,6 +781,7 @@ impl Session {
             tracks,
             settings: None,
             stakes: None,
+            source: None,
             before: self.selection,
             after: plan.selection_after,
         });

@@ -4,13 +4,14 @@
 //! - 介面狀態 `state/ui.json`（§9.2）：畫面端組好的一份 JSON，核心只管大小與外殼。
 //! - 「執行中」記號 `running-<程式>.json`（dialogs §3.2）：啟動時寫、正常結束時清；啟動時已經在就是上次沒正常結束。
 //! - 自動存檔的待決清單 `state/autosave-pending.json`。
+//! - 使用者用過的主機 `state/known-hosts.json`（project-format §2）。
 //!
 //! 全部經沙箱的設定資料夾能力（[`ConfigDir`]）：寫入一律加鎖、重讀、暫存檔加改名。這些檔都是外部資料：
 //! 讀的時候驗證，看不懂的那一筆略過；整份看不懂當作空的、不覆寫（要清除或重設時先把壞檔改名保留）。
 
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use serde_json::{Map, Value as Json, json};
@@ -105,7 +106,7 @@ pub fn rfc3339(t: SystemTime) -> String {
 }
 
 /// 看起來是 [`rfc3339`] 寫出的樣子（這種寫法依字串比較就是依時間比較）。
-fn is_stamp(s: &str) -> bool {
+pub(crate) fn is_stamp(s: &str) -> bool {
     let b = s.as_bytes();
     b.len() == 20
         && b.iter().enumerate().all(|(i, c)| match i {
@@ -279,6 +280,59 @@ fn record_of(e: &Json) -> Option<Record> {
         value: o.get("value")?.as_object()?.clone(),
         used_at: o.get("used_at")?.as_str()?.to_string(),
     })
+}
+
+/// 從位元組讀記住的紀錄（備份檔裡的那一份）；規則同 [`load_records`]。
+#[must_use]
+pub fn parse_records_bytes(kind: RecordKind, bytes: &[u8]) -> Records {
+    match serde_json::from_slice::<Json>(bytes) {
+        Ok(doc) => parse_records(kind, Some(doc)),
+        Err(e) => Records {
+            corrupt: true,
+            diagnostics: vec![corrupt(kind.file(), &format!("not valid JSON ({e})"))],
+            ..Records::default()
+        },
+    }
+}
+
+/// 併進另一份紀錄（還原備份；backup-format §6）：同一個鍵留 `used_at` 較新的，超過上限刪最舊的。
+pub fn merge_records(
+    dir: &ConfigDir,
+    kind: RecordKind,
+    incoming: &[Record],
+    now: SystemTime,
+) -> Result<(), SaveError> {
+    update_records(dir, kind, now, |entries, stamp| {
+        // 在未來的時刻當作最舊（同 trim）
+        let age = |r: &Record| {
+            if is_stamp(&r.used_at) && r.used_at.as_str() <= stamp {
+                r.used_at.clone()
+            } else {
+                String::new()
+            }
+        };
+        let mut at: HashMap<String, usize> = entries
+            .iter()
+            .enumerate()
+            .map(|(i, r)| (key_text(&r.key), i))
+            .collect();
+        for r in incoming {
+            match at.get(&key_text(&r.key)) {
+                Some(&i) if age(&entries[i]) >= age(r) => {}
+                Some(&i) => entries[i] = r.clone(),
+                None => {
+                    at.insert(key_text(&r.key), entries.len());
+                    entries.push(r.clone());
+                }
+            }
+        }
+    })
+}
+
+/// 鍵的比對寫法（欄位照名稱排）。
+pub(crate) fn key_text(key: &Map<String, Json>) -> String {
+    let sorted: std::collections::BTreeMap<&String, &Json> = key.iter().collect();
+    serde_json::to_string(&sorted).unwrap_or_default()
 }
 
 /// 讀記住的紀錄（沒有檔＝空的）。
@@ -706,6 +760,70 @@ pub fn add_pending(
 /// 從待決清單拿掉（復原、捨棄之後）。
 pub fn remove_pending(dir: &ConfigDir, path: &str) -> Result<(), SaveError> {
     update_pending(dir, |list| list.retain(|p| p.path != path))
+}
+
+// ───────────────────────── 用過的主機
+
+const HOSTS_FILE: &str = "state/known-hosts.json";
+const HOSTS_VERSION: i64 = 1;
+/// 最多記幾台；滿了拿掉最早記的。
+const MAX_HOSTS: usize = 64;
+
+/// 使用者在這台電腦上自己用過的主機（小寫）：自己從那裡開過檔、指定過音檔。沒有、看不懂時是空的——再問一次就好。
+#[must_use]
+pub fn known_hosts(dir: &ConfigDir) -> Vec<String> {
+    read_json(dir, HOSTS_FILE, MAX_SMALL)
+        .ok()
+        .flatten()
+        .map_or_else(Vec::new, |d| hosts_in(&d))
+}
+
+fn hosts_in(doc: &Json) -> Vec<String> {
+    if doc.get("hosts_version").and_then(Json::as_i64) != Some(HOSTS_VERSION) {
+        return Vec::new();
+    }
+    doc.get("hosts")
+        .and_then(Json::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Json::as_str)
+        .filter(|h| !h.is_empty() && h.len() <= 255)
+        .take(MAX_HOSTS)
+        .map(str::to_string)
+        .collect()
+}
+
+/// 檔案 `file` 裡寫的 `path` 可不可以直接去看（[`crate::project::hosts::may_look`]）；沒有設定資料夾時當作都沒用過。
+#[must_use]
+pub fn may_look(dir: Option<&ConfigDir>, path: &str, file: Option<&Path>) -> bool {
+    crate::project::hosts::may_look(path, file, |h| {
+        dir.is_some_and(|d| known_hosts(d).iter().any(|k| k == h))
+    })
+}
+
+/// 使用者自己開了 `path`、或指定了它當音檔：在別台主機上時記下那台主機。在這台電腦上的、已經記過的不寫。
+pub fn remember_host(dir: &ConfigDir, path: &str) -> Result<(), SaveError> {
+    let Some(host) = crate::project::hosts::host_of(path) else {
+        return Ok(());
+    };
+    if known_hosts(dir).contains(&host) {
+        return Ok(());
+    }
+    let _lock = dir
+        .lock(&lock_name(HOSTS_FILE), LOCK_WAIT)
+        .map_err(SaveError::NotWritable)?;
+    let doc = read_json(dir, HOSTS_FILE, MAX_SMALL).ok().flatten();
+    let version = |d: &Json| d.get("hosts_version").and_then(Json::as_i64);
+    if doc.as_ref().and_then(version) > Some(HOSTS_VERSION) {
+        return Err(SaveError::Newer);
+    }
+    let mut hosts = doc.as_ref().map_or_else(Vec::new, hosts_in);
+    hosts.retain(|h| *h != host);
+    hosts.push(host);
+    let over = hosts.len().saturating_sub(MAX_HOSTS);
+    hosts.drain(..over);
+    let doc = json!({ "hosts_version": HOSTS_VERSION, "hosts": hosts });
+    write_json(dir, HOSTS_FILE, &doc, MAX_SMALL)
 }
 
 #[cfg(test)]

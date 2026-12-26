@@ -56,7 +56,8 @@ project.kstproj  (zip)
 ```
 
 - **格式識別字**：寫一律 `karastella-project`；讀時改名前的 `kotonoha-project` 也認（新版開得了舊檔）。改名前的版本只認舊字，打不開新版存的專案檔（說不是專案檔）。
-- **音檔的參照**：`path` 是相對於專案檔所在資料夾的路徑（`/` 分隔），每次寫出時照目的檔的位置重算，跨磁碟代號（或 UNC）時不寫；`absolute` 是絕對路徑，當備援；開專案時照「`path` → `absolute`」找，程式不自己去搜磁碟。`sha256` 與 `duration_ms` 給重新定位時比對（dialogs §3）。看不懂的鍵原樣保留。
+- **音檔的參照**：`path` 是相對於專案檔所在資料夾的路徑（`/` 分隔），每次寫出時照目的檔的位置重算，跨磁碟代號（或 UNC）時不寫；`absolute` 是絕對路徑，當備援；開專案時照「`path` → `absolute`」找，程式不自己去搜磁碟。`sha256` 與 `duration_ms` 給重新定位時比對（dialogs §3）。`absolute` 在別台主機上時照「別台主機上的位置」（下一條）；不能直接去看的記 `unconfirmed`＝true、寫明原因，等使用者重新定位。看不懂的鍵原樣保留。
+- **別台主機上的位置**（`\\主機\共用\…`、`//主機/…`、`\\?\UNC\主機\…`）：專案檔與自動存檔可能是別人給的，裡面可以寫任何位置，而光是查那個檔在不在，Windows 就會連過去並送出登入資訊。只有這兩種直接去看：主機和專案檔自己所在的相同；或使用者在這台電腦上用過那台主機——自己從那裡開過檔、指定過音檔，記在 `state/known-hosts.json`（settings §2；不進備份）。檔案放在哪個資料夾不算數：收到的檔案本來就會先存進自己的資料夾再打開。看不出主機的寫法（`\\.\…`、`\\?\GLOBALROOT\…`）一律不行。用在音檔的 `absolute`、自動存檔的 `origin_path`（不能看時當作 `none`）。
 - **schema 與工作狀態的鍵**：`docs/spec/project.schema.json`（照要存檔的穩定型別手寫，核心的測試驗證寫出的專案都通過）`lyric` 以 `$ref` 指 `ir.schema.json`；工作狀態是
   - `work.view`（`hidden`：不顯示的軌 id）、`work.quick_export`
   - `work.last_export`（這個專案上次匯出的選擇：`format`、`options`、`word_time_lost`〔用這種格式不會保留逐字時間，已經問過；`work.quick_export` 也有〕；匯出對話框一開始帶入的第一層，design/dialogs §3.1；選填的鍵，舊版照「看不懂的鍵原樣保留」帶著）
@@ -83,10 +84,10 @@ project.kstproj  (zip)
 | `audio/` 裡每一個嵌入的音檔（解開後） | 2 GiB | `project.too_large`（`entry_size`） |
 | 看不懂的其他檔案（原樣保留，§3）：每一個／合計 | 64 MB／256 MB | `project.too_large`（`entry_size`／`total_size`） |
 | 全部解開後的合計 | 4.5 GiB | `project.too_large`（`total_size`） |
-| 壓縮比（每個項目，解開後 ÷ 壓縮後） | 200 | `project.too_large`（`ratio`）——防 zip bomb；正常的 JSON 壓縮比約 5～20，本程式寫的 `audio/` 不壓縮 |
+| 壓縮比（每個項目，解開後 ÷ 壓縮後；解開後不超過 1 MiB 的不看） | 200 | `project.too_large`（`ratio`）——防 zip bomb；正常的 JSON 壓縮比約 5～20，本程式寫的 `audio/` 不壓縮 |
 | 讀檔時間（不含嵌入音訊的串流解出） | 10 秒 | `limit.timeout` |
 
-- **壓縮方法**：只接受 stored 與 deflate；其他方法 → `project.bad_container`（`reason`＝`unsupported_method`）；加密的項目 → `encrypted`。寫出時一律 deflate（`audio/` 用 stored）。
+- **壓縮方法**：只接受 stored 與 deflate；其他方法 → `project.bad_container`（`reason`＝`unsupported_method`）；加密的項目 → `encrypted`。寫出時用 deflate；`audio/`，以及壓縮比會超過 100 的（1 MiB 以上）用 stored——存出去的一定打得開。
 - **路徑**（每個項目的名稱）：要是 UTF-8（zip 的 UTF-8 旗標，或純 ASCII）。拒絕：
   - 絕對路徑、磁碟代號（`C:`）、反斜線；
   - `..` 與 `.` 段、空段；
@@ -129,7 +130,7 @@ project.kstproj  (zip)
   - **字幕格式與 ASS 的兩種項目**：「cue 內的一行分到某條軌或讀音」另存在換行處切開的單位與改當留下的行明寫結束的時間，逐項還原時全部放回；紀錄鍵的文字是那一行自己的文字，不是整個 cue 的（formats/README §10.2）。ASS 的效果疊層一組一項，存那幾層在辨識前後（歌詞行、原樣行）的樣子；它在所有辨識之前跑（formats/ass §4.1）。
   - 鍵名與 Schema 在設計階段定義。逐項還原、一鍵還原本身是編輯，照常算未存變更；這份結果跟著存專案一起寫入，自動存檔也帶著它。
 - **自動存檔**（design/dialogs §3.2）：寫到工作目錄 `autosave/` 的獨立 `.kstproj`，不覆寫專案檔、不含嵌入音訊（只記參照；音訊只存在專案檔裡時，參照指向原專案檔裡的那一份）。
-  - 只有自動存檔帶 `work.autosave`：`session_id`（32 個小寫十六進位字，檔名 `autosave/<session_id>.kstproj`）、`origin`（`none` 從沒存過、`project` 專案檔、`lyrics` 歌詞檔）、`origin_path`（`origin` 不是 `none` 時；絕對路徑）、`saved_at`（RFC 3339 的 UTC 寫法）。看不懂（缺欄位、id 不對）時當作不是自動存檔。復原後存回專案檔時不帶它。
+  - 只有自動存檔帶 `work.autosave`：`session_id`（32 個小寫十六進位字，檔名 `autosave/<session_id>.kstproj`）、`origin`（`none` 從沒存過、`project` 專案檔、`lyrics` 歌詞檔）、`origin_path`（`origin` 不是 `none` 時；絕對路徑；在別台主機上時照 §2「別台主機上的位置」）、`saved_at`（RFC 3339 的 UTC 寫法）。看不懂（缺欄位、id 不對）時當作不是自動存檔。復原後存回專案檔時不帶它。
 
 ---
 

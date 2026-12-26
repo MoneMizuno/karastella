@@ -213,6 +213,10 @@ export global Mn {
     public pure function shown(t: string) -> string {
         return (Kit.touch ? t.replace-all("(&" + Mn.letter(t) + ")", "") : t).replace-all("&", "");
     }
+    // 報讀軟體念的欄位名稱：標籤的字拿掉助記符與冒號（Qt 版的 karastella_qt.fieldnames.spoken 同）
+    public pure function spoken(t: string) -> string {
+        return t.replace-all("(&" + Mn.letter(t) + ")", "").replace-all("&", "").replace-all("：", "").replace-all(":", "");
+    }
     // 要不要在角上標字母：Alt 按著、有字母、而且字裡沒有寫出「(C)」（英文）
     public pure function badge(t: string) -> bool {
         return Mn.alt && Mn.letter(t) != "" && !t.ends-with("(&" + Mn.letter(t) + ")") && !t.ends-with("(&" + Mn.letter(t) + ")…");
@@ -437,6 +441,8 @@ export component KRadio inherits Rectangle {
     }
     keys := FocusScope {
         enabled: root.enabled;
+        // 疊在 TouchArea 上面：預設會吃掉拿焦點的那一下，點第一下就選不到
+        focus-on-click: false;
         key-pressed(e) => {
             if (e.text == " " || (KStack.single && e.text == Key.Return)) {
                 root.clicked();
@@ -450,6 +456,8 @@ export component KRadio inherits Rectangle {
 // 數字框：文字框＋上下小鈕＋單位（不用內建的數字框：它沒有焦點也吃滾輪）。打完按 Enter 或離開時才交出值；
 // 有焦點時滾輪才調值（和 Qt 版同一條規則）。
 export component KNumber inherits HorizontalLayout {
+    // 報讀軟體念的名稱：旁邊標籤的字（帶助記符的照給，念的時候會拿掉）
+    in property <string> label;
     in property <int> value;
     in property <int> minimum;
     // 上下小鈕與滾輪一次加減多少（預設 1）
@@ -464,12 +472,33 @@ export component KNumber inherits HorizontalLayout {
     out property <bool> editing: le.has-focus;
     spacing: 4px;
     alignment: start;
-    function commit() {
+    // 交出去的值永遠等於「照現在框裡的字，離開時會得到的值」（每打一個字就交，Qt 版 QSpinBox 同）：按鈕點了不會拿走
+    // 焦點，等離開才交的話，打完直接按「確定」「平移」用的是舊的數字。框裡的字等離開或按 Enter 才改寫成那個值
+    // 開始打字前的值：清空、只有「-」時回到它
+    property <int> before: root.value;
+    // 最後交出去的（同一個值不重複交）
+    property <int> sent: root.value;
+    function reads() -> int {
         if (le.text.is-float()) {
-            root.edited(clamp(round(le.text.to-float()), root.minimum, root.maximum));
-        } else {
-            le.text = root.value;
+            return clamp(round(le.text.to-float()), root.minimum, root.maximum);
         }
+        return root.before;
+    }
+    function hand(v: int) {
+        if (v != root.sent) {
+            root.sent = v;
+            root.edited(v);
+        }
+    }
+    function begin(v: int) {
+        root.before = v;
+        root.sent = v;
+    }
+    function commit() {
+        let v = root.reads();
+        root.hand(v);
+        le.text = v;
+        root.begin(v);
     }
     // 加減的起點：框裡打了合格的數字就從它開始（Qt 版 QSpinBox 同），否則從目前的值
     function base() -> int {
@@ -484,11 +513,16 @@ export component KNumber inherits HorizontalLayout {
         }
         let v = clamp(root.base() + d * root.step, root.minimum, root.maximum);
         le.text = v;
+        root.begin(v);
         root.edited(v);
     }
     // 值從外面改了（夾過的值、還原預設）：框裡跟著（打過字之後綁定會斷，這裡補上）
     changed value => {
-        le.text = root.value;
+        // 正在打的字算出來就是這個值（「1.5」是 2、超出範圍的是上限）：不改寫
+        if (!(le.has-focus && root.reads() == root.value)) {
+            le.text = root.value;
+            root.begin(root.value);
+        }
     }
     box := TouchArea {
         width: Kit.number + Kit.stepper + 2px;
@@ -505,6 +539,8 @@ export component KNumber inherits HorizontalLayout {
             accept
         }
         le := LineEdit {
+            accessible-label: Mn.spoken(root.label);
+            accessible-description: root.suffix;
             x: 0;
             width: Kit.number;
             height: Kit.row;
@@ -512,6 +548,7 @@ export component KNumber inherits HorizontalLayout {
             enabled: root.enabled;
             // 可以是負的欄位要能打「-」（number 只收數字）
             input-type: root.minimum < 0 ? InputType.text : InputType.number;
+            edited => { root.hand(root.reads()); }
             accepted => { root.commit(); }
             // 鍵盤（有焦點時才有）：↑／↓ 加減一格、PageUp／PageDown 加減十格（Qt 版 QSpinBox 同）
             key-pressed(e) => {
@@ -534,7 +571,9 @@ export component KNumber inherits HorizontalLayout {
                 reject
             }
             changed has-focus => {
-                if (!self.has-focus) {
+                if (self.has-focus) {
+                    root.begin(root.value);
+                } else {
                     root.commit();
                 }
             }
@@ -571,6 +610,8 @@ export component KNumber inherits HorizontalLayout {
 
 // 色塊＋色碼
 export component KColor inherits HorizontalLayout {
+    // 報讀軟體念的名稱（KNumber 同）
+    in property <string> label;
     in property <color> swatch;
     in property <string> text;
     in property <string> placeholder;
@@ -591,6 +632,7 @@ export component KColor inherits HorizontalLayout {
         border-radius: 4px;
     }
     le := LineEdit {
+        accessible-label: Mn.spoken(root.label);
         width: Kit.hex;
         height: Kit.row;
         enabled: root.enabled;
@@ -619,6 +661,8 @@ export component KArrow inherits Rectangle {
 // 可以打字的下拉（Qt 的 QComboBox.setEditable(True)）：文字框＋右邊的 ▾ 打開候選，選了就填進文字框。
 // 跟著列伸展（給 horizontal-stretch）。
 export component KEditCombo inherits Rectangle {
+    // 報讀軟體念的名稱（KNumber 同）
+    in property <string> label;
     in property <[string]> model;
     in-out property <string> text;
     in property <string> placeholder;
@@ -631,6 +675,7 @@ export component KEditCombo inherits Rectangle {
     HorizontalLayout {
         spacing: 2px;
         ec-le := LineEdit {
+            accessible-label: Mn.spoken(root.label);
             horizontal-stretch: 1;
             text <=> root.text;
             placeholder-text: root.placeholder;
@@ -846,6 +891,9 @@ export global KStack {
     in-out property <length> need-height;
     // 標題列的 ✕（疊放時自己畫的那一個）與 Esc
     callback close();
+    // 換到第幾層畫面了（單一視窗：打開、關掉對話框都會變）。按下時記著，時間到了不同＝手指放開的事件送到新開的對話框去了，
+    // 這一下不算長按（src/window_stack.rs 的 layer）
+    callback layer-now() -> int;
     // 對話框裡有沒有文字框拿到焦點（KDialog 報；Android 照它開關文字輸入 View）
     callback typing(bool);
     // 平板：打字中的文字框會被螢幕鍵盤蓋住時，畫面往上移多少（KDialog 與 Studio 主視窗用；鍵盤收起來就回原位）
@@ -995,9 +1043,11 @@ export component KTap inherits TouchArea {
     callback tapped();
     // 按下的時間到了：這一下只看提示
     property <bool> held;
+    property <int> layer;
     pointer-event(e) => {
         Kit.pressing(e);
         if (e.kind == PointerEventKind.down) {
+            root.layer = KStack.layer-now();
             root.held = false;
         }
     }
@@ -1011,9 +1061,11 @@ export component KTap inherits TouchArea {
         running: Kit.touch && root.pressed && !root.held;
         triggered => {
             root.held = true;
-            KTip.x = root.absolute-position.x;
-            KTip.y = root.absolute-position.y + root.height + 10px;
-            KTip.text = root.tip;
+            if (KStack.layer-now() == root.layer) {
+                KTip.x = root.absolute-position.x;
+                KTip.y = root.absolute-position.y + root.height + 10px;
+                KTip.text = root.tip;
+            }
         }
     }
     changed pressed => {
@@ -1048,11 +1100,14 @@ export component KPress inherits Rectangle {
     property <bool> holding;
     // 這一下已經當成右鍵
     property <bool> held;
+    // 按下時的那一層（KStack.layer-now）
+    property <int> layer;
     ta := TouchArea {
         enabled: root.enabled;
         mouse-cursor: root.mouse-cursor;
         pointer-event(e) => {
             if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                root.layer = KStack.layer-now();
                 root.held = false;
                 root.holding = true;
             }
@@ -1098,14 +1153,42 @@ export component KPress inherits Rectangle {
         running: Kit.touch && root.hold-enabled && root.holding && ta.pressed;
         triggered => {
             root.holding = false;
-            root.held = true;
-            root.pointer-event({
-                button: PointerEventButton.right,
-                kind: PointerEventKind.down,
-                modifiers: { alt: false, control: false, shift: false, meta: false },
-                touch-finger-id: 0,
-            });
+            // 按下的那一刻開了對話框（例：改字要先看影響預覽）：手指早就放開了，不開右鍵選單
+            if (KStack.layer-now() == root.layer) {
+                root.held = true;
+                root.pointer-event({
+                    button: PointerEventButton.right,
+                    kind: PointerEventKind.down,
+                    modifiers: { alt: false, control: false, shift: false, meta: false },
+                    touch-finger-id: 0,
+                });
+            }
         }
+    }
+}
+
+// 對話框右邊的捲軸：整條都接手指（比畫出來的寬），拖多少就捲多少
+export component KGrip inherits TouchArea {
+    in property <length> view;
+    // 內容比畫面高出多少
+    in property <length> spill;
+    in-out property <length> pan;
+    property <length> from;
+    pointer-event(e) => {
+        if (e.kind == PointerEventKind.down) {
+            root.from = root.pan;
+        }
+    }
+    moved => {
+        root.pan = clamp(root.from - (self.mouse-y - self.pressed-y) * ((root.view + root.spill) / root.height), -root.spill, 0px);
+    }
+    Rectangle {
+        x: 1px;
+        y: (parent.height - self.height) * clamp(-root.pan / root.spill, 0, 1);
+        width: 4px;
+        height: parent.height * (root.view / (root.view + root.spill));
+        border-radius: 2px;
+        background: Palette.foreground.with-alpha(root.pressed ? 0.8 : 0.45);
     }
 }
 
@@ -1151,19 +1234,32 @@ export component KDialog inherits Window {
     out property <length> host-height;
     // 疊在主視窗上、寬度放不下桌面大小的內容（同樣抄一份，不和排版互相依賴）
     out property <bool> stacked-narrow: root.stacked && root.host-width < 1060px;
+    // 疊在主視窗上時四周留 16；手機的狀態列、瀏海比較寬時照它們：疊在底下的部分按不到（標題的 ✕）。
+    // 上限：螢幕鍵盤算進安全區的話不跟著縮（鍵盤有自己的 lift）
+    property <length> edge-top: clamp(root.safe-area-insets.top, 16px, 64px);
+    property <length> edge-bottom: clamp(root.safe-area-insets.bottom, 16px, 64px);
+    property <length> edge-left: max(16px, root.safe-area-insets.left);
+    property <length> edge-right: max(16px, root.safe-area-insets.right);
+    // 多留的部分：host-width、host-height 扣掉它，下面各處照舊減 32（兩邊各 16）
+    property <length> more-x: root.edge-left + root.edge-right - 32px;
+    property <length> more-y: root.edge-top + root.edge-bottom - 32px;
+    changed more-x => { self.host-width = self.width - self.more-x; }
+    changed more-y => { self.host-height = self.height - self.more-y; }
     init => {
-        self.host-width = self.width;
-        self.host-height = self.height;
+        self.host-width = self.width - self.more-x;
+        self.host-height = self.height - self.more-y;
         KStack.need-width = self.body-min-width;
         KStack.need-height = self.body-min-height;
     }
     // 視窗一開始的焦點給接 Alt＋字母的那一層（對話框自己有 forward-focus 的照它的、蓋過這個；
     // 焦點在裡面的元件時，沒吃掉的鍵一樣往上到這一層）
     forward-focus: mnkeys;
-    changed width => { self.host-width = self.width; }
-    changed height => { self.host-height = self.height; }
+    changed width => { self.host-width = self.width - self.more-x; }
+    changed height => { self.host-height = self.height - self.more-y; }
     // 內容自己寫了位置與大小的對話框（曲目資訊）量不到最少要多高：由它自己給
     in property <length> own-min-height;
+    // 裡面有自己會捲的東西（清單、多行的框）：一定要寫 true（tests/dialog_sizes.rs 會檢查）
+    in property <bool> own-scroll;
     // 視窗的最大尺寸照內容（和直接繼承 Window 時一樣）；內容外面那一層在排版裡不設上限，PC 才會照樣撐滿視窗
     max-width: content.max-width;
     max-height: content.max-height;
@@ -1212,12 +1308,13 @@ export component KDialog inherits Window {
         // 點到底圖不穿過去（PC 的對話框開著時主視窗也點不到）
         TouchArea { }
     }
-    // 內容比畫面高時（電視），Tab 與方向鍵走得到畫面外的欄位：Slint 只略過不在捲動區裡的，走到了也會捲過去。
-    // 不接手指；內容放得下時沒有可以捲的
+    // 內容比畫面高時（電視、橫放的手機），Tab 與方向鍵走得到畫面外的欄位：Slint 只略過不在捲動區裡的，走到了也會捲過去；
+    // 手指也捲得動，不然最底下的按鈕按不到。內容放得下時沒有可以捲的，也不接手指。
+    // 裡面自己有清單的（own-scroll）不接：外層會先把直向的滑動攔走，清單就捲不動；那些拖右邊的捲軸
     Flickable {
         width: root.width;
         height: root.height;
-        interactive: false;
+        interactive: root.spill > 0px && !root.own-scroll;
         content-width: root.width;
         content-height: root.height + root.spill;
         content-y <=> KStack.pan;
@@ -1225,9 +1322,12 @@ export component KDialog inherits Window {
             y: root.lifting ? -KStack.lift : 0px;
             width: root.width;
             height: root.height + root.spill;
-            padding: root.stacked ? 16px : 0px;
+            padding-top: root.stacked ? root.edge-top : 0px;
+            padding-bottom: root.stacked ? root.edge-bottom : 0px;
+            padding-left: root.stacked ? root.edge-left : 0px;
+            padding-right: root.stacked ? root.edge-right : 0px;
             alignment: root.stacked ? LayoutAlignment.center : LayoutAlignment.stretch;
-            VerticalLayout {
+            panel := VerticalLayout {
                 alignment: root.stacked ? LayoutAlignment.center : LayoutAlignment.stretch;
                 if root.stacked: Rectangle {
                     height: Kit.row;
@@ -1400,6 +1500,18 @@ export component KDialog inherits Window {
                 }
             }
         }
+    }
+    // 手機：底下還有東西時，對話框的右邊有一條捲軸，可以拖
+    if root.spill > 0px && root.host-height < 480px: KGrip {
+        // 照真的右緣：內容比 body-width 寬的對話框也有；比畫面還寬的，留在畫面裡
+        x: min(panel.x + panel.width - 8px, root.width - 24px);
+        // 標題列的 ✕ 下面開始
+        y: root.edge-top + Kit.row;
+        width: min(28px, root.width - self.x);
+        height: root.height - root.edge-top - root.edge-bottom - Kit.row;
+        view: root.height;
+        spill: root.spill;
+        pan <=> KStack.pan;
     }
     if KStack.blocked: KBlocker {
         width: root.width;

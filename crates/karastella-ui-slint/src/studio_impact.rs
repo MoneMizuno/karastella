@@ -21,6 +21,31 @@ thread_local! {
     static JUMP: RefCell<Option<JumpTo>> = const { RefCell::new(None) };
 }
 
+thread_local! {
+    /// 主視窗把標出來的列對回現在的選取：有些指令要先問、問之前就先換了選取
+    static RESYNC: RefCell<Option<Rc<dyn Fn()>>> = const { RefCell::new(None) };
+}
+
+/// 主視窗接上「標出來的列對回現在的選取」。
+pub fn set_resync(f: Rc<dyn Fn()>) {
+    RESYNC.with(|d| *d.borrow_mut() = Some(f));
+}
+
+/// 要先問的對話框沒有套用就關了，或開著時重新試算過（試算會換選取）。
+pub fn resync() {
+    if let Some(f) = RESYNC.with(|d| d.borrow().clone()) {
+        f();
+    }
+}
+
+/// 要先問的對話框：Esc、返回鍵、標題列的 ✕ 和按「取消」一樣，都要對回選取。
+pub fn resync_on_close<C: crate::window_stack::Hosted>(dlg: &C) {
+    crate::window_stack::on_close(dlg, || {
+        resync();
+        slint::CloseRequestResponse::HideWindow
+    });
+}
+
 /// 選了留哪一個的聲部與強調：單位、第幾種。
 pub type Choose = Rc<dyn Fn(Id, usize)>;
 
@@ -191,7 +216,9 @@ pub fn open(
         if let Some(d) = wk.upgrade() {
             let _ = crate::window_stack::hide(&d);
         }
+        resync();
     });
+    resync_on_close(&dlg);
     let wk = dlg.as_weak();
     dlg.on_jump(move |i| {
         let i = usize::try_from(i).unwrap_or(0);
@@ -357,7 +384,7 @@ pub fn fill(
     dlg.set_can_apply(!rows.is_empty() && n > 0);
 }
 
-/// 測試用：`impact.key:<Up|Down|Home|End|Return|Space>`（清單拿到焦點後照按鍵送進去）、`impact.all:<0|1>`（選單的全部勾選／取消）、
+/// 測試用：`impact.key:<Up|Down|Home|End|Return|Space|Esc>`（清單拿到焦點後照按鍵送進去）、`impact.all:<0|1>`（選單的全部勾選／取消）、
 /// `impact.copyText:<看得到的第幾列，-1＝全部>`（會放進剪貼簿的字；不碰真的剪貼簿）、`impact.dump`（摘要、按鈕與每一列，JSON）。
 pub fn test_command(dlg: &crate::StudioImpactDialog, cmd: &str) -> bool {
     use slint::platform::{Key, WindowEvent};
@@ -369,6 +396,7 @@ pub fn test_command(dlg: &crate::StudioImpactDialog, cmd: &str) -> bool {
             "End" => Key::End.into(),
             "Return" => Key::Return.into(),
             "Space" => Key::Space.into(),
+            "Esc" => Key::Escape.into(),
             _ => return false,
         };
         dlg.invoke_focus_list();

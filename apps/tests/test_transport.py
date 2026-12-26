@@ -11,6 +11,7 @@ from pathlib import Path
 
 import karastella
 import pytest
+from karastella_qt.settings import Settings
 from karastella_studio.app import build_main_window
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -171,6 +172,43 @@ def test_studio_loads_plays_and_stops(qtbot, language, tmp_path):
 
 
 @needs_output
+def test_seeking_while_paused_shows_the_new_place_at_once(qtbot, language, tmp_path):
+    """停著跳位置：時間與播放頭馬上到新的位置，不停在上一次的——音訊時鐘差一個輸出延遲才走到（藍牙、USB 裝置可以差到半秒）。"""
+    win = open_window(qtbot, language, tmp_path)
+    t = win.transport
+    t.load_path(make_wav(tmp_path / "s.wav", 3.0))
+    wait_state(qtbot, t, "ready")
+    seen = []
+    t.positionChanged.connect(seen.append)
+    for ms, text in ((1234, "01.234"), (500, "00.500"), (2000, "02.000")):
+        t.seek(ms)
+        assert text in t.time_label.text() and seen[-1] == ms
+        # 核心回報「跳好了」、時鐘走到之後還是同一個位置
+        qtbot.wait(120)
+        assert text in t.time_label.text() and abs(seen[-1] - ms) < 1
+    win.commands.action("play.stop").trigger()
+    assert not t.playing
+
+
+@needs_output
+def test_playing_a_selection_just_before_the_playhead(qtbot, language, tmp_path):
+    """播放中改播前面不到一秒半的一段：剛跳過去時時鐘還在舊的位置，不能當成已經播到結束而馬上停下來。"""
+    win = open_window(qtbot, language, tmp_path)
+    t = win.transport
+    t.load_path(make_wav(tmp_path / "s.wav", 5.0))
+    wait_state(qtbot, t, "ready")
+    t.play_from(2500)
+    qtbot.waitUntil(lambda: t.playing and t.position_ms() > 2600, timeout=3000)
+    t.play_from(1600)
+    t._stop_at = 2200.0
+    t._update_time()
+    assert t.playing and t.position_ms() < 1800
+    # 照樣播到結束的地方才停
+    qtbot.waitUntil(lambda: not t.playing, timeout=3000)
+    assert 2150 <= t.position_ms() <= 2500
+
+
+@needs_output
 def test_speed_loop_and_volume(qtbot, language, tmp_path):
     win = open_window(qtbot, language, tmp_path)
     t, reg = win.transport, win.commands
@@ -283,12 +321,52 @@ def test_project_reopens_its_audio_or_reports_it_missing(qtbot, language, tmp_pa
     win.document.open_path(proj)
     qtbot.waitUntil(lambda: not win.document.busy, timeout=10_000)
     assert t.state == "missing" and "音檔遺失：s.wav" in t.audio_label.text()
+    # 狀態列說明的是找不到哪一個檔，不是「已開啟」
+    assert "找不到" in win.statusBar().currentMessage() and "s.wav" in win.statusBar().currentMessage()
     assert win.commands.action("file.relinkAudio").isEnabled()
     # 同一個檔（雜湊相同）：直接綁定，算改動
     t._load(moved, "relink", win.document.session.audio())
     wait_state(qtbot, t, "ready")
     assert Path(win.document.session.audio()["absolute"]) == moved and "●" in win.windowTitle()
     assert not win.commands.action("file.relinkAudio").isEnabled()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="\\\\主機\\共用 是 Windows 的寫法")
+def test_audio_on_another_host_waits_for_the_user(qtbot, language, tmp_path, monkeypatch):
+    """專案檔寫著使用者沒有用過的主機上的音檔：不自動連過去（Windows 會送出登入資訊），寫明原因；放在工作目錄裡也一樣。
+    使用者自己指定過那台主機上的音檔之後，就直接載入。"""
+    at = r"\\kt-no-such-host\music\a.wav"
+    given, work = tmp_path / "別人給的", tmp_path / "工作"
+    given.mkdir()
+    work.mkdir()
+    lrc = given / "a.lrc"
+    lrc.write_text(LYRICS, encoding="utf-8")
+    s = karastella.Session.open(str(lrc))
+    s.set_audio(at, "ab" * 32, 1000)
+    s.save(str(given / "p.kstproj"), str(given))
+    win = open_window(qtbot, language, work)
+    looked = []
+    real = Path.is_file
+    monkeypatch.setattr(Path, "is_file", lambda self, *a, **k: looked.append(str(self)) or real(self, *a, **k))
+    win.document.open_path(given / "p.kstproj")
+    qtbot.waitUntil(lambda: not win.document.busy, timeout=10_000)
+    ref = win.document.session.audio()
+    assert win.transport.state == "missing" and str(ref["held_back"]) == at and ref["candidates"] == []
+    assert at in win.statusBar().currentMessage()
+    assert "●" not in win.windowTitle()
+    # 存進工作目錄：還是要等使用者自己重新定位
+    win.document.session.save(str(work / "p.kstproj"), str(work))
+    back = karastella.Session.open(str(work / "p.kstproj"), workdir=str(work))
+    assert str(back.audio()["held_back"]) == at and not back.audio()["candidates"]
+    assert not [x for x in looked if "kt-no-such-host" in x]
+    # 指定過同一台主機上的音檔之後：直接去找，之前標過的也不必再指定一次
+    config = tmp_path / "用過的"
+    settings = Settings(config)
+    reopen = lambda: karastella.Session.open(str(work / "p.kstproj"), config_dir=str(config), workdir=str(work)).audio()  # noqa: E731
+    assert str(reopen()["held_back"]) == at
+    settings.host_used(r"\\KT-NO-SUCH-HOST\other\b.wav")
+    again = reopen()
+    assert again["held_back"] is None and [str(c) for c in again["candidates"]] == [at]
 
 
 @needs_output

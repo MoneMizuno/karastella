@@ -139,7 +139,7 @@ class Welcome(Dialog):
         para(translate("LyricsWelcome", "操作時，請在系統匣的圖示上按右鍵（Windows 可能將圖示收在工作列右側的「^」中）。透明 KTV 平時不攔截滑鼠；要拖移位置時，請使用系統匣的「互動模式」。"))
         plat = current_platform()
         names = {
-            "windows": translate("LyricsWelcome", "Windows 10／11：完整支援"),
+            "windows": translate("LyricsWelcome", "Windows 11：完整支援"),
             "x11": translate("LyricsWelcome", "Linux X11：完整支援"),
             "macos": translate("LyricsWelcome", "macOS 13 以上：可用（疊在其他程式的全螢幕上為盡力支援）"),
             "wayland": translate("LyricsWelcome", "Linux Wayland（KDE、Sway 等）：原生支援，只能以螢幕邊的錨點＋邊距定位"),

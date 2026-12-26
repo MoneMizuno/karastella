@@ -4,6 +4,7 @@
 //! 沙箱見 `sandbox-paths.md`。
 
 pub mod autoread;
+pub mod backup;
 pub mod brand;
 pub mod bridge;
 pub mod calibrate;

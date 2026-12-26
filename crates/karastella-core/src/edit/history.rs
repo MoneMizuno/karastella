@@ -8,7 +8,7 @@
 use std::collections::VecDeque;
 
 use crate::edit::selection::Selection;
-use crate::ir::{Document, Id, Line, Meta, Singer, Track};
+use crate::ir::{Document, Id, Line, Meta, Singer, SourceInfo, Track};
 use crate::project::ReadingStakes;
 
 /// 專案檔的 `settings`（JSON 物件，照 TOML 的表格巢狀；settings §4）。
@@ -111,6 +111,8 @@ pub struct Step {
     pub settings: Option<Box<(ProjectSettings, ProjectSettings)>>,
     /// 讀音的樁有變時（還沒分段的讀音打樁、拿掉樁）：整份樁（改之前, 改之後）
     pub stakes: Option<Box<(ReadingStakes, ReadingStakes)>>,
+    /// 讀入來源的紀錄有變時（還原或重新套用辨識、依慣例辨識：寫法的選項與「沒有編輯過」跟著變）：（改之前, 改之後）
+    pub source: Option<Box<(Option<SourceInfo>, Option<SourceInfo>)>>,
     pub before: Selection,
     pub after: Selection,
 }
@@ -172,6 +174,9 @@ impl Step {
         }
         if let Some(x) = &self.singers {
             doc.singers = if forward { x.1.clone() } else { x.0.clone() };
+        }
+        if let Some(x) = &self.source {
+            doc.source = if forward { x.1.clone() } else { x.0.clone() };
         }
         if let Some(t) = &self.tracks {
             doc.tracks = if forward { t.1.clone() } else { t.0.clone() };
@@ -263,6 +268,42 @@ impl History {
         }
     }
 
+    /// 檔頭標籤（`@Ruby` 寫在檔尾時最常見）接在後面的那一行，這一步刪掉或併掉了：改接到原本在它前面、還在的那一行，
+    /// 都沒有就放檔頭。記在同一步裡，復原時一起回來。
+    pub fn settle_tags(&mut self, doc: &mut Document) {
+        let lines: std::collections::HashSet<Id> = doc
+            .tracks
+            .iter()
+            .flat_map(|t| t.lines.iter().map(|l| l.id))
+            .collect();
+        let lost = |a: Id| !lines.contains(&a);
+        if !doc.meta.tags.iter().any(|t| t.after_line.is_some_and(lost)) {
+            return;
+        }
+        // 做這一步之前的樣子：看那一行原本在哪裡
+        let mut old = doc.clone();
+        if let Some(step) = self.done.back() {
+            step.apply(
+                &mut old,
+                &mut ProjectSettings::default(),
+                &mut ReadingStakes::default(),
+                false,
+            );
+        }
+        for tag in &mut doc.meta.tags {
+            let Some(a) = tag.after_line.filter(|a| lost(*a)) else {
+                continue;
+            };
+            tag.after_line = old.tracks.iter().find_map(|t| {
+                let at = t.lines.iter().position(|l| l.id == a)?;
+                t.lines[..at].iter().rev().map(|l| l.id).find(|x| !lost(*x))
+            });
+        }
+        if let Some(step) = self.done.back_mut() {
+            step.meta = Some(Box::new((old.meta, doc.meta.clone())));
+        }
+    }
+
     /// 改最後一步「做完時」的選取（蓋章之後游標前進到下一站；重做時回到那裡，tap-flow §2.3）。
     pub fn set_last_after(&mut self, sel: crate::edit::selection::Selection) {
         if let Some(s) = self.done.back_mut() {
@@ -283,6 +324,7 @@ impl History {
                 && s.singers.is_none()
                 && s.tracks.is_none()
                 && s.settings.is_none()
+                && s.source.is_none()
                 && s.patches
                     .iter()
                     .all(|p| p.order.is_none() && p.inserted.is_empty() && p.deleted.is_empty())

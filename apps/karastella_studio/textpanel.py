@@ -110,6 +110,7 @@ class TextPanel(QObject):
         self.apply_button.clicked.connect(self.apply)
         self.discard_button.clicked.connect(self.discard)
         self.editor.textChanged.connect(self._edited)
+        document.unapplied.append(lambda: (self.dock.windowTitle(), self.editor.toPlainText()) if self.dirty else None)
         editing.applied.connect(lambda _cs: self.refresh())
         document.sessionChanged.connect(lambda: self.refresh(force=True))
         self.refresh(force=True)

@@ -45,11 +45,24 @@ fn callback_press_enter<'local>(
     // Karastella: the event loop may be gone already while the app is closing
     let _ = i_slint_core::api::invoke_from_event_loop(move || {
 .
+459a
+    /// Karastella: the composed text has been taken as it is; the input method starts afresh.
+    pub fn finish_composing(&self) -> Result<(), jni::errors::Error> {
+        self.with_jni_env(|env, helper| helper.finish_composing(env))
+    }
+
+.
 189a
         },
         // Karastella: the "done" key of the input method (see SlintAndroidJavaHelper.pressEnter)
         pub static fn press_enter {
             sig = () -> (),
             fn = callback_press_enter,
+.
+85a
+            sig = (),
+        },
+        fn finish_composing {
+            name = "finish_composing",
 .
 19d

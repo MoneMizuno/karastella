@@ -227,9 +227,16 @@ fn release_env(cmd: &mut Command, root: &Path, work: &Path, brand: Brand) {
             Path::new(&home).display()
         ));
     }
+    // 執行檔的標頭不寫連結的時刻：同樣的原始碼建出同樣的檔，也不透露什麼時候建的
+    if cfg!(all(windows, target_env = "gnu")) {
+        flags.push("-Clink-arg=-Wl,--no-insert-timestamp".into());
+    }
+    // 外掛執行環境的程式庫會用 git 查目前的提交、寫進自己的版本字串：指到不存在的地方，它就只寫版本號
+    cmd.env("GIT_DIR", work.join("no-git"));
     // 品牌只在這裡帶（核心 `brand`）。沒有 `--official` 時連外面設的環境變數也拿掉
     if brand.official {
-        cmd.env("KARASTELLA_OFFICIAL_BRAND", "1");
+        cmd.env("KARASTELLA_OFFICIAL_BRAND", "1")
+            .env_remove("KARASTELLA_ICONS");
     } else {
         cmd.env_remove("KARASTELLA_OFFICIAL_BRAND");
     }

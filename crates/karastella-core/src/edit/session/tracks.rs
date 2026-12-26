@@ -223,6 +223,7 @@ impl Session {
             tracks: Some(Box::new((before, after))),
             settings: None,
             stakes: None,
+            source: None,
             before: prev,
             after: sel,
         });
@@ -278,7 +279,7 @@ impl Session {
     }
 
     /// 選取在 `gone` 這條軌上時，改成它所屬的主歌詞行（studio-ui §1.9「選取所在的軌不見了」）。
-    fn selection_off_track(&self, gone: Id) -> Selection {
+    pub(super) fn selection_off_track(&self, gone: Id) -> Selection {
         let Some((t, l)) = self.selection.line else {
             return self.selection;
         };
@@ -547,6 +548,7 @@ impl Session {
             tracks: None,
             settings: None,
             stakes: None,
+            source: None,
             before: sel,
             after: sel,
         });
@@ -560,6 +562,7 @@ impl Session {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
+    use crate::edit::actions::TimeAction;
     use crate::edit::open::{OpenRequest, open_lyrics};
     use crate::ir::{Base, Ms, Reading, Segment, Word};
     use crate::plugins::host::{Host, NoCalls};
@@ -772,5 +775,36 @@ mod tests {
             ..crate::diag::Location::default()
         });
         assert_eq!((p.row, p.track_id, p.line_id), (None, Some(tr), Some(t)));
+    }
+
+    /// 復原、重做回到的那一步是在隱藏的軌上做的：文件照樣復原，選取換到它所屬的主歌詞行（看得到的那一行）。
+    #[test]
+    fn undo_does_not_select_a_line_on_a_hidden_track() {
+        let mut s = session(TEXT);
+        let main = s.document().tracks[0].id;
+        let m: Vec<Id> = s.document().tracks[0].lines.iter().map(|l| l.id).collect();
+        let (tr, _) = s.add_track(&spec(TrackRole::Translation)).unwrap();
+        let t = add_line(&mut s, tr, "two", Some(m[1]), None);
+        s.select(Selection::at(tr, t, Station::Head));
+        s.apply_time(TimeAction::Set {
+            station: Station::Head,
+            eff: 1234,
+        })
+        .unwrap();
+        let timed = |s: &Session| s.document().tracks[1].lines[0].start.is_some();
+        assert!(timed(&s));
+        s.set_track_hidden(tr, true).unwrap();
+        let cs = s.undo().unwrap();
+        assert!(!timed(&s));
+        assert_eq!(s.selection().line, Some((main, m[1])));
+        assert_eq!(cs.selection.line, Some((main, m[1])));
+        assert!(s.row_of(main, m[1]).is_some());
+        let cs = s.redo().unwrap();
+        assert!(timed(&s));
+        assert_eq!(cs.selection.line, Some((main, m[1])));
+        // 顯示回來之後，復原照舊回到那一行
+        s.set_track_hidden(tr, false).unwrap();
+        s.undo().unwrap();
+        assert_eq!(s.selection().line, Some((tr, t)));
     }
 }

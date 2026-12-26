@@ -690,7 +690,6 @@ impl<'a> Writer<'a> {
             return false;
         };
         let has_other_tracks = self.doc.tracks.iter().any(|t| t.role != TrackRole::Main);
-        let defaults = WriteOptions::from_source(self.doc, self.opts.format);
         let decimals_same = match self.opts.decimals {
             Decimals::Auto => true,
             Decimals::Fixed(n) => src.decimals == Some(n),
@@ -702,7 +701,8 @@ impl<'a> Writer<'a> {
             && WriteOptions {
                 decimals: Decimals::Auto,
                 ..*self.opts
-            } == defaults
+            }
+            .same_as_source(self.doc)
     }
 
     /// §7.9：照 raw、重新產生或不寫。

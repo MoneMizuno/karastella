@@ -249,7 +249,8 @@ export component StudioValidationPane inherits FocusScope {
 
 // 只包這一頁的視窗（出圖 validation-{code} 用）
 export component StudioValidationPanel inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 380px;

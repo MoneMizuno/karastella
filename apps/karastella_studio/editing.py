@@ -5,6 +5,8 @@
 - 方向鍵（上一個／下一個單位、上一行／下一行）只在指令面（歌詞表）有效，不搶文字輸入框的方向鍵（studio-ui §4.1）。
 """
 
+from contextlib import contextmanager
+
 import karastella
 from karastella_qt.dialogs import Dialog
 from karastella_qt.i18n import translate
@@ -222,18 +224,20 @@ class Editing(QObject):
             self._run(lambda s: s.set_unit_end(track, line, station[1], max(0, int(ms))))
             return
         s = self.doc.session
-        try:
-            s.select(track, line, station)
-        except karastella.EditRefused as e:
-            self.win.statusBar().showMessage(refusal_text(e.args[0] if e.args else ""), 4000)
-            return
-        self._run(lambda s: s.set_time(max(0, int(ms))))
+        with self.keep_selection():
+            try:
+                s.select(track, line, station)
+            except karastella.EditRefused as e:
+                self.win.statusBar().showMessage(refusal_text(e.args[0] if e.args else ""), 4000)
+                return
+            self._run(lambda s: s.set_time(max(0, int(ms))))
 
     def _run(self, fn):
         try:
             cs = fn(self.doc.session)
         except karastella.EditRefused as e:
             self.win.statusBar().showMessage(refusal_text(e.args[0] if e.args else ""), 4000)
+            self.sync_mark()
             return
         self._apply(cs)
 
@@ -249,7 +253,8 @@ class Editing(QObject):
             return
         ms = dlg.ms()
         if ms is not None:
-            self._run(lambda s: self._set_at(s, sel, ms))
+            with self.keep_selection():
+                self._run(lambda s: self._set_at(s, sel, ms))
 
     @staticmethod
     def _set_at(s, sel, ms):
@@ -301,6 +306,28 @@ class Editing(QObject):
             self._apply(cs)
 
     # ------------------------------------------------------------------ 畫面
+
+    @contextmanager
+    def keep_selection(self):
+        """先選到別的行再做一件事時包著：沒有做成（預覽按了取消、核心不收）就把選取放回原來那一站；做成了留在新的地方。
+        兩種情況標示都和核心的選取相同——標示在這一行、「刪除行」卻作用在另一行是最糟的錯。"""
+        s = self.doc.session
+        before, revision = s.selection, s.revision
+        try:
+            yield
+        finally:
+            if self.doc.session is s:
+                if s.revision == revision and before is not None and s.selection != before and s.row_of(before[0], before[1]) is not None:
+                    # 走平常的更新：選到別行時，原本的範圍與其他段在核心已經收掉了，畫的範圍、多段停用的指令要一起回到一站
+                    self._apply(s.select(*before[:3]), select_only=True)
+                self.sync_mark()
+
+    def sync_mark(self):
+        """標示跟上核心的選取：核心移了選取卻沒有變更集可以套（例：打點前先跳到新位置，那一下又被拒絕）時叫。"""
+        s, table = self.doc.session, self.doc.table
+        if table.model_.selection != s.selection:
+            table.show_selection(s.selection)
+        table.model_.set_range(merged_range(s))
 
     def _apply(self, cs, select_only=False):
         model = self.doc.table.model_

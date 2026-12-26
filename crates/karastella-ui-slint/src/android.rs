@@ -37,7 +37,64 @@ mod alog {
     }
 }
 
-/// [`crate::say!`] 在 Android 上寫進系統記錄（logcat，標籤 `Kotonoha`）。
+/// 這個行程用掉幾個 pthread key（crate::local：Android 最多 128 個，用完就當場結束）。
+#[allow(unsafe_code)]
+mod keys {
+    use std::ffi::{c_int, c_void};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    unsafe extern "C" {
+        fn pthread_key_create(
+            key: *mut c_int,
+            drop: Option<unsafe extern "C" fn(*mut c_void)>,
+        ) -> c_int;
+        fn pthread_key_delete(key: c_int) -> c_int;
+    }
+
+    /// 系統每次給編號最小的空位：要幾個、馬上還，看最大的編號就知道用到第幾個了。只要一個的話，
+    /// 中間剛好有人還過就會看少，所以多要幾個。要不到時回 None（已經快滿了）。
+    fn used() -> Option<usize> {
+        const TRY: usize = 8;
+        let mut got: Vec<c_int> = Vec::with_capacity(TRY);
+        for _ in 0..TRY {
+            let mut k: c_int = 0;
+            // SAFETY: `k` 在呼叫期間有效；沒有登記收尾的函式。
+            if unsafe { pthread_key_create(&raw mut k, None) } != 0 {
+                break;
+            }
+            got.push(k);
+        }
+        for k in &got {
+            // SAFETY: 剛才要到的，沒有人用過，只還一次。
+            unsafe {
+                pthread_key_delete(*k);
+            }
+        }
+        // 最高的一個位元是「有效」的記號
+        let last = got.iter().map(|k| k & 0x7fff_ffff).max()?;
+        (got.len() == TRY).then(|| (usize::try_from(last).unwrap_or(0) + 1).saturating_sub(TRY))
+    }
+
+    /// 比上次記的多了就記一行。
+    pub fn note() {
+        /// 剩不到三十個：要查是哪裡多用的
+        const MANY: usize = 98;
+        static LAST: AtomicUsize = AtomicUsize::new(0);
+        let n = used();
+        let shown = n.unwrap_or(usize::MAX);
+        if LAST.fetch_max(shown, Ordering::Relaxed) >= shown {
+            return;
+        }
+        match n {
+            Some(n) if n < MANY => crate::say!("執行緒專用變數的位子：用了 {n} 個（最多 128）"),
+            Some(n) => crate::say!("注意：執行緒專用變數的位子用了 {n} 個（最多 128），快滿了"),
+            None => crate::say!("注意：執行緒專用變數的位子快要用完（最多 128）"),
+        }
+    }
+}
+pub(crate) use keys::note as note_keys;
+
+/// [`crate::say!`] 在 Android 上寫進系統記錄（logcat，標籤 `Karastella`）。
 pub(crate) fn log_write(s: &str) {
     alog::write(s);
 }
@@ -297,7 +354,7 @@ pub(crate) fn skinned(
 }
 
 /// 設定的樣式包（`[overlay] skin`，和 PC 同一個鍵）讀成要蓋在設定下面的那一層（[`skinned`] 用）。
-/// `builtin:<名稱>`＝內建的（編進程式裡）；其他＝App 資料夾 `skins/<名稱>/`（名稱不能有路徑分隔符、不能以 `.` 開頭）。
+/// `builtin:<名稱>`＝內建的（編進程式裡）；其他＝工作資料夾或 App 資料夾的 `skins/<名稱>/`（名稱不能有路徑分隔符、不能以 `.` 開頭）。
 /// 沒寫、找不到、讀不了時 None（照內建預設；PV-161）。附的字型註冊進這個行程的字型集合。
 pub(crate) fn skin_overlay(
     dir: &std::path::Path,
@@ -325,7 +382,8 @@ pub(crate) fn skin_overlay(
     if id.contains(['/', '\\']) || id.starts_with('.') {
         return None;
     }
-    let d = dir.join("skins").join(&id);
+    // 設定頁匯入的在工作資料夾；沒有設定、或那裡沒有時看 App 資料夾
+    let d = crate::skin_dir(&id, layer).unwrap_or_else(|| dir.join("skins").join(&id));
     if !d.is_dir() {
         crate::say!("樣式包：找不到 skins/{id}，照內建預設");
         return None;
@@ -384,6 +442,8 @@ pub(crate) fn use_appearance(dir: &std::path::Path) {
 #[allow(unsafe_code)]
 #[unsafe(no_mangle)]
 fn android_main(app: slint::android::AndroidApp) {
+    // 最後才收：這條執行緒專用的變數
+    let _locals = crate::local::End;
     let dir = app.external_data_path();
     let cfg = app.config();
     if let Some(lang) = cfg.language() {
@@ -395,6 +455,7 @@ fn android_main(app: slint::android::AndroidApp) {
     }
     // 這次的 Activity（同一個行程裡關掉再打開時要換成新的；intent::remember）
     intent::remember(&app);
+    let mine = intent::mine();
     // Slint 沒人接的返回鍵（Studio 或對話框疊著、焦點在側欄的按鈕上）交給 Rust（不然 Android 會關掉或切走 App）
     if !intent::register_back() {
         crate::say!(
@@ -402,7 +463,8 @@ fn android_main(app: slint::android::AndroidApp) {
         );
     }
     // 「用 Karastella 開啟／分享」送來的檔：先存進 opened/（要在 init 之前，init 會拿走 app）
-    let received = dir.as_deref().map(|d| intent::receive(&app, d));
+    #[cfg_attr(not(kt_studio_ui), allow(unused_mut))]
+    let mut received = dir.as_deref().map(|d| intent::receive(&app, d));
     if let Some(r) = &received {
         if !r.action.is_empty() || !r.saved.is_empty() || !r.skipped.is_empty() {
             crate::say!(
@@ -411,6 +473,13 @@ fn android_main(app: slint::android::AndroidApp) {
                 r.saved,
                 r.skipped
             );
+        }
+    }
+    #[cfg(kt_studio_ui)]
+    if let Some(r) = &mut received {
+        crate::backup_ui::take_sent(&mut r.saved);
+        if !r.saved.is_empty() {
+            crate::backup_ui::no_start_card();
         }
     }
     // 授權與第三方聲明的清單在 APK 的 assets/licenses/（要看時才讀）
@@ -433,6 +502,11 @@ fn android_main(app: slint::android::AndroidApp) {
     #[cfg(kt_studio_ui)]
     if let Some(d) = &dir {
         use_appearance(d);
+    }
+    // 上次還原備份做到一半被關掉：先退回（在讀設定、字型、清單之前）
+    #[cfg(kt_studio_ui)]
+    if let Some(d) = &dir {
+        crate::backup_ui::recover(d);
     }
     // App 資料夾 fonts/ 的字型
     if let Some(d) = &dir {
@@ -519,6 +593,7 @@ fn android_main(app: slint::android::AndroidApp) {
     }
     // 一輪一輪跑：選檔畫面選了別的檔（或 App 開著時分享進來）就用新檔重新開一輪
     loop {
+        note_keys();
         crate::say!(
             "R2 示範：系統語言 {:?}、資料夾 {:?}、音檔 {:?}、歌詞 {:?}、設定 {:?}",
             ANDROID_LANG.get(),
@@ -609,6 +684,9 @@ fn android_main(app: slint::android::AndroidApp) {
             }
         }
     }
+    // 主程式到這裡就結束了：Activity 還在的話，留著的畫面怎麼點都沒反應，關掉它（下次打開由自動存檔復原）
+    crate::say!("主程式結束");
+    intent::loop_ended(mine);
 }
 
 /// Android 示範的參數：資料夾裡的音檔與設定；送來的（選好的）檔優先——有音檔就播它（歌詞照同名檔找，
@@ -823,6 +901,15 @@ pub(crate) fn studio_open() -> bool {
     }
 }
 
+/// 有不能被重建畫面打斷的東西開著嗎。
+fn holds_screen() -> bool {
+    #[cfg(kt_studio_ui)]
+    if crate::backup_ui::holds_screen() {
+        return true;
+    }
+    studio_open()
+}
+
 pub(crate) fn wire_picker(
     ui: &LyricsView,
     next: Rc<RefCell<Option<Vec<std::path::PathBuf>>>>,
@@ -838,8 +925,9 @@ pub(crate) fn wire_picker(
     let take: Rc<dyn Fn() -> bool> = {
         let next = next.clone();
         Rc::new(move || {
-            // Studio 開著時不換歌：換歌會重建整個畫面，Studio 就看不到了（沒儲存的內容困在裡面）；關掉之後再換
-            if studio_open() {
+            // Studio、備份與還原的對話框開著時不換歌：換歌會重建整個畫面，它們就看不到了（沒儲存的內容困在裡面、
+            // 還原之後的重新讀取沒有做）；關掉之後再換
+            if holds_screen() {
                 return false;
             }
             let Some(paths) = PENDING_OPEN.lock().ok().and_then(|mut g| g.take()) else {
@@ -851,6 +939,12 @@ pub(crate) fn wire_picker(
             true
         })
     };
+    #[cfg(kt_studio_ui)]
+    let weak = ui.as_weak();
+    #[cfg(kt_studio_ui)]
+    if let Ok(dir) = std::env::current_dir() {
+        crate::backup_ui::on_ready(ui, &dir);
+    }
     let kick = take.clone();
     KICK.with(|k| {
         *k.borrow_mut() = Some(Rc::new(move || {
@@ -869,14 +963,23 @@ pub(crate) fn wire_picker(
                 return;
             };
             if let Some(r) = intent::take(&dir) {
+                #[cfg(kt_studio_ui)]
+                let mut r = r;
                 crate::say!("選好的檔：存好 {:?}、略過 {:?}", r.saved, r.skipped);
                 // Studio 或對話框在等的（開檔、批次、加入字型…）：交給它，不拿去播
                 if intent::deliver(&r.saved) {
                     return;
                 }
+                #[cfg(kt_studio_ui)]
+                if crate::backup_ui::take_sent(&mut r.saved) {
+                    if let Some(ui) = weak.upgrade() {
+                        crate::backup_ui::on_ready(&ui, &dir);
+                    }
+                    return;
+                }
                 if !r.saved.is_empty() {
-                    // Studio 開著時先記著，關掉之後再播
-                    if studio_open() {
+                    // Studio、備份與還原的對話框開著時先記著，關掉之後再播
+                    if holds_screen() {
                         if let Ok(mut g) = PENDING_OPEN.lock() {
                             *g = Some(r.saved);
                         }

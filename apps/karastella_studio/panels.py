@@ -10,10 +10,11 @@
 """
 
 import karastella
+from karastella_qt import ime
 from karastella_qt.emptyhint import hinted
 from karastella_qt.i18n import translate
 from karastella_qt.texts import parse_time, time_text
-from PySide6.QtCore import QObject, Qt
+from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -66,10 +67,28 @@ def _dock(win, registry, name, title, widget, panel_id, visible):
 class TimeEdit(QLineEdit):
     """時間欄位：右鍵（S12）是 Qt 內建的文字選單加上時間的指令。"""
 
+    # 焦點去了別的元件（切到別的程式、開選單不算）
+    left = Signal()
+
     def __init__(self, registry, win):
         super().__init__()
         self.reg = registry
         self.win = win
+        self.filled = ""
+
+    def fill(self, text):
+        self.filled = text
+        self.setText(text)
+
+    def unapplied(self):
+        """打了、還沒按 Enter。"""
+        return self.isModified() and self.text().strip() != self.filled
+
+    def focusOutEvent(self, e):
+        super().focusOutEvent(e)
+        why = Qt.FocusReason
+        if e.reason() not in (why.ActiveWindowFocusReason, why.PopupFocusReason, why.MenuBarFocusReason):
+            self.left.emit()
 
     def contextMenuEvent(self, e):
         self.build_context_menu().exec(e.globalPos())
@@ -107,6 +126,8 @@ class PropertiesPanel(QObject):
         self.time = TimeEdit(registry, win)
         self.time.setObjectName("properties.time")
         self.time.returnPressed.connect(self.apply_time)
+        self.time.left.connect(self.drop_time)
+        document.settlers.append(self.settle_time)
         form.addRow(translate("Panels", "時間(&M)："), self.time)
         self.end = QLabel()
         self.end.setObjectName("properties.end")
@@ -228,7 +249,8 @@ class PropertiesPanel(QObject):
             # 結束沒有另外存時＝下一個單位的開始（最後一個是行尾）
             end = u[3] if u[3] is not None else (units[station + 1][2] if station + 1 < len(units) else tail)
         self.where.setText(where)
-        self.time.setText(time_text(t) if t is not None else "")
+        self.drop_time()
+        self.time.fill(time_text(t) if t is not None else "")
         self.time.setPlaceholderText(translate("Panels", "沒有時間"))
         self.end.setText(time_text(end) if end is not None else "—")
         self.reading.setText(reading or "—")
@@ -271,8 +293,38 @@ class PropertiesPanel(QObject):
 
     # ------------------------------------------------------------------ 改
 
+    def drop_time(self):
+        """打了、沒按 Enter 就離開（或換了選取）：不算，回到目前的時間，在狀態列說一聲。"""
+        if self.time.unapplied():
+            same = parse_time(self.time.text()) == parse_time(self.time.filled) is not None
+            self.time.fill(self.time.filled)
+            if same:
+                return
+            self.win.statusBar().showMessage(translate("Panels", "時間沒有變更。輸入後請按 Enter 套用。"), 5000)
+
+    def settle_time(self):
+        """打了、還沒按 Enter 就要存檔、匯出、關閉（`Document.settle`）：看得懂的時間先套用；看不懂或清空的回到目前的
+        時間並說明，那件事先不做（做了的話，說明會被「已儲存」蓋掉）。"""
+        if not self.time.unapplied():
+            return True
+        text = self.time.text().strip()
+        ms = parse_time(text)
+        if ms is not None and ms == parse_time(self.time.filled):
+            # 同一個時間換個寫法（1.5 與 00:01.500）
+            self.time.fill(self.time.filled)
+            return True
+        if ms is None:
+            self.drop_time()
+            if text:
+                self.win.statusBar().showMessage(translate("Panels", "不是有效的時間：{0}").format(text), 5000)
+            return False
+        s, before = self.doc.session, self.doc.session.revision
+        self.apply_time()
+        return s.revision != before
+
     def apply_time(self):
         text = self.time.text().strip()
+        self.time.setModified(False)
         if not text:
             self.editing.run(lambda s: s.clear_time())
             return
@@ -303,6 +355,9 @@ class ReadingPanel(QObject):
         self.editing = editing
         self.readings = readings
         self.plan = None
+        # 目前顯示的是哪一份文件的哪一行、放進來時的假名（判斷打了、還沒套用）
+        self._shown = (None, None)
+        self._loaded = ""
         box = QWidget()
         col = QVBoxLayout(box)
         form = QFormLayout()
@@ -312,6 +367,7 @@ class ReadingPanel(QObject):
         form.addRow(translate("Panels", "原文行："), self.original)
         self.kana = QLineEdit()
         self.kana.setObjectName("readingPanel.kana")
+        ime.guard(self.kana)
         label = QLabel(translate("Panels", "整行假名(&K)："))
         label.setBuddy(self.kana)
         form.addRow(label, self.kana)
@@ -349,12 +405,34 @@ class ReadingPanel(QObject):
         editing.applied.connect(lambda _cs: self.refresh())
         document.sessionChanged.connect(self.refresh)
         registry.action("tag.tapMode").toggled.connect(lambda _on: self.refresh())
+        document.unapplied.append(lambda: (self.dock.windowTitle(), self.kana.text()) if self.unapplied() else None)
         self.refresh()
+
+    def unapplied(self):
+        """打了字、還沒按「套用」。"""
+        return self.kana.isModified() and self.kana.text() != self._loaded
 
     def refresh(self):
         s = self.doc.session
         sel = s.selection if s is not None else None
         tapping = self.reg.action("tag.tapMode").isChecked()
+        shown = (s, tuple(sel[:2]) if sel is not None else None)
+        before, line = self._shown
+        same = before is s and line == shown[1]
+        if self.unapplied() and same:
+            # 同一行（別處改了歌詞、進出打點模式）：留著打到一半的，只重算對到哪裡
+            r = s.row_of(*line)
+            self.original.setText("".join(u[1] for u in s.rows(r, r + 1)[0][7]) if r is not None else "")
+            self.kana.setEnabled(not tapping)
+            self.preview_plan()
+            return
+        if self.unapplied() and before is s and line is not None:
+            r = s.row_of(*line)
+            if r is not None:
+                number = s.rows(r, r + 1)[0][3]
+                self.win.statusBar().showMessage(translate("Panels", "第 {0} 行輸入的整行假名未套用。").format(number), 8000)
+        self._shown = shown
+        self._loaded = ""
         if sel is None:
             self.original.setText("")
             self.kana.setText("")
@@ -364,7 +442,8 @@ class ReadingPanel(QObject):
             return
         r = s.row_of(sel[0], sel[1])
         self.original.setText("".join(u[1] for u in s.rows(r, r + 1)[0][7]) if r is not None else "")
-        self.kana.setText(s.kana_line_text() or "")
+        self._loaded = s.kana_line_text() or ""
+        self.kana.setText(self._loaded)
         self.kana.setEnabled(not tapping)
         self.preview_plan()
 
@@ -394,4 +473,9 @@ class ReadingPanel(QObject):
         """和「輸入整行假名…」同一個動作：有丟失時先給你看。"""
         if self.plan is None:
             return
+        revision = self.doc.session.revision
+        typed = self.kana.isModified()
+        self.kana.setModified(False)  # 套用之後的更新照套用的結果顯示
         self.readings.apply_kana_line(self.kana.text())
+        if self.doc.session.revision == revision:
+            self.kana.setModified(typed)  # 預覽按了取消：還是沒套用

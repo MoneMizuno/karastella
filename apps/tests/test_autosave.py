@@ -1,5 +1,6 @@
 """自動存檔與崩潰後復原（design/dialogs §3.2），以及有未存變更時的詢問（dialogs §3）。"""
 
+import sys
 from pathlib import Path
 
 import karastella
@@ -222,6 +223,55 @@ def test_discard_and_old_workdir(qtbot, tmp_path):
     assert autosave.discard(win, settings, entries[1], ask=lambda w, e: True) and there.exists()
     assert settings.pending_autosaves()[0] == []
     assert autosave.offer(win, settings, crashed=False, run=lambda d: d.reject()) is None
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="\\\\主機\\共用 是 Windows 的寫法")
+def test_recovering_keeps_the_audio_picked_on_another_host(qtbot, tmp_path):
+    """舊工作目錄留下來的自動存檔、音檔在另一台主機的共用資料夾：復原後照樣是那個音檔，不必重新定位。"""
+    settings = Settings(tmp_path / "config")
+    old, work = tmp_path / "old", tmp_path / "work"
+    old.mkdir()
+    work.mkdir()
+    at = r"\\kt-no-such-host\music\a.wav"
+    # 指定那個音檔的時候就記住了那台主機
+    settings.host_used(at)
+    s = edited()
+    s.set_audio(at, "ab" * 32, 1000)
+    settings.add_pending_autosave(write_autosave(old, "d" * 32, "lyrics", SAMPLE, s), "d" * 32)
+    win = studio(qtbot, work, settings)
+    win.document.config_dir = str(tmp_path / "config")
+    opened = []
+    win.document._use = opened.append
+    autosave.offer(win, settings, crashed=True, run=lambda dlg: dlg.recover_button.click())
+    qtbot.waitUntil(lambda: bool(opened), timeout=10_000)
+    ref = opened[0].audio()
+    assert ref["held_back"] is None and at in [str(p) for p in ref["candidates"]]
+
+
+def test_an_autosave_from_someone_else_does_not_reach_out(qtbot, tmp_path, monkeypatch):
+    """別人給的自動存檔（原來的檔、音檔都記在沒有用過的主機上）：列出來、復原都不會連過去。"""
+    settings = Settings(tmp_path / "config")
+    at = r"\\kt-no-such-host\music\a.wav"
+    s = edited()
+    s.set_audio(at, "ab" * 32, 1000)
+    write_autosave(tmp_path, "a" * 32, "project", Path(r"\\kt-no-such-host\work\p.kstproj"), s)
+    looked = []
+    for name in ("stat", "is_file", "exists"):
+        real = getattr(Path, name)
+        monkeypatch.setattr(Path, name, lambda self, *a, _real=real, **k: looked.append(str(self)) or _real(self, *a, **k))
+    win = studio(qtbot, tmp_path, settings)
+    win.document.config_dir = str(tmp_path / "config")
+    entry = autosave.collect(settings, tmp_path)[0]
+    assert (entry.origin, entry.origin_path) == ("none", None)
+    autosave.offer(win, settings, crashed=True, run=lambda dlg: dlg.recover_button.click())
+    qtbot.waitUntil(lambda: not win.document.busy, timeout=10_000)
+    s = win.document.session
+    assert s.path is None and s.dirty and str(s.audio()["held_back"] or at) == at and not s.audio()["candidates"]
+    assert not [x for x in looked if "kt-no-such-host" in x]
+    # 用過那台主機的：照實列
+    settings.host_used(at)
+    write_autosave(tmp_path, "b" * 32, "project", Path(r"\\kt-no-such-host\work\p.kstproj"))
+    assert "project" in [e.origin for e in autosave.collect(settings, tmp_path)]
 
 
 def test_recovered_lyrics_document_saves_as_project(qtbot, tmp_path):

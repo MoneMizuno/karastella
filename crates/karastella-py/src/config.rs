@@ -619,6 +619,17 @@ impl ConfigStore {
     pub fn pending_remove(&self, path: &str) -> PyResult<()> {
         files::remove_pending(&self.dir, path).map_err(|e| not_saved(&e))
     }
+
+    /// 使用者自己開了 `path`、或指定了它當音檔：在別台主機上時記下那台主機（project-format §2）。
+    pub fn host_used(&self, path: &str) -> PyResult<()> {
+        files::remember_host(&self.dir, path).map_err(|e| not_saved(&e))
+    }
+
+    /// 檔案 `file` 裡寫的 `path` 可不可以直接去看：不在使用者沒有用過的主機上。
+    #[pyo3(signature = (path, file=None))]
+    pub fn may_look(&self, path: &str, file: Option<PathBuf>) -> bool {
+        files::may_look(Some(&self.dir), path, file.as_deref())
+    }
 }
 
 #[cfg(test)]

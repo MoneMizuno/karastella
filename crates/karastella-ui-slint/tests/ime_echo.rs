@@ -613,6 +613,50 @@ fn undo_takes_back_only_what_was_typed(ui: &Field, slint: &Rc<Adapter>) {
         slint.sent.take();
     }
 
+    // 組字到一半，手指按在別的地方、焦點還在（分頁、按鈕）：按下的那一刻字就進到框裡、通知 App，輸入法那一邊不受影響；
+    // 接著打照樣只有一份，復原退回打之前
+    for (text, at) in [("dd", 2), ("つくえ", 1), ("", 0)] {
+        let (head, tail): (String, String) = (
+            text.chars().take(at).collect(),
+            text.chars().skip(at).collect(),
+        );
+        let all = |x: &str| format!("{head}{x}{tail}");
+        let mut a = open(ui, slint, text, at);
+        edits.set(0);
+        a.compose("か");
+        a.compose("かな");
+        for first in [true, false] {
+            assert_eq!(slint.ime_change.leaving(w), first, "只有第一次真的有");
+            a.read();
+            assert_eq!((ui.get_text(), edits.get()), (all("かな").into(), 1));
+        }
+        assert_eq!((a.shown(), a.overwritten), (all("かな"), 0));
+        a.compose("かなで");
+        a.commit("奏で");
+        assert_eq!(ui.get_text(), all("奏で"));
+        assert_eq!((a.shown(), a.overwritten), (all("奏で"), 0));
+        a.compose("る");
+        a.commit("る");
+        assert_eq!(ui.get_text(), all("奏でる"));
+        for _ in 0..6 {
+            ctrl(w, "z");
+        }
+        assert_eq!(ui.get_text(), text);
+        slint.sent.take();
+    }
+    // 之後輸入法放掉組字（`finishComposing`）：游標點到字中間，接著打的就在那裡
+    let mut a = open(ui, slint, "", 0);
+    a.compose("かな");
+    assert!(slint.ime_change.leaving(w));
+    a.read();
+    a.compose = None;
+    a.cursor = 1;
+    a.report();
+    a.compose("き");
+    a.commit("き");
+    assert_eq!((ui.get_text().as_str(), a.overwritten), ("かきな", 0));
+    slint.sent.take();
+
     // 組字到一半直接點別的欄位、關掉對話框：組字留在原本的欄位、記進復原，回來按復原不會當掉
     let mut a = open(ui, slint, "", 0);
     for c in ["a", "b", "c"] {

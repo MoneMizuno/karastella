@@ -146,6 +146,9 @@ pub struct Panel {
     rows: RefCell<Vec<Row>>,
     /// 視窗有沒有焦點（主視窗問「目前軌」時用）
     focused: Cell<bool>,
+    /// 格子裡打了、還沒提交的（那一條軌, 那一列, 字）。清單重畫時格子整個換掉，不會說「焦點離開了」，所以自己記著
+    /// （[`Panel::finish`]）
+    draft: RefCell<Option<(Id, Row, String)>>,
     /// 接上編輯能力之後才能編輯
     editing: RefCell<Option<Editing>>,
 }
@@ -160,6 +163,7 @@ impl Panel {
             track: Cell::new(None),
             rows: RefCell::new(Vec::new()),
             focused: Cell::new(false),
+            draft: RefCell::new(None),
             editing: RefCell::new(None),
         })
     }
@@ -212,24 +216,177 @@ impl Panel {
         let me = Rc::downgrade(self);
         g.on_row_clicked(move |i| {
             if let Some(me) = me.upgrade() {
+                // 先記下點的是哪一列：提交上一格可能多一列、少一列
+                let row = me
+                    .rows
+                    .borrow()
+                    .get(usize::try_from(i).unwrap_or(0))
+                    .cloned();
+                let go = me.finish();
                 me.focused.set(true);
-                me.jump_to(usize::try_from(i).unwrap_or(0));
+                if let Some(row) = row.filter(|_| go) {
+                    me.jump_to(&row);
+                }
             }
         });
         let me = Rc::downgrade(self);
-        g.on_committed(move |i, text| {
+        g.on_edited(move |i, text| {
+            if let Some(me) = me.upgrade() {
+                let row = me
+                    .rows
+                    .borrow()
+                    .get(usize::try_from(i).unwrap_or(0))
+                    .cloned();
+                let draft = me
+                    .track
+                    .get()
+                    .zip(row)
+                    .map(|(t, r)| (t, r, text.to_string()));
+                me.show_draft(if draft.is_some() { i } else { -1 }, &text);
+                *me.draft.borrow_mut() = draft;
+            }
+        });
+        let me = Rc::downgrade(self);
+        g.on_committed(move |_, _| {
+            // 打了什麼看草稿：沒有草稿＝沒有改過，或剛才已經收尾了（格子的字這時可能還是舊的）
             if let Some(me) = me.upgrade() {
                 me.focused.set(true);
-                me.commit_cell(usize::try_from(i).unwrap_or(0), text.as_str());
+                me.commit_draft();
             }
         });
     }
 
+    /// 清單捲動把格子拆掉再建時要顯示的字（`row` -1＝沒有）。
+    fn show_draft(&self, row: i32, text: &str) {
+        if let Some(ui) = self.window() {
+            let g = ui.global::<crate::StudioPairTab>();
+            g.set_draft_row(row);
+            g.set_draft(text.into());
+        }
+    }
+
+    /// 有沒有打到一半、還沒提交的。
+    #[must_use]
+    pub fn typing(&self) -> bool {
+        self.draft.borrow().is_some()
+    }
+
+    /// 換文件：打到一半的不要（行的編號是舊文件的）。
+    pub fn forget(&self) {
+        // 焦點先離開：輸入法還沒確定的字這時會再進來一次
+        if let Some(ui) = self.window().filter(|_| self.has_focus()) {
+            ui.invoke_end_typing();
+        }
+        *self.draft.borrow_mut() = None;
+        self.show_draft(-1, "");
+        self.focus_gone();
+    }
+
+    /// 焦點在格子裡嗎（格子拆掉時不會說焦點離開了，所以收尾、重畫之後都要歸零）。
+    fn has_focus(&self) -> bool {
+        self.window()
+            .is_some_and(|ui| ui.global::<crate::StudioPairTab>().get_focused())
+    }
+
+    fn focus_gone(&self) {
+        if let Some(ui) = self.window() {
+            ui.global::<crate::StudioPairTab>().set_focused(false);
+        }
+    }
+
+    /// 格子裡打到一半的先收尾（同按 Enter）：點另一列、換分頁、進打點模式、儲存、關閉之前叫。沒有在打就什麼都不做。
+    /// 回 false＝跳出要先回答的對話框（影響預覽），這時不能接著存檔、關閉。
+    pub fn finish(self: &Rc<Self>) -> bool {
+        if let Some(ui) = self.window().filter(|_| self.has_focus()) {
+            ui.invoke_end_typing();
+            self.focus_gone();
+        }
+        // 上面那一步會確定輸入法還沒確定的字，所以現在才拿
+        self.commit_draft()
+    }
+
+    /// 打字的那一列現在還是原來的樣子嗎：改過了＝None（蓋回去會弄壞那一次的結果）；那一行不在了（例：復原掉剛新增的
+    /// 那一行）＝同一行主歌詞旁空著的那一格。
+    fn still(&self, track: Id, mut row: Row) -> Option<Row> {
+        let mut now = Vec::new();
+        (self.host.with_session)(&mut |s: &mut Session| {
+            now = s.pair_rows(track).unwrap_or_default();
+        });
+        if let Some(line) = row.line {
+            if let Some(r) = now.iter().find(|r| r.line == Some(line)) {
+                return (r.text == row.text).then_some(row);
+            }
+            row.line = None;
+            row.text.clear();
+        }
+        let main = row.main_line?;
+        now.iter()
+            .any(|r| r.main == Some(main) && r.line.is_none())
+            .then_some(row)
+    }
+
+    /// 提交草稿（沒有就什麼都不做）。選取已經在別行時留在那裡。
+    fn commit_draft(self: &Rc<Self>) -> bool {
+        let Some((track, row, text)) = self.draft.borrow_mut().take() else {
+            return true;
+        };
+        self.show_draft(-1, "");
+        let Some(row) = self.still(track, row) else {
+            println!("翻譯面板：那一行在打字的期間變了，不套用");
+            (self.host.status)(&crate::tc(
+                "TextEditing",
+                "",
+                "此行在輸入期間已變更，輸入的文字未套用。",
+            ));
+            return false;
+        };
+        println!("翻譯面板：提交打好的那一格");
+        // 改已有的行會把選取移到那一行：原本選在別行（含同一行的主歌詞）時放回去，接著的指令才作用在原本選的地方
+        let mut elsewhere = None;
+        let mut from = 0;
+        (self.host.with_session)(&mut |s: &mut Session| {
+            let now = s.selection();
+            let there = now.line.is_some_and(|(_, l)| Some(l) != row.line);
+            elsewhere = there.then_some(now);
+            from = s.revision();
+        });
+        let ui = self.window();
+        let waiting = || ui.as_ref().map_or(0, crate::window_stack::waiting);
+        let before = waiting();
+        self.commit_row(track, &row, &text);
+        if waiting() > before {
+            // 要看影響預覽：畫面的標示跟著改的那一行
+            if let Some(line) = row.line.filter(|_| !text.trim().is_empty()) {
+                (self.host.jump)(track, line);
+            }
+            return false;
+        }
+        if let Some(sel) = elsewhere {
+            let mut back = false;
+            (self.host.with_session)(&mut |s: &mut Session| {
+                let there = sel.line.is_some_and(|(t, l)| s.row_of(t, l).is_some());
+                if there && s.selection() != sel {
+                    s.select(sel);
+                    back = true;
+                }
+            });
+            if back {
+                self.refresh();
+                (self.host.changed)();
+            }
+        }
+        // 字有改、文件沒有變＝核心不收（狀態列寫了原因）
+        let mut now = from;
+        (self.host.with_session)(&mut |s: &mut Session| now = s.revision());
+        now != from || text.trim() == row.text.trim()
+    }
+
     /// 右欄換頁了（主視窗的 side-tab 變了時呼叫）：選到這一頁＝開著、重填；離開＝關著。
-    pub fn set_open(&self, on: bool) {
+    pub fn set_open(self: &Rc<Self>, on: bool) {
         if self.open.get() == on {
             return;
         }
+        self.finish();
         self.open.set(on);
         self.focused.set(on);
         if on {
@@ -288,9 +445,7 @@ impl Panel {
     }
 
     /// 點一列：跳至那一行（有這條軌的行就跳那一行，只有主歌詞行就跳主歌詞）。
-    fn jump_to(&self, i: usize) {
-        let row = self.rows.borrow().get(i).cloned();
-        let Some(row) = row else { return };
+    fn jump_to(&self, row: &Row) {
         let track = self.track.get();
         match (row.line, track, row.main_line) {
             (Some(line), Some(t), _) => (self.host.jump)(t, line),
@@ -308,10 +463,12 @@ impl Panel {
     }
 
     /// 文件或選取改了（主視窗呼叫）／自己改了之後：重畫面板。
-    pub fn refresh(&self) {
+    pub fn refresh(self: &Rc<Self>) {
         if !self.open.get() {
             return;
         }
+        // 下面會把格子整個換掉：打到一半的先收尾
+        self.finish();
         let Some(ui) = self.window() else { return };
         let w = ui.global::<crate::StudioPairTab>();
         let editable = self.editable();
@@ -386,13 +543,14 @@ impl Panel {
                 .collect::<Vec<_>>(),
         )));
         w.set_current(current);
+        self.focus_gone();
         w.set_main_font(main_font.into());
         w.set_font(font.into());
         *self.rows.borrow_mut() = rows;
     }
 
     /// 格子提交了（Enter 或離開）：空的＝新增配對行、改過＝原地改字、清空＝刪除那一行。
-    fn commit_cell(self: &Rc<Self>, i: usize, text: &str) {
+    fn commit_row(self: &Rc<Self>, track: Id, row: &Row, text: &str) {
         if !self.editable() {
             if self.editing.borrow().is_some() {
                 (self.host.status)(&t("打點模式中無法編輯翻譯面板。"));
@@ -400,10 +558,6 @@ impl Panel {
             self.refresh();
             return;
         }
-        let row = self.rows.borrow().get(i).cloned();
-        let (Some(row), Some(track)) = (row, self.track.get()) else {
-            return;
-        };
         let text = text.trim();
         match (row.line, row.main_line) {
             // 已有的行：清空＝刪除，改過＝原地改字
@@ -542,7 +696,7 @@ impl Panel {
     }
 
     /// 測試用：`pairpanel.toggle`、`pairpanel.track:<第幾條>`、`pairpanel.row:<第幾列>`、`pairpanel.dump`、
-    /// `pairpanel.text:<第幾列>:<文字>`（提交那一格；空文字＝清空）。
+    /// `pairpanel.text:<第幾列>:<文字>`（提交那一格；空文字＝清空）、`pairpanel.type:<第幾列>:<文字>`（打了、還沒提交）。
     pub fn test_command(self: &Rc<Self>, cmd: &str) -> bool {
         let Some(rest) = cmd.strip_prefix("pairpanel.") else {
             return false;
@@ -575,9 +729,15 @@ impl Panel {
         } else if let Some(v) = rest.strip_prefix("text:") {
             let (i, text) = v.split_once(':').unwrap_or((v, ""));
             match i.parse::<i32>() {
-                Ok(i) => w.invoke_committed(i, text.into()),
+                Ok(i) => {
+                    w.invoke_edited(i, text.into());
+                    w.invoke_committed(i, text.into());
+                }
                 Err(_) => println!("測試：翻譯面板看不懂 {cmd}"),
             }
+        } else if let Some(v) = rest.strip_prefix("type:") {
+            let (i, text) = v.split_once(':').unwrap_or((v, ""));
+            w.invoke_edited(i.parse().unwrap_or(0), text.into());
         } else if rest != "dump" {
             println!("測試：翻譯面板看不懂 {cmd}");
             return true;

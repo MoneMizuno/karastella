@@ -398,7 +398,10 @@ impl Session {
                 let nid = alloc();
                 id_map.insert(l.id, nid);
                 n.id = nid;
-                n.raw = None;
+                // 照原樣保留的行只有原文，其他的行貼上之後照內容重寫
+                if n.kind != LineKind::Passthrough {
+                    n.raw = None;
+                }
                 n.pair = None;
                 for w in &mut n.words {
                     w.id = alloc();
@@ -673,6 +676,40 @@ mod tests {
     }
 
     const TEXT: &str = "[00:01.00]<00:01.00>あ<00:01.50>い<00:02.00>\n[00:03.00]<00:03.00>う<00:03.50>え<00:04.00>\n";
+
+    /// 照原樣保留的行（註解、ASS 的檔頭）貼上之後仍有原文，文件合乎結構規則。
+    #[test]
+    fn pasted_passthrough_lines_keep_their_text() {
+        let mut s = session("[# note]\n[00:01.00]あ\n[00:02.00]い\n");
+        let main = s.document().main_track().unwrap();
+        let (track, kinds): (Id, Vec<LineKind>) =
+            (main.id, main.lines.iter().map(|l| l.kind).collect());
+        let k = kinds
+            .iter()
+            .position(|k| *k == LineKind::Passthrough)
+            .expect("有一行照原樣保留");
+        let line = main.lines[k].id;
+        s.select(Selection::at(track, line, Station::Head));
+        let clip = s.copy_clip().unwrap();
+        let plan = s
+            .paste_plan(Some(&clip.json), None, &Rules::default())
+            .unwrap();
+        s.line_commit(plan.revision).unwrap();
+        let raws: Vec<_> = s
+            .document()
+            .main_track()
+            .unwrap()
+            .lines
+            .iter()
+            .filter(|l| l.kind == LineKind::Passthrough)
+            .map(|l| l.raw.clone())
+            .collect();
+        assert_eq!(
+            raws,
+            [Some("[# note]".to_string()), Some("[# note]".to_string())]
+        );
+        assert_eq!(crate::validate::check_structure(s.document()), Vec::new());
+    }
 
     #[test]
     fn copy_lines_and_paste_after_with_new_ids() {

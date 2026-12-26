@@ -59,6 +59,37 @@
                                 two.down(p.pointer_id(), (at.x, at.y));
                                 drop(two);
 .
+362a
+                    // Karastella: a finger or button going down finishes the composition, as in native text fields. What
+                    // it lands on (a tab, a button) may read the field or remove it, without the field losing focus first.
+                    if matches!(motion_event.action(), MotionAction::Down | MotionAction::ButtonPress)
+                        && self.ime_change.leaving(&self.window)
+                    {
+                        self.java_helper
+                            .finish_composing()
+                            .unwrap_or_else(|e| print_jni_error(&self.app, e));
+                    }
+.
+243a
+        let flow = self.process_poll_event(event);
+        if !quit {
+            return flow;
+        }
+        // 處理時又要求離開的，和這一次算同一次；留著的話，下一輪迴圈一開始就結束
+        self.event_queue.lock().unwrap().retain(|e| !matches!(e, Event::Quit));
+        flow.map(|_| ControlFlow::Break(()))
+    }
+
+    fn process_poll_event(&self, event: &PollEvent<'_>) -> Result<ControlFlow<()>, PlatformError> {
+.
+240c
+                Event::Quit => quit = true,
+.
+237a
+        // Karastella：要離開時，這一次帶進來的事件照樣處理完再離開。上游直接離開、把它丟掉：
+        // 丟掉的是 `InputAvailable` 時，輸入佇列要等讀過才會再接上，下一輪迴圈就再也收不到觸控與按鍵。
+        let mut quit = false;
+.
 232a
             two_finger: Default::default(),
             ime_echo: Default::default(),

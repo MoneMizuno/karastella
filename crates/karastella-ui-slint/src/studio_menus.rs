@@ -168,12 +168,13 @@ include!(concat!(env!("OUT_DIR"), "/studio_ids.rs"));
 /// 主視窗的指令狀態（`StudioCommands`）：照指令 ID 設「做好了」「能不能按」，按下時照 ID 回報。
 /// 還沒登記的指令不出現；子選單與分隔線跟著自動出現或消失（ui/studio.slint）。
 pub struct Commands {
-    shown: std::rc::Rc<slint::VecModel<bool>>,
-    enabled: std::rc::Rc<slint::VecModel<bool>>,
-    shortcuts: std::rc::Rc<slint::VecModel<slint::Keys>>,
-    checked: std::rc::Rc<slint::VecModel<bool>>,
+    shown: std::rc::Rc<Rows<bool>>,
+    enabled: std::rc::Rc<Rows<bool>>,
+    shortcuts: std::rc::Rc<Rows<slint::Keys>>,
+    checked: std::rc::Rc<Rows<bool>>,
     /// 動態子選單的內容（照 [`dynamic_menus`] 的順序）
-    dynamic: std::rc::Rc<slint::VecModel<slint::ModelRc<crate::DynItem>>>,
+    dynamic: std::rc::Rc<Rows<slint::ModelRc<crate::DynItem>>>,
+    gate: std::rc::Rc<Gate>,
     /// 打字的框有焦點時先讓出來的快捷鍵：（第幾個指令, 原本的）
     lent: std::cell::RefCell<Vec<(usize, slint::Keys)>>,
     /// 各指令自己的條件（[`Commands::enable`]）；畫面上能按＝它成立、而且沒有被整批停用
@@ -182,6 +183,105 @@ pub struct Commands {
     blocked: std::cell::RefCell<Vec<u8>>,
     /// 現在成立的原因（[`Block`] 的位元）
     blocks: std::cell::Cell<u8>,
+}
+
+/// 選單開著的時候，選單的內容先不動，收起來再一次換上（單一視窗，Android：選單由 Slint 自己畫）。
+///
+/// Slint 只要選單裡有一項變了（能不能按、快捷鍵、名稱），就把每一項重新編號；已經打開的選單拿的是舊的編號，按下去找不到
+/// 那一項，什麼都不做、也不說。打字的框開著時點選單一定會變：焦點離開，改的字套用、「復原」的快捷鍵放回去——
+/// 改完字點「儲存專案」就沒有存到。
+struct Gate {
+    ui: slint::Weak<crate::StudioWindow>,
+    /// 等選單收起來
+    late: slint::Timer,
+    /// 把留著的換上
+    apply: std::cell::RefCell<Vec<Box<dyn Fn()>>>,
+    /// 「復原」「重做」後面的步驟名稱
+    names: std::cell::RefCell<[slint::SharedString; 2]>,
+}
+
+impl Gate {
+    fn shut(&self) -> bool {
+        use slint::ComponentHandle;
+        crate::window_stack::single()
+            && self
+                .ui
+                .upgrade()
+                .is_some_and(|ui| crate::window_stack::popup_open(ui.window()))
+    }
+
+    fn put_names(&self) {
+        use slint::ComponentHandle;
+        if let Some(ui) = self.ui.upgrade() {
+            let g = ui.global::<crate::StudioCommands>();
+            let [undo, redo] = self.names.borrow().clone();
+            g.set_undo_name(undo);
+            g.set_redo_name(redo);
+        }
+    }
+
+    fn wait(self: &std::rc::Rc<Self>) {
+        if self.late.running() {
+            return;
+        }
+        let gate = std::rc::Rc::downgrade(self);
+        self.late.start(
+            slint::TimerMode::Repeated,
+            std::time::Duration::from_millis(30),
+            move || {
+                let Some(gate) = gate.upgrade().filter(|g| !g.shut()) else {
+                    return;
+                };
+                gate.late.stop();
+                for f in gate.apply.borrow().iter() {
+                    f();
+                }
+                gate.put_names();
+            },
+        );
+    }
+}
+
+/// 選單的一種內容，一個指令一列：現在的（`now`，程式都看它），與畫面上的（`seen`；選單開著時先不跟）。
+struct Rows<T: 'static> {
+    now: slint::VecModel<T>,
+    seen: std::rc::Rc<slint::VecModel<T>>,
+    gate: std::rc::Rc<Gate>,
+}
+
+impl<T: Clone + PartialEq + 'static> Rows<T> {
+    fn new(gate: &std::rc::Rc<Gate>, rows: Vec<T>) -> std::rc::Rc<Self> {
+        let me = std::rc::Rc::new(Self {
+            now: slint::VecModel::from(rows.clone()),
+            seen: std::rc::Rc::new(slint::VecModel::from(rows)),
+            gate: gate.clone(),
+        });
+        let weak = std::rc::Rc::downgrade(&me);
+        gate.apply.borrow_mut().push(Box::new(move || {
+            use slint::Model;
+            let Some(me) = weak.upgrade() else { return };
+            for (i, v) in me.now.iter().enumerate() {
+                if me.seen.row_data(i).as_ref() != Some(&v) {
+                    me.seen.set_row_data(i, v);
+                }
+            }
+        }));
+        me
+    }
+
+    fn row_data(&self, i: usize) -> Option<T> {
+        slint::Model::row_data(&self.now, i)
+    }
+
+    fn set_row_data(&self, i: usize, v: T) {
+        use slint::Model;
+        self.now.set_row_data(i, v.clone());
+        if self.gate.shut() {
+            self.gate.wait();
+        } else {
+            self.seen.set_row_data(i, v);
+        }
+    }
 }
 
 /// 整批停用的原因。和各指令自己的條件分開記：原因消失時，各指令回到自己當時的條件。
@@ -234,28 +334,36 @@ pub fn toggled(id: &'static str, now: impl Fn(&str) -> bool) -> Vec<(&'static st
 impl Commands {
     /// 全部先不出現、能按、快捷鍵照預設（`menubar_shortcut`）；按下時呼叫 `on`（指令 ID）。
     pub fn attach(ui: &crate::StudioWindow, on: impl Fn(&'static str) + 'static) -> Self {
-        use slint::{ComponentHandle, Model};
-        let shown = std::rc::Rc::new(slint::VecModel::from(vec![false; STUDIO_IDS.len()]));
-        let enabled = std::rc::Rc::new(slint::VecModel::from(vec![true; STUDIO_IDS.len()]));
-        let shortcuts = std::rc::Rc::new(slint::VecModel::from(
+        use slint::ComponentHandle;
+        let gate = std::rc::Rc::new(Gate {
+            ui: ui.as_weak(),
+            late: slint::Timer::default(),
+            apply: std::cell::RefCell::default(),
+            names: std::cell::RefCell::default(),
+        });
+        let shown = Rows::new(&gate, vec![false; STUDIO_IDS.len()]);
+        let enabled = Rows::new(&gate, vec![true; STUDIO_IDS.len()]);
+        let shortcuts = Rows::new(
+            &gate,
             STUDIO_IDS
                 .iter()
                 .map(|id| menubar_shortcut(id).unwrap_or_default())
-                .collect::<Vec<_>>(),
-        ));
-        let checked = std::rc::Rc::new(slint::VecModel::from(vec![false; STUDIO_IDS.len()]));
-        let dynamic = std::rc::Rc::new(slint::VecModel::from(
+                .collect(),
+        );
+        let checked = Rows::new(&gate, vec![false; STUDIO_IDS.len()]);
+        let dynamic = Rows::new(
+            &gate,
             dynamic_menus()
                 .iter()
                 .map(|_| slint::ModelRc::new(slint::VecModel::<crate::DynItem>::default()))
-                .collect::<Vec<_>>(),
-        ));
+                .collect(),
+        );
         let g = ui.global::<crate::StudioCommands>();
-        g.set_dynamic(slint::ModelRc::from(dynamic.clone()));
-        g.set_checked(slint::ModelRc::from(checked.clone()));
-        g.set_shown(slint::ModelRc::from(shown.clone()));
-        g.set_enabled(slint::ModelRc::from(enabled.clone()));
-        g.set_shortcuts(slint::ModelRc::from(shortcuts.clone()));
+        g.set_dynamic(slint::ModelRc::from(dynamic.seen.clone()));
+        g.set_checked(slint::ModelRc::from(checked.seen.clone()));
+        g.set_shown(slint::ModelRc::from(shown.seen.clone()));
+        g.set_enabled(slint::ModelRc::from(enabled.seen.clone()));
+        g.set_shortcuts(slint::ModelRc::from(shortcuts.seen.clone()));
         g.set_studio_name(
             karastella_core::brand::english(karastella_core::brand::App::Studio).into(),
         );
@@ -270,7 +378,11 @@ impl Commands {
                 return;
             }
             if let Some(id) = usize::try_from(i).ok().and_then(|i| STUDIO_IDS.get(i)) {
+                // 走查「點了就有做」時看的（電腦版各指令自己寫）
+                #[cfg(target_os = "android")]
+                crate::say!("指令：{id}");
                 // 可勾選的：先照規則改狀態（選單項目在這個回呼結束後照 checked 重設），再回報
+                let mut was = Vec::new();
                 if CHECKABLE.contains(id) {
                     let now = |x: &str| {
                         Self::index(x)
@@ -279,11 +391,18 @@ impl Commands {
                     };
                     for (x, v) in toggled(id, now) {
                         if let Some(k) = Self::index(x) {
+                            was.push((k, chk.row_data(k).unwrap_or(false)));
                             chk.set_row_data(k, v);
                         }
                     }
                 }
+                NOT_DONE.with(|c| c.set(false));
                 on(id);
+                if NOT_DONE.with(|c| c.replace(false)) {
+                    for (k, v) in was {
+                        chk.set_row_data(k, v);
+                    }
+                }
             }
         });
         g.on_activated(move |i| {
@@ -292,13 +411,13 @@ impl Commands {
             after_menu(move || run(i));
             IN_ACTIVATED.with(|c| c.set(before));
         });
-        debug_assert_eq!(shown.row_count(), STUDIO_IDS.len());
         Self {
             shown,
             enabled,
             shortcuts,
             checked,
             dynamic,
+            gate,
             lent: std::cell::RefCell::default(),
             wanted: std::cell::RefCell::new(vec![true; STUDIO_IDS.len()]),
             blocked: std::cell::RefCell::new(vec![0; STUDIO_IDS.len()]),
@@ -332,12 +451,26 @@ impl Commands {
         true
     }
 
-    /// 動態子選單的項目被按下時呼叫 `on`（子選單 ID, 第幾項）。
-    pub fn on_dynamic(ui: &crate::StudioWindow, on: impl Fn(&'static str, usize) + 'static) {
-        use slint::ComponentHandle;
+    /// 動態子選單現在每一項的字。
+    #[must_use]
+    pub fn dynamic_titles(&self, menu_id: &str) -> Vec<slint::SharedString> {
+        dynamic_menus()
+            .iter()
+            .position(|m| *m == menu_id)
+            .map(|d| titles(self.dynamic.row_data(d)))
+            .unwrap_or_default()
+    }
+
+    /// 動態子選單的項目被按下時呼叫 `on`（子選單 ID, 第幾項, 按下時畫面上每一項的字）。單一視窗時選單開著內容先不換，
+    /// 第幾項要和現在的比過才能用；PC 的選單由系統畫，不比（`None`）。
+    pub fn on_dynamic(
+        ui: &crate::StudioWindow,
+        on: impl Fn(&'static str, usize, Option<Vec<slint::SharedString>>) + 'static,
+    ) {
+        use slint::{ComponentHandle, Model};
         let menus = dynamic_menus();
         let w = ui.as_weak();
-        let run = std::rc::Rc::new(move |d: i32, j: i32| {
+        let run = std::rc::Rc::new(move |d: i32, j: i32, picked| {
             if !FROM_CODE.with(std::cell::Cell::get)
                 && w.upgrade()
                     .is_some_and(|ui| crate::window_stack::refused(&ui))
@@ -348,13 +481,26 @@ impl Commands {
                 usize::try_from(d).ok().and_then(|d| menus.get(d)),
                 usize::try_from(j),
             ) {
-                on(m, j);
+                #[cfg(target_os = "android")]
+                crate::say!("指令：{m} 第 {j} 項");
+                on(m, j, picked);
             }
         });
+        let at = ui.as_weak();
         ui.global::<crate::StudioCommands>()
             .on_dynamic_activated(move |d, j| {
                 let run = run.clone();
-                after_menu(move || run(d, j));
+                let from_menu =
+                    crate::window_stack::single() && !FROM_CODE.with(std::cell::Cell::get);
+                let picked = at
+                    .upgrade()
+                    .filter(|_| from_menu)
+                    .and_then(|ui| {
+                        let all = ui.global::<crate::StudioCommands>().get_dynamic();
+                        all.row_data(usize::try_from(d).ok()?)
+                    })
+                    .map(|m| titles(Some(m)));
+                after_menu(move || run(d, j, picked));
             });
     }
 
@@ -376,9 +522,13 @@ impl Commands {
             })
     }
 
+    /// 在指令的處理裡叫：這次沒有做（例：打到一半的字要先決定）。剛才照規則切換的勾選放回去。
+    pub fn not_done() {
+        NOT_DONE.with(|c| c.set(true));
+    }
+
     /// 勾不勾（程式從別處改，例：用快捷鍵換了播放速度）。互斥的一組照規則把其他的取消。不在選單列的 ID 回 false。
     pub fn check(&self, id: &str, on: bool) -> bool {
-        use slint::Model;
         let Some(i) = Self::index(id) else {
             return false;
         };
@@ -400,14 +550,12 @@ impl Commands {
     /// 現在勾著嗎。
     #[must_use]
     pub fn is_checked(&self, id: &str) -> bool {
-        use slint::Model;
         Self::index(id).and_then(|i| self.checked.row_data(i)) == Some(true)
     }
 
     /// 現在能不能按；不在選單裡的（只有鍵盤用的，例：延伸選取）沒有停用這回事。
     #[must_use]
     pub fn is_enabled(&self, id: &str) -> bool {
-        use slint::Model;
         Self::index(id).is_none_or(|i| self.enabled.row_data(i) == Some(true))
     }
 
@@ -415,7 +563,7 @@ impl Commands {
     #[must_use]
     pub fn states(&self) -> serde_json::Value {
         use slint::Model;
-        let on = |m: &slint::VecModel<bool>, i: usize| m.row_data(i) == Some(true);
+        let on = |m: &Rows<bool>, i: usize| m.row_data(i) == Some(true);
         let ids: serde_json::Map<String, serde_json::Value> = STUDIO_IDS
             .iter()
             .enumerate()
@@ -449,7 +597,6 @@ impl Commands {
     /// 打字的框有沒有焦點：有的時候，復原、重做的快捷鍵從選單列拿掉，讓框自己處理——介面庫先比選單列的快捷鍵，
     /// 不讓的話在文字面板按 Ctrl+Z 復原的是整份文件，不是剛打的字。焦點離開就放回去。
     pub fn lend_undo(&self, typing: bool) {
-        use slint::Model;
         let mut lent = self.lent.borrow_mut();
         if !typing {
             for (i, keys) in lent.drain(..) {
@@ -470,7 +617,6 @@ impl Commands {
 
     /// 換掉選單列上這個指令的快捷鍵（使用者在設定裡改的；`None`＝不指派）。不在選單列的 ID 回 false。
     pub fn set_shortcut(&self, id: &str, keys: Option<slint::Keys>) -> bool {
-        use slint::Model;
         Self::index(id).is_some_and(|i| {
             let keys = keys.unwrap_or_default();
             // 正讓給打字的框：記下新的，還回來時用
@@ -523,9 +669,18 @@ impl Commands {
         })
     }
 
+    /// 接在「復原」「重做」後面的步驟名稱。
+    pub fn set_step_names(&self, undo: &str, redo: &str) {
+        *self.gate.names.borrow_mut() = [undo.into(), redo.into()];
+        if self.gate.shut() {
+            self.gate.wait();
+        } else {
+            self.gate.put_names();
+        }
+    }
+
     /// 登記做好的指令（出現在選單）。不在指令表裡的 ID 回 false。
     pub fn show(&self, id: &str, on: bool) -> bool {
-        use slint::Model;
         Self::index(id).is_some_and(|i| {
             if self.shown.row_data(i) != Some(on) {
                 self.shown.set_row_data(i, on);
@@ -567,12 +722,16 @@ impl Commands {
     }
 
     fn sync(&self, i: usize) {
-        use slint::Model;
         let on = self.wanted.borrow()[i] && self.blocked.borrow()[i] == 0;
         if self.enabled.row_data(i) != Some(on) {
             self.enabled.set_row_data(i, on);
         }
     }
+}
+
+fn titles(items: Option<slint::ModelRc<crate::DynItem>>) -> Vec<slint::SharedString> {
+    use slint::Model;
+    items.map_or_else(Vec::new, |m| m.iter().map(|x| x.title).collect())
 }
 
 /// 從選單列、右鍵選單、快捷鍵來的指令：單一視窗（Android）時等這一輪事件做完再做。
@@ -590,6 +749,8 @@ fn after_menu(run: impl FnOnce() + 'static) {
 thread_local! {
     /// 正在從程式裡觸發指令（[`Commands::trigger`]），不是從選單列或快捷鍵來的
     static FROM_CODE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// 這次的指令沒有做（[`Commands::not_done`]）
+    static NOT_DONE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// 還在 `StudioCommands.activated` 的處理裡
     static IN_ACTIVATED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }

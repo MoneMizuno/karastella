@@ -2,7 +2,8 @@
 - 縮得進小螢幕：1080p、放大 150% 時可用的高度約 640（扣掉工作列與標題列），再高「確定」就在畫面外；
 - 標籤不露出「&」：帶助記符的標籤要有搭配的欄位；
 - 清單沒有資料時中間有灰字（emptyhint），不是只剩表頭；
-- 同一頁的助記符不重複（重複時 Alt＋字母只移焦點、不會按下去）。
+- 同一頁的助記符不重複（重複時 Alt＋字母只移焦點、不會按下去）；
+- 每個欄位都有報讀軟體念得出來的名稱。
 """
 
 import re
@@ -166,6 +167,81 @@ def test_letters_are_unique_on_every_page(qtbot, tmp_path, language, monkeypatch
     assert bad == {}
     # 真的看到了字母（標籤的寫法改掉時，這個測試不會變成什麼都沒看）
     assert counts["ExportDialog"] > 20 and counts["OptionsDialog"] > 15 and len(counts) > 20
+
+
+@pytest.mark.parametrize("lang", ["zh-Hant-TW", "en"])
+def test_every_field_has_a_name_for_screen_readers(qtbot, tmp_path, language, monkeypatch, opened, lang):
+    """主視窗、每個對話框、桌面歌詞設定的每個欄位：報讀軟體念得出名稱（標籤、自己設的，或 fieldnames 補上的）。"""
+    from karastella_lyrics.app import Lyrics
+    from karastella_qt import fieldnames
+    from karastella_qt.settings import Settings
+
+    seen, bad = set(), {}
+
+    def look(win):
+        name = win.objectName() or type(win).__name__
+        seen.add(name)
+        if left := [f"{type(w).__name__} {w.objectName()}" for w in fieldnames.name_fields(win)]:
+            bad[name] = left
+
+    def run(self, *_a):
+        self.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+        self.show()
+        look(self)
+        self.hide()
+        return 0
+
+    monkeypatch.setattr(QDialog, "exec", run)
+    monkeypatch.setattr(QMessageBox, "exec", run)
+    language(lang)
+    open_everything(qtbot, tmp_path, monkeypatch, lambda: [run(w) if isinstance(w, QDialog) else look(w) for w in QApplication.topLevelWidgets() if w.isVisible()])
+    cfg = tmp_path / "lyrics-config"
+    lyr = Lyrics(Settings(cfg), None, None, cfg, workdir=None, tray=False)
+    for win in (lyr.open_settings(), lyr.show_panel(), lyr.show_welcome()):
+        run(win)
+    lyr.close()
+    assert bad == {}
+    assert {"dialog.export", "dialog.options", "dialog.lyricsSettings"} <= seen
+
+
+def test_names_come_from_the_label_beside_the_field(qtbot):
+    """同一列前面的標籤、選項按鈕；整句的說明與數字不算；自己設的名稱、帶搭配標籤的不動；下面另外的視窗不碰。"""
+    from karastella_qt import fieldnames
+    from PySide6.QtWidgets import QFormLayout, QHBoxLayout, QRadioButton, QSpinBox, QToolButton, QVBoxLayout, QWidget
+
+    win = QWidget()
+    win.setWindowTitle("標題")
+    qtbot.addWidget(win)
+    col = QVBoxLayout(win)
+    form = QFormLayout()
+    boxes = {}
+
+    def spin(key):
+        boxes[key] = QSpinBox()
+        return boxes[key]
+
+    form.addRow("字級(&S)：", spin("buddy"))
+    form.addRow(QLabel("字距："), spin("form"))
+    col.addLayout(form)
+    row = QHBoxLayout()
+    for w in (QRadioButton("行號(&L)"), spin("radio"), QLabel("00:01.00"), spin("number")):
+        row.addWidget(w)
+    col.addLayout(row)
+    col.addWidget(QLabel("請先選擇一個檔案。沒有選擇時不會套用。"))
+    col.addWidget(spin("sentence"))
+    own = spin("own")
+    own.setAccessibleName("自己設的")
+    col.addWidget(own)
+    icon = QToolButton()
+    icon.setToolTip("放大（Ctrl＋滾輪）\n第二行")
+    col.addWidget(icon)
+    child = QDialog(win)
+    inner = QSpinBox(child)
+    assert fieldnames.name_fields(win) == []
+    names = {k: w.accessibleName() for k, w in boxes.items()}
+    assert names == {"buddy": "", "form": "字距", "radio": "行號", "number": "標題", "sentence": "標題", "own": "自己設的"}
+    assert icon.accessibleName() == "放大（Ctrl＋滾輪）"
+    assert inner.accessibleName() == ""
 
 
 def test_every_dialog_fits_a_small_screen_and_shows_its_empty_state(qtbot, tmp_path, language, monkeypatch, opened):

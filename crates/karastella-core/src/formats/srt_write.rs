@@ -20,7 +20,7 @@ use crate::formats::write::{
 };
 use crate::ir::{Document, Line, LineKind, Ms, TagOrigin, TrackRole};
 use crate::lines::is_blank;
-use crate::time::{TimeContext, TimeIndex, TrackTimes};
+use crate::time::{CueTimes, TimeContext, TimeIndex, TrackTimes};
 
 /// WebVTT 的 cue 文字（`vtt.markup`）換成 SRT 的寫法（§6.3；README §10.12 S-3）：
 /// `<b>`、`<i>`、`<u>` 照寫（小寫、拿掉 class 與註記）；時間戳、`<ruby>`、`<rt>…</rt>` 整段拿掉
@@ -208,7 +208,7 @@ pub fn write(
         && src.unedited
         && same_format
         && doc.tracks.iter().all(|t| t.role == TrackRole::Main)
-        && *opts == WriteOptions::from_source(doc, FormatId::Srt)
+        && opts.same_as_source(doc)
     {
         return Ok(WriteOutput {
             files: vec![OutFile {
@@ -624,7 +624,9 @@ impl<'a> Writer<'a> {
                 continue;
             };
             // 照原文寫
-            if let Some((timing, lines)) = self.raw_cue(l, &joined, bold.is_some()) {
+            let raw_cue = self.raw_cue(l, &joined, bold.is_some());
+            let kept = raw_cue.is_some();
+            if let Some((timing, lines)) = raw_cue {
                 let timing = if has_player_mismatch(&timing) {
                     if self.opts.fix_player {
                         fix_timing(&timing)
@@ -678,14 +680,7 @@ impl<'a> Writer<'a> {
             // 各自一個 cue：假名行、羅馬字行、翻譯行依序
             if !same {
                 if let Some(k) = kana {
-                    let end = k.end.unwrap_or(ct.end);
-                    let (timing, lines) = match k.raw {
-                        Some((t, ls)) => (t, ls),
-                        None => (
-                            format!("{} --> {}", fmt_time(ct.start), fmt_time(end)),
-                            k.text.split('\n').map(str::to_string).collect(),
-                        ),
-                    };
+                    let (timing, lines) = self.kana_cue(li, l, k, &ct, kept);
                     let lines: Vec<String> = lines.into_iter().filter(|x| !is_blank(x)).collect();
                     if !lines.is_empty() {
                         out.push(Out::Cue {
@@ -932,10 +927,14 @@ impl<'a> Writer<'a> {
             sublayout::kana_text(l)
         );
         let own = sublayout::kana_own_times(l);
-        // 原文優先：同一個 cue 時是 cue 裡的片段，各自一個 cue 時是整個 cue
-        if basis_ok && let Some(r) = raw {
+        // 原文優先：同一個 cue 時是 cue 裡的片段，各自一個 cue 時是整個 cue。只有寫回同一種格式時：別種格式的寫法
+        // （時間行、行內的時間標籤）在這裡是錯的
+        if basis_ok
+            && self.same_format
+            && let Some(r) = raw
+        {
             let whole = r.split_once('\n').is_some_and(|(t, _)| t.contains("-->"));
-            if same && !whole {
+            if same && !whole && self.main_unchanged(l) {
                 let plain = strip_markup(r).0;
                 return Some(KanaRow {
                     text: plain,
@@ -953,7 +952,7 @@ impl<'a> Writer<'a> {
                         t.to_string(),
                         rest.split('\n').map(str::to_string).collect(),
                     )),
-                    end: None,
+                    end: self.kana_end(l),
                 });
             }
         }
@@ -971,22 +970,72 @@ impl<'a> Writer<'a> {
             return None;
         }
         // SRT 寫不出假名行的時間：照單位列在 other_losses
-        let end = (l.reading_timing == crate::ir::ReadingTiming::Independent)
-            .then(|| {
-                let offset = self
-                    .doc
-                    .meta
-                    .offset
-                    .as_ref()
-                    .map_or(0, |o| i64::from(o.ms.get()));
-                l.reading_end.map(|e| i64::from(e.get()) + offset)
-            })
-            .flatten();
         Some(KanaRow {
             text: generated,
             raw: None,
-            end,
+            end: self.kana_end(l),
         })
+    }
+
+    /// 時間獨立的假名行的結束。
+    fn kana_end(&self, l: &Line) -> Option<i64> {
+        let offset = self
+            .doc
+            .meta
+            .offset
+            .as_ref()
+            .map_or(0, |o| i64::from(o.ms.get()));
+        l.reading_end
+            .filter(|_| l.reading_timing == crate::ir::ReadingTiming::Independent)
+            .map(|e| i64::from(e.get()) + offset)
+    }
+
+    /// 這一行的文字從讀入之後沒有改過。
+    fn main_unchanged(&self, l: &Line) -> bool {
+        let Some((_, body)) = l.raw.as_deref().and_then(|r| r.split_once('\n')) else {
+            return false;
+        };
+        let plain: Vec<String> = body.split('\n').map(|x| strip_markup(x).0).collect();
+        sublayout::text_unchanged(l, self.prefix(l).as_deref(), &plain.join("\n"))
+    }
+
+    /// 各自一個 cue 的假名行：時間行與文字。`kept`：L 照原文寫出，原本的 cue 也照寫（lrc-family §7.9）；
+    /// 否則時間照現在的，文字沒有動到時沿用原本的寫法。
+    fn kana_cue(
+        &mut self,
+        li: usize,
+        l: &Line,
+        k: KanaRow,
+        ct: &CueTimes,
+        kept: bool,
+    ) -> (String, Vec<String>) {
+        let generated: Vec<String> = k.text.split('\n').map(str::to_string).collect();
+        let end = k.end.filter(|e| *e > ct.start).unwrap_or(ct.end);
+        let mut timing = format!("{} --> {}", fmt_time(ct.start), fmt_time(end));
+        let Some((t, lines)) = k.raw else {
+            return (timing, generated);
+        };
+        if kept {
+            return (t, lines);
+        }
+        if let Some(rest) = parse_time_line(&t).map(|x| x.rest).filter(|r| !is_blank(r)) {
+            match coordinates(rest) {
+                Some(c) => {
+                    timing.push(' ');
+                    timing.push_str(&c);
+                }
+                None => self.loss("loss.format_attrs", li, l, None),
+            }
+        }
+        let plain: Vec<String> = lines.iter().map(|x| strip_markup(x).0).collect();
+        if self.main_unchanged(l) || plain == generated {
+            return (timing, lines);
+        }
+        self.reading_form(li, l, &k.text);
+        if plain != lines {
+            self.loss("loss.format_attrs", li, l, None);
+        }
+        (timing, generated)
     }
 
     /// `loss.reading_form`（lrc-family §7.4「重寫時列出」；比對時兩邊都拿掉行內標記，srt §6.3）。

@@ -1,6 +1,6 @@
 //! 兩個啟動程式與播放器外掛安裝輔助程式的版本資源與圖示（做法見 tools/winres.rs）。
 //!
-//! - 圖示（E 星空掃光，gui-style §8；`tools/make_icons.py` 產生）：Studio 的第 1 個圖示是程式、第 2 個是專案檔（`.kstproj`）
+//! - 圖示（gui-style §8；`tools/make_icons.py` 產生）：Studio 的第 1 個圖示是程式、第 2 個是專案檔（`.kstproj`）
 //!   的檔案類型（安裝程式的登錄寫 `"Karastella Studio.exe",1`）；Lyrics 只有程式圖示。
 
 #![allow(clippy::disallowed_methods)]

@@ -2,7 +2,9 @@
 
 - 歌詞表照 SP6 定案用做法①：格子不可編輯（打點鍵不會被當成打字），F2／Enter 由程式開一個浮在那一列上的
   `QLineEdit`（輸入法可用）。編輯框自己吃掉 Enter（套用並關閉）與 Esc（放棄並關閉）——`QLineEdit` 處理完 Enter
-  會把事件往上傳，表格會把它當成「再開一次編輯框」（SP6 人工確認）。焦點離開編輯框也算套用（暫定，PV-13）。
+  會把事件往上傳，表格會把它當成「再開一次編輯框」（SP6 人工確認）。焦點離開編輯框也算套用（暫定，PV-13）；
+  切到別的程式、編輯框自己的右鍵選單不算離開，回來接著打（收掉的話，回來按的退格會變成清除時間）；點選單列照舊先套用，
+  指令才作用。捲動時編輯框跟著那一行。那一行在打字的期間被別的指令改過時不蓋回去。
 - **點一下、停一下**（暫定 PV-6、PV-7）：在已經選取的那一站上再點一下，系統的連按兩下間隔之內沒有接著點第二下，
   就開編輯框，游標放在點的那個字前面（F2／Enter 時放在行尾）。等待中拖動滑鼠、按鍵、捲動、焦點離開都取消。
 - **連按兩下**（暫定，PV-5）：不開編輯框；播放頭跳到那一站的時間（那一站沒有時間就只選取）。
@@ -14,8 +16,9 @@
 from itertools import pairwise
 
 import karastella
+from karastella_qt import ime
 from karastella_qt.i18n import translate
-from PySide6.QtCore import QEvent, QObject, QPoint, Qt, QTextBoundaryFinder, QTimer
+from PySide6.QtCore import QEvent, QObject, QPoint, Qt, QTextBoundaryFinder, QTimer, Signal
 from PySide6.QtGui import QFontMetricsF
 from PySide6.QtWidgets import QApplication, QDialog, QLineEdit
 
@@ -43,6 +46,16 @@ def graphemes(text):
         pos = u16.index(nxt) if nxt in u16 else pos
         out.append(pos)
     return out
+
+
+class LineBox(QLineEdit):
+    """原地改字的編輯框。`left`：焦點離開了，帶著原因。"""
+
+    left = Signal(object)
+
+    def focusOutEvent(self, e):
+        super().focusOutEvent(e)
+        self.left.emit(e.reason())
 
 
 class TextEditing(QObject):
@@ -74,6 +87,8 @@ class TextEditing(QObject):
         self._slow.setSingleShot(True)
         self._slow.timeout.connect(self._slow_fire)
         self._slow_at = None
+        document.settlers.append(self.settle)
+        editing.applied.connect(lambda _cs: self._line_changed())
         self._update_enabled()
 
     # ------------------------------------------------------------------ 狀態
@@ -154,12 +169,7 @@ class TextEditing(QObject):
     def line_text(self):
         s = self.doc.session
         sel = s.selection
-        if sel is None:
-            return None
-        r = s.row_of(sel[0], sel[1])
-        if r is None:
-            return None
-        return "".join(u[1] for u in s.rows(r, r + 1)[0][7])
+        return None if sel is None else self._text_of(sel[0], sel[1])
 
     def open_editor(self, caret=None):
         """在選取的那一列開編輯框；`caret`：游標的位置（Python 的索引），None＝行尾。"""
@@ -172,31 +182,89 @@ class TextEditing(QObject):
         if text is None:
             self.win.statusBar().showMessage(seg_refusal_text("no_selection"), 4000)
             return
-        r = s.row_of(sel[0], sel[1])
-        idx = self.table.model().index(r, COL_UNITS)
-        self.table.reveal(r, sel[2])
-        # 長的行左右捲過時，編輯框只蓋看得到的那一段
-        rect = self.table.visualRect(idx).intersected(self.table.viewport().rect())
-        ed = QLineEdit(self.table.viewport())
+        self.table.reveal(s.row_of(sel[0], sel[1]), sel[2])
+        ed = LineBox(self.table.viewport())
         ed.setObjectName("lyricsTable.editor")
         ed.setText(text)
-        h = ed.sizeHint().height()
-        ed.setGeometry(rect.left(), rect.top() + max(0, (rect.height() - h) // 2), rect.width(), h)
+        self._place(ed, sel[0], sel[1])
         pos = len(text) if caret is None else max(0, min(caret, len(text)))
         ed.setCursorPosition(utf16_len(text[:pos]))
+        ime.guard(ed)
         ed.installEventFilter(self)
-        ed.editingFinished.connect(lambda: self._close(True))
+        ed.left.connect(self._left)
         self.editor = ed
         self._target = (sel[0], sel[1], text)
         ed.show()
         ed.setFocus(Qt.FocusReason.OtherFocusReason)
 
-    def _scrolled(self):
-        self._cancel_slow()
-        if self.editor is not None:
+    def _place(self, ed, track, line):
+        """編輯框放在那一行上面（捲到外面時也跟著出去，捲回來還在）。"""
+        r = self.doc.session.row_of(track, line)
+        if r is None:
+            return
+        rect = self.table.visualRect(self.table.model().index(r, COL_UNITS))
+        # 長的行左右捲過時，編輯框只蓋看得到的那一段
+        view = self.table.viewport().rect()
+        left, right = max(rect.left(), view.left()), min(rect.right(), view.right())
+        h = ed.sizeHint().height()
+        ed.setGeometry(left, rect.top() + max(0, (rect.height() - h) // 2), max(1, right - left + 1), h)
+
+    def _left(self, why):
+        """焦點離開編輯框：套用並關閉。切到別的程式、編輯框自己的右鍵選單不算；點選單列、換到這個程式的別的視窗
+        （對話框）照舊套用——指令要看到剛打的字。"""
+        popup = QApplication.activePopupWidget()
+        if why == Qt.FocusReason.PopupFocusReason and popup is not None and popup.parentWidget() is self.editor:
+            return
+        if why == Qt.FocusReason.ActiveWindowFocusReason:
+            # 這時候還不知道換到哪個視窗：排完事件再看
+            QTimer.singleShot(0, self, self._left_window)
+            return
+        self._close(True)
+
+    def _left_window(self):
+        if self.editor is not None and QApplication.activeWindow() not in (None, self.editor.window()):
             self._close(True)
 
+    def _text_of(self, track, line):
+        """那一行現在的文字；行不在了回 None。"""
+        s = self.doc.session
+        r = s.row_of(track, line)
+        return None if r is None else "".join(u[1] for u in s.rows(r, r + 1)[0][7])
+
+    def _line_changed(self):
+        """編輯框開著時文件從別處改了：還沒打字就關掉（框裡是舊的字）；打了的留著，位置跟著那一行；那一行不在了就收掉並說明。"""
+        if self.editor is None or self._target is None:
+            return
+        track, line, text = self._target
+        now, typed = self._text_of(track, line), self.editor.text() != text
+        if typed and now is not None:
+            self._place(self.editor, track, line)
+        elif now != text:
+            self._close(False)
+            if typed:
+                self._not_applied()
+
+    def _scrolled(self):
+        self._cancel_slow()
+        if self.editor is not None and self._target is not None:
+            self._place(self.editor, self._target[0], self._target[1])
+
+    def settle(self):
+        """編輯框開著：套用並關閉（`Document.settle`）。影響預覽按了取消、或核心不收時回 False。"""
+        if self.editor is None:
+            return True
+        ime.finish()
+        if self.editor is None:
+            return True
+        s, before = self.doc.session, self.doc.session.revision
+        same = self._target is None or self.editor.text() == self._target[2]
+        self._close(True)
+        return same or s.revision != before
+
     def _close(self, commit):
+        if commit and self.editor is not None:
+            # 組字到一半就離開：那幾個字也算
+            ime.finish()
         ed, target = self.editor, self._target
         if ed is None:
             return
@@ -207,10 +275,21 @@ class TextEditing(QObject):
         ed.deleteLater()
         self.table.setFocus(Qt.FocusReason.OtherFocusReason)
         if commit and target is not None and text != target[2]:
+            if self._text_of(target[0], target[1]) != target[2]:
+                # 打字的期間這一行被別的指令改過（斷行、合併、刪除單位）：整行蓋回去會把那次的結果弄壞
+                self._not_applied()
+                return
             self.commit(target[0], target[1], text)
 
+    def _not_applied(self):
+        self.win.statusBar().showMessage(translate("TextEditing", "此行在輸入期間已變更，輸入的文字未套用。"), 8000)
+
     def commit(self, track, line, text, title=None):
-        """這一行改成 `text`；會丟時間時先開影響預覽，標題是 `title`（沒給＝編輯此行文字）。"""
+        """這一行改成 `text`；會丟時間時先開影響預覽，標題是 `title`（沒給＝編輯此行文字）。沒有做成時選取不動。"""
+        with self.editing.keep_selection():
+            self._commit(track, line, text, title)
+
+    def _commit(self, track, line, text, title):
         s = self.doc.session
         sel = s.selection
         if sel is None or (sel[0], sel[1]) != (track, line):
@@ -258,6 +337,9 @@ class TextEditing(QObject):
 
     def eventFilter(self, obj, e):
         t = e.type()
+        if obj is self.editor and t == QEvent.Type.MouseButtonPress and e.button() == Qt.MouseButton.RightButton:
+            # QLineEdit 不收右鍵的按下，會傳到歌詞表、把焦點搶走；右鍵選單是另一個事件，照樣會來
+            return True
         if obj is self.editor and t == QEvent.Type.KeyPress:
             if e.key() == Qt.Key.Key_Escape:
                 self._close(False)

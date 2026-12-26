@@ -95,7 +95,8 @@ component SingerRule inherits Rectangle {
 }
 
 export component StudioSingersDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <SingersText> text;
     title: root.text.title;
     preferred-width: 620px;
@@ -365,7 +366,7 @@ export struct SingerEditText {
 // 欄位順序 名稱、讀音、顏色、種類；顏色是色碼文字框（空白＝不設）＋「選色…」；選色是 24 色色盤＋色碼＋預覽（Qt 版另開視窗，
 // 這裡用彈出的一塊，PopupWindow）；按鈕「確定」。PV-402（色相／飽和／明度數字框）撤。
 export component StudioSingerEditDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <SingerEditText> text;
     title: root.text.title;
     preferred-width: 460px;
@@ -417,6 +418,7 @@ export component StudioSingerEditDialog inherits KDialog {
                 jump => { name-edit.focus(); }
             }
             name-edit := LineEdit {
+                accessible-label: Mn.spoken(root.text.name);
                 horizontal-stretch: 1;
                 height: Kit.row;
                 text <=> root.name;
@@ -432,6 +434,7 @@ export component StudioSingerEditDialog inherits KDialog {
                 jump => { reading-edit.focus(); }
             }
             reading-edit := LineEdit {
+                accessible-label: Mn.spoken(root.text.reading);
                 horizontal-stretch: 1;
                 height: Kit.row;
                 text <=> root.reading;
@@ -447,6 +450,7 @@ export component StudioSingerEditDialog inherits KDialog {
                 jump => { color-edit.focus(); }
             }
             color-edit := LineEdit {
+                accessible-label: Mn.spoken(root.text.color);
                 horizontal-stretch: 1;
                 height: Kit.row;
                 placeholder-text: "#RRGGBB";
@@ -467,6 +471,7 @@ export component StudioSingerEditDialog inherits KDialog {
                 jump => { kind-box.focus(); }
             }
             kind-box := ComboBox {
+                accessible-label: Mn.spoken(root.text.kind);
                 horizontal-stretch: 1;
                 height: Kit.row;
                 model: root.kinds;
@@ -597,6 +602,7 @@ export component StudioSingerEditDialog inherits KDialog {
                             jump => { hex-edit.focus(); }
                         }
                         hex-edit := LineEdit {
+                            accessible-label: Mn.spoken(root.text.picker-hex);
                             horizontal-stretch: 1;
                             min-width: 96px;
                             height: Kit.row;

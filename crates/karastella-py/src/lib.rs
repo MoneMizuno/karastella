@@ -82,6 +82,12 @@ fn brand_desktop_id(app: &str) -> &'static str {
     karastella_core::brand::desktop_id(brand_app(app))
 }
 
+/// 這個建置用哪一套圖示（圖示資料夾裡的子資料夾；官方建置是空字串）。
+#[pyfunction]
+fn brand_icon_set() -> &'static str {
+    karastella_core::brand::icon_set()
+}
+
 /// 關於對話框的中文那一行（只有官方建置的 zh-TW 有）。
 #[pyfunction]
 fn brand_chinese_line(app: &str, ui_language: &str) -> Option<&'static str> {
@@ -191,6 +197,7 @@ fn karastella(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(brand_english, m)?)?;
     m.add_function(wrap_pyfunction!(brand_desktop_id, m)?)?;
     m.add_function(wrap_pyfunction!(brand_executable, m)?)?;
+    m.add_function(wrap_pyfunction!(brand_icon_set, m)?)?;
     m.add_function(wrap_pyfunction!(brand_chinese_line, m)?)?;
     m.add_function(wrap_pyfunction!(brand_in_sentence, m)?)?;
     m.add_function(wrap_pyfunction!(brand_placeholders, m)?)?;

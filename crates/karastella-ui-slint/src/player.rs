@@ -14,7 +14,7 @@ use karastella_core::scan;
 use karastella_core::settings::Settings;
 
 /// 認得的音檔副檔名（小寫）。和選歌清單（tablet_settings 的 PV-322）同一組。
-pub const AUDIO_EXTS: &[&str] = &["mp3", "flac", "wav", "ogg", "opus", "m4a", "aac", "mp4"];
+pub const AUDIO_EXTS: &[&str] = &["mp3", "flac", "wav", "ogg", "m4a", "aac", "mp4"];
 /// `.m3u8` 最大讀多少位元組、最多幾首。
 pub const M3U_MAX_BYTES: u64 = 4 << 20;
 pub const M3U_MAX_ITEMS: usize = 10_000;

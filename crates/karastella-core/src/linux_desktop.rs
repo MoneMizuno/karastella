@@ -11,6 +11,13 @@ pub const PROJECT_MIME: &str = "application/x-karastella-project";
 /// 專案檔的圖示名稱。以產品的識別名稱開頭：Flatpak 只匯出這樣命名的檔案（`.desktop`、圖示、檔案類型都是）。
 pub const PROJECT_ICON: &str = "io.github.karastella.project";
 
+/// 圖示主題要放的三個圖示：（`assets/icons/<套名>/` 裡的來源, 圖示主題的分類, 名稱）。
+pub const ICONS: [(&str, &str, &str); 3] = [
+    ("studio.svg", "apps", "io.github.karastella.studio"),
+    ("lyrics.svg", "apps", "io.github.karastella.lyrics"),
+    ("project.svg", "mimetypes", PROJECT_ICON),
+];
+
 /// 各語言的說明文字（`Comment`；第一個是沒有對應語言時用的英文）。語言代碼照 desktop entry 的寫法。
 const LANGUAGES: [(&str, &str); 4] = [
     ("", "en"),
@@ -168,14 +175,12 @@ mod tests {
     fn every_named_icon_exists() {
         let theme = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../assets/linux/icons/hicolor");
-        let names = [
-            ("apps", brand::desktop_id(App::Studio).to_owned()),
-            ("apps", brand::desktop_id(App::Lyrics).to_owned()),
-            ("mimetypes", PROJECT_ICON.to_owned()),
-        ];
+        assert_eq!(ICONS[0].2, brand::desktop_id(App::Studio));
+        assert_eq!(ICONS[1].2, brand::desktop_id(App::Lyrics));
+        assert_eq!(ICONS[2].2, PROJECT_ICON);
         let product = format!("{}.", brand::desktop_id(App::Product));
-        assert!(names.iter().all(|(_, n)| n.starts_with(&product)));
-        for (category, name) in names {
+        assert!(ICONS.iter().all(|(_, _, n)| n.starts_with(&product)));
+        for (_, category, name) in ICONS {
             for size in [
                 "16x16", "22x22", "24x24", "32x32", "48x48", "64x64", "128x128", "256x256",
                 "512x512",

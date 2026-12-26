@@ -104,6 +104,7 @@ impl Session {
             tracks: None,
             settings: Some(Box::new((before, after))),
             stakes: None,
+            source: None,
             before: sel,
             after: sel,
         });

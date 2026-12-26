@@ -770,6 +770,43 @@ def test_hint_rows_do_not_wipe_and_the_countdown_goes_above_the_next_line(host):
     assert dots.property("dotRow") == 1
 
 
+@pytest.mark.parametrize("ruby", [False, True])
+def test_a_smaller_size_is_laid_out_again(host, ruby):
+    """字級變了之後（預覽框變窄、一次縮到放得下），這一列的寬、讀音的位置、停著時掃到的地方都照新的字級算：
+    停在舊的寬，置中的那一行會偏左。沒有讀音的歌也一樣。"""
+    from test_ruby import call
+
+    units = [_ruby_unit("戦", 0, 500, "たたかい"), unit("うのは", 500, 1000), _ruby_unit("時", 1000, 1500, "ときどき")] if ruby else UNITS
+    sc = scene({"role": "main", "units": units})
+    sc["reserve"]["ruby"] = int(ruby)
+    host.set_layout_style("center", None)
+    host.set_scale(150)
+    host.show(sc, 1000 if ruby else 1700, False)
+    wait(80)
+    row = host.row(0)
+    swept = wipe_of(host, 0) / row.property("implicitWidth")
+    assert 0.1 < swept < 0.9
+
+    def laid():
+        segs = row.property("rubySegs")
+        segs = segs.toVariant() if hasattr(segs, "toVariant") else segs
+        return [row.property("implicitWidth"), row.property("x"), *(v for s in segs for v in (s["x"], s["w"]))]
+
+    seen = []
+    for percent in (60, 110, 70):
+        host.set_scale(percent)
+        wait(80)
+        now = laid()
+        # 再排一次：已經照新的字級排好的話，什麼都不會變
+        call(row, "layoutRuby")
+        wait(20)
+        assert now == pytest.approx(laid(), abs=0.5), (percent, now, laid())
+        assert row.property("x") + row.property("implicitWidth") / 2 == pytest.approx(row.parentItem().width() / 2, abs=0.6)
+        assert wipe_of(host, 0) / now[0] == pytest.approx(swept, abs=0.03), percent
+        seen.append(now[0])
+    assert seen[0] < seen[2] < seen[1]
+
+
 def test_a_panned_row_follows_a_width_change(host):
     """頁寬變了（拉窗、預覽面板還在調整大小）：太長的那一行照「現在」重算平移，不留在舊的頁寬算出來的位置
     （macOS 實測：預覽面板排好前先對了時，主行整行偏左約 20 px，桌面歌詞那邊沒有）。"""

@@ -100,3 +100,39 @@ def test_moved_line_can_be_paired_and_discard(qtbot, language, tmp_path, run):
     # 捨棄：回到歌詞表目前的文字
     win.commands.action("lyric.discardText").trigger()
     assert tp.editor.toPlainText() == "あいう\nさびの行\nかきく\nさびの行" and not tp.dirty
+
+
+def test_leaving_the_document_asks_about_unapplied_text(qtbot, language, tmp_path, run, monkeypatch):
+    """文字面板、讀音面板打了還沒套用：關閉、開別的檔之前先問；取消就留在這裡、字還在。存檔不問。"""
+    from karastella_studio import document
+    from test_panels import ime
+
+    win = open_window(qtbot, language, tmp_path)
+    tp, rp = win.textpanel, win.reading_panel
+    first = win.document.session
+    asked, answer = [], [False]
+    monkeypatch.setattr(document, "ask_unapplied", lambda _w, panel: asked.append(panel) or answer[0])
+    tp.editor.setPlainText("あいう\nたちつ")
+    win.document.close()
+    assert asked == [tp.dock.windowTitle()] and win.document.session is first
+    assert tp.dirty and tp.editor.toPlainText() == "あいう\nたちつ"
+    # 捨棄並繼續
+    answer[0] = True
+    win.document.close()
+    assert len(asked) == 2 and win.document.session is not first and not tp.dirty
+    # 讀音面板也一樣；什麼都沒打就不問
+    win.document.open_path(tmp_path / "song.lrc")
+    qtbot.waitUntil(lambda: not win.document.busy, timeout=10_000)
+    asked.clear()
+    second = win.document.session
+    t, line = second.rows(0, 1)[0][1:3]
+    win.editing.on_click(t, line, 0)
+    ime(rp.kana, "かん")
+    answer[0] = False
+    win.document.new()
+    assert asked == [rp.dock.windowTitle()] and win.document.session is second and rp.unapplied()
+    win.textpanel.discard()
+    rp.kana.setModified(False)
+    asked.clear()
+    win.document.close()
+    assert asked == []

@@ -285,7 +285,7 @@
     </message>
     <message>
         <source>行</source>
-        <translation>행</translation>
+        <translation>줄</translation>
     </message>
     <message>
         <source>漢字塊</source>
@@ -483,7 +483,7 @@
     </message>
     <message>
         <source>捨棄(&amp;D)</source>
-        <translation>삭제(&amp;D)</translation>
+        <translation>버리기(&amp;D)</translation>
     </message>
     <message>
         <source>從清單移除(&amp;R)</source>
@@ -499,7 +499,7 @@
     </message>
     <message>
         <source>捨棄…(&amp;D)</source>
-        <translation>삭제(&amp;D)…</translation>
+        <translation>버리기(&amp;D)…</translation>
     </message>
     <message>
         <source>稍後再決定(&amp;L)</source>
@@ -537,7 +537,7 @@
     </message>
     <message>
         <source>開啟所在資料夾(&amp;O)</source>
-        <translation>포함 폴더 열기(&amp;O)</translation>
+        <translation>폴더 열기(&amp;O)</translation>
     </message>
     <message>
         <source>無法捨棄</source>
@@ -1055,6 +1055,14 @@
         <translation>취소</translation>
     </message>
     <message>
+        <source>尚未套用的變更</source>
+        <translation>적용하지 않은 변경 내용</translation>
+    </message>
+    <message>
+        <source>捨棄並繼續(&amp;D)</source>
+        <translation>버리고 계속(&amp;D)</translation>
+    </message>
+    <message>
         <source>直接變更(&amp;K)</source>
         <translation>편집 내용을 유지하고 변경(&amp;K)</translation>
     </message>
@@ -1183,6 +1191,12 @@
     <message>
         <source>{0} 有未儲存的變更</source>
         <translation>{0}에 저장되지 않은 변경 내용이 있습니다</translation>
+    </message>
+    <message>
+        <source>「{0}」面板中有尚未套用的變更，繼續將會捨棄。
+若要保留，請取消，並先按「套用」。</source>
+        <translation>&apos;{0}&apos; 패널에 적용하지 않은 변경 내용이 있습니다. 계속하면 삭제됩니다.
+유지하려면 취소한 다음 먼저 &apos;적용&apos;을 누르십시오.</translation>
     </message>
     <message>
         <source>重試(&amp;R)</source>
@@ -1377,7 +1391,7 @@
     </message>
     <message>
         <source>清除時間</source>
-        <translation>시간 지우기</translation>
+        <translation>타임태그 지우기</translation>
     </message>
     <message>
         <source>微調</source>
@@ -1397,7 +1411,7 @@
     </message>
     <message>
         <source>分割單位</source>
-        <translation>단위 나누기</translation>
+        <translation>단위 분할</translation>
     </message>
     <message>
         <source>依規則重切</source>
@@ -1413,7 +1427,7 @@
     </message>
     <message>
         <source>分割行</source>
-        <translation>줄 나누기</translation>
+        <translation>줄 분할</translation>
     </message>
     <message>
         <source>與下一行合併</source>
@@ -1425,7 +1439,7 @@
     </message>
     <message>
         <source>在錨點間自動均分</source>
-        <translation>앵커 사이 균등 분배</translation>
+        <translation>앵커 사이에 고르게 분배</translation>
     </message>
     <message>
         <source>整段平移</source>
@@ -1433,7 +1447,7 @@
     </message>
     <message>
         <source>比例縮放</source>
-        <translation>시간 배율 조정</translation>
+        <translation>시간 비율 조정</translation>
     </message>
     <message>
         <source>行頭對齊第一個單位</source>
@@ -1441,7 +1455,7 @@
     </message>
     <message>
         <source>修正零間隔重複標籤</source>
-        <translation>간격이 0인 중복 타임태그 수정</translation>
+        <translation>간격이 0인 중복 태그 수정</translation>
     </message>
     <message>
         <source>修復逆序</source>
@@ -1493,7 +1507,7 @@
     </message>
     <message>
         <source>移到軌</source>
-        <translation>다른 트랙으로 이동</translation>
+        <translation>트랙으로 이동</translation>
     </message>
     <message>
         <source>重新對齊到行</source>
@@ -1569,11 +1583,11 @@
     </message>
     <message>
         <source>清除舊檔標記</source>
-        <translation>이전 파일의 표시 지우기</translation>
+        <translation>레거시 표시 지우기</translation>
     </message>
     <message>
         <source>依慣例辨識目前歌詞</source>
-        <translation>표기 규칙으로 현재 가사 인식</translation>
+        <translation>관례에 따라 현재 가사 인식</translation>
     </message>
     <message>
         <source>指定每組的角色</source>
@@ -1585,7 +1599,7 @@
     </message>
     <message>
         <source>假名行時間</source>
-        <translation>가나 줄 타이밍</translation>
+        <translation>가나 줄 시간</translation>
     </message>
     <message>
         <source>清除讀音的時間</source>
@@ -1633,7 +1647,7 @@
     </message>
     <message>
         <source>還原開檔時的辨識</source>
-        <translation>열 때 인식한 결과 되돌리기</translation>
+        <translation>파일을 열 때의 인식 되돌리기</translation>
     </message>
     <message>
         <source>套用辨識結果的還原</source>
@@ -1783,7 +1797,7 @@
     </message>
     <message>
         <source>尚未設定工作目錄。</source>
-        <translation>아직 작업 폴더가 없습니다.</translation>
+        <translation>작업 폴더를 아직 설정하지 않았습니다.</translation>
     </message>
     <message>
         <source>把樁寫成暫存標籤（施工中，99:59.99）(&amp;U)</source>
@@ -1908,6 +1922,22 @@
     <message>
         <source>保留為偏移標籤</source>
         <translation>오프셋 태그로 유지</translation>
+    </message>
+    <message>
+        <source>部分字元無法匯出</source>
+        <translation>내보낼 수 없는 문자가 있습니다</translation>
+    </message>
+    <message>
+        <source>改用 UTF-8 匯出(&amp;U)</source>
+        <translation>UTF-8로 내보내기(&amp;U)</translation>
+    </message>
+    <message>
+        <source>編碼「{0}」無法表示歌詞中的部分字元（{1} 處）。匯出後，這些字元會變成「?」。
+
+需要保留時，請改用 UTF-8 匯出。</source>
+        <translation>인코딩 “{0}”(으)로 나타낼 수 없는 문자가 가사에 있습니다({1}곳). 내보내면 이 문자는 “?”가 됩니다.
+
+유지하려면 UTF-8로 내보내십시오.</translation>
     </message>
     <message>
         <source>保留為偏移標籤（{0}）</source>
@@ -2039,7 +2069,7 @@
     </message>
     <message>
         <source>已匯出到 {0}</source>
-        <translation>{0}에 내보냈습니다</translation>
+        <translation>{0}(으)로 내보냈습니다</translation>
     </message>
     <message>
         <source>原本是連結，儲存後改為一般檔案：{0}</source>
@@ -2128,6 +2158,10 @@
     <message>
         <source>全部的翻譯與羅馬字軌</source>
         <translation>모든 번역 및 로마자 트랙</translation>
+    </message>
+    <message>
+        <source>編碼「{0}」無法表示歌詞中的部分字元（{1} 處）。</source>
+        <translation>인코딩 “{0}”(으)로 나타낼 수 없는 문자가 가사에 있습니다({1}곳).</translation>
     </message>
     <message>
         <source>只有「{0}」與羅馬字軌</source>
@@ -2419,7 +2453,7 @@
     </message>
     <message>
         <source>不是有效的時間（例：01:23.456 或 83.5）。</source>
-        <translation>이 시간을 읽을 수 없습니다(예: 01:23.456 또는 83.5).</translation>
+        <translation>올바른 시간이 아닙니다(예: 01:23.456 또는 83.5).</translation>
     </message>
     <message>
         <source>第 {0} 行</source>
@@ -2550,7 +2584,7 @@
     </message>
     <message>
         <source>全部</source>
-        <translation>모두</translation>
+        <translation>전체</translation>
     </message>
     <message>
         <source>來源(&amp;C)</source>
@@ -2578,7 +2612,7 @@
     </message>
     <message>
         <source>開啟所在資料夾(&amp;L)</source>
-        <translation>포함 폴더 열기(&amp;L)</translation>
+        <translation>폴더 열기(&amp;L)</translation>
     </message>
     <message>
         <source>關閉</source>
@@ -2654,11 +2688,11 @@
     </message>
     <message>
         <source>上移(&amp;P)</source>
-        <translation>위로(&amp;P)</translation>
+        <translation>위로 이동(&amp;P)</translation>
     </message>
     <message>
         <source>下移(&amp;N)</source>
-        <translation>아래로(&amp;N)</translation>
+        <translation>아래로 이동(&amp;N)</translation>
     </message>
     <message>
         <source>加入字型資料夾</source>
@@ -2690,7 +2724,7 @@
     </message>
     <message>
         <source>設定未能儲存（{0}）。</source>
-        <translation>설정을 저장하지 못했습니다({0}).</translation>
+        <translation>설정을 저장할 수 없습니다({0}).</translation>
     </message>
 </context>
 <context>
@@ -2753,11 +2787,11 @@
     </message>
     <message>
         <source>倒退</source>
-        <translation>뒤로 감기</translation>
+        <translation>뒤로 건너뛰기</translation>
     </message>
     <message>
         <source>前進</source>
-        <translation>앞으로 감기</translation>
+        <translation>앞으로 건너뛰기</translation>
     </message>
     <message>
         <source>循環這一行</source>
@@ -2828,7 +2862,7 @@
     </message>
     <message>
         <source>打點模式中</source>
-        <translation>타이밍 찍기 모드에서</translation>
+        <translation>타이밍 찍기 모드 중</translation>
     </message>
     <message>
         <source>文字面板</source>
@@ -2839,8 +2873,8 @@
         <translation>전역</translation>
     </message>
     <message>
-        <source>Windows 10／11</source>
-        <translation>Windows 10/11</translation>
+        <source>Windows 11</source>
+        <translation>Windows 11</translation>
     </message>
     <message>
         <source>✅ 完整</source>
@@ -2967,8 +3001,8 @@
         <translation>빠른 시작</translation>
     </message>
     <message>
-        <source>完整的快捷鍵在「說明 ▸ 鍵盤快捷鍵一覽」。完整的使用手冊在正式發佈前提供。</source>
-        <translation>모든 바로 가기 키는 &apos;도움말 ▸ 바로 가기 키 목록&apos;에 있습니다. 전체 설명서는 정식 출시 전에 제공됩니다.</translation>
+        <source>完整的快捷鍵在「說明 ▸ 鍵盤快捷鍵一覽」。</source>
+        <translation>모든 바로 가기 키는 &apos;도움말 ▸ 바로 가기 키 목록&apos;에 있습니다.</translation>
     </message>
     <message>
         <source>鍵盤快捷鍵一覽…(&amp;K)</source>
@@ -2988,7 +3022,7 @@
     </message>
     <message>
         <source>桌面歌詞支援的平台</source>
-        <translation>데스크톱 가사 플랫폼 지원</translation>
+        <translation>데스크톱 가사 지원 플랫폼</translation>
     </message>
     <message>
         <source>粗體為您目前的平台。</source>
@@ -3295,7 +3329,7 @@
     </message>
     <message>
         <source>不顯示</source>
-        <translation>없음</translation>
+        <translation>표시 안 함</translation>
     </message>
     <message>
         <source>星光一閃，歌聲接上</source>
@@ -3476,7 +3510,7 @@
     </message>
     <message>
         <source>分割行</source>
-        <translation>줄 나누기</translation>
+        <translation>줄 분할</translation>
     </message>
     <message>
         <source>拆成兩邊各自的讀音：選讀音的分割點(&amp;S)</source>
@@ -3484,7 +3518,7 @@
     </message>
     <message>
         <source>讀音的分割點</source>
-        <translation>읽는 법 나눌 위치</translation>
+        <translation>읽는 법의 분할 지점</translation>
     </message>
     <message>
         <source>後段讀音第一個假名的時間：改為假名行時間獨立並保留(&amp;K)</source>
@@ -3754,7 +3788,7 @@
     </message>
     <message>
         <source>介面語言</source>
-        <translation>표시 언어</translation>
+        <translation>인터페이스 언어</translation>
     </message>
     <message>
         <source>介面語言已變更，重新啟動桌面歌詞後生效。要立即重新啟動嗎？</source>
@@ -3814,7 +3848,7 @@
     </message>
     <message>
         <source>暫停</source>
-        <translation>일시 중지됨</translation>
+        <translation>일시 정지됨</translation>
     </message>
     <message>
         <source>（目前）</source>
@@ -3866,7 +3900,7 @@
     </message>
     <message>
         <source>對齊…</source>
-        <translation>맞추기…</translation>
+        <translation>정렬…</translation>
     </message>
     <message>
         <source>請在下一句開始演唱的瞬間按「按下去」</source>
@@ -3958,7 +3992,7 @@
     </message>
     <message>
         <source>無法寫入記錄檔：{0}</source>
-        <translation>로그를 쓸 수 없습니다: {0}</translation>
+        <translation>로그 파일에 쓸 수 없습니다: {0}</translation>
     </message>
     <message>
         <source>歌詞：{0}</source>
@@ -3973,7 +4007,7 @@
     <name>LyricsMenu</name>
     <message>
         <source>自動（最近開始播放或換曲的播放器）</source>
-        <translation>자동(마지막으로 재생을 시작했거나 곡을 바꾼 플레이어)</translation>
+        <translation>자동(가장 최근에 재생을 시작했거나 곡을 바꾼 플레이어)</translation>
     </message>
     <message>
         <source>管理…(&amp;M)</source>
@@ -4003,7 +4037,7 @@
     <message>
         <source>讀音顯示(&amp;Y)</source>
         <comment>menu.lyrics.reading</comment>
-        <translation>읽는 법(&amp;Y)</translation>
+        <translation>읽는 법 표시(&amp;Y)</translation>
     </message>
     <message>
         <source>字級(&amp;Z)</source>
@@ -4118,7 +4152,7 @@
     <message>
         <source>不顯示(&amp;N)</source>
         <comment>lyrics.reading.none</comment>
-        <translation>없음(&amp;N)</translation>
+        <translation>표시 안 함(&amp;N)</translation>
     </message>
     <message>
         <source>ルビ(&amp;R)</source>
@@ -4198,7 +4232,7 @@
     <message>
         <source>依設定(&amp;D)</source>
         <comment>lyrics.gap.default</comment>
-        <translation>기본값 사용(&amp;D)</translation>
+        <translation>설정값 사용(&amp;D)</translation>
     </message>
     <message>
         <source>3 秒(&amp;3)</source>
@@ -4251,7 +4285,7 @@
     </message>
     <message>
         <source>時間微調</source>
-        <translation>미세 조정</translation>
+        <translation>타이밍 조정</translation>
     </message>
     <message>
         <source>歸零</source>
@@ -4263,7 +4297,7 @@
     </message>
     <message>
         <source>微調 {0} ms</source>
-        <translation>미세 조정 {0} ms</translation>
+        <translation>조정 {0} ms</translation>
     </message>
 </context>
 <context>
@@ -4730,7 +4764,7 @@
     </message>
     <message>
         <source>重設</source>
-        <translation>재설정</translation>
+        <translation>초기화</translation>
     </message>
     <message>
         <source>合唱色(&amp;C)：</source>
@@ -4974,7 +5008,7 @@
     </message>
     <message>
         <source>開啟記錄檔位置(&amp;L)</source>
-        <translation>로그 위치 열기(&amp;L)</translation>
+        <translation>로그 폴더 열기(&amp;L)</translation>
     </message>
     <message>
         <source>寫記錄檔（桌面歌詞）(&amp;G)</source>
@@ -4986,7 +5020,7 @@
     </message>
     <message>
         <source>開啟記錄檔位置(&amp;O)</source>
-        <translation>로그 위치 열기(&amp;O)</translation>
+        <translation>로그 폴더 열기(&amp;O)</translation>
     </message>
     <message>
         <source>設定存放位置：</source>
@@ -5058,7 +5092,7 @@
     </message>
     <message>
         <source>歌詞探索</source>
-        <translation>가사 검색</translation>
+        <translation>가사 찾기</translation>
     </message>
     <message>
         <source>播放器</source>
@@ -5214,7 +5248,7 @@
     </message>
     <message>
         <source>含子資料夾</source>
-        <translation>하위 폴더</translation>
+        <translation>하위 폴더 포함</translation>
     </message>
     <message>
         <source>含子資料夾(&amp;S)</source>
@@ -5358,7 +5392,7 @@
     </message>
     <message>
         <source>開啟所在資料夾(&amp;F)</source>
-        <translation>포함 폴더 열기(&amp;F)</translation>
+        <translation>폴더 열기(&amp;F)</translation>
     </message>
     <message>
         <source>改回樣式包(&amp;R)</source>
@@ -5771,8 +5805,8 @@
         <translation>알림 영역 아이콘을 마우스 오른쪽 단추로 클릭하여 조작합니다(Windows에서는 작업 표시줄 오른쪽의 ^ 아래에 숨겨져 있을 수 있음). 투명 KTV는 클릭을 통과시키므로 옮기려면 알림 영역 메뉴의 &apos;조작 모드&apos;를 사용하십시오.</translation>
     </message>
     <message>
-        <source>Windows 10／11：完整支援</source>
-        <translation>Windows 10/11: 완전 지원</translation>
+        <source>Windows 11：完整支援</source>
+        <translation>Windows 11: 완전 지원</translation>
     </message>
     <message>
         <source>Linux X11：完整支援</source>
@@ -6563,7 +6597,7 @@
     <message>
         <source>依規則重切全曲…(&amp;A)</source>
         <comment>lyric.seg.resegAll</comment>
-        <translation>규칙에 따라 전체 다시 나누기(&amp;A)…</translation>
+        <translation>규칙에 따라 곡 전체 다시 나누기(&amp;A)…</translation>
     </message>
     <message>
         <source>切分規則設定…(&amp;R)</source>
@@ -7633,7 +7667,7 @@
     <message>
         <source>授權與第三方聲明(&amp;I)</source>
         <comment>help.licenses</comment>
-        <translation>라이선스 및 타사 고지(&amp;I)</translation>
+        <translation>라이선스 및 타사 고지 사항(&amp;I)</translation>
     </message>
     <message>
         <source>關於 Qt(&amp;Q)</source>
@@ -7674,7 +7708,7 @@
     </message>
     <message>
         <source>沒有需要整理之處</source>
-        <translation>정리할 항목 없음</translation>
+        <translation>정리할 항목이 없습니다</translation>
     </message>
     <message>
         <source>{0}：{1} → {2}</source>
@@ -7885,11 +7919,11 @@
     </message>
     <message>
         <source>文件已變更，請重新執行。</source>
-        <translation>문서가 방금 바뀌었습니다. 다시 시도하십시오.</translation>
+        <translation>문서가 방금 변경되었습니다. 다시 시도하십시오.</translation>
     </message>
     <message>
         <source>此文件僅供檢視，無法修改。</source>
-        <translation>이 문서는 보기 전용이므로 수정할 수 없습니다.</translation>
+        <translation>이 문서는 보기 전용이므로 변경할 수 없습니다.</translation>
     </message>
     <message>
         <source>沒有</source>
@@ -8303,7 +8337,7 @@
     </message>
     <message>
         <source>雙行冗餘摺疊(&amp;D)</source>
-        <translation>중복된 두 줄 접기(&amp;D)</translation>
+        <translation>두 줄의 중복 접기(&amp;D)</translation>
     </message>
     <message>
         <source>翻譯輸出(&amp;T)：</source>
@@ -8323,7 +8357,7 @@
     </message>
     <message>
         <source>強調輸出成粗體(&amp;B)</source>
-        <translation>강조를 굵게 쓰기(&amp;B)</translation>
+        <translation>강조를 굵게 내보내기(&amp;B)</translation>
     </message>
     <message>
         <source>全曲偏移(&amp;O)：</source>
@@ -8575,7 +8609,7 @@
     </message>
     <message>
         <source>打點時自動補停留字元(&amp;W)：</source>
-        <translation>찍는 동안 늘임 글자 자동 채우기(&amp;W):</translation>
+        <translation>타이밍 찍기 중 늘임 글자 자동 채우기(&amp;W):</translation>
     </message>
     <message>
         <source>補完的提前量(&amp;O)：</source>
@@ -9019,7 +9053,7 @@
     </message>
     <message>
         <source>換算至時間</source>
-        <translation>시간에 반영</translation>
+        <translation>시간에 적용</translation>
     </message>
     <message>
         <source>加上</source>
@@ -9039,7 +9073,7 @@
     </message>
     <message>
         <source>本工具的樣式組</source>
-        <translation>이 도구의 스타일 세트</translation>
+        <translation>이 앱의 스타일 세트</translation>
     </message>
     <message>
         <source>依來源（ASS 來源保留，其他使用 kf）</source>
@@ -9106,8 +9140,8 @@
         <translation>늘이는 모음을 앞 글자에 붙이기(そう, せい)(&amp;U)</translation>
     </message>
     <message>
-        <source>雙母音併入前一個字（だい、こい）(&amp;P)</source>
-        <translation>이중 모음을 앞 글자에 붙이기(だい, こい)(&amp;P)</translation>
+        <source>雙母音併入前一個字（だい、ない）(&amp;P)</source>
+        <translation>이중 모음을 앞 글자에 붙이기(だい, ない)(&amp;P)</translation>
     </message>
     <message>
         <source>諺文以空白分詞(&amp;H)</source>
@@ -9119,11 +9153,11 @@
     </message>
     <message>
         <source>每蓋一次章即補上剛經過的那一段</source>
-        <translation>찍을 때마다 방금 지난 구간 채우기</translation>
+        <translation>찍을 때마다 지나간 구간 채우기</translation>
     </message>
     <message>
         <source>離開打點模式時列出，勾選後套用</source>
-        <translation>타이밍 찍기 모드를 끝낼 때 목록으로 표시하고 선택한 항목 적용</translation>
+        <translation>타이밍 찍기 모드를 끝낼 때 목록을 표시하고 선택한 항목 적용</translation>
     </message>
     <message>
         <source>全形</source>
@@ -9222,7 +9256,7 @@
     </message>
     <message>
         <source>整行假名(&amp;K)：</source>
-        <translation>가나 줄(&amp;K):</translation>
+        <translation>줄 전체 가나(&amp;K):</translation>
     </message>
     <message>
         <source>套用(&amp;A)</source>
@@ -9253,6 +9287,10 @@
         <translation>오디오: 불러오지 않음</translation>
     </message>
     <message>
+        <source>第 {0} 行輸入的整行假名未套用。</source>
+        <translation>{0}행에 입력한 줄 전체 가나가 적용되지 않았습니다.</translation>
+    </message>
+    <message>
         <source>（多種）</source>
         <translation>(여러 값)</translation>
     </message>
@@ -9263,6 +9301,10 @@
     <message>
         <source>先選一行。</source>
         <translation>먼저 줄을 선택하십시오.</translation>
+    </message>
+    <message>
+        <source>時間沒有變更。輸入後請按 Enter 套用。</source>
+        <translation>시간이 변경되지 않았습니다. 입력한 후 Enter를 누르면 적용됩니다.</translation>
     </message>
     <message>
         <source>未選取：專案資訊</source>
@@ -9290,11 +9332,11 @@
     </message>
     <message>
         <source>第 {0} 行第 {1} 個單位「{2}」</source>
-        <translation>{0}번째 줄 {1}번째 단위 &quot;{2}&quot;</translation>
+        <translation>{0}번째 줄 {1}번째 단위 “{2}”</translation>
     </message>
     <message>
         <source>不是有效的時間：{0}</source>
-        <translation>이 시간을 읽을 수 없습니다: {0}</translation>
+        <translation>올바른 시간이 아닙니다: {0}</translation>
     </message>
     <message>
         <source>長度：{0}</source>
@@ -9445,7 +9487,7 @@
     </message>
     <message>
         <source>複製資訊(&amp;C)</source>
-        <translation>정보 복사(&amp;C)</translation>
+        <translation>세부 정보 복사(&amp;C)</translation>
     </message>
     <message>
         <source>已變更搜尋路徑，重新啟動 Studio 後生效。</source>
@@ -9690,7 +9732,7 @@
     </message>
     <message>
         <source>「{0}」已經存在。要取代嗎？</source>
-        <translation>&quot;{0}&quot;이(가) 이미 있습니다. 바꾸시겠습니까?</translation>
+        <translation>“{0}”이(가) 이미 있습니다. 바꾸시겠습니까?</translation>
     </message>
 </context>
 <context>
@@ -10114,11 +10156,11 @@
     </message>
     <message>
         <source>文件已變更，請重新執行。</source>
-        <translation>문서가 방금 바뀌었습니다. 다시 시도하십시오.</translation>
+        <translation>문서가 방금 변경되었습니다. 다시 시도하십시오.</translation>
     </message>
     <message>
         <source>此文件僅供檢視，無法修改。</source>
-        <translation>이 문서는 보기 전용이므로 수정할 수 없습니다.</translation>
+        <translation>이 문서는 보기 전용이므로 변경할 수 없습니다.</translation>
     </message>
     <message>
         <source>ルビ的親文字不得跨行：請選取同一行內的單位。</source>
@@ -10562,11 +10604,11 @@
     </message>
     <message>
         <source>文件已變更，請重新執行。</source>
-        <translation>문서가 방금 바뀌었습니다. 다시 시도하십시오.</translation>
+        <translation>문서가 방금 변경되었습니다. 다시 시도하십시오.</translation>
     </message>
     <message>
         <source>此文件僅供檢視，無法修改。</source>
-        <translation>이 문서는 보기 전용이므로 수정할 수 없습니다.</translation>
+        <translation>이 문서는 보기 전용이므로 변경할 수 없습니다.</translation>
     </message>
     <message>
         <source>勾選的項目將會套用：取消勾選的項目不套用（涉及同一行的項目一併處理）。既有的翻譯、羅馬字軌視為成立的欄。</source>
@@ -10867,7 +10909,7 @@
     </message>
     <message>
         <source>{0}（{1}）</source>
-        <translation>{0} ({1})</translation>
+        <translation>{0}({1})</translation>
     </message>
     <message>
         <source>偵測到 {0}，依 BOM 或格式的規定改用 {1}</source>
@@ -11045,7 +11087,7 @@
     </message>
     <message>
         <source>文件已變更，請重新執行。</source>
-        <translation>문서가 방금 바뀌었습니다. 다시 시도하십시오.</translation>
+        <translation>문서가 방금 변경되었습니다. 다시 시도하십시오.</translation>
     </message>
     <message>
         <source>這一行沒有單位。</source>
@@ -11129,7 +11171,7 @@
     </message>
     <message>
         <source>影響 {0} 行</source>
-        <translation>{0}줄에 영향</translation>
+        <translation>영향받는 줄 {0}개</translation>
     </message>
     <message>
         <source>讀音「{0}」（時間 {1}）</source>
@@ -11161,7 +11203,7 @@
     </message>
     <message>
         <source>整行假名</source>
-        <translation>행 전체 가나</translation>
+        <translation>줄 전체 가나</translation>
     </message>
     <message>
         <source>變更 {0} 份讀音</source>
@@ -11295,7 +11337,7 @@
     </message>
     <message>
         <source>重設為預設(&amp;R)</source>
-        <translation>기본값으로 재설정(&amp;R)</translation>
+        <translation>기본값으로 초기화(&amp;R)</translation>
     </message>
     <message>
         <source>全部重設(&amp;A)</source>
@@ -11838,6 +11880,10 @@
 <context>
     <name>TextEditing</name>
     <message>
+        <source>此行在輸入期間已變更，輸入的文字未套用。</source>
+        <translation>입력하는 동안 이 줄이 변경되어 입력한 텍스트가 적용되지 않았습니다.</translation>
+    </message>
+    <message>
         <source>編輯此行文字</source>
         <translation>줄 텍스트 편집</translation>
     </message>
@@ -11956,7 +12002,7 @@
     </message>
     <message>
         <source>修正零間隔重複標籤</source>
-        <translation>간격 0인 중복 태그 수정</translation>
+        <translation>간격이 0인 중복 태그 수정</translation>
     </message>
     <message>
         <source>修復逆序</source>
@@ -12235,7 +12281,7 @@
     </message>
     <message>
         <source>平移</source>
-        <translation>옮기기</translation>
+        <translation>이동</translation>
     </message>
     <message>
         <source>對齊選取的字原本的時間(&amp;T)</source>
@@ -12299,7 +12345,7 @@
     </message>
     <message>
         <source>文件已變更，請重新執行。</source>
-        <translation>문서가 방금 바뀌었습니다. 다시 시도하십시오.</translation>
+        <translation>문서가 방금 변경되었습니다. 다시 시도하십시오.</translation>
     </message>
     <message>
         <source>此文件僅供檢視，無法修改。</source>
@@ -13140,7 +13186,7 @@
     </message>
     <message>
         <source>播放／暫停</source>
-        <translation>재생/일시 중지</translation>
+        <translation>재생/일시 정지</translation>
     </message>
     <message>
         <source>停止</source>
@@ -13292,7 +13338,7 @@
     </message>
     <message>
         <source>{0}（{1}）</source>
-        <translation>{0} ({1})</translation>
+        <translation>{0}({1})</translation>
     </message>
     <message>
         <source>{0}（無法播放）</source>
@@ -13345,6 +13391,10 @@
     <message>
         <source>音檔遺失：{0}</source>
         <translation>오디오 파일 없음: {0}</translation>
+    </message>
+    <message>
+        <source>音檔位於網路位置，未自動開啟：{0}。請使用「檔案 ▸ 重新定位音訊…」指定。</source>
+        <translation>오디오 파일이 네트워크 위치에 있어 자동으로 열지 않았습니다: {0}. &apos;파일 ▸ 오디오 파일 다시 연결…&apos;에서 지정하십시오.</translation>
     </message>
     <message>
         <source>已載入音訊：{0}（{1}，{2} kHz）</source>

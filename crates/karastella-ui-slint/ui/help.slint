@@ -55,7 +55,8 @@ component HelpCell inherits HorizontalLayout {
 }
 
 export component StudioHelpWindow inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 720px;
@@ -159,6 +160,7 @@ export component StudioHelpWindow inherits KDialog {
                 }
             }
             if !root.list-mode && root.sections.length == 0: TextEdit {
+                accessible-label: root.window-title;
                 vertical-stretch: 1;
                 read-only: true;
                 wrap: word-wrap;
@@ -210,7 +212,8 @@ export component StudioHelpWindow inherits KDialog {
 }
 
 export component StudioLicensesWindow inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 900px;
@@ -298,6 +301,7 @@ export component StudioLicensesWindow inherits KDialog {
                     }
                 }
                 TextEdit {
+                    accessible-label: root.window-title;
                     horizontal-stretch: 1;
                     read-only: true;
                     wrap: word-wrap;
@@ -326,7 +330,7 @@ export component StudioLicensesWindow inherits KDialog {
 }
 
 export component StudioAboutWindow inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 420px;
@@ -359,7 +363,7 @@ export component StudioAboutWindow inherits KDialog {
             if root.heading != "": HorizontalLayout {
                 spacing: 16px;
                 Image {
-                    source: @image-url("../../../assets/icons/studio.svg");
+                    source: @image-url("studio.svg");
                     width: 64px;
                     height: 64px;
                 }

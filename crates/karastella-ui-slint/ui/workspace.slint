@@ -12,10 +12,11 @@
 // 名稱對話框：「名稱：」＋文字框＋確定、取消（Qt 版 QInputDialog.getText）。
 // 和 Qt 版不同（簡化，PV-371）：清單的右鍵選單（D10）改成那一排按鈕。
 import { ScrollView, LineEdit, Palette } from "std-widgets.slint";
-import { KDialog, Kit, KButton, KCheck, KEmpty } from "kit.slint";
+import { KDialog, Kit, KButton, KCheck, KEmpty, Mn } from "kit.slint";
 
 export component StudioWorkspaceManage inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 460px;
@@ -117,7 +118,7 @@ export component StudioWorkspaceManage inherits KDialog {
 }
 
 export component StudioNameDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 320px;
@@ -152,6 +153,7 @@ export component StudioNameDialog inherits KDialog {
             spacing: Kit.gap;
             Text { text: root.label; }
             LineEdit {
+                accessible-label: Mn.spoken(root.label);
                 height: Kit.row;
                 text <=> root.value;
                 edited => { root.edited(); }

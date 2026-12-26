@@ -795,6 +795,7 @@ fn public_scan() -> bool {
         let Ok(bytes) = std::fs::read(f) else {
             continue;
         };
+        let bytes = without_pixels(bytes);
         let text = String::from_utf8_lossy(&bytes);
         for (i, re) in regexes.iter().enumerate() {
             if re.is_match(text.as_ref()).unwrap_or(false) {
@@ -810,6 +811,32 @@ fn public_scan() -> bool {
         regexes.len()
     );
     hits == 0
+}
+
+/// PNG 只看像素以外的部分（文字、時間、相機資訊、結尾之後多出來的）：像素是壓縮過的，任何一段位元組都可能碰巧像
+/// 規則裡的短字。其他的檔、讀不懂的 PNG 原樣回傳、整個都看。
+fn without_pixels(bytes: Vec<u8>) -> Vec<u8> {
+    const SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
+    if !bytes.starts_with(SIGNATURE) {
+        return bytes;
+    }
+    let (mut out, mut at) = (Vec::new(), SIGNATURE.len());
+    while let Some(head) = bytes.get(at..at + 8) {
+        let size = u32::from_be_bytes([head[0], head[1], head[2], head[3]]) as usize;
+        let Some(data) = bytes.get(at + 8..(at + 8).saturating_add(size)) else {
+            return bytes;
+        };
+        if &head[4..] != b"IDAT" {
+            out.extend_from_slice(data);
+            out.push(b'\n');
+        }
+        at += 12 + size;
+        if &head[4..] == b"IEND" {
+            break;
+        }
+    }
+    out.extend_from_slice(bytes.get(at..).unwrap_or_default());
+    out
 }
 
 /// 一般的使用者資料夾路徑：磁碟代號＋`Users`＋兩個字以上的英數名稱，斜線或反斜線（含字串裡跳脫過的 `\\`）。
@@ -919,6 +946,43 @@ mod scan_tests {
     /// 測試用的路徑在執行時才組起來：原始碼裡不出現完整的使用者資料夾路徑（內容掃描會掃到自己）。
     fn path(drive: &str, sep: &str, parts: &[&str]) -> String {
         format!("{drive}:{sep}{}", parts.join(sep))
+    }
+
+    #[test]
+    fn images_are_scanned_without_their_pixels() {
+        let chunk = |kind: &[u8], data: &[u8]| {
+            let size = u32::try_from(data.len()).expect("小").to_be_bytes();
+            [&size, kind, data, &[0; 4]].concat()
+        };
+        let png = |parts: &[Vec<u8>]| [b"\x89PNG\r\n\x1a\n".to_vec(), parts.concat()].concat();
+        let has = |bytes: Vec<u8>, word: &[u8]| {
+            super::without_pixels(bytes)
+                .windows(word.len())
+                .any(|w| w == word)
+        };
+        let (head, end) = (chunk(b"IHDR", &[1; 13]), chunk(b"IEND", b""));
+        // 像素裡碰巧像的不算；文字區塊、結尾之後的照樣看得到
+        let pixels = chunk(b"IDAT", b"xx secret xx");
+        assert!(!has(
+            png(&[head.clone(), pixels.clone(), end.clone()]),
+            b"secret"
+        ));
+        let note = chunk(b"tEXt", b"Comment\0secret");
+        assert!(has(
+            png(&[head.clone(), note, pixels.clone(), end.clone()]),
+            b"secret"
+        ));
+        let after = [
+            png(&[head.clone(), pixels.clone(), end]),
+            b"secret".to_vec(),
+        ]
+        .concat();
+        assert!(has(after, b"secret"));
+        // 被截斷的 PNG、不是 PNG 的：整個都看
+        let mut cut = png(&[head, pixels]);
+        cut.truncate(cut.len() - 6);
+        assert!(has(cut, b"secret"));
+        assert!(has(b"plain secret text".to_vec(), b"secret"));
     }
 
     #[test]

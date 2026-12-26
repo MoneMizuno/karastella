@@ -1043,7 +1043,7 @@ fn build(host: Host) -> Option<std::rc::Rc<Dialog>> {
         d.dlg.on_ok(move || {
             w(&|d| {
                 if d.ok() {
-                    let _ = slint::ComponentHandle::hide(&d.dlg);
+                    let _ = crate::window_stack::hide(&d.dlg);
                 }
             });
         });
@@ -1053,7 +1053,7 @@ fn build(host: Host) -> Option<std::rc::Rc<Dialog>> {
         d.dlg.on_cancel(move || {
             w(&|d| {
                 d.state.borrow_mut().recording = None;
-                let _ = slint::ComponentHandle::hide(&d.dlg);
+                let _ = crate::window_stack::hide(&d.dlg);
             });
         });
     }

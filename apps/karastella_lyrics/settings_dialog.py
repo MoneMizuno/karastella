@@ -73,7 +73,7 @@ SKIN_GUID = 0x6B6F746F_6E6F_6861_0010_000000000002
 
 
 def demo_scene():
-    """示範文字（固定字串；不是歌詞）：主歌詞「言の葉 Lyrics」帶ルビ、同時歌詞、翻譯。時刻 1000 時前兩個字唱過。"""
+    """示範文字（固定字串；不是歌詞）：主歌詞「星の歌 Stella」帶ルビ、同時歌詞、翻譯。時刻 1000 時前兩個字唱過。"""
 
     def unit(text, font, start, end, ruby=None):
         u = {"runs": [{"text": text, "font": font}], "start": start, "end": end}
@@ -92,14 +92,14 @@ def demo_scene():
             {
                 "role": "main",
                 "units": [
-                    unit("言", "ja", 0, 500, ruby(0, 1, "こと", 0, 500)),
+                    unit("星", "ja", 0, 500, ruby(0, 1, "ほし", 0, 500)),
                     unit("の", "ja", 500, 900),
-                    unit("葉", "ja", 900, 1500, ruby(2, 3, "は", 900, 1500)),
-                    unit(" Lyrics", "latin", 1500, 2500),
+                    unit("歌", "ja", 900, 1500, ruby(2, 3, "うた", 900, 1500)),
+                    unit(" Stella", "latin", 1500, 2500),
                 ],
             },
-            {"role": "simultaneous", "slot": 0, "units": [unit("ことのは", "ja", 600, 1800)]},
-            {"role": "translation", "units": [unit("Words and leaves", "latin", None, None)]},
+            {"role": "simultaneous", "slot": 0, "units": [unit("ほしのうた", "ja", 600, 1800)]},
+            {"role": "translation", "units": [unit("Song of the stars", "latin", None, None)]},
         ],
     }
 
@@ -2647,7 +2647,7 @@ class SettingsDialog(QDialog):
     def showEvent(self, event):
         super().showEvent(event)
         # 顯示之後才知道邊框多大：整個（含標題列）放進螢幕的可用範圍，標題列一定拖得到
-        QTimer.singleShot(0, lambda: winpos.fit(self) if self.isVisible() else None)
+        QTimer.singleShot(0, self, lambda: winpos.fit(self) if self.isVisible() else None)
 
     def done(self, result):
         # 確定、取消、Esc、關閉鈕都會經過這裡：記下位置與大小，下次在同一個地方開

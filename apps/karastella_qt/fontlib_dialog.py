@@ -156,12 +156,12 @@ class Sample(QWidget):
         """照字型涵蓋的文字選樣本句：(讀音, 主行, 第二行)。"""
         s = self.scripts
         if "ja" in s or not s:
-            return ("あさ　ひかり　まど", "朝の光が窓に届く", "静かな部屋で")
+            return ("ほしぞら　うた　とも", "星空に歌が灯る", "小さな声で")
         if "zh-Hant" in s or "zh-Hans" in s:
-            return ("", "晨光照進窗邊", "安靜的房間裡")
+            return ("", "星空亮起歌聲", "小小的聲音裡")
         if "ko" in s:
-            return ("", "아침 햇살이 창가에", "조용한 방에서")
-        return ("", "Morning light", "In a quiet room")
+            return ("", "별이 뜬 밤에 노래가", "작은 목소리로")
+        return ("", "Starlit song", "In a tiny voice")
 
     def paintEvent(self, _e):
         from karastella_qt.render.style import KTV
@@ -201,7 +201,7 @@ class Sample(QWidget):
         y += 36
         p.setFont(font(19))
         p.setPen(QColor(self.unsung))
-        p.drawText(QPointF(16, y), "Morning light 2026")
+        p.drawText(QPointF(16, y), "Starlit song 2026")
         p.end()
 
 
@@ -616,4 +616,4 @@ class FontLibraryDialog(Dialog):
 
     def showEvent(self, e):
         super().showEvent(e)
-        QTimer.singleShot(0, self.search.setFocus)
+        QTimer.singleShot(0, self, self.search.setFocus)

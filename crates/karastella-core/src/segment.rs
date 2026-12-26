@@ -45,12 +45,15 @@ pub struct Rules {
     /// 長母音併前（`vowel_long`）：前一個假名的母音拉長的 `あいうえお`——ア段＋あ、イ段＋い、ウ段＋う、エ段＋え／い、
     /// オ段＋お／う——併進前一拍（そう｜ぞう）。核心預設關；Studio 預設開（PV-160）。
     pub vowel_long: bool,
-    /// 雙母音併前（`vowel_pair`）：ア段＋い、ウ段＋い、オ段＋い 併進前一拍（だい、つい、こい）。核心預設關；Studio 預設開（PV-160）。
+    /// 雙母音併前（`vowel_pair`）：ア段＋い 併進前一拍（だい、ない）；ウ段、オ段＋い 是兩拍（つ｜い、こ｜い），不併。
+    /// 核心預設關；Studio 預設開（PV-160）。
     /// segmentation-and-tap §2 原本寫「連母音預設不併」——這三個開關讓它照你的設定。
     pub vowel_pair: bool,
     /// 諺文以空白分詞（`hangul_word`；預設一個音節一個單位，char-classes §13 C-4）。
     pub hangul_word: bool,
     pub latin: LatinSplit,
+    /// 切的是一個詞的讀音（ルビ），不是一行歌詞：詞裡沒有助詞，不看 [`starts_next_word`]。不是設定，由切讀音的地方開。
+    pub within_word: bool,
 }
 
 impl Default for Rules {
@@ -65,6 +68,7 @@ impl Default for Rules {
             vowel_pair: false,
             hangul_word: false,
             latin: LatinSplit::Word,
+            within_word: false,
         }
     }
 }
@@ -90,6 +94,7 @@ impl Rules {
             } else {
                 LatinSplit::Word
             },
+            within_word: d.within_word,
         }
     }
 }
@@ -180,9 +185,9 @@ fn script_of(g: &str) -> &'static str {
 }
 
 /// 一段文字的字與每個字的種類（看前後文）。
-fn classify(text: &str) -> Vec<(usize, &str, Kind)> {
+fn classify(text: &str) -> Vec<Glyph<'_>> {
     let gs: Vec<(usize, &str)> = text.grapheme_indices(true).collect();
-    let mut out: Vec<(usize, &str, Kind)> = Vec::with_capacity(gs.len());
+    let mut out: Vec<Glyph> = Vec::with_capacity(gs.len());
     for (i, &(at, g)) in gs.iter().enumerate() {
         let c = g.chars().next().unwrap_or(' ');
         let class = base_class(g);
@@ -277,8 +282,41 @@ fn vowel_kana(g: &str) -> Option<char> {
     }
 }
 
-/// 撥音、長母音、雙母音（PV-160）：一般的假名 `cur` 接在 `prev` 後面時要不要併進前一拍。
-fn joins_kana(rules: &Rules, prev: &str, cur: &str) -> bool {
+/// 一個字：（位元組位置, 字, 種類）；[`classify`]。
+type Glyph<'a> = (usize, &'a str, Kind);
+
+/// 助詞後面的母音是下一個詞的開頭，不是把助詞拉長（PV-592）：机の｜お茶、君が｜いる、空を｜思う。第 `i` 個字是母音、它前一個
+/// 看起來是助詞時 true。助詞前面沒有緊接的字（行首、空白與標點後面）不算，那裡的 はい、にい、とおい 是一個詞的開頭；
+/// もう、とう 大多在詞裡（もう、行こう、待とう），不算；重複的（はいはい）是同一個詞說兩次，也不算。
+fn starts_next_word(gs: &[Glyph], i: usize) -> bool {
+    let (prev, cur) = (gs[i - 1].1, gs[i].1);
+    if prev == "を" {
+        return true;
+    }
+    if i < 2 || matches!(gs[i - 2].2, Kind::Silent { .. }) {
+        return false;
+    }
+    let before = gs[i - 2].1;
+    if i >= 3 && before == cur && gs[i - 3].1 == prev {
+        return false;
+    }
+    let after_hiragana = before
+        .chars()
+        .next()
+        .is_some_and(|c| ('\u{3041}'..='\u{3096}').contains(&c));
+    match (prev, cur) {
+        ("が" | "は", "あ" | "い") | ("に" | "や" | "で", "い") | ("の" | "も" | "と", "お") => {
+            true
+        }
+        // 平假名後面的 のう、へい 大多在詞裡（きのう）
+        ("の", "う") | ("へ", "い" | "え") => !after_hiragana,
+        _ => false,
+    }
+}
+
+/// 撥音、長母音、雙母音（PV-160）：第 `i` 個字（一般的假名）接在前一個後面時要不要併進前一拍。
+fn joins_kana(rules: &Rules, gs: &[Glyph], i: usize) -> bool {
+    let (prev, cur) = (gs[i - 1].1, gs[i].1);
     let after_kana = kana_vowel(prev).is_some();
     if matches!(cur, "ん" | "ン" | "ﾝ") {
         return rules.hatsuon && after_kana;
@@ -290,22 +328,27 @@ fn joins_kana(rules: &Rules, prev: &str, cur: &str) -> bool {
         (p, v),
         ('a', 'a') | ('i', 'i') | ('u', 'u') | ('e', 'e' | 'i') | ('o', 'o' | 'u')
     );
-    let pair = matches!((p, v), ('a' | 'u' | 'o', 'i'));
-    (rules.vowel_long && long) || (rules.vowel_pair && pair)
+    let pair = matches!((p, v), ('a', 'i'));
+    ((rules.vowel_long && long) || (rules.vowel_pair && pair))
+        && (rules.within_word || !starts_next_word(gs, i))
 }
 
-/// 撥音、長母音、雙母音的規則（PV-160）下，假名 `cur` 接在 `prev`（前一個字）後面要不要併進前一拍；給「合併 ん 與拉長的母音」
-/// 判斷已經一字一格的行。
-#[must_use]
-pub fn joins_kana_after(rules: &Rules, prev: &str, cur: &str) -> bool {
-    joins_kana(rules, prev, cur)
+/// 撥音、長母音、雙母音的規則（PV-160）下，`text` 裡從某個位置開始的那個假名要不要併進前一拍；給「合併 ん 與拉長的母音」
+/// 判斷已經一字一格的行。整行只分類一次，回傳的函式拿來一個一個問。
+pub fn joins_previous_kana<'a>(rules: &'a Rules, text: &'a str) -> impl Fn(usize) -> bool + 'a {
+    let gs = classify(text);
+    move |at| {
+        gs.binary_search_by_key(&at, |x| x.0)
+            .is_ok_and(|i| i > 0 && joins_kana(rules, &gs, i))
+    }
 }
 
-/// 這個字接在 `last`（前一個單位最後一個字的種類）後面時，要不要併進那個單位。`prev`、`cur`：前一個字與這個字。
-fn joins(rules: &Rules, last: Kind, k: Kind, prev: &str, cur: &str) -> bool {
+/// 第 `i` 個字接在前一個後面時，要不要併進前一個字的那個單位。
+fn joins(rules: &Rules, gs: &[Glyph], i: usize) -> bool {
+    let (last, k) = (gs[i - 1].2, gs[i].2);
     match k {
         Kind::Base if matches!(last, Kind::Base | Kind::Small(Small::Youon | Small::Vowel)) => {
-            joins_kana(rules, prev, cur)
+            joins_kana(rules, gs, i)
         }
         Kind::Small(Small::Sokuon) => rules.sokuon,
         Kind::Small(Small::Youon) => rules.youon,
@@ -329,16 +372,15 @@ fn joins(rules: &Rules, last: Kind, k: Kind, prev: &str, cur: &str) -> bool {
 }
 
 /// 一段字（`gs` 的 `lo..hi`）照規則切；回傳每個單位的字索引範圍。
-fn cut(gs: &[(usize, &str, Kind)], lo: usize, hi: usize, rules: &Rules) -> Vec<Range<usize>> {
+fn cut(gs: &[Glyph], lo: usize, hi: usize, rules: &Rules) -> Vec<Range<usize>> {
     // 先切不是 N 的字（核心），記下每個核心單位的字範圍；中間夾著 N 的不併
     let mut cores: Vec<Range<usize>> = Vec::new();
     for i in lo..hi {
-        let k = gs[i].2;
-        if matches!(k, Kind::Silent { .. }) {
+        if matches!(gs[i].2, Kind::Silent { .. }) {
             continue;
         }
         let adjacent = cores.last().is_some_and(|r| r.end == i);
-        if adjacent && joins(rules, gs[i - 1].2, k, gs[i - 1].1, gs[i].1) {
+        if adjacent && joins(rules, gs, i) {
             if let Some(r) = cores.last_mut() {
                 r.end = i + 1;
             }
@@ -422,6 +464,21 @@ pub fn segment_keeping(text: &str, rules: &Rules, keep: &[Range<usize>]) -> Vec<
         }
     }
     out
+}
+
+/// 切行裡的一段 `text`，它前面緊接著 `before` 那個字：助詞要看前面的字才認得出來（讀音只蓋到「君」時的「がいる」）。
+#[must_use]
+pub fn segment_after(before: Option<char>, text: &str, rules: &Rules) -> Vec<Range<usize>> {
+    let Some(b) = before else {
+        return segment(text, rules);
+    };
+    let n = b.len_utf8();
+    let all = segment_keeping(&format!("{b}{text}"), rules, std::slice::from_ref(&(0..n)));
+    // `text` 以組合字元開頭、和前面那個字合成一個字時切不開：當作沒有前文
+    if all.first().is_none_or(|r| r.end != n) {
+        return segment(text, rules);
+    }
+    all[1..].iter().map(|r| r.start - n..r.end - n).collect()
 }
 
 /// 一行文字裡每個單位範圍的起點字與終點字（IR-13；位元組位置，取字的開頭）：第一個、最後一個不是 N 的字；
@@ -591,8 +648,57 @@ mod tests {
         assert_eq!(cut_text("せんせい", &on), ["せん", "せい"]);
         assert_eq!(cut_text("おおきい", &on), ["おお", "きい"]);
         assert_eq!(cut_text("ジャンプ", &on), ["ジャン", "プ"]);
+        // 雙母音只併ア段＋い：ウ段、オ段＋い 是兩拍
+        assert_eq!(cut_text("ついに", &on), ["つ", "い", "に"]);
+        assert_eq!(cut_text("こい", &on), ["こ", "い"]);
+        assert_eq!(cut_text("わるい", &on), ["わ", "る", "い"]);
+        assert_eq!(cut_text("とおい", &on), ["とお", "い"]);
+        assert_eq!(cut_text("ナイト", &on), ["ナイ", "ト"]);
         // 拗音後面的長母音：きょう
         assert_eq!(cut_text("きょうだい", &on), ["きょう", "だい"]);
+        // 助詞後面的母音是下一個詞的開頭（PV-592）
+        assert_eq!(cut_text("机のおと", &on), ["机", "の", "お", "と"]);
+        assert_eq!(cut_text("君がいる", &on), ["君", "が", "い", "る"]);
+        assert_eq!(
+            cut_text("はこにいれた", &on),
+            ["は", "こ", "に", "い", "れ", "た"]
+        );
+        assert_eq!(cut_text("それをおう", &on), ["そ", "れ", "を", "おう"]);
+        assert_eq!(cut_text("空へいこう", &on), ["空", "へ", "い", "こう"]);
+        assert_eq!(
+            cut_text("今日はいい日", &on),
+            ["今", "日", "は", "いい", "日"]
+        );
+        assert_eq!(cut_text("夢のうた", &on), ["夢", "の", "う", "た"]);
+        // 同一個詞說兩次：兩次一樣
+        assert_eq!(cut_text("はいはい", &on), ["はい", "はい"]);
+        assert_eq!(cut_text("はあはあ", &on), ["はあ", "はあ"]);
+        // 詞的開頭（行首、空白與標點後面）、助詞以外的假名、もう、とう 照樣併
+        assert_eq!(cut_text("はい", &on), ["はい"]);
+        assert_eq!(cut_text("ねえ、はい", &on), ["ねえ、", "はい"]);
+        assert_eq!(cut_text("今もう", &on), ["今", "もう"]);
+        assert_eq!(cut_text("待とう", &on), ["待", "とう"]);
+        assert_eq!(cut_text("きのう", &on), ["き", "のう"]);
+        assert_eq!(cut_text("見えない", &on), ["見", "え", "ない"]);
+        // 行裡的一段：前面的字不在裡面也看得出助詞
+        let part = |before, text: &str| -> Vec<String> {
+            segment_after(before, text, &on)
+                .into_iter()
+                .map(|r| text[r].to_string())
+                .collect()
+        };
+        assert_eq!(part(Some('君'), "がいる"), ["が", "い", "る"]);
+        assert_eq!(part(None, "がいる"), ["がい", "る"]);
+        assert_eq!(part(Some('、'), "はい"), ["はい"]);
+        assert_eq!(part(Some('か'), "\u{3099}いる"), ["\u{3099}い", "る"]);
+        assert!(part(Some('君'), "").is_empty());
+        // 一個詞的讀音裡沒有助詞
+        let ruby = Rules {
+            within_word: true,
+            ..on
+        };
+        assert_eq!(cut_text("ひがい", &on), ["ひ", "が", "い"]);
+        assert_eq!(cut_text("ひがい", &ruby), ["ひ", "がい"]);
         // 漢字後面的 ん、母音不併；行首的 ん 自成一拍
         assert_eq!(cut_text("本い", &on), ["本", "い"]);
         assert_eq!(cut_text("んだ", &on), ["ん", "だ"]);

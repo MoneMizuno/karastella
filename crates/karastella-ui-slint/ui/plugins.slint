@@ -70,6 +70,7 @@ component PluginRule inherits Rectangle {
 }
 
 export component StudioPluginsDialog inherits KDialog {
+    own-scroll: true;
     escape-first => {
         if (root.asking) {
             root.ask-answer(false);
@@ -77,7 +78,7 @@ export component StudioPluginsDialog inherits KDialog {
         }
         return false;
     }
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <PluginsText> text;
     title: root.text.title;
     preferred-width: 820px;
@@ -172,6 +173,7 @@ export component StudioPluginsDialog inherits KDialog {
                             pointer-event(e) => {
                                 if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
                                     root.pick(i);
+                                    plist.focus();
                                     list-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
                                 }
                             }
@@ -196,10 +198,12 @@ export component StudioPluginsDialog inherits KDialog {
                     }
                 }
             }
-            // 鍵盤（PV-502：標籤 Alt＋字母把焦點移到這裡）：↑／↓ 換選的列，Home／End 到頭尾。疊在清單上面、不吃滑鼠
+            // 鍵盤（PV-502：標籤 Alt＋字母把焦點移到這裡）：↑／↓ 換選的列，Home／End 到頭尾。疊在清單上面
             plist := FocusScope {
                 width: parent.width;
                 height: parent.height;
+                // 疊在清單上面：預設會吃掉拿焦點的那一下：左鍵、右鍵第一下都到不了清單
+                focus-on-click: false;
                 key-pressed(e) => {
                     if (root.rows.length == 0) { return reject; }
                     if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) {
@@ -255,6 +259,7 @@ export component StudioPluginsDialog inherits KDialog {
                         pointer-event(e) => {
                             if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
                                 root.pick-path(i);
+                                pathlist.focus();
                                 path-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
                             }
                         }
@@ -285,10 +290,11 @@ export component StudioPluginsDialog inherits KDialog {
                     if (root.path-current < 0 && root.paths.length > 0) { root.pick-path(0); }
                 }
             }
-            // 鍵盤（PV-502：標籤 Alt＋字母把焦點移到這裡）：↑／↓ 換選的列，Home／End 到頭尾。疊在清單上面、不吃滑鼠
+            // 鍵盤（PV-502：標籤 Alt＋字母把焦點移到這裡）：↑／↓ 換選的列，Home／End 到頭尾。疊在清單上面
             pathlist := FocusScope {
                 width: parent.width;
                 height: parent.height;
+                focus-on-click: false;
                 key-pressed(e) => {
                     if (root.paths.length == 0) { return reject; }
                     if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) {

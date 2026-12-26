@@ -291,6 +291,19 @@ impl WriteOptions {
         WriteOptions::from_source_with(doc, format, WriteOptions::new(format))
     }
 
+    /// 每個選項都和讀入時的寫法相同（原檔位元組捷徑的條件，ir-reference §9）。原檔不是雙行檔時不看雙行冗餘摺疊：
+    /// 它在原檔裡沒有對應的寫法，設定的預設又和 [`WriteOptions::new`] 不同，比了就永遠不相同。
+    pub(crate) fn same_as_source(&self, doc: &crate::ir::Document) -> bool {
+        let mut d = WriteOptions::from_source(doc, self.format);
+        let dual = doc.source.as_ref().is_some_and(|s| {
+            s.options.get("recognize.dual_line").map(String::as_str) == Some("on")
+        });
+        if !dual {
+            d.dual_fold = self.dual_fold;
+        }
+        *self == d
+    }
+
     /// 有讀入來源時：原檔的寫法 ＞ `base`（設定算出的新文件預設，settings §8.2）。
     pub fn from_source_with(
         doc: &crate::ir::Document,
@@ -373,14 +386,23 @@ impl WriteOptions {
             o.encoding = UTF_8;
         }
         // ASS 的讀音照 ASS-2：ルビ、兩者 → 雙行；讀入來源是有振假名語法的 ASS 時才是ルビ
-        // （同時有假名行事件時是兩者）。振假名語法的讀音＝沒有併進假名行（沒有 reading_raw）的行的讀音
+        // （同時有假名行事件時是兩者）。來源有沒有振假名語法看行的原文與模板（平移會清掉原文、模板留著）：
+        // 開檔之後才加的讀音、分行分出來的行也沒有 reading_raw，不能只看這個
         if format == FormatId::Ass {
             let furigana = src.format == "ass"
                 && doc.tracks.iter().flat_map(|t| t.lines.iter()).any(|l| {
                     !l.format_attrs.contains_key("reading_raw")
                         && l.words.iter().any(|w| !w.readings.is_empty())
+                        && (l.raw.as_deref().is_some_and(has_furigana)
+                            || l.format_attrs
+                                .get("ass.markup")
+                                .is_some_and(|m| has_furigana(m)))
                 });
             let dual = src.options.get("recognize.dual_line").map(String::as_str) == Some("on");
+            // 原檔沒有假名行事件：之後加了讀音，沒有讀音的行照樣是一行，不多寫一個一樣的事件
+            if src.format == "ass" && !dual {
+                o.dual_fold = true;
+            }
             o.reading = match (furigana, dual, o.reading) {
                 (true, true, _) => ReadingOutput::Both,
                 (true, false, _) => ReadingOutput::Ruby,
@@ -402,6 +424,11 @@ impl WriteOptions {
         }
         o
     }
+}
+
+/// ASS 事件的原文裡有振假名語法（`{\k…}親文字|讀音`）。
+fn has_furigana(text: &str) -> bool {
+    text.contains(['|', '｜']) && (text.contains("\\k") || text.contains("\\K"))
 }
 
 /// 輸出檔的用途。

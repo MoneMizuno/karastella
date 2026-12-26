@@ -140,6 +140,7 @@ impl Session {
             tracks: Some(Box::new((before, self.doc.tracks.clone()))),
             settings: None,
             stakes: None,
+            source: None,
             before: self.selection,
             after: self.selection,
         });
@@ -235,6 +236,55 @@ mod tests {
         // 一個復原步驟
         assert!(s.undo().is_some());
         assert_eq!(s.auto_reading_count(Cjk::Auto), 2);
+    }
+
+    /// 雙行顯示時，讀音的增減會多（少）一列：變更集要說列變了，畫面才會整份重畫（不然最後幾列看不到）。
+    #[test]
+    fn reading_rows_are_told_when_they_come_and_go() {
+        use crate::edit::session::{Selection, Station};
+        use crate::project::ReadingDisplay;
+        let mut s = session("[00:01.00]星が光る\n[00:03.00]空と海\n[00:05.00]あい\n");
+        assert!(s.set_reading_display(ReadingDisplay::DualLine).reordered);
+        assert_eq!(s.row_count(), 3);
+        let p = s.auto_reading_preview(None, &[], &Fake, &Table::default(), None, None);
+        let (cs, _) = s
+            .auto_reading_commit(p.revision, &picks(&p))
+            .unwrap_or_else(|_| unreachable!());
+        assert!(cs.reordered, "多了兩列讀音");
+        assert_eq!(s.row_count(), 5);
+        // 只移動選取：列沒有變，不可以整份重畫
+        let (t, l) = (
+            s.document().tracks[0].id,
+            s.document().tracks[0].lines[2].id,
+        );
+        s.select(Selection::at(t, l, Station::Unit(0)));
+        assert!(!s.move_selection_noop().reordered);
+        // 手動加讀音：第一次多一列，改字不會再多
+        let plan = s
+            .ruby_plan(0, 1, "か", &[])
+            .unwrap_or_else(|_| unreachable!());
+        let cs = s
+            .reading_commit(plan.revision)
+            .unwrap_or_else(|_| unreachable!());
+        assert!(cs.reordered);
+        assert_eq!(s.row_count(), 6);
+        let plan = s
+            .ruby_plan(0, 1, "き", &[])
+            .unwrap_or_else(|_| unreachable!());
+        let cs = s
+            .reading_commit(plan.revision)
+            .unwrap_or_else(|_| unreachable!());
+        assert!(!cs.reordered, "列沒有變");
+        // 復原、重做：同樣要說
+        assert!(!s.undo().unwrap_or_else(|| unreachable!()).reordered);
+        assert!(s.undo().unwrap_or_else(|| unreachable!()).reordered);
+        assert_eq!(s.row_count(), 5);
+        assert!(s.redo().unwrap_or_else(|| unreachable!()).reordered);
+        assert_eq!(s.row_count(), 6);
+        // 不是雙行：讀音沒有自己的一列
+        s.set_reading_display(ReadingDisplay::Ruby);
+        assert!(!s.undo().unwrap_or_else(|| unreachable!()).reordered);
+        assert_eq!(s.row_count(), 3);
     }
 
     #[test]

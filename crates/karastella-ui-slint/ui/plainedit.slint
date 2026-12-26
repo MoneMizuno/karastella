@@ -45,6 +45,8 @@ export component PlainEdit inherits Rectangle {
     in property <bool> clear-ink;
     // 按右鍵用哪一區的選單（context 報位置）；空的＝這裡內建的六項
     in property <string> area;
+    // 報讀軟體念的名稱
+    in property <string> label;
     // Ctrl 按著（主視窗的按鍵那一層報）；要接「按住 Ctrl 點一下」的（ctrl-catch）上面蓋一層，沒有要接的照文字框原本的
     in-out property <bool> ctrl;
     in property <bool> ctrl-catch;
@@ -165,6 +167,7 @@ export component PlainEdit inherits Rectangle {
                 width: scroll.content-width - 2 * root.pad;
                 height: scroll.content-height - 2 * root.pad;
                 single-line: false;
+                accessible-label: root.label;
                 wrap: no-wrap;
                 font-family: root.font-family;
                 font-size: root.font-size;

@@ -21,7 +21,9 @@
     <!-- 選歌的「媒體庫」路線（design/player §5.3 C2）：讀系統媒體庫的音樂（Android 13 起分開的權限；之前用讀外部儲存） -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <!-- allowBackup：不寫的話系統會把設定與存好的歌詞備份到 Google 雲端硬碟；資料只留在裝置上，換裝置用 App 自己的備份 -->
     <application
+        android:allowBackup="false"
         android:hasCode="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name">
@@ -29,11 +31,13 @@
              KarastellaActivity 繼承 NativeActivity，載入 libkarastella_ui_slint.so 的 android_main -->
         <!-- configChanges：這些變了由 App 自己處理。沒列的系統會把整個畫面關掉重開——編輯器裡沒存的修改就不見了
              （例：到了設定的時間自動切成深色） -->
+        <!-- screenOrientation：固定橫向（兩個橫向跟著轉，和系統的自動旋轉開關無關）。直向的版面設計好之前都這樣；
+             tests/phone_landscape.rs 看著它 -->
         <activity
             android:name="io.github.karastella.KarastellaActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|fontWeightAdjustment|locale|layoutDirection|colorMode|touchscreen|mcc|mnc"
             android:launchMode="singleTask"
-            android:screenOrientation="unspecified"
+            android:screenOrientation="sensorLandscape"
             android:exported="true">
             <meta-data android:name="android.app.lib_name" android:value="karastella_ui_slint" />
             <!-- 從檔案 App「用 Karastella 開啟」音檔或歌詞；歌詞檔的型別各家寫法不一 -->

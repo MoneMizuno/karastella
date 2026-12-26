@@ -13,6 +13,7 @@
 
 import karastella
 from karastella_qt.dialogs import Dialog
+from karastella_qt.fieldnames import spoken
 from karastella_qt.i18n import translate
 from karastella_qt.texts import parse_time
 from PySide6.QtCore import QObject, Qt
@@ -145,6 +146,7 @@ class GotoDialog(Dialog):
         row = QHBoxLayout()
         self.track = QComboBox()
         self.track.setObjectName("goto.track")
+        self.track.setAccessibleName(spoken(translate("TranslationPanel", "軌(&K)：")))
         for tid, _kind, label, _rows in session.timeline_lanes():
             self.track.addItem(track_name(label) if label is not None else translate("LyricsTable", "主歌詞"), tid)
         self.number = QSpinBox()

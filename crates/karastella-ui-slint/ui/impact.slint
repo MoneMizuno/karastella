@@ -38,8 +38,9 @@ export struct ImpactRow {
 }
 
 export component StudioImpactDialog inherits KDialog {
+    own-scroll: true;
     confirm-guard: true;
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     in property <string> summary;
@@ -261,6 +262,7 @@ export component StudioImpactDialog inherits KDialog {
                                 toggled => { root.row-checked(r.index, self.checked); }
                             }
                             if r.pick == 2: ComboBox {
+                                accessible-label: r.line + " " + root.headers[6];
                                 horizontal-stretch: 1;
                                 model: r.options;
                                 current-index: r.option-index;

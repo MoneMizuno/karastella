@@ -1885,6 +1885,9 @@ impl Session {
             })?),
             None => None,
         };
+        let hosts_dir = config_dir
+            .as_deref()
+            .and_then(|p| ConfigDir::open(p, false).ok());
         let result = py.detach(|| {
             let (mut format, mut encoding) = (format, encoding);
             let mut remembered = (false, false);
@@ -1972,7 +1975,15 @@ impl Session {
             Ok::<_, PyErr>((CoreSession::from_opened(opened, req.bytes), remembered))
         })?;
         let outside_workdir = workdir.as_deref().is_none_or(|w| !inside(&path, w));
-        let (core, remembered) = result;
+        let (mut core, remembered) = result;
+        // 專案檔寫著使用者沒有用過的主機上的音檔時，不自動連過去
+        core.hold_back_audio(Some(&path), |h| {
+            hosts_dir.as_ref().is_some_and(|d| {
+                karastella_core::settings::files::known_hosts(d)
+                    .iter()
+                    .any(|k| k == h)
+            })
+        });
         let mut session = Session::with(core, Some(path), outside_workdir);
         session.remembered = remembered;
         Ok(session)
@@ -2145,8 +2156,9 @@ impl Session {
         karastella_core::timecheck::beyond_audio(s.document(), duration_ms)
     }
 
-    /// 專案記的音檔：{path, absolute, sha256, duration_ms, embedded, file_name, candidates}；沒有時 None。
-    /// `candidates` 是要找的位置（照順序：相對於專案檔的 `path`，再來是 `absolute`）。
+    /// 專案記的音檔：{path, absolute, sha256, duration_ms, embedded, file_name, candidates, held_back}；沒有時 None。
+    /// `candidates` 是要找的位置（照順序：相對於專案檔的 `path`，再來是 `absolute`）；`held_back` 是在別台主機上、
+    /// 等使用者自己重新定位的位置（沒有時 None）。
     pub fn audio<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyDict>>> {
         let place = self.place().0.clone();
         let s = self.lock();
@@ -2161,6 +2173,7 @@ impl Session {
         d.set_item("embedded", s.embedded_audio().is_some())?;
         d.set_item("file_name", a.file_name())?;
         d.set_item("candidates", a.candidates(place.as_deref()))?;
+        d.set_item("held_back", a.held_back())?;
         Ok(Some(d))
     }
 

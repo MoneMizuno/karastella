@@ -171,6 +171,13 @@ fn kana_into(old: &Line, text: &str) -> Result<(Line, usize, usize), ReadingRefu
             return Err(ReadingRefusal::NotAligned);
         }
     }
+    // 新的讀音跨好幾個單位時，被跨到的單位上不能再有別的讀音
+    let mut covered: BTreeSet<usize> = BTreeSet::new();
+    for (wi, w) in host.words.iter().enumerate() {
+        for r in &w.readings {
+            covered.extend(wi + 1..wi + r.span.max(1) as usize);
+        }
+    }
     // 同一個單位、範圍、文字的讀音留著原本的逐字時間；沒被蓋到的只存時間的讀音留著
     for (wi, w) in host.words.iter_mut().enumerate() {
         let ow = &old.words[wi];
@@ -186,7 +193,7 @@ fn kana_into(old: &Line, text: &str) -> Result<(Line, usize, usize), ReadingRefu
         }
         let taken: Vec<(usize, usize)> = w.readings.iter().map(|r| range_of(r, len)).collect();
         for o in &ow.readings {
-            if time_only(ow, o) {
+            if time_only(ow, o) && !covered.contains(&wi) {
                 let (a, b) = range_of(o, len);
                 if !taken.iter().any(|&(x, y)| x < b && a < y) {
                     w.readings.push(o.clone());
@@ -390,6 +397,7 @@ impl Session {
             tracks: None,
             settings: None,
             stakes: None,
+            source: None,
             before: sel_before,
             after: self.selection,
         });
@@ -467,6 +475,7 @@ impl Session {
             tracks: None,
             settings: None,
             stakes: None,
+            source: None,
             before: sel_before,
             after: self.selection,
         });
@@ -1173,6 +1182,7 @@ impl Session {
             tracks: None,
             settings: None,
             stakes: None,
+            source: None,
             before: sel,
             after: sel,
         });

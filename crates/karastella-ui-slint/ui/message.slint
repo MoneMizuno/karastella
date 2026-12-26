@@ -81,7 +81,8 @@ export component MsgBtn inherits Rectangle {
 }
 
 export component StudioMessage inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     in property <int> kind;

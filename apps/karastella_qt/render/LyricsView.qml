@@ -82,6 +82,11 @@ Item {
 
     implicitWidth: frontPage.implicitWidth
     implicitHeight: frontPage.implicitHeight
+    // 前面那一頁照現在的字級整個排開有多大（即時預覽「符合預覽框」算字級用）：比頁寬的列在畫面上是裁掉的，
+    // implicitWidth 只到頁寬；implicitHeight 剛換字級時還是舊的
+    function fullSize() {
+        return frontPage.fullSize()
+    }
     // 前後兩頁裡比較高的那一頁（桌面歌詞的視窗照它的高度，換頁時不會先裁掉再變大；PV-95）
     // ＋前奏倒數的點（畫在第一列上方）
     // 字的墨水往某一邊最多超出字框多少：各角色（含ルビ）的外框粗細＋陰影往那一邊的位移（陰影也描外框），取最大。
@@ -387,6 +392,16 @@ Item {
         implicitWidth: rows.implicitWidth
         implicitHeight: rows.implicitHeight
         anchors.fill: parent
+        function fullSize() {
+            let w = 0
+            for (let i = 0; i < rowItems.count; i++) {
+                const it = rowItems.itemAt(i)
+                if (it)
+                    w = Math.max(w, it.measureFull())
+            }
+            rows.forceLayout()
+            return Qt.size(w, rows.implicitHeight)
+        }
         // 前奏倒數（overlay-design §4「● ● ●」；暫定，PV-84）：最上面那一列的左上方三個點，最後 3 秒每秒少一個
         // （右邊的先消失）。顯示與消失都排成 Animator，在繪製執行緒上照時間走；沒在播放時直接照時刻設。
         Row {

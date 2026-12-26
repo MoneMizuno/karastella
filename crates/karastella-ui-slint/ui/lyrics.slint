@@ -443,7 +443,7 @@ export component LyricsView inherits Window {
     changed typing => { root.typing-changed(self.typing); }
     KTextMenu { }
     // 視窗與工作列的圖示（程式自己的；否則會是預設圖示）
-    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+    icon: @image-url("lyrics-small.svg");
     // 視窗標題：Rust 端照核心 brand 設（官方建置才是正式名稱；docs/design/branding.md），沒設時是中性名稱
     in property <string> window-title: "Desktop Lyrics";
     title: root.window-title;

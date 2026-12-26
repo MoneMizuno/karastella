@@ -5,7 +5,8 @@
 - `restore(win, settings, key)`／`remember(win, settings, key)`：照螢幕的名稱記在介面狀態 `state/ui.json` 的
   `windows.<key>`；那個螢幕不在了（拔掉、換了）就不照記的位置，交給系統放，再 `fit`。
 - 對話框跟著主視窗：上次關掉時和主視窗在同一個螢幕（`with_main`），主視窗現在換了螢幕，就開在主視窗中央——照舊的位置會開在
-  另一個螢幕上，看不到、主視窗又被它擋著。使用者把對話框放在別的螢幕的，照放的。
+  另一個螢幕上，看不到、主視窗又被它擋著。使用者把對話框放在別的螢幕的，照放的。對話框開著時搬走的是主視窗、對話框沒有動，
+  也算在一起（打開的那一刻主視窗在哪個螢幕：`_main_screen`）。
 - `widen(win, areas)`：預設的寬跟著內容（各語言的字長不同），一打開就看得到每個欄位的右邊。
 - 只經設定模組寫（`karastella_qt.settings`）；設定資料夾不能寫時照常運作，只是不記。
 """
@@ -109,6 +110,8 @@ def restore(win, settings, key, again=False):
     entry = _state(settings).get(STATE_KEY, {})
     entry = entry.get(key) if isinstance(entry, dict) else None
     main = _main_of(win)
+    if main is not None:
+        win._main_screen = _screen_name(main)
     used = left = False
     if isinstance(entry, dict):
         name = entry.get("screen")
@@ -140,7 +143,7 @@ def remember(win, settings, key):
     # 最大化時記還原之後的範圍，另外記「最大化」
     maximized = hasattr(win, "normalGeometry") and win.isMaximized()
     geo = win.normalGeometry() if maximized else win.geometry()
-    screen = _screen_of(win)
+    screen = _screen_name(win)
     state = _state(settings)
     windows = state.get(STATE_KEY)
     windows = dict(windows) if isinstance(windows, dict) else {}
@@ -150,13 +153,13 @@ def remember(win, settings, key):
     entry = {k: v for k, v in old.items() if k not in ("max", "with_main")} if isinstance(old, dict) else {}
     windows[key] = {
         **entry,
-        "screen": screen.name() if screen is not None else "",
+        "screen": screen,
         "x": geo.x(),
         "y": geo.y(),
         "w": geo.width(),
         "h": geo.height(),
         **({"max": True} if maximized else {}),
-        **({"with_main": _screen_name(main) == (screen.name() if screen is not None else "")} if main is not None else {}),
+        **({"with_main": screen in (_screen_name(main), getattr(win, "_main_screen", None))} if main is not None else {}),
     }
     state[STATE_KEY] = windows
     return settings.save_ui_state(state)

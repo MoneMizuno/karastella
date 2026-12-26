@@ -400,3 +400,32 @@ def test_reset_this_page_and_all(qtbot, language, tmp_path, run):
     assert seen["changes"] == {"output.newline": None, "output.dual_fold": None, "general.autosave_minutes": None}
     loaded = settings.load()
     assert loaded.get("output.newline") is None and loaded.get("general.autosave_minutes") is None
+
+
+def test_reset_applies_to_the_preview_and_the_screen(qtbot, language, tmp_path, run):
+    """還原「外觀」「編輯」頁：即時預覽的設定（整張表存的）也拿掉，外觀與空白可視化馬上照預設值顯示。"""
+    settings = Settings(tmp_path / "config")
+    assert settings.save(
+        {"preview.position": "top", "preview.look": "compact", "preview.size": "fixed", "preview.font_scale": 50,
+         "general.appearance": "dark", "editor.show_whitespace": False}
+    ).ok
+    win = window(qtbot, language, settings)
+    assert win.preview.position == "top" and not win.commands.action("view.whitespace").isChecked()
+
+    def edit(d):
+        d._ask = lambda box: True
+        for page in ("appearance", "editor"):
+            d.show_page(page)
+            d.reset_page()
+        d._ok()
+        return d.result()
+
+    run["answer"] = edit
+    win.commands.action("tools.options").trigger()
+    loaded = settings.load()
+    # 預覽套用時可能把預設值寫回去：沒寫或寫的就是預設值都對
+    for key, default in (("position", "right"), ("look", "follow"), ("size", "fit"), ("font_scale", 100)):
+        assert loaded.get(f"preview.{key}") in (None, default), key
+    assert (win.preview.position, win.preview.look, win.preview.size_mode) == ("right", "follow", "fit")
+    assert win.commands.action("view.appearance.system").isChecked()
+    assert win.commands.action("view.whitespace").isChecked()

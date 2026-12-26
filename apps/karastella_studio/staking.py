@@ -52,6 +52,9 @@ class Staking(QObject):
         if self.tapping is not None and self.tapping.active:
             # 一鍵來回：離開打點模式，游標留在同一行
             self.tapping.exit_mode()
+        if not self.doc.settle():
+            self.reg.action(ACTION).setChecked(False)
+            return
         sel = s.selection
         if sel is None:
             r = s.rows(0, 1)[0]
@@ -245,14 +248,16 @@ class Staking(QObject):
                 self._say(translate("Staking", "行的開頭不需打樁。"))
                 return
             prev_len = len(units[unit - 1][1])
-            s.select(track, line, unit)
-            self.segmenting.simple("merge_prev")
+            with self.editing.keep_selection():
+                s.select(track, line, unit)
+                self.segmenting.simple("merge_prev")
             self._place(track, line, "text", unit - 1, prev_len)
             return
         text = units[unit][1]
         cut = len(text[:c].encode("utf-8"))
-        s.select(track, line, unit)
-        self.segmenting.simple("split", at=[cut])
+        with self.editing.keep_selection():
+            s.select(track, line, unit)
+            self.segmenting.simple("split", at=[cut])
         self._place(track, line, "text", unit + 1, 0)
 
     # ------------------------------------------------------------------ 按鍵

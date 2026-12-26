@@ -18,7 +18,7 @@ use crate::formats::write::{
     SimultaneousOutput, SubtitleLayout, TrackSelect, TrailingSpace, TranslationOutput, WriteError,
     WriteOptions, WriteOutput,
 };
-use crate::ir::Document;
+use crate::ir::{Document, TrackRole};
 use crate::plugins::host::{Found, Host};
 use crate::settings::Settings;
 
@@ -96,11 +96,33 @@ impl Session {
     }
 
     /// 匯出的預設格式：讀入時的格式；新文件照設定的 `output.format`（認不得時 A2；dialogs §9.2「新文件的預設格式」）。
+    /// 讀入的是只有文字、或只有逐行時間的 LRC，後來打了逐字時間：原本的格式記不住，改用設定的格式
+    /// （設定的也記不住時用 A2），直接按匯出就不會失去。
     pub fn default_export_format(&self, settings: &Settings) -> Found {
+        let wanted =
+            || Found::parse(&settings.output.format).unwrap_or(Found::Builtin(FormatId::A2));
         match &self.baseline {
+            Some(b) if b.format == Found::Builtin(FormatId::Simple) && self.has_word_times() => {
+                match wanted() {
+                    Found::Builtin(FormatId::Simple | FormatId::Srt) => {
+                        Found::Builtin(FormatId::A2)
+                    }
+                    f => f,
+                }
+            }
             Some(b) => b.format.clone(),
-            None => Found::parse(&settings.output.format).unwrap_or(Found::Builtin(FormatId::A2)),
+            None => wanted(),
         }
+    }
+
+    /// 主歌詞或同時歌詞裡有沒有逐字時間（第一個以外的單位有開始）。
+    fn has_word_times(&self) -> bool {
+        self.doc
+            .tracks
+            .iter()
+            .filter(|t| matches!(t.role, TrackRole::Main | TrackRole::Simultaneous))
+            .flat_map(|t| &t.lines)
+            .any(|l| l.words.iter().skip(1).any(|w| w.start.is_some()))
     }
 
     /// 這個格式的寫檔選項（畫面上選的 ＞ 原檔的寫法 ＞ 設定 ＞ 內建預設）。
@@ -365,10 +387,27 @@ mod tests {
     use crate::edit::actions::TimeAction;
     use crate::edit::open::{OpenRequest, open_lyrics};
     use crate::edit::selection::{Selection, Station};
+    use crate::ir::LineKind;
     use crate::plugins::host::NoCalls;
+    use crate::segment::Rules;
+
+    use super::super::seg::SegAction;
+    use super::super::transform::{TransformOp, TransformParts, TransformScope};
 
     const TEXT: &str =
         "[00:01.00]<00:01.00>あ<00:01.50>い<00:02.00>\r\n[00:03.00]<00:03.00>う<00:03.50>え\r\n";
+
+    fn open_text(text: &str, ext: &str) -> Session {
+        let calls = NoCalls;
+        let host = Host::new(std::iter::empty(), &calls);
+        let request = OpenRequest {
+            bytes: text.as_bytes().to_vec(),
+            ext: ext.into(),
+            ..OpenRequest::default()
+        };
+        let opened = open_lyrics(&host, &Settings::default(), &request).unwrap();
+        Session::from_opened(opened, text.as_bytes().to_vec())
+    }
 
     fn session() -> Session {
         let calls = NoCalls;
@@ -431,6 +470,868 @@ mod tests {
         assert!(!String::from_utf8(lf).unwrap().contains('\r'));
     }
 
+    /// 設定的預設（雙行冗餘摺疊是關）：沒有讀音的歌匯出成 ASS，一句只寫一個事件；自己選雙行也一樣。
+    /// 有讀音的照樣寫假名行。
+    #[test]
+    fn ass_without_readings_writes_each_line_once() {
+        let ass = Found::Builtin(FormatId::Ass);
+        let events = |s: &Session, reading| {
+            let choice = ExportChoice {
+                reading,
+                ..ExportChoice::default()
+            };
+            let out = String::from_utf8(write(s, ass.clone(), choice)).unwrap();
+            out.lines().filter(|l| l.starts_with("Dialogue:")).count()
+        };
+        let s = session();
+        assert_eq!(events(&s, None), 2);
+        assert_eq!(events(&s, Some(ReadingOutput::DualLine)), 2);
+        let ruby = open_text("[00:01.00]星空\n[00:03.00]\n@Ruby1=星空,ほしぞら\n", "lrc");
+        assert_eq!(events(&ruby, None), 2);
+        assert_eq!(events(&ruby, Some(ReadingOutput::None)), 1);
+    }
+
+    /// 開一個沒有假名行的 ASS、只改一句的時間再存回：只有那一句不同，其他行不多也不少。
+    #[test]
+    fn editing_one_time_in_an_ass_file_changes_one_line() {
+        let text = "[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize\nStyle: Default,Arial,40\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,星空\nDialogue: 0,0:00:03.00,0:00:04.00,Default,,0,0,0,,{\\k50}こ{\\k50}え\nDialogue: 0,0:00:05.00,0:00:06.00,Default,,0,0,0,,hello\n";
+        let mut s = open_text(text, "ass");
+        let main = s.document().main_track().unwrap();
+        let line = main
+            .lines
+            .iter()
+            .find(|l| l.words.iter().any(|w| w.text == "星空"))
+            .unwrap();
+        let (t, l) = (main.id, line.id);
+        s.select(Selection::at(t, l, Station::Head));
+        s.apply_time(TimeAction::Set {
+            station: Station::Head,
+            eff: 1200,
+        })
+        .unwrap();
+        assert!(!s.unedited());
+        let out = String::from_utf8(write(&s, s.export_format(), ExportChoice::default())).unwrap();
+        // 時間存在行頭，也存在第一個單位：這不是逐字時間，不加上 `\kf`
+        assert_eq!(out, text.replace("0:00:01.00", "0:00:01.20"));
+        // 打了第二個單位的時間才寫
+        let cut = s
+            .seg_plan(
+                SegAction::Reseg {
+                    all: true,
+                    include_manual: true,
+                },
+                &Rules::default(),
+            )
+            .unwrap();
+        s.seg_commit(cut.revision).unwrap();
+        s.select(Selection::at(t, l, Station::Unit(1)));
+        s.apply_time(TimeAction::Set {
+            station: Station::Unit(1),
+            eff: 1600,
+        })
+        .unwrap();
+        let out = String::from_utf8(write(&s, s.export_format(), ExportChoice::default())).unwrap();
+        assert!(out.contains("{\\kf40}星{\\kf40}空"), "{out}");
+    }
+
+    /// 雙行的字幕改了讀音再寫回同一種格式：寫出新的讀音，樣式照原本那一行；沒改到的行不變。
+    #[test]
+    fn an_edited_reading_is_written_back_to_a_two_line_file() {
+        let lines = [
+            ("海を見る", "うみをみる"),
+            ("山に登る", "やまにのぼる"),
+            ("空が青い", "そらがあおい"),
+        ];
+        let mut ass = "[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize\nStyle: Default,Arial,40\nStyle: Kana,Arial,20\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n".to_string();
+        let mut srt = String::new();
+        let mut vtt = "WEBVTT\n\n".to_string();
+        let mut lrc = String::new();
+        for (i, (a, b)) in lines.iter().enumerate() {
+            let (s, e) = (i * 3 + 1, i * 3 + 3);
+            for (j, (style, x)) in [("Default", a), ("Kana", b)].into_iter().enumerate() {
+                ass += &format!("Dialogue: 0,0:00:0{s}.00,0:00:0{e}.00,{style},,0,0,0,,{x}\n");
+                srt += &format!(
+                    "{}\n00:00:0{s},000 --> 00:00:0{e},000\n{x}\n\n",
+                    i * 2 + j + 1
+                );
+                vtt += &format!("00:0{s}.000 --> 00:0{e}.000\n{x}\n\n");
+                lrc += &format!("[00:0{s}.00]{x}\n");
+            }
+        }
+        for (ext, text) in [("ass", &ass), ("srt", &srt), ("vtt", &vtt), ("lrc", &lrc)] {
+            let mut s = open_text(text, ext);
+            let main = s.document().main_track().unwrap();
+            let line = main
+                .lines
+                .iter()
+                .find(|l| l.words.iter().any(|w| !w.readings.is_empty()))
+                .unwrap();
+            let (t, l) = (main.id, line.id);
+            s.select(Selection::at(t, l, Station::Unit(0)));
+            let plan = s.kana_line_plan("うみをみつる").unwrap();
+            s.reading_commit(plan.revision).unwrap();
+            let out =
+                String::from_utf8(write(&s, s.export_format(), ExportChoice::default())).unwrap();
+            assert_eq!(out.matches("うみをみつる").count(), 1, "{ext}\n{out}");
+            assert!(!out.contains("うみをみる"), "{ext}\n{out}");
+            for (a, b) in &lines[1..] {
+                assert_eq!(
+                    (out.matches(a).count(), out.matches(b).count()),
+                    (1, 1),
+                    "{ext}"
+                );
+            }
+            if ext == "ass" {
+                let kana = out.lines().find(|x| x.contains("うみをみつる")).unwrap();
+                assert!(
+                    kana.starts_with("Dialogue: 0,0:00:01.00,0:00:03.00,Kana,"),
+                    "{kana}"
+                );
+            }
+        }
+    }
+
+    /// 雙行的檔清空一句的讀音：那一句的讀音行不寫，其他句不動。有演唱者前綴的：讀音行的前綴照舊。
+    #[test]
+    fn a_cleared_reading_drops_its_line_and_the_singer_prefix_stays() {
+        let lines = [
+            ("小明：", "海を見る", "うみをみる"),
+            ("小華：", "山に登る", "やまにのぼる"),
+            ("小明：", "空が青い", "そらがあおい"),
+            ("小華：", "星が光る", "ほしがひかる"),
+        ];
+        let source = |ext: &str, with_prefix: bool| {
+            let mut out = if ext == "ass" {
+                "[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize\nStyle: Default,Arial,40\nStyle: Kana,Arial,20\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n".to_string()
+            } else {
+                String::new()
+            };
+            for (i, (who, a, b)) in lines.iter().enumerate() {
+                let (from, to) = (i * 3 + 1, i * 3 + 3);
+                let who = if with_prefix { *who } else { "" };
+                for (style, x) in [("Default", a), ("Kana", b)] {
+                    out += &match ext {
+                        "ass" => format!(
+                            "Dialogue: 0,0:00:{from:02}.00,0:00:{to:02}.00,{style},,0,0,0,,{who}{x}\n"
+                        ),
+                        "srt" => {
+                            format!("1\n00:00:{from:02},000 --> 00:00:{to:02},000\n{who}{x}\n\n")
+                        }
+                        _ => format!("[00:{from:02}.00]{who}{x}\n"),
+                    };
+                }
+            }
+            out
+        };
+        let edit = |ext: &str, with_prefix: bool, kana: &str| {
+            let mut s = open_text(&source(ext, with_prefix), ext);
+            let main = s.document().main_track().unwrap();
+            let line = main
+                .lines
+                .iter()
+                .find(|l| l.words.iter().any(|w| !w.readings.is_empty()))
+                .unwrap();
+            s.select(Selection::at(main.id, line.id, Station::Unit(0)));
+            let plan = s.kana_line_plan(kana).unwrap();
+            s.reading_commit(plan.revision).unwrap();
+            String::from_utf8(write(&s, s.export_format(), ExportChoice::default())).unwrap()
+        };
+        for ext in ["ass", "srt", "lrc"] {
+            let out = edit(ext, false, "");
+            assert!(!out.contains("うみをみる"), "{ext}\n{out}");
+            assert_eq!(out.matches("海を見る").count(), 1, "{ext}\n{out}");
+            for (_, a, b) in &lines[1..] {
+                assert!(out.contains(a) && out.contains(b), "{ext}\n{out}");
+            }
+        }
+        for ext in ["srt", "lrc"] {
+            let out = edit(ext, true, "うみをみつる");
+            assert!(out.contains("小明：うみをみつる"), "{ext}\n{out}");
+            assert!(!out.contains("うみをみる"), "{ext}\n{out}");
+            assert!(out.contains("小華：やまにのぼる"), "{ext}\n{out}");
+        }
+    }
+
+    /// 雙行的檔改了主歌詞的時間或文字再寫回同一種格式：讀音那一行跟著改，位置、樣式與沒改到的行不變。
+    #[test]
+    fn the_reading_line_follows_the_edited_main_line() {
+        let two = |sep: &str| {
+            [("海を見る", "うみをみる"), ("山に登る", "やまにのぼる")]
+                .map(|(a, b)| format!("{a}{sep}{b}"))
+        };
+        // 各自一個 cue
+        let [a, b] = two("|").map(|x| {
+            let (m, k) = x.split_once('|').unwrap();
+            (m.to_string(), k.to_string())
+        });
+        let srt = format!(
+            "1\n00:00:01,000 --> 00:00:03,000\n{}\n\n2\n00:00:01,000 --> 00:00:03,000 X1:1 X2:2 Y1:3 Y2:4\n<i>{}</i>\n\n3\n00:00:04,000 --> 00:00:06,000\n{}\n\n4\n00:00:04,000 --> 00:00:06,000\n{}\n",
+            a.0, a.1, b.0, b.1
+        );
+        let vtt = format!(
+            "WEBVTT\n\n00:01.000 --> 00:03.000\n{}\n\n00:01.000 --> 00:03.000 line:80% align:center\n<i>{}</i>\n\n00:04.000 --> 00:06.000\n{}\n\n00:04.000 --> 00:06.000\n{}\n",
+            a.0, a.1, b.0, b.1
+        );
+        let edit = |text: &str, ext: &str, shift: bool| {
+            let mut s = open_text(text, ext);
+            let main = s.document().main_track().unwrap();
+            let line = main
+                .lines
+                .iter()
+                .find(|l| l.words.iter().any(|w| !w.readings.is_empty()))
+                .unwrap();
+            s.select(Selection::at(main.id, line.id, Station::Unit(0)));
+            if shift {
+                let plan = s
+                    .transform_plan(
+                        TransformScope::All,
+                        TransformOp::Shift(500),
+                        TransformParts::default(),
+                        None,
+                    )
+                    .unwrap();
+                s.transform_commit(plan.revision).unwrap();
+            } else {
+                let plan = s
+                    .seg_plan(
+                        SegAction::EditText {
+                            text: "海を見た".into(),
+                            drop: Vec::new(),
+                        },
+                        &Rules::default(),
+                    )
+                    .unwrap();
+                s.seg_commit(plan.revision).unwrap();
+            }
+            String::from_utf8(write(&s, s.export_format(), ExportChoice::default())).unwrap()
+        };
+        // 整段平移：讀音跟著移，標記與位置留著（檔尾的空行不比：SRT 每一個 cue 後面都寫）
+        assert_eq!(
+            edit(&srt, "srt", true).trim_end(),
+            srt.replace(":01,000", ":01,500")
+                .replace(":03,000", ":03,500")
+                .replace(":04,000", ":04,500")
+                .replace(":06,000", ":06,500")
+                .trim_end()
+        );
+        assert_eq!(
+            edit(&vtt, "vtt", true).trim_end(),
+            vtt.replace(":01.000", ":01.500")
+                .replace(":03.000", ":03.500")
+                .replace(":04.000", ":04.500")
+                .replace(":06.000", ":06.500")
+                .trim_end()
+        );
+        // 改了字：讀音那一行照新的字，其他句不動。讀音在同一個 cue（事件）裡時要三句以上才認得出來
+        let mut same = [
+            ("srt", String::new()),
+            ("vtt", "WEBVTT\n\n".to_string()),
+            (
+                "ass",
+                "[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize\nStyle: Default,Arial,40\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n".to_string(),
+            ),
+        ];
+        for (i, (a, b)) in [
+            ("海を見る", "うみをみる"),
+            ("山に登る", "やまにのぼる"),
+            ("空が青い", "そらがあおい"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let (s, e) = (i * 3 + 1, i * 3 + 3);
+            same[0].1 += &format!("{}\n00:00:0{s},000 --> 00:00:0{e},000\n{a}\n{b}\n\n", i + 1);
+            same[1].1 += &format!("00:0{s}.000 --> 00:0{e}.000\n{a}\n{b}\n\n");
+            same[2].1 +=
+                &format!("Dialogue: 0,0:00:0{s}.00,0:00:0{e}.00,Default,,0,0,0,,{a}\\N{b}\n");
+        }
+        for (ext, text) in [("srt", &srt), ("vtt", &vtt)]
+            .into_iter()
+            .chain(same.iter().map(|(e, t)| (*e, t)))
+        {
+            let out = edit(text, ext, false);
+            assert!(out.contains("海を見た"), "{ext}\n{out}");
+            assert!(out.contains("うみをみた"), "{ext}\n{out}");
+            assert!(!out.contains("うみをみる"), "{ext}\n{out}");
+            assert_eq!(out.matches("やまにのぼる").count(), 1, "{ext}\n{out}");
+        }
+    }
+
+    /// ASS 的讀音照來源的寫法：來源沒有振假名語法（`親文字|讀音`）時，分行、自己加讀音之後也不會變成那種寫法
+    /// （一般的播放器會照字面顯示）；來源真的有時照用。
+    #[test]
+    fn edited_ass_does_not_turn_into_the_furigana_syntax() {
+        use super::super::lines::LineAction;
+        let head = "[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize\nStyle: Default,Arial,40\nStyle: Kana,Arial,20\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n";
+        let k = |t: &str| {
+            t.chars()
+                .map(|c| format!("{{\\k30}}{c}"))
+                .collect::<String>()
+        };
+        let lines = [
+            ("海を見る", "うみをみる"),
+            ("山に登る", "やまにのぼる"),
+            ("空が青い", "そらがあおい"),
+        ];
+        let (mut dual, mut plain) = (head.to_string(), head.to_string());
+        for (i, (a, b)) in lines.iter().enumerate() {
+            let at = format!("0:00:0{}.00,0:00:0{}.00", i * 3 + 1, i * 3 + 3);
+            dual += &format!("Dialogue: 0,{at},Default,,0,0,0,,{}\n", k(a));
+            dual += &format!("Dialogue: 0,{at},Kana,,0,0,0,,{}\n", k(b));
+            plain += &format!("Dialogue: 0,{at},Default,,0,0,0,,{}\n", k(a));
+        }
+        let export = |s: &Session| {
+            String::from_utf8(write(s, s.export_format(), ExportChoice::default())).unwrap()
+        };
+        let events = |out: &str| out.lines().filter(|x| x.starts_with("Dialogue:")).count();
+        let second = |s: &Session| {
+            let main = s.document().main_track().unwrap();
+            let mut lyrics = main.lines.iter().filter(|l| l.kind == LineKind::Lyric);
+            (main.id, lyrics.nth(1).unwrap().id)
+        };
+        // 雙行：分行之後每一句仍是兩個事件
+        let mut s = open_text(&dual, "ass");
+        let (t, l) = second(&s);
+        s.select(Selection::at(t, l, Station::Unit(1)));
+        let plan = s.line_plan(LineAction::Split).unwrap();
+        s.line_commit(plan.revision).unwrap();
+        let out = export(&s);
+        assert!(!out.contains('|'), "{out}");
+        assert_eq!(events(&out), 8, "{out}");
+        // 沒有讀音的：加了一句的讀音，只多那一個事件
+        let mut s = open_text(&plain, "ass");
+        let (t, l) = second(&s);
+        s.select(Selection::at(t, l, Station::Unit(0)));
+        let plan = s.kana_line_plan("やまにのぼる").unwrap();
+        s.reading_commit(plan.revision).unwrap();
+        let out = export(&s);
+        assert!(!out.contains('|'), "{out}");
+        assert_eq!(events(&out), 4, "{out}");
+        // 來源有振假名語法：照用，加了讀音的那一句也是
+        let furigana = plain.replacen("{\\k30}海", "{\\k30}海|うみ", 1);
+        let mut s = open_text(&furigana, "ass");
+        let (t, l) = second(&s);
+        s.select(Selection::at(t, l, Station::Unit(0)));
+        let plan = s.kana_line_plan("やまにのぼる").unwrap();
+        s.reading_commit(plan.revision).unwrap();
+        let out = export(&s);
+        assert!(out.contains("海|うみ") && out.contains("山|やま"), "{out}");
+        assert_eq!(events(&out), 3, "{out}");
+    }
+
+    /// 還原辨識、自己指定每組的角色之後存回同一種格式：假名行與翻譯行都還在，沒有改過的和原檔相同。
+    #[test]
+    fn roles_assigned_by_hand_are_written_back_like_the_source() {
+        use crate::edit::songrecord::GroupRole;
+        let rows = [
+            ("海を見る", "うみをみる", "看著大海"),
+            ("山に登る", "やまにのぼる", "爬上高山"),
+            ("ひかり", "ひかり", "亮光"),
+            ("空が青い", "そらがあおい", "天空很藍"),
+        ];
+        let mut ass = "[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize\nStyle: Default,Arial,40\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n".to_string();
+        let (mut srt, mut vtt, mut lrc) = (String::new(), "WEBVTT\n\n".to_string(), String::new());
+        let mut n = 0;
+        for (i, (a, b, c)) in rows.iter().enumerate() {
+            let (s, e) = (i * 2 + 1, i * 2 + 2);
+            for x in [a, b, c] {
+                n += 1;
+                ass += &format!("Dialogue: 0,0:00:0{s}.00,0:00:0{e}.00,Default,,0,0,0,,{x}\n");
+                srt += &format!("{n}\n00:00:0{s},000 --> 00:00:0{e},000\n{x}\n\n");
+                vtt += &format!("00:0{s}.000 --> 00:0{e}.000\n{x}\n\n");
+                lrc += &format!("[00:0{s}.00]{x}\n");
+            }
+        }
+        // 逐字：假名行也有自己的時間
+        let (mut a2, mut k_ass) = (
+            String::new(),
+            ass[..ass.find("Dialogue:").unwrap()].to_string(),
+        );
+        for (i, (a, b, c)) in rows.iter().enumerate() {
+            let (s, e) = (i * 2 + 1, i * 2 + 2);
+            for (n, x) in [a, b, c].into_iter().enumerate() {
+                let (mut word, mut syl) = (format!("[00:0{s}.00]"), String::new());
+                for (j, ch) in x.chars().enumerate() {
+                    if n < 2 {
+                        word += &format!("<00:0{s}.{}0>{ch}", j + 1);
+                        syl += &format!("{{\\k10}}{ch}");
+                    } else {
+                        word.push(ch);
+                        syl.push(ch);
+                    }
+                }
+                a2 += &format!("{word}\n");
+                k_ass += &format!("Dialogue: 0,0:00:0{s}.00,0:00:0{e}.00,Default,,0,0,0,,{syl}\n");
+            }
+        }
+        for (ext, text) in [
+            ("ass", &ass),
+            ("srt", &srt),
+            ("vtt", &vtt),
+            ("lrc", &lrc),
+            ("lrc", &a2),
+            ("ass", &k_ass),
+        ] {
+            let mut s = open_text(text, ext);
+            if let Ok(plan) = s.revert_all_plan() {
+                s.revert_commit(plan.revision).unwrap();
+            }
+            let roles = [GroupRole::Main, GroupRole::Kana, GroupRole::Translation];
+            let plan = s.roles_plan(&roles).unwrap();
+            s.convention_commit(plan.revision).unwrap();
+            let out =
+                String::from_utf8(write(&s, s.export_format(), ExportChoice::default())).unwrap();
+            assert_eq!(out.trim_end(), text.trim_end(), "{ext}");
+        }
+    }
+
+    /// 選「假名行」的那一行本來就有翻譯配對到它：配對改到它掛上的那一行，文件合乎結構規則。
+    #[test]
+    fn pairs_follow_a_line_that_becomes_the_reading_line() {
+        use crate::edit::songrecord::GroupRole;
+        let text = "[00:01.00]海を見る\n[00:01.00]看見大海\n[00:05.00]山に登る\n[00:05.00]攀登高山\n[00:09.00]空が青い\n[00:09.00]天空很藍\n[00:13.00]風が吹く\n[00:13.00]風在吹\n";
+        let mut s = open_text(text, "lrc");
+        let main = s.document().main_track().unwrap();
+        s.select(Selection::at(main.id, main.lines[1].id, Station::Head));
+        let plan = s
+            .paste_plan(None, Some("[00:09.00]そらがあおい"), &Rules::default())
+            .unwrap();
+        s.line_commit(plan.revision).unwrap();
+        for roles in [
+            [GroupRole::Main, GroupRole::Kana],
+            [GroupRole::Main, GroupRole::Translation],
+        ] {
+            let plan = s.roles_plan(&roles).unwrap();
+            s.convention_commit(plan.revision).unwrap();
+            assert_eq!(crate::validate::check_structure(s.document()), Vec::new());
+            s.undo().unwrap();
+        }
+    }
+
+    /// 標籤寫在最後一行後面：刪掉那一行，標籤接到前一行後面（還在檔尾）；復原後和原檔相同；存成專案檔再開可以編輯。
+    #[test]
+    fn tags_after_a_deleted_line_move_to_the_line_before() {
+        let text = "[00:01:00]海[00:02:00]\n[00:03:00]山[00:04:00]\n@Ruby1=海,うみ\n";
+        let mut s = open_text(text, "lrc");
+        let main = s.document().main_track().unwrap();
+        let (t, first, last) = (main.id, main.lines[0].id, main.lines[1].id);
+        assert_eq!(s.document().meta.tags[0].after_line, Some(last));
+        s.select(Selection::at(t, last, Station::Unit(0)));
+        let plan = s.line_plan(super::super::LineAction::Delete).unwrap();
+        s.line_commit(plan.revision).unwrap();
+        assert_eq!(s.document().meta.tags[0].after_line, Some(first));
+        let project = s
+            .project_snapshot(None)
+            .write(&crate::project::Limits::default())
+            .unwrap();
+        let back = crate::project::read(&project, &crate::project::Limits::default()).unwrap();
+        assert_eq!(back.read_only(), None);
+        assert_eq!(back.doc.meta.tags[0].after_line, Some(first));
+        s.undo().unwrap();
+        assert_eq!(s.document().meta.tags[0].after_line, Some(last));
+        let out = String::from_utf8(write(&s, s.export_format(), ExportChoice::default())).unwrap();
+        assert_eq!(out, text);
+        s.redo().unwrap();
+        assert_eq!(s.document().meta.tags[0].after_line, Some(first));
+    }
+
+    /// 全部還原之後手動指定「原文、假名」：假名行自己的時間、對不上的整行假名都要合結構規則，存成專案檔再開可以編輯。
+    #[test]
+    fn kana_lines_assigned_by_hand_keep_the_project_editable() {
+        use crate::edit::songrecord::GroupRole;
+        let timed = "[00:01.00]<00:01.00>海<00:01.30>を<00:01.60>見<00:01.90>る<00:02.20>\n[00:01.00]<00:01.00>う<00:01.20>み<00:01.40>を<00:01.60>み<00:01.80>る<00:02.00>\n[00:04.00]<00:04.00>山<00:04.30>に<00:04.60>登<00:04.90>る<00:05.20>\n[00:04.00]<00:04.00>や<00:04.20>ま<00:04.40>に<00:04.60>の<00:04.80>ぼ<00:05.00>る<00:05.20>\n";
+        let unlike = "[00:01.00]海を見る\n[00:01.00]看海\n[00:04.00]山に登る\n[00:04.00]爬山\n[00:07.00]空が青い\n[00:07.00]天空很藍\n";
+        for text in [timed, unlike] {
+            let mut s = open_text(text, "lrc");
+            if let Ok(plan) = s.revert_all_plan() {
+                s.revert_commit(plan.revision).unwrap();
+            }
+            let plan = s.roles_plan(&[GroupRole::Main, GroupRole::Kana]).unwrap();
+            s.convention_commit(plan.revision).unwrap();
+            let bad = crate::validate::check_structure(s.document());
+            assert!(bad.is_empty(), "{bad:?}");
+            let limits = crate::project::Limits::default();
+            let file = s.project_snapshot(None).write(&limits).unwrap();
+            assert_eq!(
+                crate::project::read(&file, &limits).unwrap().read_only(),
+                None
+            );
+        }
+    }
+
+    /// 振假名語法的 ASS：有讀音的字後面加的字、一個單位裡的第二份讀音，存回之後都還在。
+    #[test]
+    fn furigana_ass_keeps_added_text_and_every_reading() {
+        let text = "[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize\nStyle: Default,Arial,40\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:01.00,0:00:04.00,Default,,0,0,0,,{\\k50}海|うみ{\\k50}を{\\k100}見|み{\\k50}る\n";
+        let kana = |s: &Session| -> (String, Vec<String>) {
+            let l = &s.document().main_track().unwrap().lines;
+            let l = l.iter().find(|l| !l.words.is_empty()).unwrap();
+            (
+                l.words.iter().map(|w| w.text.as_str()).collect(),
+                l.words
+                    .iter()
+                    .flat_map(|w| w.readings.iter().map(|r| r.text.clone()))
+                    .collect(),
+            )
+        };
+        let start = || {
+            let mut s = open_text(text, "ass");
+            let main = s.document().main_track().unwrap();
+            let line = main.lines.iter().find(|l| !l.words.is_empty()).unwrap();
+            let at = (main.id, line.id);
+            s.select(Selection::at(at.0, at.1, Station::Unit(0)));
+            s
+        };
+        let back = |s: &Session| {
+            let out = write(s, s.export_format(), ExportChoice::default());
+            let out = String::from_utf8(out).unwrap();
+            (kana(&open_text(&out, "ass")), out)
+        };
+        let mut s = start();
+        let plan = s
+            .seg_plan(
+                SegAction::EditText {
+                    text: "海辺を見る".into(),
+                    drop: Vec::new(),
+                },
+                &Rules::default(),
+            )
+            .unwrap();
+        s.seg_commit(plan.revision).unwrap();
+        let (got, out) = back(&s);
+        assert_eq!(got.0, "海辺を見る", "{out}");
+        assert_eq!(got.1, ["うみ", "み"], "{out}");
+        // 全部併成一個單位：兩份讀音都在
+        let mut s = start();
+        for _ in 0..3 {
+            let line = s.selection().line.unwrap();
+            s.select(Selection::at(line.0, line.1, Station::Unit(1)));
+            let plan = s.seg_plan(SegAction::MergePrev, &Rules::default()).unwrap();
+            s.seg_commit(plan.revision).unwrap();
+        }
+        assert_eq!(kana(&s).1, ["うみ", "み"]);
+        let (got, out) = back(&s);
+        assert_eq!(got.0, "海を見る", "{out}");
+        assert_eq!(got.1, ["うみ", "み"], "{out}");
+    }
+
+    /// 假名行有自己的時間時，輸入對起來會跨好幾個字的整行假名：文件照樣合結構規則，蓋掉的時間算在會丟的裡面。
+    #[test]
+    fn typed_kana_that_spans_units_leaves_no_reading_underneath() {
+        let text = "[00:01.00]<00:01.00>海<00:01.30>を<00:01.60>見<00:01.90>る<00:02.20>\n[00:01.00]<00:01.00>う<00:01.20>み<00:01.40>を<00:01.60>み<00:01.80>る<00:02.00>\n[00:04.00]<00:04.00>山<00:04.30>に<00:04.60>登<00:04.90>る<00:05.20>\n[00:04.00]<00:04.00>や<00:04.20>ま<00:04.40>に<00:04.60>の<00:04.80>ぼ<00:05.00>る<00:05.20>\n";
+        let mut s = open_text(text, "lrc");
+        let main = s.document().main_track().unwrap();
+        let line = main
+            .lines
+            .iter()
+            .find(|l| l.words.first().is_some_and(|w| w.text == "山"))
+            .unwrap();
+        s.select(Selection::at(main.id, line.id, Station::Unit(0)));
+        let plan = s.kana_line_plan("やまににのぼる").unwrap();
+        assert!(plan.lost > 0, "蓋掉的時間要說");
+        s.reading_commit(plan.revision).unwrap();
+        let bad = crate::validate::check_structure(s.document());
+        assert!(bad.is_empty(), "{bad:?}");
+    }
+
+    /// 依慣例辨識把一行併進讀音、搬到翻譯軌、當成圖層之後，配對到它的別軌的行改配，文件合結構規則。
+    #[test]
+    fn recognizing_again_keeps_pairs_and_every_line() {
+        use super::super::tracks::TrackSpec;
+        use crate::ir::TrackRole;
+        let ok = |s: &Session| {
+            let bad = crate::validate::check_structure(s.document());
+            assert!(bad.is_empty(), "{bad:?}");
+        };
+        let find = |s: &Session, text: &str| {
+            let main = s.document().main_track().unwrap();
+            let is = |l: &&crate::ir::Line| {
+                l.words.iter().map(|w| w.text.as_str()).collect::<String>() == text
+            };
+            (main.id, main.lines.iter().find(is).unwrap().id)
+        };
+        let revert = |s: &mut Session| {
+            let plan = s.revert_all_plan().unwrap();
+            s.revert_commit(plan.revision).unwrap();
+        };
+        let recognize = |s: &mut Session| {
+            let opts = crate::settings::Settings::default().recognize_options();
+            s.convention_run(&opts).unwrap();
+            let plan = s.convention_plan(&[]).unwrap();
+            s.convention_commit(plan.revision).unwrap();
+        };
+        let add = |s: &mut Session, role: TrackRole, under: &str, text: &str| {
+            let spec = TrackSpec {
+                role,
+                name: None,
+                lang: None,
+                scheme: None,
+                default_part: None,
+                order: None,
+            };
+            let track = s.add_track(&spec).unwrap().0;
+            let main = find(s, under).1;
+            s.add_pair_line(track, main, text, &Rules::default())
+                .unwrap()
+                .0
+        };
+        let pair = |s: &Session, line: crate::ir::Id| {
+            let mut all = s.document().tracks.iter().flat_map(|t| &t.lines);
+            all.find(|l| l.id == line).unwrap().pair
+        };
+        // 假名行有翻譯：改配到原文
+        let text = "[00:01.00]海を見る\n[00:05.00]山に登る\n[00:05.00]やまにのぼる\n[00:09.00]空が青い\n[00:09.00]そらがあおい\n[00:13.00]風が吹く\n";
+        let mut s = open_text(text, "lrc");
+        revert(&mut s);
+        let line = add(&mut s, TrackRole::Translation, "やまにのぼる", "攀登高山");
+        recognize(&mut s);
+        ok(&s);
+        assert_eq!(pair(&s, line), Some(find(&s, "山に登る").1));
+        // 認成翻譯搬走的那一行有同時歌詞：改配到它的原文
+        let text = "[00:01.00]海を見る\n[00:01.00]看見大海\n[00:05.00]山に登る\n[00:05.00]攀登高山\n[00:09.00]空が青い\n[00:09.00]天空很藍\n";
+        let mut s = open_text(text, "lrc");
+        revert(&mut s);
+        let line = add(&mut s, TrackRole::Simultaneous, "攀登高山", "あああ");
+        recognize(&mut s);
+        ok(&s);
+        assert_eq!(pair(&s, line), Some(find(&s, "山に登る").1));
+        // 貼上一模一樣的一句：兩句都留著
+        let text = "[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize\nStyle: Default,Arial,40\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:01.00,0:00:03.00,Default,,0,0,0,,海を見る\nDialogue: 0,0:00:04.00,0:00:06.00,Default,,0,0,0,,山に登る\n";
+        let mut s = open_text(text, "ass");
+        let (track, line) = find(&s, "山に登る");
+        s.select(Selection::at(track, line, Station::Head));
+        let clip = s.copy_clip().unwrap();
+        let plan = s
+            .paste_plan(Some(&clip.json), None, &Rules::default())
+            .unwrap();
+        s.line_commit(plan.revision).unwrap();
+        let opts = crate::settings::Settings::default().recognize_options();
+        if s.convention_run(&opts).is_ok()
+            && let Ok(plan) = s.convention_plan(&[])
+        {
+            s.convention_commit(plan.revision).unwrap();
+        }
+        ok(&s);
+        let out = String::from_utf8(write(&s, s.export_format(), ExportChoice::default())).unwrap();
+        assert_eq!(out.matches("山に登る").count(), 2, "{out}");
+    }
+
+    /// 同一組的第二行是空的、指定成假名行：拿掉那一行，不留空的假名。
+    #[test]
+    fn an_empty_line_assigned_as_kana_is_just_removed() {
+        use crate::edit::songrecord::GroupRole;
+        let text = "[00:01.00]海を見る\n[00:01.00]うみをみる\n[00:05.00]山に登る\n[00:05.00]<00:05.00>\n[00:09.00]空が青い\n[00:09.00]そらがあおい\n";
+        let mut s = open_text(text, "lrc");
+        if let Ok(plan) = s.revert_all_plan() {
+            s.revert_commit(plan.revision).unwrap();
+        }
+        let plan = s.roles_plan(&[GroupRole::Main, GroupRole::Kana]).unwrap();
+        s.convention_commit(plan.revision).unwrap();
+        let bad = crate::validate::check_structure(s.document());
+        assert!(bad.is_empty(), "{bad:?}");
+        let main = s.document().main_track().unwrap();
+        assert!(main.lines.iter().all(|l| l.reading_unaligned.is_none()));
+    }
+
+    /// 沒有讀音的歌：不管讀音選什麼（ASS 的預設就是雙行，換格式時也會帶過來），每一種格式都是一句寫一次。
+    #[test]
+    fn without_readings_no_format_writes_a_line_twice() {
+        use crate::formats::write::{ReadingOutput, SubtitleLayout};
+        let s = open_text(
+            "[00:01.00]alpha\n[00:03.00]bravo\n[00:05.00]charlie\n",
+            "lrc",
+        );
+        for to in FormatId::ORDER {
+            for reading in [
+                ReadingOutput::DualLine,
+                ReadingOutput::Both,
+                ReadingOutput::Ruby,
+                ReadingOutput::None,
+            ] {
+                for layout in [SubtitleLayout::Same, SubtitleLayout::Separate] {
+                    let choice = ExportChoice {
+                        reading: Some(reading),
+                        subtitle_layout: Some(layout),
+                        ..ExportChoice::default()
+                    };
+                    let out = String::from_utf8(write(&s, Found::Builtin(to), choice)).unwrap();
+                    for w in ["alpha", "bravo", "charlie"] {
+                        assert_eq!(
+                            out.matches(w).count(),
+                            1,
+                            "{} {reading:?} {layout:?}\n{out}",
+                            to.as_str()
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    /// 雙行的檔寫成別種格式：讀音那一行不能帶著原格式的寫法（SRT 的時間行、WebVTT 的行內時間、LRC 的標籤、ASS 的 `\\k`）。
+    #[test]
+    fn readings_do_not_carry_the_notation_of_the_source_format() {
+        use crate::formats::write::{ReadingOutput, SubtitleLayout};
+        const LINES: [(&str, &str); 3] = [
+            ("海を見る", "うみをみる"),
+            ("山に登る", "やまにのぼる"),
+            ("空が青い", "そらがあおい"),
+        ];
+        // 一個字一個時間：`f(秒, 第幾個字, 字)`
+        let timed = |t: usize, text: &str, f: &dyn Fn(usize, usize, char) -> String| -> String {
+            text.chars().enumerate().map(|(k, c)| f(t, k, c)).collect()
+        };
+        let lrc = |t: usize, k: usize, c: char| format!("<00:{t:02}.{:02}>{c}", k * 10);
+        let vtt = |t: usize, k: usize, c: char| format!("<00:{t:02}.{:03}>{c}", k * 100);
+        let ass = |_: usize, _: usize, c: char| format!("{{\\k10}}{c}");
+        let each = |f: &dyn Fn(usize, &str) -> String| -> String {
+            LINES
+                .iter()
+                .enumerate()
+                .flat_map(|(i, (a, b))| [f(3 * i + 1, a), f(3 * i + 1, b)])
+                .collect()
+        };
+        let head = "[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize\nStyle: Default,Arial,40\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n";
+        let sources = [
+            ("lrc", each(&|t, x| format!("[00:{t:02}.00]{x}\n"))),
+            (
+                "lrc",
+                each(&|t, x| format!("[00:{t:02}.00]{}\n", timed(t, x, &lrc))),
+            ),
+            (
+                "srt",
+                each(&|t, x| format!("{t}\n00:00:{t:02},000 --> 00:00:{:02},000\n{x}\n\n", t + 2)),
+            ),
+            (
+                "vtt",
+                format!(
+                    "WEBVTT\n\n{}",
+                    each(&|t, x| format!(
+                        "00:{t:02}.000 --> 00:{:02}.000\n{}\n\n",
+                        t + 2,
+                        timed(t, x, &vtt)
+                    ))
+                ),
+            ),
+            (
+                "vtt",
+                format!(
+                    "WEBVTT\n\n{}",
+                    LINES
+                        .iter()
+                        .enumerate()
+                        .map(|(i, (a, b))| {
+                            let t = 3 * i + 1;
+                            format!(
+                                "00:{t:02}.000 --> 00:{:02}.000\n{}\n{}\n\n",
+                                t + 2,
+                                timed(t, a, &vtt),
+                                timed(t, b, &vtt)
+                            )
+                        })
+                        .collect::<String>()
+                ),
+            ),
+            (
+                "ass",
+                format!(
+                    "{head}{}",
+                    each(&|t, x| format!(
+                        "Dialogue: 0,0:00:{t:02}.00,0:00:{:02}.00,Default,,0,0,0,,{}\n",
+                        t + 2,
+                        timed(t, x, &ass)
+                    ))
+                ),
+            ),
+        ];
+        let mut tried = 0;
+        for (ext, text) in &sources {
+            let s = open_text(text, ext);
+            let main = s.document().main_track().unwrap();
+            let sung = main.lines.iter().filter(|l| !l.words.is_empty()).count();
+            assert_eq!(sung, 3, "{ext}：認出雙行");
+            for to in [FormatId::Srt, FormatId::Vtt, FormatId::Ass] {
+                for reading in [
+                    None,
+                    Some(ReadingOutput::DualLine),
+                    Some(ReadingOutput::Both),
+                ] {
+                    for layout in [
+                        None,
+                        Some(SubtitleLayout::Same),
+                        Some(SubtitleLayout::Separate),
+                    ] {
+                        let choice = ExportChoice {
+                            reading,
+                            subtitle_layout: layout,
+                            ..ExportChoice::default()
+                        };
+                        let out = String::from_utf8(write(&s, Found::Builtin(to), choice)).unwrap();
+                        let what = format!("{ext} → {} {reading:?} {layout:?}\n{out}", to.as_str());
+                        // 各格式自己的寫法以外的，一個都不能有
+                        let (time, tag, cue) = match to {
+                            FormatId::Srt => (".000 -->", "<0", "{\\"),
+                            FormatId::Vtt => (",000 -->", "[0", "{\\"),
+                            _ => ("-->", "<0", "[0"),
+                        };
+                        for wrong in [time, tag, cue, "[00:"] {
+                            assert!(!out.contains(wrong), "多了 {wrong}：{what}");
+                        }
+                        if reading.is_some() {
+                            // 逐字的 WebVTT、ASS 一個字一個標籤：拿掉標籤再找
+                            let mut plain = String::new();
+                            let mut depth = 0;
+                            for c in out.chars() {
+                                match c {
+                                    '<' | '{' => depth += 1,
+                                    '>' | '}' if depth > 0 => depth -= 1,
+                                    _ if depth == 0 => plain.push(c),
+                                    _ => {}
+                                }
+                            }
+                            assert!(plain.contains("うみをみる"), "{what}");
+                        }
+                        tried += 1;
+                    }
+                }
+            }
+        }
+        assert_eq!(tried, 6 * 3 * 3 * 3);
+    }
+
+    /// 沒編輯過的檔用設定的預設寫回原格式：每一種格式都照原檔輸出（照重新產生的話，編號、空行會不同）。
+    #[test]
+    fn unedited_files_of_every_format_are_written_back_as_they_were() {
+        for (ext, text) in [
+            ("lrc", "[00:03.00][00:01.00]あい\n[00:05.00]うえ\n"),
+            (
+                "srt",
+                "7\n00:00:01,000 --> 00:00:02,000\nhello\n\n\n9\n00:00:03,000 --> 00:00:04,000\nworld\n",
+            ),
+            (
+                "vtt",
+                "WEBVTT\n\n\n00:01.000 --> 00:02.000\nhello\n\n00:03.000 --> 00:04.000\nworld",
+            ),
+            (
+                "ass",
+                "[Script Info]\nScriptType: v4.00+\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize\nStyle: Default,Arial,40\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,hello\nDialogue: 0,0:00:03.00,0:00:04.00,Default,,0,0,0,,world\n",
+            ),
+        ] {
+            let s = open_text(text, ext);
+            assert!(s.unedited(), "{ext}");
+            // 設定的預設和讀入時的寫法只差雙行冗餘摺疊（多一欄不同，照原檔輸出的條件就永遠不成立）
+            let Found::Builtin(f) = s.export_format() else {
+                unreachable!()
+            };
+            let mut mine = Settings::default().write_options(s.document(), f);
+            let source = WriteOptions::from_source(s.document(), f);
+            mine.dual_fold = source.dual_fold;
+            assert_eq!(mine, source, "{ext}");
+            let out = write(&s, s.export_format(), ExportChoice::default());
+            assert_eq!(String::from_utf8(out).unwrap(), text, "{ext}");
+        }
+    }
+
     #[test]
     fn other_formats_and_no_baseline() {
         let s = session();
@@ -444,6 +1345,71 @@ mod tests {
         let empty = Session::new_empty();
         assert!(!empty.unedited());
         assert_eq!(empty.export_format(), Found::Builtin(FormatId::A2));
+    }
+
+    /// 只有文字的歌詞打了逐字時間之後，預設改成記得住的格式；沒有逐字時間、或開的本來就是別的格式時照原檔。
+    #[test]
+    fn text_with_new_word_times_defaults_to_a_format_that_keeps_them() {
+        let open = |text: &str| {
+            let calls = NoCalls;
+            let host = Host::new(std::iter::empty(), &calls);
+            let opened = open_lyrics(
+                &host,
+                &Settings::default(),
+                &OpenRequest {
+                    bytes: text.as_bytes().to_vec(),
+                    ext: "lrc".into(),
+                    ..OpenRequest::default()
+                },
+            )
+            .unwrap();
+            Session::from_opened(opened, text.as_bytes().to_vec())
+        };
+        let tap = |s: &mut Session| {
+            let main = s.document().main_track().unwrap();
+            let (t, l) = (main.id, main.lines[0].id);
+            s.select(Selection::at(t, l, Station::Unit(1)));
+            s.apply_time(TimeAction::Set {
+                station: Station::Unit(1),
+                eff: 1600,
+            })
+            .unwrap();
+        };
+        let a2 = Found::Builtin(FormatId::A2);
+        let mut plain = open("[00:01.00]あい\n[00:03.00]うえ\n");
+        let simple = plain.default_export_format(&Settings::default());
+        assert_eq!(simple, Found::Builtin(FormatId::Simple));
+        let all = SegAction::Reseg {
+            all: true,
+            include_manual: true,
+        };
+        let cut = plain.seg_plan(all, &Rules::default()).unwrap();
+        plain.seg_commit(cut.revision).unwrap();
+        // 只切開、還沒打時間：沒有東西會失去，照原檔
+        assert_eq!(plain.default_export_format(&Settings::default()), simple);
+        tap(&mut plain);
+        assert_eq!(plain.default_export_format(&Settings::default()), a2);
+        // 設定的格式記得住就用設定的；記不住的（SRT、Simple）還是 A2
+        for (set, want) in [
+            ("spec", Found::Builtin(FormatId::Spec)),
+            ("srt", a2.clone()),
+            ("simple", a2),
+        ] {
+            let got = plain.default_export_format(&settings_with(set));
+            assert_eq!(got, want, "{set}");
+        }
+        // 本來就是記得住的格式：照原檔
+        let mut words = open(TEXT);
+        tap(&mut words);
+        let kept = words.default_export_format(&Settings::default());
+        assert_eq!(kept, Found::Builtin(FormatId::A2));
+        assert_eq!(words.default_export_format(&settings_with("spec")), kept);
+    }
+
+    fn settings_with(format: &str) -> Settings {
+        let mut settings = Settings::default();
+        settings.output.format = format.into();
+        settings
     }
 
     #[test]

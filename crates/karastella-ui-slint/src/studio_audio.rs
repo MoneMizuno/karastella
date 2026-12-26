@@ -9,7 +9,10 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
-use karastella_audio::{Command, DecodeError, Pcm, Player, decode_with, output_format, resample};
+use karastella_audio::decode::{decode_at, decode_with};
+use karastella_audio::{
+    Command, DecodeError, MAX_RESAMPLED, Pcm, Player, output_format, resample, resampled_len,
+};
 use karastella_core::diag::ArgValue;
 use karastella_core::edit::session::Session;
 use karastella_core::project::audio::sha256_hex;
@@ -270,10 +273,20 @@ pub fn embed_size(s: &Session, project: Option<&Path>) -> Option<u64> {
 /// 轉成 `device`（None＝系統預設）的取樣率；選的裝置找不到時照系統預設，都沒有就照原樣（開播放器時再報錯）。
 /// 取樣率不同時會花一點時間：在背景叫。
 pub fn for_device(pcm: &Pcm, device: Option<&str>) -> Result<Pcm, String> {
-    match output_format(device).or_else(|_| output_format(None)) {
-        Ok((rate, _)) => resample(pcm, rate).map_err(|e| e.to_string()),
-        Err(_) => Ok(pcm.clone()),
+    match device_rate(device) {
+        Some(rate) if resampled_len(pcm, rate) > MAX_RESAMPLED => Err(DecodeError::TooLarge {
+            limit_samples: MAX_RESAMPLED,
+        }
+        .to_string()),
+        Some(rate) => resample(pcm, rate).map_err(|e| e.to_string()),
+        None => Ok(pcm.clone()),
     }
+}
+
+/// `device`（None＝系統預設）的取樣率；選的裝置找不到時看系統預設，都沒有就 None。
+fn device_rate(device: Option<&str>) -> Option<u32> {
+    let got = output_format(device).or_else(|_| output_format(None));
+    got.ok().map(|(rate, _)| rate)
 }
 
 /// 載入一個音檔（會阻塞；在背景執行緒呼叫）。`embedded`：專案檔裡嵌入的內容（這時 `path` 只是名稱，不讀檔）。
@@ -307,10 +320,16 @@ pub fn load(
         .extension()
         .and_then(|e| e.to_str())
         .map(str::to_ascii_lowercase);
-    let decoded = decode_with(bytes, ext.as_deref(), MAX_PCM_SAMPLES, &mut |p| {
+    // 邊解碼邊轉成輸出裝置的取樣率：原本取樣率的那一份不留（裝置都找不到時照原樣，開播放器時再報錯）
+    let mut progress = |p: Option<f64>| {
         job.set(p.map_or(-1.0, |v| 0.1 + v * 0.9));
         job.go()
-    })
+    };
+    let ext = ext.as_deref();
+    let decoded = match device_rate(device) {
+        Some(rate) => decode_at(bytes, ext, MAX_PCM_SAMPLES, rate, &mut progress),
+        None => decode_with(bytes, ext, MAX_PCM_SAMPLES, &mut progress),
+    }
     .map_err(|e| match e {
         DecodeError::Cancelled => cancelled(),
         DecodeError::TooLarge { .. } => ("audio.too_large".into(), e.to_string()),
@@ -319,20 +338,16 @@ pub fn load(
     if !job.go() {
         return Err(cancelled());
     }
-    let original = decoded.pcm;
-    let duration_ms = if original.sample_rate == 0 {
-        0
-    } else {
-        (original.frames() as f64 * 1000.0 / f64::from(original.sample_rate)).round() as u64
-    };
-    let ready = for_device(&original, device).map_err(|e| ("audio.decode_failed".into(), e))?;
+    let ready = decoded.pcm;
+    let duration_ms =
+        (decoded.source_frames as f64 * 1000.0 / f64::from(decoded.source_rate)).round() as u64;
     job.set(1.0);
     Ok(Loaded {
         peaks: std::sync::Arc::new(karastella_audio::peaks::Peaks::build(&ready)),
         path: path.to_path_buf(),
         sha256: sha,
         duration_ms,
-        rate: original.sample_rate,
+        rate: decoded.source_rate,
         skipped_packets: u64::from(decoded.skipped_packets),
         ready,
     })
@@ -349,6 +364,24 @@ pub struct Transport {
     pub device: String,
     /// 這次播放從哪裡開始（毫秒）：按「停止」回到這裡（studio-ui §2.2）
     start_ms: std::cell::Cell<f64>,
+    /// 剛送出的跳轉：音訊時鐘差一個輸出延遲才走到，在那之前位置照這裡回
+    target: std::cell::Cell<Option<Target>>,
+}
+
+/// 剛送出的跳轉（毫秒）、送出的時刻、是不是「停止」帶的（時鐘還說在播，但接著就停了）。
+#[derive(Clone, Copy)]
+struct Target {
+    to: f64,
+    at: std::time::Instant,
+    stopping: bool,
+}
+
+/// 送出跳到 `to` 的指令 `waited` 之後，時鐘的位置 `pos` 是不是已經跳到了。`speed`＝播放中的速率（停著是 None：時鐘不會
+/// 往前走，剛好在目標上才算）。播放中最多只會走到「目標＋送出後過的時間」（外加一點誤差）：比它後面的是還沒跳之前的位置，
+/// 往回跳一兩秒時就會這樣。過了一秒還沒到就信時鐘。
+fn arrived(to: f64, pos: f64, waited: Duration, speed: Option<f64>) -> bool {
+    let ahead = speed.map_or(1.0, |v| 120.0 + waited.as_secs_f64() * 1_000.0 * v);
+    waited > Duration::from_secs(1) || (to - 1.0..=to + ahead).contains(&pos)
 }
 
 impl Transport {
@@ -379,6 +412,7 @@ impl Transport {
                     .or_else(default_device_id)
                     .unwrap_or_default(),
                 start_ms: std::cell::Cell::new(0.0),
+                target: std::cell::Cell::new(None),
             })
         };
         let failed = |e: AudioError| {
@@ -417,11 +451,19 @@ impl Transport {
     /// 目前的位置（毫秒）與在不在播。
     #[must_use]
     pub fn position(&self) -> (f64, bool) {
-        match self.player.position() {
+        let (pos, playing) = match self.player.position() {
             Some(p) if self.rate > 0 => (p.frame * 1000.0 / f64::from(self.rate), p.playing),
             Some(p) => (0.0, p.playing),
             None => (0.0, false),
+        };
+        if let Some(t) = self.target.get() {
+            let speed = (playing && !t.stopping).then(|| self.speed());
+            if !arrived(t.to, pos, t.at.elapsed(), speed) {
+                return (t.to, playing);
+            }
+            self.target.set(None);
         }
+        (pos, playing)
     }
 
     /// 目前的播放速率（1.0＝正常；慢速播放時預覽照它掃光）。
@@ -440,7 +482,16 @@ impl Transport {
         if !playing {
             self.start_ms.set(if at_end { 0.0 } else { pos });
         }
+        self.starting();
         self.player.send(Command::Play);
+    }
+
+    /// 要開始播了：剛才的「停止」不算數，時鐘接著就會往前走。
+    fn starting(&self) {
+        self.target.set(self.target.get().map(|t| Target {
+            stopping: false,
+            ..t
+        }));
     }
 
     /// 跳到 `ms` 再開始播：這次播放的起點是 `ms`（剛送出的跳轉，位置要過一會才跟上，不能從位置讀）。
@@ -471,6 +522,10 @@ impl Transport {
         let to = self.start_ms.get();
         self.pause();
         self.seek(to);
+        self.target.set(self.target.get().map(|t| Target {
+            stopping: true,
+            ..t
+        }));
         to
     }
 
@@ -575,6 +630,11 @@ impl Transport {
         }
         let frame = (ms * f64::from(self.rate) / 1000.0).round() as u64;
         self.player.send(Command::Seek(frame));
+        self.target.set(Some(Target {
+            to: ms,
+            at: std::time::Instant::now(),
+            stopping: false,
+        }));
     }
 }
 
@@ -653,6 +713,26 @@ pub fn click_times(
 
 #[cfg(test)]
 mod tests {
+    /// 剛送出跳轉、時鐘還在舊位置時，不當成已經跳到。
+    #[test]
+    fn a_jump_counts_only_when_the_clock_gets_there() {
+        use super::arrived;
+        use std::time::Duration;
+        let ms = Duration::from_millis;
+        // 停著：剛好在目標上才算；往回跳一點點，舊的位置不算
+        assert!(!arrived(2_000.0, 0.0, ms(10), None));
+        assert!(!arrived(500.0, 1_234.0, ms(10), None));
+        assert!(arrived(500.0, 500.4, ms(200), None));
+        // 播放中：到了之後會往前走
+        assert!(!arrived(9_000.0, 1_000.0, ms(30), Some(1.0)));
+        assert!(arrived(9_000.0, 9_400.0, ms(500), Some(1.0)));
+        // 播放中往回跳一秒：舊的位置還在前面，不算（播放選取範圍時會因此馬上停下來）
+        assert!(!arrived(4_000.0, 5_030.0, ms(30), Some(1.0)));
+        assert!(arrived(4_000.0, 4_150.0, ms(200), Some(1.0)));
+        // 一直沒到（循環裡被繞回去）：過一秒就信時鐘
+        assert!(arrived(9_000.0, 1_000.0, ms(1_001), None));
+    }
+
     #[test]
     fn clicks_on_every_unit_with_its_own_start() {
         use karastella_core::edit::open::{OpenRequest, open_lyrics};

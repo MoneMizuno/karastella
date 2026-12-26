@@ -829,6 +829,8 @@ struct Follow {
     /// 每一列在哪裡（選取用）與選到的那一列
     places: Vec<studio_table::RowPlace>,
     selected: Option<usize>,
+    /// 狀態列寫過哪一列的記號與問題（方向鍵在同一列裡移動時不重說）
+    told: Option<usize>,
 }
 
 /// 音檔的狀態（Qt 版 transport.py 的 state）。
@@ -2181,11 +2183,18 @@ pub struct Running {
     /// 播放器裡的設定頁改了設定：照設定檔重讀
     #[cfg(target_os = "android")]
     settings_changed: Rc<dyn Fn()>,
+    window: slint::Weak<StudioWindow>,
     finish: Box<dyn FnOnce()>,
     keep: Box<dyn std::any::Any>,
 }
 
 impl Running {
+    /// 主視窗（測試核對關閉之後真的放掉了：手機版一個行程裡開關很多次，每次留一份會越積越多）。
+    #[must_use]
+    pub fn window(&self) -> slint::Weak<StudioWindow> {
+        self.window.clone()
+    }
+
     /// 結束清理，然後放掉 Studio。
     pub fn finish(self) {
         let Running { finish, keep, .. } = self;
@@ -2660,6 +2669,8 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
     println!("外觀：{}", crate::look::name());
 
     let ui = StudioWindow::new()?;
+    // 「點一下、停一下」開改字框的計時（接線在下面）；開右鍵選單時要停
+    let slow_click = Rc::new(slint::Timer::default());
     {
         use crate::touch_down::Turn;
         let w = ui.as_weak();
@@ -3342,10 +3353,62 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
     let readingpanel_late: Rc<RefCell<Option<Rc<crate::studio_readingpanel::ReadingPanel>>>> =
         Rc::default();
     let pairpanel_late: Rc<RefCell<Option<Rc<crate::studio_translation::Panel>>>> = Rc::default();
-    // 文字大小（後面才建；計時器寫狀態列那一欄）
-    let zoom_late: Rc<RefCell<Option<Rc<crate::studio_zoom::Zoom>>>> = Rc::default();
     // 「屬性」分頁（要用標註與時間的指令，後面才建）
     let props_late: Rc<RefCell<Option<Rc<crate::studio_props::Panel>>>> = Rc::default();
+    // 原地改字：正在改哪一軌的哪一行、改之前的字
+    let edit_target: Rc<
+        RefCell<Option<(karastella_core::ir::Id, karastella_core::ir::Id, String)>>,
+    > = Rc::default();
+    // 正在打、離開才套用的框（原地改字、翻譯的格子、屬性的時間）先收尾：進打點模式、儲存、關閉、換文件之前叫。
+    // 只靠「焦點離開」不夠——快捷鍵、標題列的 ✕ 不會讓框失去焦點，存到的是打字之前的內容。
+    // 回 false＝跳出要先回答的對話框（影響預覽）：這次先不往下做，回答之後再做一次
+    let finish_typing: Rc<dyn Fn() -> bool> = {
+        let (w, ppl) = (ui.as_weak(), pairpanel_late.clone());
+        let props = props_late.clone();
+        let (doc, target) = (doc.clone(), edit_target.clone());
+        Rc::new(move || {
+            let Some(ui) = w.upgrade() else { return true };
+            let revision = || doc.borrow().session.as_ref().map(|s| s.revision());
+            // 這次改的不收（狀態列寫了原因）
+            let mut refused = false;
+            let before = crate::window_stack::waiting(&ui);
+            if ui.get_line_editing() {
+                // 焦點先放回去：輸入法還沒確定的字這時才進到框裡
+                ui.invoke_focus_table();
+                let text = ui.get_line_edit_text();
+                let (from, old) = (revision(), target.borrow().clone());
+                ui.invoke_line_edit_done(true, text.clone());
+                refused = old.is_some_and(|x| x.2 != text.as_str()) && revision() == from;
+            }
+            let panel = ppl.borrow().clone();
+            refused |= panel.is_some_and(|p| !p.finish());
+            let panel = props.borrow().clone();
+            refused |= panel.is_some_and(|p| !p.finish());
+            !refused && crate::window_stack::waiting(&ui) <= before
+        })
+    };
+    // 文字、讀音兩個面板上打了、還沒按「套用」的（面板的名稱, 字）
+    type Unapplied = Rc<dyn Fn() -> Vec<(String, String)>>;
+    let unapplied: Unapplied = {
+        let (w, rpl) = (ui.as_weak(), readingpanel_late.clone());
+        Rc::new(move || {
+            let mut out = Vec::new();
+            let Some(ui) = w.upgrade() else { return out };
+            let g = ui.global::<crate::StudioTextTab>();
+            if g.get_dirty() {
+                let name = crate::plain(&crate::tc("TextPanel", "", "文字"));
+                out.push((name, g.get_text().to_string()));
+            }
+            if rpl.borrow().as_ref().is_some_and(|p| p.unapplied()) {
+                let name = crate::plain(&crate::tc("Panels", "", "讀音"));
+                let kana = ui.global::<crate::StudioReadingTab>().get_kana();
+                out.push((name, kana.to_string()));
+            }
+            out
+        })
+    };
+    // 文字大小（後面才建；計時器寫狀態列那一欄）
+    let zoom_late: Rc<RefCell<Option<Rc<crate::studio_zoom::Zoom>>>> = Rc::default();
     // 打樁模式（後面才建；歌詞表的按鍵最前面交給它、開檔時告訴它）
     let staking_late: Rc<RefCell<Option<Rc<crate::studio_staking::Staking>>>> = Rc::default();
     // 曲目資訊的指令（後面才建；開了歌詞檔要看要不要清除舊檔的臨時記號）
@@ -3452,21 +3515,37 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
             t.set_loop(l.loop_line.filter(|_| l.loop_on).map(|x| (x.a_ms, x.b_ms)));
         })
     };
+    // 使用者自己開的檔、指定的音檔在別台主機上時，記住那台主機：之後檔案裡記著同一台的位置就直接去看（project-format §2）
+    let host_used: Rc<dyn Fn(&Path)> = {
+        let cfg = cfg.clone();
+        Rc::new(move |p| {
+            if let Some(d) = cfg.as_deref()
+                && let Err(e) =
+                    karastella_core::settings::files::remember_host(d, &p.to_string_lossy())
+            {
+                println!("記不住用過的主機：{e:?}");
+            }
+        })
+    };
     // 音檔載好了：綁定、開播放器（Qt 版 transport.py 的 `_loaded`、`_open_player`）。`found`＝專案記的那一個（只更新路徑，不算改動）
     let attach_audio: Rc<dyn Fn(studio_audio::Loaded, bool)> = {
-        let (w, audio, doc, dress, rt, leave) = (
+        let (w, audio, doc, dress, rt, leave, used) = (
             ui.as_weak(),
             audio.clone(),
             doc.clone(),
             dress_player.clone(),
             refresh_transport.clone(),
             leave_song.clone(),
+            host_used.clone(),
         );
         Rc::new(move |l: studio_audio::Loaded, found: bool| {
             let Some(ui) = w.upgrade() else { return };
             let name = studio_audio::name_of(&l.path);
             // 載入的時候可能又在舊的那一首上打點、設了循環
             leave();
+            if !found {
+                used(&l.path);
+            }
             audio.borrow_mut().sound = Some((l.ready.clone(), l.duration_ms));
             if let Some(s) = doc.borrow_mut().session.as_mut() {
                 if !found {
@@ -4133,9 +4212,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                                     (name(s, s.undo_step()), name(s, s.redo_step()))
                                 },
                             );
-                            let g = ui.global::<crate::StudioCommands>();
-                            g.set_undo_name(undo.into());
-                            g.set_redo_name(redo.into());
+                            c.set_step_names(&undo, &redo);
                             c.enable("edit.undo", s.is_some_and(|s| s.undo_step().is_some()));
                             c.enable("edit.redo", s.is_some_and(|s| s.redo_step().is_some()));
                         }
@@ -4538,9 +4615,33 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
             preview.clone(),
         );
         let source = source_late.clone();
+        let (editing, pairs) = (edit_target.clone(), pairpanel_late.clone());
+        let readings = readingpanel_late.clone();
         Rc::new(
-            move |s: karastella_core::edit::session::Session, p: Option<&Path>, done: &str| {
+            move |mut s: karastella_core::edit::session::Session, p: Option<&Path>, done: &str| {
                 let Some(ui) = w.upgrade() else { return };
+                // 打到一半的框記著舊文件的行編號：收掉，不能套到新文件的行上
+                editing.borrow_mut().take();
+                if ui.get_line_editing() {
+                    ui.set_line_editing(false);
+                    ui.invoke_focus_table();
+                }
+                if let Some(p) = pairs.borrow().as_ref() {
+                    p.forget();
+                }
+                if let Some(p) = readings.borrow().as_ref() {
+                    p.forget();
+                }
+                let outside =
+                    p.is_some_and(|p| workdir_of(layer.get()).is_none_or(|w| !inside(p, &w)));
+                // 專案檔寫著使用者沒有用過的主機上的音檔時，不自動連過去
+                s.hold_back_audio(p, |h| {
+                    cfg.as_deref().is_some_and(|d| {
+                        karastella_core::settings::files::known_hosts(d)
+                            .iter()
+                            .any(|k| k == h)
+                    })
+                });
                 // 還留在原始碼模式的話，舊文件的原始碼之後會整份套進這一份
                 let leave = source.borrow().as_ref().map(|x| x.drop.clone());
                 if let Some(leave) = leave {
@@ -4560,6 +4661,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                     current: None,
                     places: studio_table::row_places(&s),
                     selected: None,
+                    told: None,
                 };
                 ui.global::<StudioTable>().set_selected_row(-1);
                 ui.global::<StudioTable>().set_current_row(-1);
@@ -4672,13 +4774,16 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                 let recorded = s
                     .audio()
                     .map(|r| (r.candidates(p), r.sha256.clone(), studio_export_name(r)));
+                let held = s
+                    .audio()
+                    .and_then(|r| r.held_back())
+                    .map(|p| p.display().to_string());
                 {
                     let mut d = doc.borrow_mut();
                     d.session = Some(s);
                     d.serial += 1;
                     d.path = p.map(Path::to_path_buf);
-                    d.outside =
-                        p.is_some_and(|p| workdir_of(layer.get()).is_none_or(|w| !inside(p, &w)));
+                    d.outside = outside;
                 }
                 if let Some(note) = p.and_then(|p| recent.add(p)) {
                     ui.set_status(note.into());
@@ -4717,6 +4822,9 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                             let name = name.unwrap_or_default();
                             println!("音檔遺失：{name}");
                             audio.borrow_mut().missing = Some(name);
+                            if let Some(at) = held {
+                                ui.set_status(crate::tf("Transport", "音檔位於網路位置，未自動開啟：{0}。請使用「檔案 ▸ 重新定位音訊…」指定。", &[&at]).into());
+                            }
                         }
                     }
                 }
@@ -4810,6 +4918,8 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
         );
         let (w, layer, dir, doc) = (ui.as_weak(), layer.clone(), config_dir.clone(), doc.clone());
         let (wait, opening, confirm) = (wait_open.clone(), opening.clone(), confirm_late.clone());
+        let used = host_used.clone();
+        let (settle, unapplied) = (finish_typing.clone(), unapplied.clone());
         Rc::new(move |what: ToOpen, then: Then<bool>| {
             // 要讀的檔、開好之後算是哪個檔（復原時是原來的檔，不是自動存檔那一份）
             let (p, shown, recover) = match what {
@@ -4869,16 +4979,18 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                 }
             };
             let finish = {
-                let (us, failed, by_record, doc, opening, confirm) = (
+                let (us, failed, by_record, doc, opening, confirm, used) = (
                     us.clone(),
                     failed.clone(),
                     by_record.clone(),
                     doc.clone(),
                     opening.clone(),
                     confirm.clone(),
+                    used.clone(),
                 );
                 let name = name.clone();
                 let asked = w.clone();
+                let (settle, unapplied, typed) = (settle.clone(), unapplied.clone(), unapplied());
                 move |r: Result<_, crate::studio_reopen::Failure>| {
                     // 讀的時候又開了別的檔、按了新增：這一份不要了
                     if opening.get() != ticket {
@@ -4899,7 +5011,20 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                         s.row_count(),
                         t0.elapsed().as_secs_f64() * 1000.0
                     );
-                    let edited = {
+                    if !recover {
+                        used(&p);
+                    }
+                    // 讀的時候開始打的字也算舊文件的新修改
+                    let stay = "已取消開啟：讀檔期間此文件有新的修改。";
+                    if !settle() {
+                        // 影響預覽還在等回答或沒辦法套用：留在舊文件
+                        if let Some(ui) = asked.upgrade() {
+                            ui.set_status(crate::tc("Document", "", stay).into());
+                        }
+                        then(false);
+                        return;
+                    }
+                    let edited = unapplied() != typed || {
                         let d = doc.borrow();
                         d.session.as_ref().is_some_and(|x| x.dirty()) && revision(&d) != before
                     };
@@ -4924,8 +5049,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                         Some(ask) => {
                             // 選了取消就留著這一句；選了繼續，換上新文件時會改寫
                             if let Some(ui) = asked.upgrade() {
-                                let why = "已取消開啟：讀檔期間此文件有新的修改。";
-                                ui.set_status(crate::tc("Document", "", why).into());
+                                ui.set_status(crate::tc("Document", "", stay).into());
                             }
                             ask(Box::new(move |()| go()));
                         }
@@ -5079,6 +5203,36 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
     // 「可以繼續」才呼叫 `go`（問完再接著做；PC 上當場問、當場接著做，design/tablet-adaptation §9 A-3）。
     type LeaveTap = Rc<dyn Fn(Then<()>)>;
     let leave_tap_late: Rc<RefCell<Option<LeaveTap>>> = Rc::default();
+    fn ask_unapplied(
+        mut names: std::vec::IntoIter<String>,
+        forced: Rc<Option<String>>,
+        go: Then<()>,
+    ) {
+        let Some(name) = names.next() else {
+            go(());
+            return;
+        };
+        let answer = forced.as_deref().map(|a| matches!(a, "save" | "discard"));
+        let decide = move |yes: bool| {
+            println!("尚未套用的變更：{}", if yes { "捨棄" } else { "取消" });
+            if yes {
+                ask_unapplied(names, forced, go);
+            }
+        };
+        match answer {
+            Some(yes) => decide(yes),
+            None => crate::shell::confirm_then(
+                &tdoc("尚未套用的變更"),
+                &crate::tf(
+                    "Document",
+                    "「{0}」面板中有尚未套用的變更，繼續將會捨棄。\n若要保留，請取消，並先按「套用」。",
+                    &[&name],
+                ),
+                &tdoc("捨棄並繼續(&D)"),
+                decide,
+            ),
+        }
+    }
     let confirm_unsaved: Rc<dyn Fn(Then<()>)> = {
         let (doc, sv, forced) = (doc.clone(), save.clone(), unsaved_answer.clone());
         let ask: Rc<dyn Fn(Then<()>)> = Rc::new(move |go: Then<()>| {
@@ -5128,7 +5282,13 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
             }
         });
         let (sp, source, tapl) = (saver.clone(), source_late.clone(), leave_tap_late.clone());
+        let finish = finish_typing.clone();
+        let (unapplied, forced) = (unapplied.clone(), unsaved_answer.clone());
         Rc::new(move |go: Then<()>| {
+            // 打到一半的先收尾，才知道有沒有未存變更
+            if !finish() {
+                return;
+            }
             let (ask, sp, tapl) = (ask.clone(), sp.clone(), tapl.clone());
             let next: Then<()> = Box::new(move |()| {
                 // 打點中：先離開打點模式；「離開時列出來」有能補的時候先列完，再決定存不存（Qt 版 document.leaving）
@@ -5141,10 +5301,13 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
             });
             // 原始碼模式中：改過的先讀回（預覽、套用或放棄），之後才看有沒有未存變更；選「繼續編輯」就不往下做
             let leave = source.borrow().as_ref().map(|s| s.leave.clone());
-            match leave {
+            let next: Then<()> = Box::new(move |()| match leave {
                 Some(leave) => leave(next),
                 None => next(()),
-            }
+            });
+            // 文字、讀音兩個面板上打了、還沒按「套用」的：先問要不要捨棄
+            let names: Vec<String> = unapplied().into_iter().map(|(name, _)| name).collect();
+            ask_unapplied(names.into_iter(), forced.clone(), next);
         })
     };
     *confirm_late.borrow_mut() = Some(confirm_unsaved.clone());
@@ -5285,6 +5448,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
     // 原本第二下返回鍵直接關掉整個 Studio、改的字沒套用也沒問（Android 平板）
     {
         let (w, quick) = (ui.as_weak(), quick_late.clone());
+        let pairs = pairpanel_late.clone();
         crate::window_stack::on_back(&ui, move || {
             let Some(ui) = w.upgrade() else { return false };
             // 快速打點開著時：回編輯器
@@ -5300,9 +5464,15 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                 return true;
             }
             if !ui.get_line_editing() {
-                return false;
+                // 翻譯的格子打到一半：收尾（同按 Enter），這一下不關 Studio
+                let panel = pairs.borrow().clone();
+                return panel.filter(|p| p.typing()).is_some_and(|p| {
+                    p.finish();
+                    true
+                });
             }
             crate::say!("原地改字：返回鍵＝放棄");
+            ui.invoke_focus_table();
             ui.invoke_line_edit_done(false, ui.get_line_edit_text());
             true
         });
@@ -6447,6 +6617,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
     let (sv, sa, cu) = (save.clone(), save_as.clone(), confirm_unsaved.clone());
     let (ex, qe) = (export_dialog.clone(), quick_export.clone());
     let (la, pc) = (load_audio.clone(), play_cmd.clone());
+    let relinked = host_used.clone();
     // 預覽的開關（右欄的預覽）：開的時候照目前的文件與播放位置
     let toggle_preview = {
         let (w, doc, layer, audio, pv) = (
@@ -6600,15 +6771,18 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                 f.points = studio_table::follow_points(s);
                 f.places = studio_table::row_places(s);
             }
-            if s.tap().is_some()
-                && let Some((t, l)) = s.selection().line
-                && let Some(row) = s.row_of(t, l)
             {
+                // 標出來的那一列一律照現在的選取：單位的框、屬性面板、接著的指令都照它，標在別的列會改錯行
+                let row = s.selection().line.and_then(|(t, l)| s.row_of(t, l));
                 let mut f = follow.borrow_mut();
-                f.selected = Some(row);
-                ui.global::<StudioTable>()
-                    .set_selected_row(i32::try_from(row).unwrap_or(-1));
-                if let Some(p) = f.places.get(row) {
+                f.selected = row;
+                if f.told != row {
+                    f.told = None;
+                }
+                g.set_selected_row(row.and_then(|r| i32::try_from(r).ok()).unwrap_or(-1));
+                if s.tap().is_some()
+                    && let Some(p) = row.and_then(|r| f.places.get(r))
+                {
                     ui.invoke_show_row(p.top, p.height);
                 }
             }
@@ -6650,6 +6824,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
         let (cfgt, intro) = (cfg.clone(), autofill_intro.clone());
         let stc = set_tap_checked.clone();
         let staking = staking_late.clone();
+        let finish = finish_typing.clone();
         Rc::new(move |on: bool| {
             use karastella_core::settings::Value;
             let Some(ui) = w.upgrade() else { return };
@@ -6698,6 +6873,11 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                 } else if let Some(f) = after {
                     f(());
                 }
+                return;
+            }
+            // 打點模式中不能改字：打到一半的先收尾
+            if !finish() {
+                stc(false);
                 return;
             }
             let (has_audio, playing, dev) = {
@@ -7372,7 +7552,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
             };
             let Some(row) = s.row_of(t, l) else { return };
             let mut f = follow.borrow_mut();
-            if again || f.selected != Some(row) {
+            if again || f.told != Some(row) {
                 // 即時驗證的問題（工具提示只有滑鼠看得到）、行號旁的記號
                 let mut tips: Vec<String> = problems
                     .borrow()
@@ -7385,7 +7565,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                     ui.set_status(tips.join(" ").into());
                 }
             }
-            f.selected = Some(row);
+            (f.selected, f.told) = (Some(row), Some(row));
             ui.global::<StudioTable>()
                 .set_selected_row(i32::try_from(row).unwrap_or(-1));
             if let Some(p) = f.places.get(row) {
@@ -7393,6 +7573,8 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
             }
         })
     };
+    // 影響預覽沒有套用就關了、或重新試算過：標出來的列對回現在的選取
+    crate::studio_impact::set_resync(refresh_rows.clone());
     // 跳到一站（點選、尋找、移至、驗證、影響預覽；Qt 版 editing.on_click，不進復原歷史）：藏起來的軌先顯示；打點模式中移
     // 打點游標（停在哪一站照核心的規則，翻譯、羅馬字列不動），平常是選取
     let go_to = {
@@ -7561,10 +7743,12 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
             refresh_timeline.clone(),
         );
         let places = follow.clone();
-        let cf = ctrl_from.clone();
+        let (cf, slow) = (ctrl_from.clone(), slow_click.clone());
         ui.global::<StudioTable>()
             .on_unit_clicked(move |row, k, shift| {
                 use karastella_core::edit::selection::Selection;
+                // 又按下了：上一下的「停一下」不算（觸控的 unit-pressed 抬起才叫，接著按住不放時計時會在中途到）
+                slow.stop();
                 cf.set(None);
                 let (Ok(row), Ok(k)) = (usize::try_from(row), usize::try_from(k)) else {
                     return;
@@ -8035,9 +8219,12 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                     .and_then(|i| i32::try_from(i).ok())
                     .unwrap_or(-1)
             });
+        let slow = slow_click.clone();
         ui.global::<StudioContext>()
             .on_prepare(move |area, a, b, x| {
                 use slint::Model;
+                // 開右鍵選單就不接著開改字框（開在選單底下的拿不到焦點、關不掉）
+                slow.stop();
                 let Some(ui) = w.upgrade() else {
                     return slint::SharedString::new();
                 };
@@ -8747,6 +8934,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
             preview_doc.clone(),
             autoread_slot.clone(),
         );
+        let shown = show_selected.clone();
         let cfgu = cfg.clone();
         Rc::new(move |redo: bool| {
             let Some(ui) = w.upgrade() else { return };
@@ -8816,6 +9004,8 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
             }
             rr();
             pd();
+            // 選取回到那一步的行：捲過去（Qt 版也是），不然接著的指令會改到看不見的行
+            shown(false);
             ui.set_status(recorded.err().unwrap_or(msg).into());
         })
     };
@@ -9582,6 +9772,13 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
     let help = {
         use crate::studio_help::{Help, Host};
         let (cfg1, cfg2, lang) = (cfg.clone(), cfg.clone(), ui_lang.clone());
+        // 使用手冊：測試（有 --unsaved-answer）時只印、不叫出瀏覽器，照沒有手冊開內建的說明
+        let (lang2, forced) = (ui_lang.clone(), unsaved_answer.clone());
+        let open_manual = move || {
+            let page = crate::notices::manual_page(&lang2);
+            println!("使用手冊：{page:?}");
+            forced.is_none() && page.is_some_and(|p| crate::shell::open_page(&p))
+        };
         Help::new(Host {
             shortcuts: Rc::new(move || {
                 let loaded = cfg1.as_deref().map(karastella_core::settings::store::load);
@@ -9591,6 +9788,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
             // 程式資料夾的 licenses/（開發版 target/studio/licenses）：從執行檔往上找
             licenses_dir: Rc::new(crate::notices::licenses_dir),
             config_dir: Rc::new(move || cfg2.as_deref().map(|d| d.path().to_path_buf())),
+            open_manual: Rc::new(open_manual),
         })
         .map_err(|e| eprintln!("說明選單開不起來：{e}"))
         .ok()
@@ -10376,6 +10574,8 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
     // 動態子選單（studio-ui §3.3）：檢視 ▸ 翻譯／同時歌詞＝顯示或隱藏軌、歌詞 ▸ 移到軌。
     // 內容每 0.3 秒照文件重算（一樣時不動）；按下時當場用同一個算法重算、照第幾項
     let dyn_timer = slint::Timer::default();
+    // 馬上重算一次（計時器放掉之後就沒有了）
+    let dyn_fill: std::rc::Weak<dyn Fn()>;
     // 輸出裝置 ▸ 的清單：問系統要一點時間，在背景問——啟動時、之後每 10 秒（插拔耳機）、輸出被系統停掉之後
     let devices: Rc<RefCell<studio_audio::Devices>> = Rc::default();
     let asking: Rc<RefCell<Option<crate::later::Later<studio_audio::Devices>>>> = Rc::default();
@@ -10412,136 +10612,138 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
             checkable: false,
             checked: false,
         };
+        let fill: Rc<dyn Fn()> = Rc::new(move || {
+            let Some(c) = cc.borrow().clone() else { return };
+            c.set_dynamic(
+                "menu.view.statusFields",
+                crate::studio_statusbar::items(&ssh.get()),
+            );
+            c.set_dynamic(crate::studio_recent::MENU, rct.menu_items());
+            {
+                ticks.set(ticks.get() + 1);
+                if ticks.get().is_multiple_of(33) {
+                    ask();
+                }
+                let got = asking.borrow().as_ref().and_then(crate::later::Later::take);
+                if let Some(got) = got {
+                    *asking.borrow_mut() = None;
+                    if let Some(v) = got {
+                        *devs.borrow_mut() = v;
+                    }
+                }
+                let now = aud.borrow().device.clone();
+                let items = devs
+                    .borrow()
+                    .items
+                    .iter()
+                    .map(|(id, name)| DynItem {
+                        title: name.as_str().into(),
+                        enabled: true,
+                        checkable: true,
+                        checked: *id == now,
+                    })
+                    .collect();
+                c.set_dynamic("menu.play.device", items);
+            }
+            if let Some(p) = &prf
+                && (prd.replace(false) | p.settings_changed())
+            {
+                c.set_dynamic(crate::studio_profiles::MENU, p.menu_items());
+            }
+            // 工作區：自訂的接在內建三種後面，目前的打勾
+            let ws = wsl.borrow().as_ref().and_then(std::rc::Weak::upgrade);
+            if let Some(ws) = &ws {
+                if let Some(items) = ws.menu_items() {
+                    c.set_dynamic("menu.view.workspace", items);
+                }
+                let now = ws.current();
+                for k in crate::studio_workspace::BUILTIN {
+                    c.check(&format!("view.workspace.{k}"), k == now);
+                }
+            }
+            for (menu, roles) in [
+                (
+                    "menu.view.translation",
+                    &[TrackRole::Translation, TrackRole::Romanization][..],
+                ),
+                ("menu.view.simultaneous", &[TrackRole::Simultaneous][..]),
+            ] {
+                let items = if doc.borrow().session.is_some() {
+                    tracks.view_track_list(roles)
+                } else {
+                    Vec::new()
+                };
+                let shown = if items.is_empty() {
+                    vec![none()]
+                } else {
+                    items
+                        .iter()
+                        .map(|(_, name, on)| DynItem {
+                            title: name.replace('&', "&&").into(),
+                            enabled: true,
+                            checkable: true,
+                            checked: *on,
+                        })
+                        .collect()
+                };
+                c.set_dynamic(menu, shown);
+            }
+            let targets = doc.borrow().session.as_ref().map_or_else(Vec::new, |s| {
+                if s.selection().line.is_some() {
+                    crate::studio_tracks::move_targets(s)
+                } else {
+                    Vec::new()
+                }
+            });
+            // 原始碼模式中不能改文件
+            let editable = !in_source(&w);
+            // 沒有別的軌時清單是空的：底下還有「新的軌…」
+            let shown = targets
+                .iter()
+                .map(|(_, name)| DynItem {
+                    title: name.replace('&', "&&").into(),
+                    enabled: editable,
+                    checkable: false,
+                    checked: false,
+                })
+                .collect();
+            c.set_dynamic("menu.lyric.moveToTrack", shown);
+            // 標註 ▸ 演唱者：照文件的演唱者（勾選三態；部分的不勾）；沒有選取時停用
+            let has = doc.borrow().session.is_some();
+            let state = if has { mk.state() } else { None };
+            let singers = if has { mk.singer_items() } else { Vec::new() };
+            c.set_dynamic(
+                "menu.lyric.mark.singer",
+                singers
+                    .iter()
+                    .map(|(_, name, on)| DynItem {
+                        title: crate::studio_singers::singer_title(name, *on).into(),
+                        enabled: editable && state.is_some(),
+                        checkable: true,
+                        checked: *on == Some(true),
+                    })
+                    .collect(),
+            );
+            // 標註指令：可用照目前軌（翻譯、羅馬字軌不標）；勾選照選取的狀態
+            let cur = doc
+                .borrow()
+                .session
+                .as_ref()
+                .and_then(|s| crate::studio_tracks::current_role(s, ppm.current_track()));
+            for id in crate::studio_singers::IDS {
+                c.enable(id, crate::studio_singers::enabled(id, has, cur));
+                // 沒有選取時都不勾
+                let on = state
+                    .as_ref()
+                    .and_then(|st| crate::studio_singers::check_of(st, id));
+                c.check(id, on == Some(true));
+            }
+        });
+        dyn_fill = Rc::downgrade(&fill);
         dyn_timer.start(
             slint::TimerMode::Repeated,
             std::time::Duration::from_millis(300),
-            move || {
-                let Some(c) = cc.borrow().clone() else { return };
-                c.set_dynamic(
-                    "menu.view.statusFields",
-                    crate::studio_statusbar::items(&ssh.get()),
-                );
-                c.set_dynamic(crate::studio_recent::MENU, rct.menu_items());
-                {
-                    ticks.set(ticks.get() + 1);
-                    if ticks.get().is_multiple_of(33) {
-                        ask();
-                    }
-                    let got = asking.borrow().as_ref().and_then(crate::later::Later::take);
-                    if let Some(got) = got {
-                        *asking.borrow_mut() = None;
-                        if let Some(v) = got {
-                            *devs.borrow_mut() = v;
-                        }
-                    }
-                    let now = aud.borrow().device.clone();
-                    let items = devs
-                        .borrow()
-                        .items
-                        .iter()
-                        .map(|(id, name)| DynItem {
-                            title: name.as_str().into(),
-                            enabled: true,
-                            checkable: true,
-                            checked: *id == now,
-                        })
-                        .collect();
-                    c.set_dynamic("menu.play.device", items);
-                }
-                if let Some(p) = &prf
-                    && (prd.replace(false) | p.settings_changed())
-                {
-                    c.set_dynamic(crate::studio_profiles::MENU, p.menu_items());
-                }
-                // 工作區：自訂的接在內建三種後面，目前的打勾
-                let ws = wsl.borrow().as_ref().and_then(std::rc::Weak::upgrade);
-                if let Some(ws) = &ws {
-                    if let Some(items) = ws.menu_items() {
-                        c.set_dynamic("menu.view.workspace", items);
-                    }
-                    let now = ws.current();
-                    for k in crate::studio_workspace::BUILTIN {
-                        c.check(&format!("view.workspace.{k}"), k == now);
-                    }
-                }
-                for (menu, roles) in [
-                    (
-                        "menu.view.translation",
-                        &[TrackRole::Translation, TrackRole::Romanization][..],
-                    ),
-                    ("menu.view.simultaneous", &[TrackRole::Simultaneous][..]),
-                ] {
-                    let items = if doc.borrow().session.is_some() {
-                        tracks.view_track_list(roles)
-                    } else {
-                        Vec::new()
-                    };
-                    let shown = if items.is_empty() {
-                        vec![none()]
-                    } else {
-                        items
-                            .iter()
-                            .map(|(_, name, on)| DynItem {
-                                title: name.replace('&', "&&").into(),
-                                enabled: true,
-                                checkable: true,
-                                checked: *on,
-                            })
-                            .collect()
-                    };
-                    c.set_dynamic(menu, shown);
-                }
-                let targets = doc.borrow().session.as_ref().map_or_else(Vec::new, |s| {
-                    if s.selection().line.is_some() {
-                        crate::studio_tracks::move_targets(s)
-                    } else {
-                        Vec::new()
-                    }
-                });
-                // 原始碼模式中不能改文件
-                let editable = !in_source(&w);
-                // 沒有別的軌時清單是空的：底下還有「新的軌…」
-                let shown = targets
-                    .iter()
-                    .map(|(_, name)| DynItem {
-                        title: name.replace('&', "&&").into(),
-                        enabled: editable,
-                        checkable: false,
-                        checked: false,
-                    })
-                    .collect();
-                c.set_dynamic("menu.lyric.moveToTrack", shown);
-                // 標註 ▸ 演唱者：照文件的演唱者（勾選三態；部分的不勾）；沒有選取時停用
-                let has = doc.borrow().session.is_some();
-                let state = if has { mk.state() } else { None };
-                let singers = if has { mk.singer_items() } else { Vec::new() };
-                c.set_dynamic(
-                    "menu.lyric.mark.singer",
-                    singers
-                        .iter()
-                        .map(|(_, name, on)| DynItem {
-                            title: crate::studio_singers::singer_title(name, *on).into(),
-                            enabled: editable && state.is_some(),
-                            checkable: true,
-                            checked: *on == Some(true),
-                        })
-                        .collect(),
-                );
-                // 標註指令：可用照目前軌（翻譯、羅馬字軌不標）；勾選照選取的狀態
-                let cur = doc
-                    .borrow()
-                    .session
-                    .as_ref()
-                    .and_then(|s| crate::studio_tracks::current_role(s, ppm.current_track()));
-                for id in crate::studio_singers::IDS {
-                    c.enable(id, crate::studio_singers::enabled(id, has, cur));
-                    // 沒有選取時都不勾
-                    let on = state
-                        .as_ref()
-                        .and_then(|st| crate::studio_singers::check_of(st, id));
-                    c.check(id, on == Some(true));
-                }
-            },
+            move || fill(),
         );
     }
     {
@@ -10673,8 +10875,26 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
             open_path.clone(),
         );
         let wsp = workspaces_late.clone();
-        Commands::on_dynamic(&ui, move |menu, j| {
+        let ccd = cmds_cell.clone();
+        Commands::on_dynamic(&ui, move |menu, j, picked| {
             use karastella_core::ir::TrackRole;
+            // 選單開著時內容變了（裝置拔掉、檔案開好後最近開啟的順序換了）：第幾項已經不是按下的那一項，不做、說一聲
+            if let Some(picked) = picked {
+                if let Some(fill) = dyn_fill.upgrade() {
+                    fill();
+                }
+                let same = ccd
+                    .borrow()
+                    .as_ref()
+                    .is_none_or(|c| c.dynamic_titles(menu) == picked);
+                if !same {
+                    crate::say!("動態子選單：{menu} 的內容變了，不做第 {j} 項");
+                    if let Some(ui) = sw.upgrade() {
+                        ui.set_status(crate::tc("Menu", "", "選單內容已變更，請重新選擇。").into());
+                    }
+                    return;
+                }
+            }
             // 原始碼模式中：會改文件的不做——切回歌詞表時整份照原始碼換上，這裡改的會不見
             if in_source(&sw)
                 && matches!(
@@ -12710,9 +12930,6 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
     let clp = clip_op.clone();
     // 原地改字（studio-ui §1.8；Qt 版 textedit.py）：F2／Enter、「歌詞 ▸ 編輯此行文字」在選到的那一列開編輯框（游標在行尾）；
     // 套用照核心的試算（tap-flow §6.1：沒有丟失也沒有換掉起點字就直接套用，否則先預覽；換掉起點字的預設保留時間）
-    let edit_target: Rc<
-        RefCell<Option<(karastella_core::ir::Id, karastella_core::ir::Id, String)>>,
-    > = Rc::default();
     // 改字框打開時游標放在第幾個字前面（None＝行尾；「點一下、停一下」設、開了就清掉；PV-7）
     let edit_caret: Rc<std::cell::Cell<Option<usize>>> = Rc::default();
     let open_line_edit = {
@@ -12768,7 +12985,6 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
     };
     // 「點一下、停一下」（Qt 版 textedit._slow_candidate）：按的是本來就選到的那一站、而且系統的連按兩下間隔內沒再按，
     // 就在那一列開改字框，游標放在點的那個字前面（照點在單位裡的位置，以字元算；PV-6、PV-7）。打點中、已經在改時不開
-    let slow_click = Rc::new(slint::Timer::default());
     {
         let (w, doc, follow, tap, pc, caret, ole, timer) = (
             ui.as_weak(),
@@ -12969,7 +13185,10 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                 }
             };
             match got {
-                Err(e) => ui.set_status(studio_seg::refusal_text(e).into()),
+                Err(e) => {
+                    rr();
+                    ui.set_status(studio_seg::refusal_text(e).into());
+                }
                 Ok(None) => {
                     println!("原地改字：直接套用「{text}」");
                     rr();
@@ -13091,13 +13310,19 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
     };
     {
         let (w, target, ct) = (ui.as_weak(), edit_target.clone(), commit_text.clone());
+        let (doc, jump) = (doc.clone(), pp_jump.clone());
+        let rr = refresh_rows.clone();
+        let away = ui.as_weak();
+        ui.on_window_away(move || {
+            away.upgrade()
+                .is_some_and(|ui| !crate::window_stack::active(&ui))
+        });
         ui.on_line_edit_done(move |commit, text| {
             let Some(ui) = w.upgrade() else { return };
             if !ui.get_line_editing() {
                 return;
             }
             ui.set_line_editing(false);
-            ui.invoke_focus_table();
             let Some((t, l, before)) = target.borrow_mut().take() else {
                 return;
             };
@@ -13106,7 +13331,44 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                 println!("原地改字：{}", if commit { "沒有改" } else { "放棄" });
                 return;
             }
+            // 打字的期間這一行被別的指令改過（分割行、合併、刪除單位）：整行蓋回去會弄壞那一次的結果
+            let now = doc.borrow().session.as_ref().and_then(|s| {
+                let v = s.row_view(s.row_of(t, l)?)?;
+                Some(v.units.iter().map(|u| u.text.as_str()).collect::<String>())
+            });
+            if now.as_deref() != Some(before.as_str()) {
+                println!("原地改字：那一行在打字的期間變了，不套用");
+                let why = "此行在輸入期間已變更，輸入的文字未套用。";
+                ui.set_status(crate::tc("TextEditing", "", why).into());
+                return;
+            }
+            // 套用會把選取移到改的那一行。使用者已經點了別行（所以框才收掉）：放回去，不然畫面標著那一行，
+            // 接著的指令（刪除行、清除時間）卻作用在剛改的這一行
+            let there = doc.borrow().session.as_ref().map(|s| s.selection());
+            let before = crate::window_stack::waiting(&ui);
             ct(t, l, text);
+            let Some(there) = there.filter(|x| x.line != Some((t, l))) else {
+                return;
+            };
+            if crate::window_stack::waiting(&ui) > before {
+                // 要看影響預覽：預覽的是改的這一行，畫面的標示跟著它
+                let jump = jump.borrow().clone();
+                if let Some(jump) = jump {
+                    use karastella_core::edit::selection::{Selection, Station};
+                    jump(Selection::at(t, l, Station::Head));
+                }
+                return;
+            }
+            let back = doc.borrow_mut().session.as_mut().is_some_and(|s| {
+                let still = there.line.is_some_and(|(t, l)| s.row_of(t, l).is_some());
+                if still {
+                    s.select(there);
+                }
+                still
+            });
+            if back {
+                rr();
+            }
         });
     }
     // 尋找、取代、移至（design/dialogs §4；Qt 版 finding.py）：尋找與取代是同一個不強制回應的視窗；接著找從上一次找到的那一處之後
@@ -14185,11 +14447,15 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
             std::time::Duration::from_millis(250),
             move || {
                 let Some(ui) = w.upgrade() else { return };
+                let g = ui.global::<crate::StudioTextTab>();
                 if !ui.get_tp_shown() {
+                    // 收起來時也要看換了文件沒：上一份沒套用的字已經捨棄，「尚未套用」的記號跟著清掉
+                    if g.get_dirty() {
+                        tref(false);
+                    }
                     return;
                 }
                 tref(false);
-                let g = ui.global::<crate::StudioTextTab>();
                 if !g.get_editing() {
                     return;
                 }
@@ -14698,7 +14964,13 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                         .transform_plan(
                             TransformScope::Line,
                             TransformOp::Shift(delta),
-                            TransformParts::default(),
+                            // 一組的時間全部一起動，連同翻譯、羅馬字、同時歌詞（glossary「單組」；PV-135）
+                            TransformParts {
+                                translation: true,
+                                romanization: true,
+                                simultaneous: true,
+                                ..TransformParts::default()
+                            },
                             audio_ms,
                         )
                         .and_then(|p| s.transform_commit(p.revision).map(|_| p))
@@ -14884,7 +15156,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
     // 試算與套用都是軌的 studio_reading（只有一份邏輯）；三個工具按鈕和按選單同一條路
     let reading_panel = {
         use crate::studio_readingpanel::{Host, ReadingPanel};
-        let (doc1, w) = (doc.clone(), ui.as_weak());
+        let (doc1, w, w2) = (doc.clone(), ui.as_weak(), ui.as_weak());
         let host =
             Host {
                 with_session: Rc::new(
@@ -14903,6 +15175,11 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                 command: Rc::new(move |id: &str| {
                     if let Some(ui) = w.upgrade() {
                         Commands::trigger(&ui, id);
+                    }
+                }),
+                status: Rc::new(move |m: &str| {
+                    if let Some(ui) = w2.upgrade() {
+                        ui.set_status(m.into());
                     }
                 }),
             };
@@ -14926,6 +15203,12 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                 rp.refresh();
             }
             pf.borrow_mut().insert("reading", on);
+            // 屬性分頁收起來：時間欄打了、沒按 Enter 的不算（欄位跟著分頁不見，不會說「焦點離開了」）
+            if i != 0
+                && let Some(ui) = wtab.upgrade()
+            {
+                ui.global::<crate::StudioProps>().invoke_time_left();
+            }
             let tr = i == crate::studio_translation::TAB;
             ppt.set_open(tr);
             let va = i == crate::studio_validation::TAB;
@@ -15597,7 +15880,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                 ui.as_weak(),
                 ui.as_weak(),
             );
-            let (so, sov) = (seg_op.clone(), seg_override.clone());
+            let (so, sov, rr2) = (seg_op.clone(), seg_override.clone(), refresh_rows.clone());
             let (rr, rtl, pd) = (
                 refresh_rows.clone(),
                 refresh_timeline.clone(),
@@ -15629,6 +15912,8 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                     if let Some(s) = doc2.borrow_mut().session.as_mut() {
                         s.select(crate::studio_staking::selection_for(t, l, unit));
                     }
+                    // 被拒、或要先看影響預覽時也一樣：標出來的列跟著選取
+                    rr2();
                     match seg {
                         Seg::MergePrev => so("lyric.seg.mergePrev"),
                         Seg::Split(at) => {
@@ -16715,7 +17000,9 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                 }
             } else if x.starts_with("impact.") {
                 let d = imp.borrow().as_ref().map(ComponentHandle::clone_strong);
-                return d.is_some_and(|d| crate::studio_impact::test_command(&d, x));
+                // 關掉的還留著：不送給它
+                let d = d.filter(crate::window_stack::is_visible);
+                return d.is_none_or(|d| crate::studio_impact::test_command(&d, x));
             } else {
                 return false;
             }
@@ -16811,6 +17098,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
     let (apr, zoomer, zwin) = (appearance.clone(), text_zoom.clone(), ui.as_weak());
     let qkl = quick_late.clone();
     let (mslk, mslw) = (msel.clone(), ui.as_weak());
+    let finish = finish_typing.clone();
     let cmds = Rc::new(Commands::attach(&ui, move |id| {
         if sg(id) {
             return;
@@ -16825,6 +17113,15 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
             if let Some(u) = mslw.upgrade() {
                 u.set_status(crate::studio_multisel::locked_text().into());
             }
+            return;
+        }
+        // 會存檔、換文件、改文件的指令：正在打的框先收尾。復原、剪貼、播放、畫面的不必（在框裡按的是框自己的）
+        let aside = ["edit.", "play.", "view.", "help."]
+            .iter()
+            .any(|p| id.starts_with(p));
+        let after = ["view.sourceMode", "edit.find", "edit.replace", "edit.goto"];
+        if (!aside || after.iter().any(|p| id.starts_with(p))) && !finish() {
+            Commands::not_done();
             return;
         }
         match id {
@@ -16953,7 +17250,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                     Some(r) => (studio_export_name(r).unwrap_or_default(), r.sha256.clone()),
                     None => return,
                 };
-                let la = la.clone();
+                let (la, used) = (la.clone(), relinked.clone());
                 crate::shell::open_files_then(
                     0,
                     &karastella_shell::OpenOptions {
@@ -16979,6 +17276,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                     },
                     move |paths| {
                         if let Some(p) = paths.into_iter().next() {
+                            used(&p);
                             la(p, Some(sha));
                         }
                     },
@@ -18360,9 +18658,11 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                     ui.set_line_edit_text(t.into());
                 } else if le == "lineedit.enter" {
                     let t = ui.get_line_edit_text();
+                    ui.invoke_focus_table();
                     ui.invoke_line_edit_done(true, t);
                 } else if le == "lineedit.esc" {
                     let t = ui.get_line_edit_text();
+                    ui.invoke_focus_table();
                     ui.invoke_line_edit_done(false, t);
                 }
                 println!(
@@ -18719,6 +19019,21 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
         let saver = saver.clone();
         let next = Rc::new(std::cell::Cell::new(0usize));
         let t0 = Rc::new(std::cell::Cell::new(None::<std::time::Instant>));
+        // 前 `done` 個指令做完了：標出來的要和選取相同（不同的話，接著的指令會改到沒標的那一行）
+        let same_mark = {
+            let (doc, list, seen) = (doc.clone(), list.clone(), std::cell::Cell::new(usize::MAX));
+            move |ui: &crate::StudioWindow, done: usize| {
+                if seen.replace(done) == done {
+                    return;
+                }
+                let d = doc.borrow();
+                let Some(s) = d.session.as_ref() else { return };
+                if let Some(why) = studio_table::mark_differs(s, &ui.global::<StudioTable>()) {
+                    let last = done.checked_sub(1).map_or("開檔", |i| list[i].1.as_str());
+                    println!("標示不同：「{last}」之後{why}");
+                }
+            }
+        };
         let t = slint::Timer::default();
         t.start(
             slint::TimerMode::Repeated,
@@ -18730,6 +19045,10 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                 }
                 let start = *t0.get().get_or_insert_with(std::time::Instant::now);
                 t0.set(Some(start));
+                if next.get() == list.len() {
+                    // 最後一個指令之後也比一次
+                    same_mark(&ui, next.get());
+                }
                 while let Some((ms, id)) = list.get(next.get()) {
                     let now = u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX);
                     let due = ms + late.get();
@@ -18739,6 +19058,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
                     if now - due > 150 {
                         late.set(late.get() + (now - due));
                     }
+                    same_mark(&ui, next.get());
                     next.set(next.get() + 1);
                     left.set(next.get() < list.len());
                     if let Some(spec) = id.strip_prefix("tablekey:") {
@@ -19746,7 +20066,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
             ask_first_workdir(choose);
         });
     }
-    let to_play = ui.as_weak();
+    let (to_play, window) = (ui.as_weak(), ui.as_weak());
     #[cfg(target_os = "android")]
     let audio_end = audio.clone();
     let finish = move || {
@@ -19772,6 +20092,7 @@ pub fn start(argv: Vec<String>) -> Result<Running, Box<dyn std::error::Error>> {
         }),
         #[cfg(target_os = "android")]
         settings_changed,
+        window,
         finish: Box::new(finish),
         keep,
     })

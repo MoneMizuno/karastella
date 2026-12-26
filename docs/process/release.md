@@ -124,13 +124,17 @@ cargo xtask release --official --serial <序號>              # 安裝版資料�
 cargo xtask release --portable   # target/karastella-release/Lyric-Studio-portable/
 ```
 
-- 放進去的東西與官方的可攜版相同，經過同一套閘門；只有名稱不同（非官方建置）。
+- 放進去的東西與官方的可攜版相同，經過同一套閘門；只有名稱與圖示不同（非官方建置）。圖示有四套可選：建置前設定環境變數 `KARASTELLA_ICONS`（`ripple`、`bird`、`shell`、`rings`；沒有設定時為 `ripple`，見 [branding.md](../design/branding.md) §2）。
 - 缺任何一項來源檔或工具（§0）時停下來說明，不會產出少了功能的資料夾。
 - 沒有安裝程式：安裝程式的登錄項目屬於正式版。
 
 `cargo xtask release` 依序：建播放器外掛（foobar2000 x64＋x86、Winamp x86、VLC x64、AIMP x64）→ 換掉路徑、去掉符號的 release 建置（啟動程式、CLI；Rust 版桌面歌詞另建一次，不含 Studio）→ 綁定的 wheel → `tools/release.py` 排資料夾、冒煙測試、閘門 →（安裝版）Inno Setup 編安裝程式。**只編譯，不在開發機上執行安裝程式**。
 
 **過**：最後一行是 `✓ 發行資料夾 …：<n> 個檔、<m> MB；閘門全過（報告 …report.json）`；報告裡 `gate` 的逐檔核對、GPL 名單、不得出現的東西、隱私掃描都是 0；安裝版另有 `target/karastella-release/Karastella-Setup-0.1.0-alpha.<序號>.exe`。
+
+**使用手冊**：`tools/release.py` 由 `docs/manual/` 產生 `manual\`（一種語言一個離線網頁）與第 2 章的示範檔（`manual\sample\`，由 `tools/manual/sample.py` 產生，全部自製）。非官方建置的手冊使用中性名稱。手冊提到的選單、快捷鍵與介面文字由 `apps/tests/test_manual.py` 核對；快捷鍵有變更時，設環境變數 `KARASTELLA_UPDATE_MANUAL=1` 執行該測試，即可更新快捷鍵那一章。
+
+**不帶建置的時刻**：執行檔的標頭不寫連結時刻，也不帶建置時的提交編號；發行資料夾中每個檔的修改時間相同（環境變數 `SOURCE_DATE_EPOCH`，未設定時為 1980-01-01）。閘門會檢查，不符時停止。同樣的原始碼因此產出同樣的執行檔。
 
 **發行資料夾另附原始碼**：官方建置的最後一步在 `target/karastella-release/`（安裝程式與可攜版的上一層）附上 Qt 與 Qt for Python 的原始碼壓縮檔（`source/qt-<版本>/`：qtbase、qtdeclarative、qttranslations、pyside-setup，和隨附的版本相同，各附 `.sha256`），以及最上層的 `SOURCE.txt`（說明各壓縮檔對應哪些隨附的檔）；缺檔、雜湊或版本不同就停。自行建置的版本要散佈給別人時加 `--sources`，並先以 `tools\bootstrap.ps1 -For distribute` 下載。LGPL-3.0 引用 GPLv3 §6：散佈者要自己確保原始碼在需要的期間內取得得到，只指向官方下載站不夠。`licenses\SOURCE.txt`（程式資料夾裡）列出同一組原始碼的官方網址。
 
@@ -155,7 +159,9 @@ Android 安裝檔由 `crates/karastella-ui-slint/android/build.sh` 建，需要�
 
 ## 5. 雜湊值與紀錄
 
-- 算安裝程式與可攜版 zip 的 SHA-256，寫在發行說明與 `release/CHANGELOG.md` 這一版的段落。
+- 收齊下載頁的檔案：`.toolchain\python\python.exe -I -B -X utf8 tools\release_assets.py 0.1.0-alpha.<序號>`，輸出至 `target/karastella-release/assets-<版本>/`：安裝程式、可攜版的壓縮檔、Qt 的原始碼、`SHA256SUMS.txt`。一併發行 Android 版時加上 `--apk <安裝檔>`：先核對套件名稱、版本、正式名稱、兩種處理器、簽章，以及不帶建置機器的路徑與日期。簽章本身另以 Android SDK 的 `apksigner verify --print-certs <安裝檔>` 驗證。壓縮檔完成後會逐檔核對內容。
+- 更新介紹網頁：`.toolchain\python\python.exe -I -B -X utf8 site\build.py --assets <上一步的輸出>`，輸出至 `target/site/`，下載連結、檔案大小與 SHA-256 照這一次發行的檔案。放在公開倉庫的 `gh-pages` 分支（最上層有 `.nojekyll`，不經過 Actions 與 Jekyll）。發行頁的檔案先放好，再更新網頁。
+- `SHA256SUMS.txt` 的內容寫在發行說明與 `release/CHANGELOG.md` 這一版的段落。
 - 驗收量測的總表與驗收報告更新到這一版。
 - **相依的變化**：`cargo xtask deps`（省略 `--since` 時和上一次發行比：有建置紀錄時取其中最後一個「建置自提交」，沒有時取最近的 git 標籤），列出三份 Cargo.lock 的套件數、新增（直接依賴與間接依賴分開）、移除、升降版。**新增的直接依賴每個在 CHANGELOG 這一版的段落寫一句為什麼要它**；間接依賴一下子多很多時，看是哪個直接依賴帶進來的、有沒有不開預設功能就能省掉的。
 - **建置原料包**：`cargo xtask materials --with-downloads --verify`，產生 `target/build-materials/Karastella-materials-v<版本>-<提交>/`：
@@ -169,7 +175,7 @@ Android 安裝檔由 `crates/karastella-ui-slint/android/build.sh` 建，需要�
 
 在 `target/` 底下另做一份 `git clone`（只含提交的內容），`.toolchain/` 用目錄連結指到現有的那一份（工具一樣，只換掉原始碼與建置產物），照第 1～3 步做一次，比對兩邊的發行資料夾：檔案清單相同、閘門全過。
 
-和原本的工作區比，執行檔只會差 PE 時間戳記與校驗和，以及 Wasmtime 寫進版本字串的建置時 git 提交（原本的工作區可能沿用舊的建置快取）。所以**正式發行用乾淨的副本建置**，執行檔裡的提交才會是發行的那一個。
+執行檔不含建置的時刻與提交編號（§3），同樣的原始碼與工具應產出同樣的檔。逐檔比對時若有不同，先確認原本的工作區沒有沿用舊的建置快取。**正式發行一律用乾淨的副本建置**。
 
 ---
 

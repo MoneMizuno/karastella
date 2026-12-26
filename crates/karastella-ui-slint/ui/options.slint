@@ -48,7 +48,8 @@ export struct OptionField {
 export struct OptionsText { title: string, ok: string, cancel: string, apply: string, reset-corrupt: string, global: string, project: string }
 
 export component StudioOptionsDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <OptionsText> text;
     title: root.text.title;
     preferred-width: 860px;
@@ -167,6 +168,7 @@ export component StudioOptionsDialog inherits KDialog {
                             width: root.label-w;
                         }
                         if f.kind == 0: ComboBox {
+                            accessible-label: Mn.spoken(f.label);
                             property <int> want: frow.want;
                             changed want => { self.focus(); }
                             changed has-focus => { frow.focused = self.has-focus; }
@@ -186,6 +188,7 @@ export component StudioOptionsDialog inherits KDialog {
                             toggled => { root.bool-changed(f.idx, self.checked); }
                         }
                         if f.kind == 2: KNumber {
+                            label: f.label;
                             property <int> want: frow.want;
                             changed want => { self.focus(); }
                             changed editing => { frow.focused = self.editing; }
@@ -206,6 +209,7 @@ export component StudioOptionsDialog inherits KDialog {
                             opacity: 0.75;
                         }
                         if f.kind == 4: LineEdit {
+                            accessible-label: Mn.spoken(f.label);
                             property <int> want: frow.want;
                             changed want => { self.focus(); }
                             changed has-focus => { frow.focused = self.has-focus; }
@@ -216,6 +220,7 @@ export component StudioOptionsDialog inherits KDialog {
                             edited(v) => { root.text-changed(f.idx, v); }
                         }
                         if f.kind == 5: TextEdit {
+                            accessible-label: Mn.spoken(f.label);
                             property <int> want: frow.want;
                             changed want => { self.focus(); }
                             changed has-focus => {

@@ -120,14 +120,14 @@ def test_platforms(qtbot, language, seen, monkeypatch):
     d = seen[-1]
     assert d.objectName() == "dialog.platforms" and d.tree.topLevelItemCount() == 6
     first = d.tree.topLevelItem(0)
-    assert first.text(0) == "Windows 10／11" and first.font(0).bold()
+    assert first.text(0) == "Windows 11" and first.font(0).bold()
     assert not d.tree.topLevelItem(1).font(0).bold()
     assert helpmenu.current_platform.__name__ == "<lambda>"
 
 
 @pytest.mark.parametrize(
     "lang, marker",
-    [("zh-Hant-TW", "不連線網路"), ("ja", "ネットワークに接続しません"), ("en", "No network access"), ("ko", "네트워크에 연결하지 않음")],
+    [("zh-Hant-TW", "不會自行連線到網際網路"), ("ja", "自らインターネットに接続することはありません"), ("en", "No connections to the internet"), ("ko", "스스로 인터넷에 연결하지 않음")],
 )
 def test_privacy_notice_in_each_language(qtbot, language, seen, lang, marker):
     # 說明 ▸ 隱私說明：照介面語言顯示那一份；四份都寫到設定資料夾、作業系統自己記的、解除安裝
@@ -168,8 +168,13 @@ def test_quick_start_uses_current_shortcuts(qtbot, language, monkeypatch):
     qtbot.addWidget(win)
     seen = {}
     monkeypatch.setattr(helpmenu.Help, "run", staticmethod(lambda d: seen.setdefault("text", d.text())))
-    # F1（HelpContents）
+    # F1（HelpContents）：打得開使用手冊就不開說明視窗；沒有手冊時退回內建的說明
+    opened = []
+    monkeypatch.setattr(helpmenu.Help, "open_manual", staticmethod(lambda: opened.append(1) or True))
     assert win.commands.action("help.contents").shortcuts()
+    win.commands.action("help.contents").trigger()
+    assert opened == [1] and not seen
+    monkeypatch.setattr(helpmenu.Help, "open_manual", staticmethod(lambda: False))
     win.commands.action("help.contents").trigger()
     text = seen["text"]
     for title in ("開檔與工作目錄", "打點", "切分與改字", "讀音與翻譯", "匯出"):

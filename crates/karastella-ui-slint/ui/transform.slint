@@ -13,7 +13,7 @@
 //   └──────────────────────────────────────────────┘
 // 比例縮放的「比例／目標結束時間」用同一個文字框輸入。
 import { CheckBox, LineEdit, ListView, Palette } from "std-widgets.slint";
-import { KDialog, Kit, KLabel, KBuddy, KButton, KNumber, KGlyph, KRadio, KCheck, KEmpty, KPress, KStack } from "kit.slint";
+import { KDialog, Kit, KLabel, KBuddy, KButton, KNumber, KGlyph, KRadio, KCheck, KEmpty, KPress, KStack, Mn } from "kit.slint";
 
 export struct TransformPart {
     text: string,
@@ -37,7 +37,8 @@ component TransformHead inherits Text {
 }
 
 export component StudioTransformDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     in property <bool> scale;
@@ -132,6 +133,7 @@ export component StudioTransformDialog inherits KDialog {
                 jump => { delta-box.focus(); }
             }
             delta-box := KNumber {
+                label: root.labels[1];
                 value: root.delta;
                 minimum: -3600000;
                 maximum: 3600000;
@@ -156,6 +158,7 @@ export component StudioTransformDialog inherits KDialog {
                 }
             }
             LineEdit {
+                accessible-label: Mn.spoken(root.labels[4]);
                 width: 160px;
                 height: Kit.row;
                 text <=> root.value-text;

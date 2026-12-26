@@ -15,7 +15,7 @@
 """
 
 import karastella
-from karastella_qt import filedlg
+from karastella_qt import filedlg, ime
 from karastella_qt.dialogs import Dialog
 from karastella_qt.emptyhint import hinted
 from karastella_qt.i18n import translate
@@ -122,6 +122,7 @@ class KanaLineDialog(Dialog):
         form.addRow(QLabel(translate("Readings", "原文行：")), self.original)
         self.kana = QLineEdit(kana or "")
         self.kana.setObjectName("kana.input")
+        ime.guard(self.kana)
         label = QLabel(translate("Readings", "假名行(&K)："))
         label.setBuddy(self.kana)
         form.addRow(label, self.kana)
@@ -204,6 +205,7 @@ class RubyDialog(Dialog):
         form.addRow(QLabel(), span)
         self.reading = QLineEdit(target["reading"])
         self.reading.setObjectName("ruby.reading")
+        ime.guard(self.reading)
         lr = QLabel(translate("Readings", "讀音(&R)："))
         lr.setBuddy(self.reading)
         form.addRow(lr, self.reading)

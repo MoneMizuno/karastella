@@ -21,8 +21,33 @@ pub struct Bin<'a> {
     pub unofficial: &'a str,
     /// 發行時的檔名（沒有副檔名）：（官方建置, 其他建置）；`tools/release.py` 的 `Names`
     pub file: (&'a str, &'a str),
-    /// 圖示（倉庫裡的相對路徑）：第 1 個是程式，之後是檔案類型用的
+    /// 圖示（正式的那一套在倉庫裡的相對路徑；其他建置換成同一個資料夾裡選好的那一套）：第 1 個是程式，之後是檔案類型用的
     pub icons: &'a [&'a str],
+}
+
+/// 非官方建置可以選的圖示，第一套是預設（核心 `brand::ICON_SETS` 同一份名單；測試核對）。
+const ICON_SETS: [&str; 4] = ["ripple", "bird", "shell", "rings"];
+
+/// 這次建置的圖示在圖示資料夾的哪一個子資料夾：官方建置是空字串（正式的圖示放在最上層），其他建置是環境變數
+/// `KARASTELLA_ICONS` 指定的一套，沒寫時第一套。
+pub fn icon_set() -> &'static str {
+    println!("cargo:rerun-if-env-changed=KARASTELLA_OFFICIAL_BRAND");
+    println!("cargo:rerun-if-env-changed=KARASTELLA_ICONS");
+    if std::env::var("KARASTELLA_OFFICIAL_BRAND").as_deref() == Ok("1") {
+        return "";
+    }
+    match std::env::var("KARASTELLA_ICONS").as_deref() {
+        Err(_) | Ok("") => ICON_SETS[0],
+        Ok(name) => ICON_SETS
+            .into_iter()
+            .find(|s| *s == name)
+            .unwrap_or_else(|| {
+                panic!(
+                    "KARASTELLA_ICONS 可以是 {}，不是 {name}",
+                    ICON_SETS.join("、")
+                )
+            }),
+    }
 }
 
 /// 替這些執行檔加上版本資源與圖示。
@@ -30,8 +55,8 @@ pub fn embed(bins: &[Bin<'_>]) {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=../../tools/winres.rs");
     println!("cargo:rerun-if-env-changed=KARASTELLA_RELEASE_SERIAL");
-    println!("cargo:rerun-if-env-changed=KARASTELLA_OFFICIAL_BRAND");
     println!("cargo:rerun-if-env-changed=WINDRES");
+    let icons = icon_set();
     let os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     let env = std::env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();
     if os != "windows" {
@@ -77,7 +102,11 @@ pub fn embed(bins: &[Bin<'_>]) {
         let title = if official { b.official } else { b.unofficial };
         let mut icon_lines = String::new();
         for (i, rel) in b.icons.iter().enumerate() {
-            let path = root.join(rel);
+            let official = root.join(rel);
+            let path = match (official.parent(), official.file_name()) {
+                (Some(dir), Some(name)) => dir.join(icons).join(name),
+                _ => official,
+            };
             println!("cargo:rerun-if-changed={}", path.display());
             if !path.is_file() {
                 panic!("找不到圖示 {}（先跑 tools/make_icons.py）", path.display());

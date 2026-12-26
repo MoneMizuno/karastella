@@ -9,7 +9,7 @@ from karastella_qt import brand, dictionary
 from karastella_qt.settings import Settings
 from karastella_studio import auto_reading
 from karastella_studio.app import build_main_window
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QEvent, QPoint, Qt
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import QApplication, QDialog
 
@@ -192,6 +192,40 @@ def test_skipped_lines_can_be_added(qtbot, studio):
     guess(qtbot, win, state)
 
 
+@pytest.mark.parametrize("what", ["line", "section"])
+def test_clicking_the_checkbox_of_a_skipped_line_adds_it(qtbot, studio, what):
+    """滑鼠點跳過區的勾選框：清單會重建，不能在 Qt 還在處理那一項時就清掉（會讓整個程式當掉）。"""
+    win, _settings, state, tmp_path = studio
+    lines = "".join(f"[00:{i:02}.00]空を見る{i}\n[00:{i:02}.00]そらをみる{i}\n" for i in range(1, 9))
+    open_text(qtbot, win, tmp_path, lines + "[00:20.00]約束の日\n")
+    left, during = [], []
+
+    def answer(d):
+        d.show()
+        qtbot.waitExposed(d)
+        left.append(len(d.preview["skipped"]))
+        # 接在程式自己的處理後面：這時勾選的通知還沒結束，清單要還是原來那一份
+        d.tree.itemChanged.connect(lambda _n, _c: during.append(len(d.preview["skipped"])))
+        top = d.sections["skipped"]
+        node = top.child(0) if what == "line" else top
+        d.tree.scrollToItem(node)
+        rect = d.tree.visualItemRect(node)
+        node = top = None  # 之後清單會重建，不留著舊的項目
+        for x in range(rect.left() + 4, rect.left() + 60, 4):
+            # 勾選框的位置照外觀不同：從左邊往右點到有反應為止
+            qtbot.mouseClick(d.tree.viewport(), Qt.MouseButton.LeftButton, pos=QPoint(x, rect.center().y()))
+            qtbot.wait(20)
+            if len(d.preview["skipped"]) != left[0]:
+                break
+        left.append(len(d.preview["skipped"]))
+        return QDialog.DialogCode.Rejected
+
+    state["answer"] = answer
+    guess(qtbot, win, state)
+    assert during and during[0] == 8
+    assert left == ([8, 7] if what == "line" else [8, 0])
+
+
 def test_selection_and_keys(qtbot, studio):
     win, _settings, state, tmp = studio
     open_text(qtbot, win, tmp)
@@ -317,3 +351,35 @@ def test_reminder_never_and_one_prompt_at_a_time(qtbot, studio):
     open_text(qtbot, win, tmp, TEXT, "other.lrc")
     qtbot.wait(100)
     assert not doc.prompt_auto.isVisible()
+
+
+def test_closing_the_window_while_the_dictionary_loads(qtbot, language, tmp_path):
+    """載入到一半關掉主視窗：辭典是整個程式共用的，載好（或失敗）時不去動已經關掉的視窗。"""
+    import shiboken6
+
+    class Slow:
+        """載到一半的辭典：什麼時候好由測試決定。"""
+
+        engine = None
+        loading = True
+
+        def request(self, ok, bad):
+            self.ok, self.bad = ok, bad
+
+        def progress(self):
+            return 0.0
+
+        def cancel(self):
+            pass
+
+    language("zh-Hant-TW")
+    win = build_main_window(config_dir=tmp_path / "config", settings=Settings(tmp_path / "config"))
+    win.show()
+    open_text(qtbot, win, tmp_path)
+    slow = win.auto_reading.dict = Slow()
+    win.auto_reading.start(selection=False)
+    assert win.auto_reading._waiting
+    ok, bad = slow.ok, slow.bad
+    shiboken6.delete(win)
+    ok(object())
+    bad("broken", "x")

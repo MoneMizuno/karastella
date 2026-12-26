@@ -23,13 +23,13 @@ def scene():
             d["ruby"] = ruby
         return d
 
-    rb = [{"from": 0, "to": 1, "runs": [{"text": "こと", "font": "ja"}], "segs": [{"text": "こと", "start": 0, "end": 500}]}]
+    rb = [{"from": 0, "to": 1, "runs": [{"text": "ほし", "font": "ja"}], "segs": [{"text": "ほし", "start": 0, "end": 500}]}]
     return {
         "v": 2,
         "reserve": {"main_reading": 0, "ruby": 1, "simultaneous": 0, "simultaneous_reading": 0},
         "rows": [
-            {"role": "main", "units": [u("言", "ja", 0, 500, rb), u("の", "ja", 500, 900), u("葉", "ja", 900, 1500), u(" Lyrics", "latin", 1500, 2500)]},
-            {"role": "translation", "units": [u("Words and leaves", "latin", None, None)]},
+            {"role": "main", "units": [u("星", "ja", 0, 500, rb), u("の", "ja", 500, 900), u("歌", "ja", 900, 1500), u(" Stella", "latin", 1500, 2500)]},
+            {"role": "translation", "units": [u("Song of the stars", "latin", None, None)]},
         ],
     }
 

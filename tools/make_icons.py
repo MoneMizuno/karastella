@@ -1,5 +1,7 @@
-"""軟體圖示（星空掃光，gui-style §8）：從 `assets/icons/*.svg`
-畫出各尺寸，寫成 `.ico`（與 Android 的啟動圖示 PNG）。
+"""軟體圖示（gui-style §8）：從 `assets/icons/*.svg` 畫出各尺寸，寫成 `.ico`（與 Android 的啟動圖示 PNG）。
+
+最上層的是正式的圖示（星空掃光），只有官方建置使用；`ripple`、`bird`、`shell`、`rings` 四個子資料夾是其他建置用的，
+建置時以 `KARASTELLA_ICONS` 選一套，沒寫時第一套（docs/design/branding.md §1）。
 
 跑法：.toolchain/python/python.exe -I -B -X utf8 tools/make_icons.py
 （改了 SVG 才要跑；產出的檔要一起提交。）
@@ -17,6 +19,8 @@
   - `assets/linux/icons/hicolor/`：Linux 的圖示主題（PNG 16～512 與向量檔）。檔名是桌面識別名稱
     （核心 `brand::desktop_id`）與專案檔的圖示名稱（`linux_desktop::PROJECT_ICON`），測試核對兩邊一致。
   - 啟動程式的 `build.rs` 把 `studio.ico`、`lyrics.ico`、`project.ico` 編進執行檔；安裝程式用 `studio.ico`。
+  - 其他建置用的每一套：同名的子資料夾裡各一份 `.ico` 與 `tray-mask.png`（256 像素那一張用 PNG 壓縮，省空間）；
+    `crates/karastella-ui-slint/android/icons/<套名>.png` 是 Android 的啟動圖示。Linux 直接用 SVG。
 """
 
 import struct
@@ -29,8 +33,11 @@ from PySide6.QtSvg import QSvgRenderer
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "assets" / "icons"
+# 官方建置以外可以選的（核心 `brand::ICON_SETS`、`tools/winres.rs` 同一份名單；測試核對）
+SETS = ("ripple", "bird", "shell", "rings")
 QT_OUT = ROOT / "apps" / "karastella_qt" / "icons"
 ANDROID_RES = ROOT / "crates" / "karastella-ui-slint" / "android" / "res"
+ANDROID_SETS = ANDROID_RES.parent / "icons"
 # Android 的啟動圖示：密度 → 像素（48 dp）
 ANDROID_SIZES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 256]
@@ -82,12 +89,13 @@ def dib(img):
     return header + b"".join(rows) + b"\0" * (mask_row * h)
 
 
-def write_ico(path, images):
+def write_ico(path, images, packed=False):
+    """`packed`＝256 像素那一張用 PNG（Windows Vista 起、Qt 的 qico 都讀得懂）。"""
     entries, blobs = [], []
     offset = 6 + 16 * len(images)
     for img in images:
-        data = dib(img)
         w = img.width()
+        data = png(img) if packed and w == 256 else dib(img)
         entries.append(struct.pack("<BBBBHHII", w % 256, w % 256, 0, 0, 1, 32, len(data), offset))
         blobs.append(data)
         offset += len(data)
@@ -96,15 +104,15 @@ def write_ico(path, images):
     print("寫出", path.relative_to(ROOT), "：", "、".join(str(i.width()) for i in images))
 
 
-def sources(name):
+def sources(name, src=SRC):
     """（完整版, 小尺寸版）的 SVG 文字；沒有小尺寸版的用完整版。"""
-    full = (SRC / f"{name}.svg").read_text(encoding="utf-8")
-    small_path = SRC / f"{name}-small.svg"
+    full = (src / f"{name}.svg").read_text(encoding="utf-8")
+    small_path = src / f"{name}-small.svg"
     return full, small_path.read_text(encoding="utf-8") if small_path.exists() else full
 
 
-def icon(name, sizes=ICO_SIZES):
-    full, small = sources(name)
+def icon(name, sizes=ICO_SIZES, src=SRC):
+    full, small = sources(name, src)
     return [render(small if s <= SMALL_MAX else full, s) for s in sizes]
 
 
@@ -169,17 +177,27 @@ def write_hicolor(name):
     print("寫出", LINUX_OUT.relative_to(ROOT), "：", file)
 
 
+def write_windows(src, out, packed=False):
+    """Windows 與 Qt 用的一套：兩個程式、專案檔、系統匣的剪影。"""
+    write_ico(out / "studio.ico", icon("studio", src=src), packed)
+    write_ico(out / "lyrics.ico", icon("lyrics", src=src), packed)
+    write_ico(src / "project.ico", icon("project", src=src), packed)
+    tray = (src / "tray.svg").read_text(encoding="utf-8")
+    write_ico(out / "tray-on-dark.ico", [render(tray.replace("#000000", "#ffffff"), s) for s in TRAY_SIZES])
+    write_ico(out / "tray-on-light.ico", [render(tray.replace("#000000", "#1f1f1f"), s) for s in TRAY_SIZES])
+    render(tray, 44).save(str(out / "tray-mask.png"), "PNG")
+    print("寫出", (out / "tray-mask.png").relative_to(ROOT))
+
+
 def main():
     QGuiApplication(sys.argv[:1] + ["-platform", "offscreen"])
-    write_ico(QT_OUT / "studio.ico", icon("studio"))
-    write_ico(QT_OUT / "lyrics.ico", icon("lyrics"))
-    write_ico(SRC / "project.ico", icon("project"))
-    tray = (SRC / "tray.svg").read_text(encoding="utf-8")
-    write_ico(QT_OUT / "tray-on-dark.ico", [render(tray.replace("#000000", "#ffffff"), s) for s in TRAY_SIZES])
-    write_ico(QT_OUT / "tray-on-light.ico", [render(tray.replace("#000000", "#1f1f1f"), s) for s in TRAY_SIZES])
-    mask = render(tray, 44)
-    mask.save(str(QT_OUT / "tray-mask.png"), "PNG")
-    print("寫出", (QT_OUT / "tray-mask.png").relative_to(ROOT))
+    write_windows(SRC, QT_OUT)
+    ANDROID_SETS.mkdir(parents=True, exist_ok=True)
+    for name in SETS:
+        write_windows(SRC / name, QT_OUT / name, packed=True)
+        out = ANDROID_SETS / f"{name}.png"
+        render(sources("studio", SRC / name)[0], ANDROID_SIZES["xxxhdpi"]).save(str(out), "PNG")
+        print("寫出", out.relative_to(ROOT))
     studio = (SRC / "studio.svg").read_text(encoding="utf-8")
     for density, size in ANDROID_SIZES.items():
         out = ANDROID_RES / f"mipmap-{density}" / "ic_launcher.png"

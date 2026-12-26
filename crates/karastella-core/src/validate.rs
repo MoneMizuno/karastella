@@ -34,7 +34,48 @@ pub fn check_structure(doc: &Document) -> Vec<Diagnostic> {
 }
 
 fn err(code: &str, message: &str, at: Location) -> Diagnostic {
-    Diagnostic::new(Severity::Error, code, message).at(at)
+    let d = Diagnostic::new(Severity::Error, code, message).at(at);
+    // 訊息裡選哪一句（diagnostics §6.2）
+    let pick = |rules: &[(&str, &'static str)]| {
+        rules
+            .iter()
+            .find(|(part, _)| message.contains(part))
+            .map(|(_, value)| *value)
+    };
+    let (key, value) = match code {
+        "struct.dangling_ref" => (
+            "ref",
+            pick(&[
+                ("after_line", "after_line"),
+                ("singer", "singer"),
+                ("pair", "pair"),
+            ]),
+        ),
+        "struct.invalid_reading" => (
+            "rule",
+            pick(&[
+                ("do not add up", "segments"),
+                ("base is outside", "base"),
+                ("first start", "first_segment"),
+                ("span", "span"),
+                ("sorted", "span"),
+            ]),
+        ),
+        "struct.invalid_field" => (
+            "field",
+            pick(&[
+                ("passthrough", "passthrough"),
+                ("reading_end", "reading_end"),
+                ("reading_unaligned", "reading_unaligned"),
+                ("scheme", "scheme"),
+            ]),
+        ),
+        _ => return d,
+    };
+    match value {
+        Some(v) => d.arg(key, v),
+        None => d,
+    }
 }
 
 fn loc_track(track: Id) -> Location {
@@ -243,7 +284,8 @@ fn check_main_track(doc: &Document, out: &mut Vec<Diagnostic>) {
                 "struct.main_track",
                 format!("expected exactly one main track, found {mains}"),
             )
-            .arg("count", u32::try_from(mains).unwrap_or(u32::MAX)),
+            .arg("count", u32::try_from(mains).unwrap_or(u32::MAX))
+            .arg("problem", if mains == 0 { "missing" } else { "multiple" }),
         );
     }
 }

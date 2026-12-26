@@ -5,7 +5,7 @@
 //! 同樣多時取檔案裡先出現的），其餘改成原樣行（raw 照留、位置不變）。排在所有辨識的第一個；
 //! 寫回 ASS 時那幾層照 raw 原位置輸出，不影響 SourceInfo.unedited。
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::diag::{Diagnostic, Location, Severity};
 use crate::ir::{Document, Id, LineKind, Marks, Ms, ReadingTiming, TrackRole};
@@ -49,7 +49,8 @@ pub(crate) fn effect_layers(doc: &mut Document, out: &mut Outcome) {
     type Key = (Option<Ms>, Option<Ms>, Vec<Id>, String);
     let mut groups: BTreeMap<Key, Vec<usize>> = BTreeMap::new();
     for (i, l) in doc.tracks[ti].lines.iter().enumerate() {
-        if l.kind != LineKind::Lyric || l.start.is_none() {
+        // 改成原樣行要有原文；沒有原文的是編輯時加上、改過的句子（例：貼上一模一樣的一句），不是效果的圖層
+        if l.kind != LineKind::Lyric || l.start.is_none() || l.raw.is_none() {
             continue;
         }
         groups
@@ -100,6 +101,9 @@ pub(crate) fn effect_layers(doc: &mut Document, out: &mut Outcome) {
             l.seg_manual = false;
             l.trailing_ws = None;
         }
+        // 配對到那幾層的別軌的行，改配到留下的那一行
+        let to: BTreeMap<Id, Option<Id>> = ids.iter().map(|&id| (id, Some(kept_id))).collect();
+        super::apply::repair_pairs(doc, &to, &BTreeSet::new());
         out.diagnostics.push(
             Diagnostic::new(
                 Severity::Info,

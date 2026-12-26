@@ -32,9 +32,15 @@ windows = { version = "0.62.2", features = ["Win32_Devices_Display", "Win32_Foun
 # 單調時鐘 clock_gettime(CLOCK_MONOTONIC)（mono_ms）；工作區本來就間接用這一版，沒有新的程式庫
 libc = "0.2.190"
 
+[target.'cfg(target_os = "macos")'.dependencies]
+# 系統的檔案對話框（mac.rs）：介面框架在 macOS 上本來就用這幾版，沒有新的程式庫
+objc2 = "0.6.5"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSApplication", "NSButton", "NSCell", "NSControl", "NSOpenPanel", "NSPanel", "NSPopUpButton", "NSResponder", "NSSavePanel", "NSUserInterfaceItemIdentification", "NSView", "NSWindow"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSArray", "NSEnumerator", "NSGeometry", "NSObject", "NSString", "NSURL"] }
+
 [target.'cfg(target_os = "linux")'.dependencies]
 # 桌面環境的播放器資訊（MPRIS）：Slint 在 Linux 上本來就用這一版，沒有新的程式庫
-zbus = { version = "=5.19.0", default-features = false, features = ["async-io", "blocking-api"] }
+zbus = { version = "=5.19.2", default-features = false, features = ["async-io", "blocking-api"] }
 
 [dev-dependencies]
 # 外掛用戶端的測試：用戶端送出的每一則都要通過核心的協定解析

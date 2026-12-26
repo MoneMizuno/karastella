@@ -3,6 +3,13 @@
     // Karastella: the "done" key, queued after the text that was just committed.
     public static native void pressEnter();
 .
+587a
+    }
+
+    // Karastella: the app has just taken the text being composed as it is (a finger went down somewhere).
+    public void finish_composing() {
+        mActivity.runOnUiThread(mInputView::finishComposing);
+.
 584a
             // Karastella: the app turns this view off while it does not want the keyboard (the focus only
             // passes a text field with a remote control). Without this check the keyboard still opens when
@@ -11,41 +18,61 @@
                 return;
             }
 .
-234a
-            }
+291c
+                    select(cursorPosition, anchorPosition);
+.
+281c
+            // Karastella: a change that was not reported yet belongs to the text that is gone
+            mPending = false;
+            select(cursorPosition, anchorPosition);
+.
+271a
 
-            // Karastella: the base class sends the Enter key through the view, which can overtake the text
-            // committed just before (that one goes through Slint's event loop). Send both the same way.
-            @Override
-            public boolean performEditorAction(int editorAction) {
-                if (!singleLine()) {
-                    return super.performEditorAction(editorAction);
-                }
-                finishComposingText();
-                // Some input methods call this inside a batch edit. The text is only reported at the end of
-                // the batch, which would be after the key: report it now.
-                if (mPending) {
-                    mEditable.update();
-                } else {
-                    mEditable.updateSelection();
-                }
-                SlintAndroidJavaHelper.pressEnter();
-                return true;
-            }
-
-            // Karastella: input methods that ignore imeOptions still send the line break itself.
-            @Override
-            public boolean commitText(CharSequence text, int newCursorPosition) {
-                if (singleLine() && text != null && "\n".contentEquals(text)) {
-                    return performEditorAction(EditorInfo.IME_ACTION_DONE);
-                }
-                return super.commitText(text, newCursorPosition);
+        // Karastella: the input method is halfway through a change (a batch edit), so mEditable is already
+        // different from the text that Slint knows, and the offsets here do not fit it. Skip this one: the
+        // result of the change is reported at the end of the batch, and Slint answers with the new state.
+        if (mPending && !typeChanged && !textChanged) {
+            return;
+        }
+.
+243,264c
+    /**
+     * Karastella: the composed text is ordinary text now. Without starting the input method afresh it would go on
+     * composing: what is typed next would land at the end of that text, wherever the cursor was put.
+     */
+    void finishComposing() {
+        if (mConnection != null) {
+            mConnection.endOwnBatches();
+        }
+        BaseInputConnection.removeComposingSpans(mEditable);
+        // Slint knows already: the connection has nothing to report when it closes
+        mHasPreedit = false;
+        getContext().getSystemService(InputMethodManager.class).restartInput(this);
+.
+237,241c
+    /** Karastella: an offset past the end would throw, and take the whole app down. */
+    private void select(int cursorPosition, int anchorPosition) {
+        int length = mEditable.length();
+        Selection.setSelection(mEditable, Math.max(0, Math.min(cursorPosition, length)),
+                Math.max(0, Math.min(anchorPosition, length)));
+    }
+.
+231,235c
+        mConnection = new SlintInputConnection();
+        return mConnection;
+    }
 .
 228a
         // Karastella: a single-line field gets a "done" key. Without it some input methods commit a line
         // break, which Slint turns into a space, and `accepted` is never called.
         if (singleLine()) {
             outAttrs.imeOptions |= EditorInfo.IME_ACTION_DONE;
+        }
+.
+226a
+        // Karastella: before the positions below are read
+        if (mConnection != null) {
+            mConnection.endOwnBatches();
         }
 .
 224a
@@ -66,6 +93,112 @@
                         || (mInputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) == 0);
     }
 
+    /**
+     * Karastella: the connection counts its own batch edits, like the one of Android's text view does. When it
+     * is replaced or closed in the middle of a batch, the input method may never send the last endBatchEdit():
+     * with one count for the whole view, no text would reach the app from then on.
+     */
+    private class SlintInputConnection extends BaseInputConnection {
+        /** Batch edits this connection has open; -1 once it is closed. */
+        private int mOwnBatches = 0;
+
+        SlintInputConnection() {
+            super(SlintInputView.this, true);
+        }
+
+        @Override
+        public Editable getEditable() {
+            return mEditable;
+        }
+
+        // Karastella: the base class sends the Enter key through the view, which can overtake the text
+        // committed just before (that one goes through Slint's event loop). Send both the same way.
+        @Override
+        public boolean performEditorAction(int editorAction) {
+            if (!singleLine()) {
+                return super.performEditorAction(editorAction);
+            }
+            finishComposingText();
+            // Some input methods call this inside a batch edit. The text is only reported at the end of
+            // the batch, which would be after the key: report it now.
+            if (mPending) {
+                mEditable.update();
+            } else {
+                mEditable.updateSelection();
+            }
+            SlintAndroidJavaHelper.pressEnter();
+            return true;
+        }
+
+        // Karastella: input methods that ignore imeOptions still send the line break itself.
+        @Override
+        public boolean commitText(CharSequence text, int newCursorPosition) {
+            if (singleLine() && text != null && "\n".contentEquals(text)) {
+                return performEditorAction(EditorInfo.IME_ACTION_DONE);
+            }
+            return super.commitText(text, newCursorPosition);
+        }
+
+        @Override
+        public boolean beginBatchEdit() {
+            if (mOwnBatches < 0) {
+                return false;
+            }
+            mOwnBatches += 1;
+            mInBatch += 1;
+            return true;
+        }
+
+        @Override
+        public boolean endBatchEdit() {
+            // An input method may send this late, after the connection was closed: it does not count.
+            if (mOwnBatches <= 0) {
+                return false;
+            }
+            mOwnBatches -= 1;
+            mInBatch -= 1;
+            if (mInBatch == 0) {
+                if (mPending) {
+                    mEditable.update();
+                } else {
+                    mEditable.updateSelection();
+                }
+            }
+            return mOwnBatches > 0;
+        }
+
+        @Override
+        public void closeConnection() {
+            super.closeConnection();
+            endOwnBatches();
+            // The base class drops the composing span, but a connection that is already out of the count does
+            // not report it: the app would go on showing the preedit.
+            if (mInBatch == 0) {
+                mEditable.updateSelection();
+            }
+        }
+
+        /** Ends what is still open, and takes no part in the count from here on. */
+        void endOwnBatches() {
+            while (mOwnBatches > 0) {
+                endBatchEdit();
+            }
+            mOwnBatches = -1;
+        }
+
+        @Override
+        public boolean setSelection(int start, int end) {
+            boolean result = super.setSelection(start, end);
+            if (mInBatch == 0) {
+                mEditable.updateSelection();
+            }
+            return result;
+        }
+    }
+
+.
+145a
+    private SlintInputConnection mConnection;
 .
 20a
 import android.text.InputType;

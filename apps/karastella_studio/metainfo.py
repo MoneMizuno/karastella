@@ -12,6 +12,7 @@
 """
 
 import karastella
+from karastella_qt import ime
 from karastella_qt.dialogs import Dialog
 from karastella_qt.emptyhint import hinted
 from karastella_qt.i18n import translate
@@ -123,6 +124,7 @@ class MetaDialog(Dialog):
         lc = QLabel(translate("MetaInfo", "製作資訊(&C)："))
         left.addWidget(lc)
         self.credits = hinted(QTableWidget(0, 3))
+        self.credits.setItemDelegate(ime.CellDelegate(self.credits))
         self.credits.setObjectName("meta.credits")
         lc.setBuddy(self.credits)
         self.credits.setHorizontalHeaderLabels([translate("MetaInfo", "角色"), translate("MetaInfo", "標籤"), translate("MetaInfo", "值")])

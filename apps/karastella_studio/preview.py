@@ -149,6 +149,8 @@ class Preview(QObject):
             self.host = RenderHost()
             self.apply_fonts()
             col.addWidget(self.host.widget(self.panel))
+            # 報讀軟體念的名稱：預覽是另一個原生視窗，念的是它自己的標題（畫面上看不到）
+            self.host.view.setTitle(translate("Preview", "即時預覽"))
             self.host.root.contextMenuRequested.connect(self.context_menu)
             # 預覽是原生視窗：滾輪送到 QQuickView、不經過外框，在那裡接 Ctrl＋滾輪；框大小變了重算「符合預覽框」
             self.host.view.installEventFilter(self)
@@ -423,16 +425,16 @@ class Preview(QObject):
     def _fit(self):
         """符合預覽框：照框的寬高與目前這一頁排好的內容算比例。
 
-        Qt Quick 的版面在下一次排版（polish）才照新的字級、寬度重排，所以不在改字級的當下量，而是等內容的大小變了
-        （`implicitWidthChanged`／`implicitHeightChanged`）再算一次，幾輪就收斂。換頁時不忽大忽小：縮小隨時照做，
+        Qt Quick 的版面在下一次排版（polish）才照新的字級、寬度重排：量之前先要它排好（`RenderHost.full_size`），內容的
+        大小變了（`implicitWidthChanged`／`implicitHeightChanged`）再算一次。換頁時不忽大忽小：縮小隨時照做，
         放大要差到 FIT_GROW 以上才放（框變大、換一首時就會放大）。"""
         h = self.host
         if h is None or self.size_mode != "fit":
             return
         w_avail, h_avail = h.view.width(), h.view.height()
-        # 只量前面那一頁（contentHeight 取前後兩頁的大者，是給桌面歌詞的視窗換頁時不先裁掉用的；PV-95）
-        cw = float(h.root.implicitWidth() or 0)
-        front = float(h.root.implicitHeight() or 0)
+        # 只量前面那一頁（contentHeight 取前後兩頁的大者，是給桌面歌詞的視窗換頁時不先裁掉用的；PV-95）。
+        # 照整行排開的大小算：比框寬的列在畫面上是裁掉的，照畫面上的寬只會一次縮一點、慢慢變小
+        cw, front = h.full_size()
         ch = front + float(h.root.property("fontSize") or 0) * 0.6 + float(h.root.property("bottomBleed") or 0) if front > 0 else 0.0
         if w_avail <= 1 or h_avail <= 1 or cw <= 0 or ch <= 0:
             return
@@ -449,7 +451,7 @@ class Preview(QObject):
             self._fit_free = True
             from PySide6.QtCore import QTimer
 
-            QTimer.singleShot(0, self._fit)
+            QTimer.singleShot(0, self, self._fit)
 
     def _content_resized(self):
         # 內容排好了（字級或文字換了之後的下一次排版）：照排好的大小再算一次
@@ -457,7 +459,7 @@ class Preview(QObject):
             from PySide6.QtCore import QTimer
 
             self._fit_pending = True
-            QTimer.singleShot(0, self._content_fit)
+            QTimer.singleShot(0, self, self._content_fit)
 
     def _content_fit(self):
         self._fit_pending = False

@@ -280,6 +280,10 @@ class Tapping(QObject):
             self.reg.action("tag.tapMode").setChecked(False)
             self.win.statusBar().showMessage(translate("Tapping", "無法進入打點模式：尚未載入音訊（或音檔遺失、載入失敗）。"), 5000)
             return
+        # 打到一半的字先套用（原地改字、翻譯面板）；影響預覽按了取消就不進去
+        if not self.doc.settle():
+            self.reg.action("tag.tapMode").setChecked(False)
+            return
         # 打點時自動補停留字元（space-pullback §7.1 P-2）：第一次進打點模式時說明一次（預設關）
         from karastella_studio import autofill_intro
 
@@ -289,6 +293,7 @@ class Tapping(QObject):
         except karastella.EditRefused as e:
             self.reg.action("tag.tapMode").setChecked(False)
             self.win.statusBar().showMessage(self._refusal(e), 5000)
+            self.editing.sync_mark()
             return
         self.doc.session.tap_set_autofill(self._stall() if self.autofill == "tap" else None)
         self._apply_whole_readings()
@@ -360,7 +365,7 @@ class Tapping(QObject):
             if tidying is not None and list_now:
                 tidying.open("stall_fill", scope="tapped", quiet=True)
             elif tidying is not None:
-                QTimer.singleShot(0, lambda: tidying.open("stall_fill", scope="tapped", quiet=True))
+                QTimer.singleShot(0, self, lambda: tidying.open("stall_fill", scope="tapped", quiet=True))
         self._grace.stop()
         self._jump_timer.stop()
         self._pending = None
@@ -543,6 +548,7 @@ class Tapping(QObject):
                 return
         except karastella.EditRefused as e:
             self.win.statusBar().showMessage(self._refusal(e), 4000)
+            self.editing.sync_mark()
             return
         back = p.now_ns() if self.probe is not None else 0
         self.editing._apply(cs)
@@ -590,6 +596,7 @@ class Tapping(QObject):
         except karastella.EditRefused as e:
             # 目前行的假名行時間不獨立時按 3 沒有作用：打點對象不變（tap-flow §1.2）
             self.win.statusBar().showMessage(self._refusal(e), 4000)
+            self.editing.sync_mark()
             return
         self.target = target
         self.editing._apply(cs, select_only=True)
@@ -604,6 +611,7 @@ class Tapping(QObject):
             cs = self.doc.session.tap_click(track, line, station)
         except karastella.EditRefused as e:
             self.win.statusBar().showMessage(self._refusal(e), 4000)
+            self.editing.sync_mark()
             return
         self._cursor_moved(cs)
 
@@ -631,6 +639,7 @@ class Tapping(QObject):
             cs = self.doc.session.tap_move(dirs[direction])
         except karastella.EditRefused as e:
             self.win.statusBar().showMessage(self._refusal(e), 4000)
+            self.editing.sync_mark()
             return
         self._cursor_moved(cs)
 
@@ -691,6 +700,7 @@ class Tapping(QObject):
         try:
             cs = self.doc.session.tap_after(round(ms))
         except karastella.EditRefused:
+            self.editing.sync_mark()
             return
         self.editing._apply(cs, select_only=True)
         self._show()

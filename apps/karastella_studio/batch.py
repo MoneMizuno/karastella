@@ -23,6 +23,7 @@ import karastella
 from karastella_qt import filedlg, jobs, plain
 from karastella_qt.dialogs import Dialog
 from karastella_qt.emptyhint import hinted
+from karastella_qt.fieldnames import spoken
 from karastella_qt.i18n import translate
 from karastella_qt.texts import code_text, file_label, visible_bidi
 from PySide6.QtCore import QObject, Qt, QTimer, QUrl
@@ -46,7 +47,7 @@ from PySide6.QtWidgets import (
 from shiboken6 import isValid
 
 from karastella_studio.document import lyric_patterns, summary_text
-from karastella_studio.export import ENCODINGS, NEWLINES, ext_of, format_names, side_name
+from karastella_studio.export import ENCODINGS, NEWLINES, ext_of, format_names, output_paths, side_name
 
 PICK_GUID = 0x6B6F746F_6E6F_6861_0007_000000000001
 FOLDER_GUID = 0x6B6F746F_6E6F_6861_0007_000000000002
@@ -139,6 +140,8 @@ class BatchDialog(Dialog):
         self.items = []
         self.running = False
         self.stopping = False
+        # 這次批次已經寫出的檔
+        self.written = set()
         self.queue = []
         self.current = None
         self._generation = 0
@@ -236,11 +239,13 @@ class BatchDialog(Dialog):
             self.encoding_box.addItem(e, e)
         self.bom_box = QComboBox()
         self.bom_box.setObjectName("batch.bom")
+        self.bom_box.setAccessibleName(spoken(translate("Options", "BOM(&Y)：")))
         self.bom_box.addItem(translate("Batch", "BOM：依原檔與設定"), None)
         self.bom_box.addItem(translate("Batch", "加 BOM"), True)
         self.bom_box.addItem(translate("Batch", "不加 BOM"), False)
         self.newline_box = QComboBox()
         self.newline_box.setObjectName("batch.newline")
+        self.newline_box.setAccessibleName(spoken(translate("Options", "換行(&N)：")))
         self.newline_box.addItem(translate("Batch", "換行：依原檔與設定"), None)
         for k, label in NEWLINES:
             self.newline_box.addItem(label, k)
@@ -537,10 +542,11 @@ class BatchDialog(Dialog):
             names[id(item)] = (out / name, n > 1)
         return names
 
-    def _number_free(self, path):
+    def _number_free(self, path, out):
+        """加編號到主檔與另存的翻譯檔都沒有同名的為止。"""
         n = 2
         p = path
-        while p.exists():
+        while any(x.exists() for x in output_paths(p, out)):
             p = path.with_name(f"{path.stem} ({n}){path.suffix}")
             n += 1
         return p
@@ -581,6 +587,7 @@ class BatchDialog(Dialog):
                 return
         self.running = True
         self.stopping = False
+        self.written = set()
         self.queue = list(todo)
         self.total = len(todo)
         self.done_count = 0
@@ -610,7 +617,7 @@ class BatchDialog(Dialog):
             text = translate("Batch", "批次轉換暫停：打點中，離開打點中才繼續。")
             self.status.setText(text)
             self.win.statusBar().showMessage(text, 3000)
-            QTimer.singleShot(500, self._next)
+            QTimer.singleShot(500, self, self._next)
             return
         item = self.queue.pop(0)
         self.current = item
@@ -638,16 +645,21 @@ class BatchDialog(Dialog):
             self._finish()
             return
         path, renamed = self.names[id(item)]
-        if path.resolve() == item.path.resolve():
+        collision = self.collision_box.currentData()
+        # 另存的翻譯檔也算；這次批次才寫出來的不取代，加編號
+        paths = output_paths(path, out)
+        if collision == REPLACE and any(p in self.written for p in paths):
+            collision = NUMBER
+        sources = {i.path.resolve() for i in self.items}
+        if path.resolve() == item.path.resolve() or (collision == REPLACE and any(p.resolve() in sources for p in paths)):
             item.state, item.detail = FAILED, translate("Batch", "來源與輸出是同一個檔案：不寫入")
             return self._advance(item)
-        collision = self.collision_box.currentData()
-        if path.exists():
+        if any(p.exists() for p in paths):
             if collision == SKIP:
                 item.state, item.detail = SKIPPED, translate("Batch", "已有同名的檔案：略過")
                 return self._advance(item)
             if collision == NUMBER:
-                path, renamed = self._number_free(path), True
+                path, renamed = self._number_free(path, out), True
         files = [(str(path), out["files"][0]["bytes"])]
         for f in out["files"][1:]:
             files.append((str(side_name(path, f)), f["bytes"]))
@@ -658,6 +670,7 @@ class BatchDialog(Dialog):
             item.state, item.detail = FAILED, code_text(code, {"path": str(path)})
             return self._advance(item)
         item.outputs = [Path(p) for p, _b in files]
+        self.written.update(item.outputs)
         item.renamed = renamed
         notes = []
         if renamed:

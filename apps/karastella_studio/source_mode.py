@@ -10,6 +10,7 @@
 """
 
 import karastella
+from karastella_qt.fieldnames import spoken
 from karastella_qt.i18n import translate
 from karastella_qt.texts import code_text, time_text
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer
@@ -56,6 +57,7 @@ class SourceMode(QObject):
         self.bar.setContentsMargins(8, 4, 8, 4)
         self.edit = QPlainTextEdit()
         self.edit.setObjectName("sourceMode.edit")
+        self.edit.setAccessibleName(spoken(translate("Menu", "原始碼模式(&E)", "view.sourceMode")))
         self.edit.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
         self.edit.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
         col.addWidget(self.bar)

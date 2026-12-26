@@ -16,10 +16,13 @@ use read_fonts::tables::gpos::{PairPos, PositionSubtables};
 use read_fonts::types::{F2Dot14, Fixed, GlyphId, GlyphId16, Tag};
 use read_fonts::{FontRef, TableProvider};
 
+/// 字型檔的位元組：介面框架已經開好的那一份（檔案對應或記憶體），大家共用、不複製——一個明體檔有十幾到四十幾 MB。
+pub type FontData = Arc<dyn AsRef<[u8]> + Send + Sync>;
+
 /// 一個字型的度量（單位：em；乘上字級的像素就是像素）。
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct Metrics {
-    data: Arc<[u8]>,
+    data: FontData,
     index: u32,
     upem: f64,
     /// 上緣（正）、下緣（正值，往下）、行距（em）。
@@ -56,10 +59,21 @@ fn pair_x(sub: &PairPos<'_>, g1: GlyphId, g2: GlyphId, g2_16: GlyphId16) -> Opti
     }
 }
 
+impl std::fmt::Debug for Metrics {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Metrics")
+            .field("index", &self.index)
+            .field("ascent", &self.ascent)
+            .field("descent", &self.descent)
+            .field("coords", &self.coords)
+            .finish_non_exhaustive()
+    }
+}
+
 impl Metrics {
     /// 從字型檔的位元組建（`index`：TTC 裡第幾個；單一字型是 0）。表格讀不了回 None。
-    pub fn new(data: Arc<[u8]>, index: u32) -> Option<Metrics> {
-        let font = FontRef::from_index(&data, index).ok()?;
+    pub fn new(data: FontData, index: u32) -> Option<Metrics> {
+        let font = FontRef::from_index((*data).as_ref(), index).ok()?;
         let upem = f64::from(font.head().ok()?.units_per_em());
         if upem <= 0.0 {
             return None;
@@ -123,7 +137,7 @@ impl Metrics {
             return *v;
         }
         let v = (|| -> Option<f64> {
-            let font = FontRef::from_index(&self.data, self.index).ok()?;
+            let font = FontRef::from_index((*self.data).as_ref(), self.index).ok()?;
             let gpos = font.gpos().ok()?;
             if self.kern_lookups.is_none() {
                 let list = gpos.feature_list().ok()?;
@@ -173,7 +187,7 @@ impl Metrics {
     #[must_use]
     pub fn with_weight(mut self, weight: f32) -> Metrics {
         let coords = (|| {
-            let font = FontRef::from_index(&self.data, self.index).ok()?;
+            let font = FontRef::from_index((*self.data).as_ref(), self.index).ok()?;
             let fvar = font.fvar().ok()?;
             let n = fvar.axes().ok()?.len();
             if n == 0 {
@@ -202,7 +216,7 @@ impl Metrics {
             return *v;
         }
         let v = (|| {
-            let font = FontRef::from_index(&self.data, self.index).ok()?;
+            let font = FontRef::from_index((*self.data).as_ref(), self.index).ok()?;
             let gid: GlyphId = font.cmap().ok()?.map_codepoint(ch)?;
             let adv = f64::from(font.hmtx().ok()?.advance(gid)?);
             // 可變字型：加上這個字重的變化量（沒有 HVAR 的可變字型照預設實例量）
@@ -242,14 +256,14 @@ mod tests {
     use super::*;
 
     /// 系統裡的一個字型（唯讀；沒有就略過這個測試）。
-    fn system_font() -> Option<Arc<[u8]>> {
+    fn system_font() -> Option<FontData> {
         for p in [
             "C:/Windows/Fonts/arial.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
             "/System/Library/Fonts/Supplemental/Arial.ttf",
         ] {
             if let Ok(b) = karastella_core::sandbox::read_any(std::path::Path::new(p), 64 << 20) {
-                return Some(Arc::from(b));
+                return Some(Arc::new(b));
             }
         }
         None
@@ -281,7 +295,7 @@ mod tests {
         let Ok(b) = karastella_core::sandbox::read_any(&p, 64 << 20) else {
             return;
         };
-        let data: Arc<[u8]> = Arc::from(b);
+        let data: FontData = Arc::new(b);
         let mut base = Metrics::new(data.clone(), 0).expect("讀得了字型");
         let mut heavy = Metrics::new(data.clone(), 0)
             .expect("讀得了字型")
@@ -307,7 +321,20 @@ mod tests {
     }
 
     #[test]
+    fn the_font_is_shared_not_copied() {
+        let Some(data) = system_font() else {
+            return;
+        };
+        let m = Metrics::new(data.clone(), 0).expect("讀得了字型");
+        let heavy = m.clone().with_weight(900.0);
+        // 三個拿的是同一份
+        assert_eq!(Arc::strong_count(&data), 3);
+        drop((m, heavy));
+        assert_eq!(Arc::strong_count(&data), 1);
+    }
+
+    #[test]
     fn garbage_is_not_a_font() {
-        assert!(Metrics::new(Arc::from(vec![0u8; 64]), 0).is_none());
+        assert!(Metrics::new(Arc::new(vec![0u8; 64]), 0).is_none());
     }
 }

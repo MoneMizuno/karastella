@@ -919,6 +919,7 @@ class LyricsTable(QTableView):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("lyricsTable")
+        self.setAccessibleName(translate("ViewPrefs", "歌詞表"))
         self.model_ = LyricsModel(self)
         self.setModel(self.model_)
         self.units_delegate = UnitsDelegate(self)

@@ -12,11 +12,11 @@
 //   │ [開始] [套用] [取消] │
 //   └──────────────────────────────────────────────┘
 import { ComboBox, Palette } from "std-widgets.slint";
-import { KDialog, Kit, KButton } from "kit.slint";
+import { KDialog, Kit, KButton, Mn } from "kit.slint";
 
 export component StudioCalibrationDialog inherits KDialog {
     // 視窗與工作列的圖示（程式自己的；否則會是預設圖示）
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 560px;
@@ -48,6 +48,7 @@ export component StudioCalibrationDialog inherits KDialog {
             wrap: word-wrap;
         }
         ComboBox {
+            accessible-label: Mn.spoken(@tr("Options" => "輸出裝置："));
             height: Kit.row;
             model: root.devices;
             current-index <=> root.device-index;

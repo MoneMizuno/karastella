@@ -23,6 +23,7 @@ where
     for<'a> crate::KStack<'a>: slint::Global<'a, C>,
 {
     let g = c.global::<crate::KStack>();
+    g.on_layer_now(crate::window_stack::layer);
     let w = c.as_weak();
     g.on_undo_key(move |text, shift| {
         w.upgrade()

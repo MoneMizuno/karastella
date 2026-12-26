@@ -114,6 +114,11 @@ pub enum RemoveOp {
     /// Android 選歌「你加入的資料夾」的本機複本：`folders/<槽>/` 整個資料夾與 `folders/<槽>.tsv`（從來源拿掉時；
     /// android-flows §4.1）。兩個都不在也算成功。
     AddedFolder(String),
+    /// 還原備份時新增的檔（退回、復原上次的還原；backup-format §6.1）：內容和當時記下的雜湊（SHA-256，小寫十六進位）
+    /// 相同才刪——之後改過的是使用者的檔，回 `io.sandbox_denied`、不動。
+    Restored { path: PathBuf, sha256: String },
+    /// 還原備份時新建的資料夾（退回、復原上次的還原）：空的才刪；裡面有東西、不在了、換成連結了都不動，算成功。
+    EmptyFolder(PathBuf),
 }
 
 /// 工作目錄的限制要用到的位置與確認（§3.5）。
@@ -278,9 +283,22 @@ impl Sandbox {
         path: &Path,
         src: &mut dyn std::io::Read,
     ) -> Result<WriteNote, IoError> {
+        self.write_atomic_with(path, |file| {
+            std::io::copy(src, file)
+                .map(|_| ())
+                .map_err(|e| self.map_write(&e, path))
+        })
+    }
+
+    /// 同 [`Sandbox::write_atomic`]，內容由 `fill` 寫（可以往回跳：zip 之類）。`fill` 失敗時暫存檔刪掉、目標不動。
+    pub fn write_atomic_with<E: From<IoError>>(
+        &self,
+        path: &Path,
+        fill: impl FnOnce(&mut cap_std::fs::File) -> Result<(), E>,
+    ) -> Result<WriteNote, E> {
         let rel = self.to_workdir_relative(path)?;
         let Some(name) = rel.file_name().map(|n| n.to_string_lossy().into_owned()) else {
-            return Err(IoError::new("io.invalid_name", path, "no file name"));
+            return Err(IoError::new("io.invalid_name", path, "no file name").into());
         };
         check_name(&name).map_err(|d| IoError::new("io.invalid_name", path, d))?;
         check_new_name(&name).map_err(|d| IoError::new("io.invalid_name", path, d))?;
@@ -291,24 +309,23 @@ impl Sandbox {
             .map(|m| m.file_type().is_symlink())
             .unwrap_or(false);
         if self.root.symlink_metadata(&rel).is_ok_and(|m| m.is_dir()) {
-            return Err(IoError::new(
-                "io.is_directory",
-                path,
-                "target is a directory",
-            ));
+            return Err(IoError::new("io.is_directory", path, "target is a directory").into());
         }
 
         let (tmp_rel, mut file) = self.create_temp(&parent, &name, path)?;
         keep_mode(&self.root, &rel, &file);
-        let written = std::io::copy(src, &mut file).and_then(|_| file.sync_all());
+        let written = fill(&mut file).and_then(|()| {
+            file.sync_all()
+                .map_err(|e| E::from(self.map_write(&e, path)))
+        });
         drop(file);
         if let Err(e) = written {
             let _ = self.root.remove_file(&tmp_rel);
-            return Err(self.map_write(&e, path));
+            return Err(e);
         }
         if let Err(e) = patient(|| self.root.rename(&tmp_rel, &self.root, &rel)) {
             let _ = self.root.remove_file(&tmp_rel);
-            return Err(self.map_write(&e, path));
+            return Err(self.map_write(&e, path).into());
         }
         Ok(WriteNote { replaced_link })
     }
@@ -422,6 +439,12 @@ impl Sandbox {
 
     /// 具名的刪除（§3.6）。遇到連結只刪連結本身。
     pub fn remove(&self, op: &RemoveOp) -> Result<(), IoError> {
+        if let RemoveOp::Restored { path, sha256 } = op {
+            return self.remove_restored(path, sha256);
+        }
+        if let RemoveOp::EmptyFolder(path) = op {
+            return self.remove_empty(path);
+        }
         if let RemoveOp::AddedFolder(slot) = op {
             check_name(slot).map_err(|d| IoError::new("io.invalid_name", Path::new(slot), d))?;
             let gone = |r: Result<(), IoError>| match r {
@@ -462,9 +485,65 @@ impl Sandbox {
                     .map_err(|d| IoError::new("io.invalid_name", Path::new(name), d))?;
                 ("skins", PathBuf::from(name), true)
             }
-            RemoveOp::AddedFolder(_) => unreachable!("上面先處理了"),
+            RemoveOp::AddedFolder(_) | RemoveOp::Restored { .. } | RemoveOp::EmptyFolder(_) => {
+                unreachable!("上面先處理了")
+            }
         };
         self.remove_in(area, rel, whole_dir)
+    }
+
+    /// [`RemoveOp::EmptyFolder`]。
+    fn remove_empty(&self, path: &Path) -> Result<(), IoError> {
+        let rel = self.to_workdir_relative(path)?;
+        let empty = self.root.symlink_metadata(&rel).is_ok_and(|m| m.is_dir())
+            && self
+                .root
+                .read_dir(&rel)
+                .is_ok_and(|mut d| d.next().is_none());
+        if rel.as_os_str().is_empty() || !empty {
+            return Ok(());
+        }
+        match patient(|| self.root.remove_dir(&rel)) {
+            // 這段時間裡又有東西放進來了
+            Err(e) if e.kind() == std::io::ErrorKind::DirectoryNotEmpty => Ok(()),
+            r => r.map_err(|e| self.map_write(&e, path)),
+        }
+    }
+
+    /// [`RemoveOp::Restored`]：一般檔案（不是連結）、內容的雜湊相同才刪。
+    fn remove_restored(&self, path: &Path, sha256: &str) -> Result<(), IoError> {
+        use sha2::{Digest, Sha256};
+        let rel = self.to_workdir_relative(path)?;
+        let meta = self
+            .root
+            .symlink_metadata(&rel)
+            .map_err(|e| self.map_write(&e, path))?;
+        if !meta.is_file() {
+            return Err(IoError::new(
+                "io.sandbox_denied",
+                path,
+                "not a regular file any more",
+            ));
+        }
+        let mut file = self.root.open(&rel).map_err(|e| self.map_write(&e, path))?;
+        let mut hash = Sha256::new();
+        let mut buf = [0u8; 64 * 1024];
+        loop {
+            match file.read(&mut buf) {
+                Ok(0) => break,
+                Ok(n) => hash.update(&buf[..n]),
+                Err(e) => return Err(self.map_write(&e, path)),
+            }
+        }
+        drop(file);
+        if format!("{:x}", hash.finalize()) != sha256 {
+            return Err(IoError::new(
+                "io.sandbox_denied",
+                path,
+                "changed after it was restored",
+            ));
+        }
+        patient(|| self.root.remove_file(&rel)).map_err(|e| self.map_write(&e, path))
     }
 
     /// `area` 底下單一層的 `rel`：資料夾（`whole_dir`）整個刪、或刪一個檔；連結只刪連結本身。
@@ -1269,6 +1348,35 @@ pub fn is_link_any(path: &Path) -> bool {
 /// 路徑本身是不是一般的檔（不跟隨連結）。不存在時回 `false`。
 pub fn is_file_any(path: &Path) -> bool {
     std::fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_file())
+}
+
+/// 這個路徑是資料夾嗎（不跟隨連結）。
+pub fn is_dir_any(path: &Path) -> bool {
+    std::fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_dir())
+}
+
+/// 這個路徑有東西嗎（檔案、資料夾、連結都算；不跟隨連結）。
+pub fn exists_any(path: &Path) -> bool {
+    std::fs::symlink_metadata(path).is_ok()
+}
+
+/// 一般檔案有多大（不跟隨連結；不是一般檔案時回錯誤）。
+pub fn file_size_any(path: &Path) -> Result<u64, IoError> {
+    let m = std::fs::symlink_metadata(path).map_err(|e| IoError::from_io(&e, path, false))?;
+    if m.file_type().is_file() {
+        Ok(m.len())
+    } else {
+        Err(IoError::new(
+            "io.not_regular_file",
+            path,
+            "not a regular file",
+        ))
+    }
+}
+
+/// 寫入時的系統錯誤 → [`IoError`]（自己拿著檔案寫的地方用；見 [`Sandbox::write_atomic_with`]）。
+pub(crate) fn write_error(e: &io::Error, shown: &Path) -> IoError {
+    map_write(e, shown)
 }
 
 /// 列目錄的一項。

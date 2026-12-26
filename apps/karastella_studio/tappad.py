@@ -262,7 +262,7 @@ class TapPad(QObject):
 
     def _sync_later(self):
         if self.bar.isVisible() != (self.wanted() == "bottom") and self.win.isVisible():
-            QTimer.singleShot(0, self.sync)
+            QTimer.singleShot(0, self, self.sync)
 
     def refresh_hints(self):
         """各塊下面寫鍵盤的打點鍵（改了快捷鍵之後也叫一次）；只設了一個鍵時兩塊都寫它。"""

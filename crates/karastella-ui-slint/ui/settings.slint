@@ -418,6 +418,7 @@ export component SettingsBody inherits Rectangle {
                     focus-on-tab-navigation: false;
                     capture-key-pressed(e) => { KStack.catch-undo(e) ? accept : reject }
                     filter := LineEdit {
+                        accessible-label: Mn.spoken(root.text.font-pick);
                         width: parent.width;
                         height: parent.height;
                         placeholder-text: root.text.font-filter;
@@ -526,6 +527,7 @@ export component SettingsBody inherits Rectangle {
                                 opacity: f.enabled ? 1 : 0.5;
                             }
                             if f.kind == 0 || f.kind == 14: ComboBox {
+                                accessible-label: Mn.spoken(f.label != "" ? f.label : row.items[0].label);
                                 property <int> mseq: root.mn-seq;
                                 changed mseq => { if (root.mn-hit == f.idx) { self.focus(); } }
                                 // 同一列後面的下拉窄一點（線框：大小｜字重）
@@ -559,6 +561,7 @@ export component SettingsBody inherits Rectangle {
                                 toggled => { root.keep-focus(); root.bool-changed(f.idx, self.checked); }
                             }
                             if f.kind == 2: KNumber {
+                                label: f.label != "" ? f.label : row.items[0].label;
                                 property <int> mseq: root.mn-seq;
                                 changed mseq => { if (root.mn-hit == f.idx) { self.focus(); } }
                                 value: f.value;
@@ -574,6 +577,7 @@ export component SettingsBody inherits Rectangle {
                                 opacity: 0.75;
                             }
                             if f.kind == 7: LineEdit {
+                                accessible-label: Mn.spoken(f.label != "" ? f.label : row.items[0].label);
                                 property <int> mseq: root.mn-seq;
                                 changed mseq => { if (root.mn-hit == f.idx) { self.focus(); } }
                                 property <int> dseq: root.dp-text-seq;
@@ -592,6 +596,7 @@ export component SettingsBody inherits Rectangle {
                                 wrap: word-wrap;
                             }
                             if f.kind == 10: KColor {
+                                label: f.label != "" ? f.label : row.items[0].label;
                                 property <int> dseq: root.dp-text-seq;
                                 changed dseq => { if (root.dp-idx == f.idx && root.dp-sub == 0) { self.focus(); } }
                                 property <int> mseq: root.mn-seq;
@@ -624,6 +629,7 @@ export component SettingsBody inherits Rectangle {
                                     reveal(y, h) => { root.reveal(y, h); }
                                     HorizontalLayout {
                                         KColor {
+                                            label: f.label;
                                             property <int> dseq: root.dp-text-seq;
                                             changed dseq => { if (root.dp-idx == f.idx && root.dp-sub == 1) { self.focus(); } }
                                             swatch: f.swatch;
@@ -922,6 +928,7 @@ export component SettingsBody inherits Rectangle {
                                                     padding-right: 6px;
                                                     Text { width: 180px; text: sg.name; vertical-alignment: center; overflow: elide; }
                                                     KColor {
+                                                        label: sg.name;
                                                         property <int> dseq: root.dp-text-seq;
                                                         changed dseq => { if (root.dp-idx == f.idx && root.dp-sub == 100 + k) { self.focus(); } }
                                                         swatch: sg.swatch;
@@ -946,6 +953,7 @@ export component SettingsBody inherits Rectangle {
                                     alignment: start;
                                     spacing: Kit.gap;
                                     sname := LineEdit {
+                                        accessible-label: f.options[0];
                                         property <int> dseq: root.dp-text-seq;
                                         changed dseq => { if (root.dp-idx == f.idx && root.dp-sub == 50) { self.focus(); } }
                                         width: 180px;
@@ -1201,11 +1209,12 @@ export component SettingsBody inherits Rectangle {
 
 // 桌面上的設定視窗：只是 SettingsBody 外面包一層視窗（屬性與回呼原樣轉接，Rust 端的 API 不變）
 export component SettingsWindow inherits KDialog {
+    own-scroll: true;
     // Alt＋字母由下面的 capture-key-pressed 經 Rust 的 mnemonic() 處理（文字框裡也按得到）
     own-mnemonics: true;
     // 視窗與工作列的圖示（程式自己的；否則會是預設圖示）
 
-    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+    icon: @image-url("lyrics-small.svg");
 
     title: root.text.title;
 

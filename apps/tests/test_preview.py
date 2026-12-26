@@ -8,7 +8,7 @@ import json
 import karastella
 from karastella_studio.app import build_main_window
 from PySide6.QtCore import QCoreApplication, QEvent, QPointF, Qt
-from PySide6.QtGui import QMouseEvent
+from PySide6.QtGui import QAccessible, QMouseEvent
 from PySide6.QtWidgets import QDockWidget
 from test_transport import make_wav, needs_output
 
@@ -66,6 +66,9 @@ def record(win, monkeypatch):
 
 def test_preview_panel_and_menu(qtbot, language, tmp_path, monkeypatch):
     win = open_window(qtbot, language, tmp_path, audio=False)
+    # 預覽是另一個原生視窗：報讀軟體念得出它是什麼
+    face = QAccessible.queryAccessibleInterface(win.preview.host.view)
+    assert face.text(QAccessible.Text.Name) == "即時預覽"
     p = win.preview
     assert p.failed is None and win.findChild(QDockWidget, "dock.preview") is not None
     assert win.commands.action("view.panel.preview").isChecked()
@@ -338,6 +341,25 @@ def test_preview_size_fits_the_frame_and_ctrl_wheel(qtbot, language, tmp_path, c
     e2 = QWheelEvent(pos, pos, QPoint(0, 0), QPoint(0, 120), Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
                      Qt.ScrollPhase.NoScrollPhase, False)
     assert not p.eventFilter(h.view, e2)
+
+
+def test_a_long_line_is_fitted_at_once(qtbot, language, tmp_path, monkeypatch, cross_app_messages):
+    """英文歌的行比預覽框寬很多：字級一次就縮到放得下，不是一點一點慢慢變小。"""
+    win, _settings = ergo_window(qtbot, language, tmp_path)
+    p = win.preview
+    h = p.host
+    qtbot.waitUntil(lambda: h.view.width() > 50 and h.view.height() > 50, timeout=5000)
+    f = tmp_path / "long.lrc"
+    f.write_text("[00:01.00]too wide for it\n[00:05.00]next\n", encoding="utf-8")
+    seen = []
+    real = h.set_scale
+    monkeypatch.setattr(h, "set_scale", lambda v: (seen.append(v), real(v))[1])
+    win.document.open_path(f)
+    qtbot.waitUntil(lambda: not win.document.busy, timeout=10_000)
+    qtbot.waitUntil(lambda: bool(seen) and 0 < h.full_size()[0] <= h.view.width(), timeout=5000)
+    qtbot.wait(300)
+    # 最後的字級只差最後一次的微調；中間不會縮過頭又放大
+    assert h.full_size()[0] <= h.view.width() and len(seen) <= 3 and min(seen) >= seen[-1] * 0.97, seen
 
 
 def test_preview_look_editor(qtbot, language, tmp_path, monkeypatch, cross_app_messages):

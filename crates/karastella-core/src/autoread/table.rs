@@ -212,17 +212,30 @@ fn parse_entry(v: &Json) -> Option<Entry> {
 /// 讀讀音表。
 #[must_use]
 pub fn load(dir: &ConfigDir) -> Table {
-    let doc = match read_json(dir, FILE, MAX_FILE) {
-        Ok(None) => return Table::default(),
-        Ok(Some(d)) => d,
-        Err(d) => {
-            return Table {
-                corrupt: true,
-                diagnostics: vec![*d],
-                ..Table::default()
-            };
-        }
-    };
+    match read_json(dir, FILE, MAX_FILE) {
+        Ok(None) => Table::default(),
+        Ok(Some(d)) => parse(&d),
+        Err(d) => Table {
+            corrupt: true,
+            diagnostics: vec![*d],
+            ..Table::default()
+        },
+    }
+}
+
+/// 從位元組讀讀音表（備份檔裡的那一份）；規則同 [`load`]。
+#[must_use]
+pub fn parse_bytes(bytes: &[u8]) -> Table {
+    serde_json::from_slice(bytes).map_or_else(
+        |_| Table {
+            corrupt: true,
+            ..Table::default()
+        },
+        |d| parse(&d),
+    )
+}
+
+fn parse(doc: &Json) -> Table {
     let mut t = Table::default();
     let Some(o) = doc.as_object() else {
         t.corrupt = true;
@@ -443,6 +456,37 @@ pub fn clear(dir: &ConfigDir, now: SystemTime) -> Result<Option<String>, SaveErr
     };
     write_json(dir, FILE, &doc(&[]), MAX_FILE)?;
     Ok(kept)
+}
+
+/// 併進另一份讀音表（還原備份；backup-format §6）：同一組留用在較多首的，最後一次取較新的。滿了就不再加。
+/// 回傳加了、改了幾個。
+pub fn merge(dir: &ConfigDir, incoming: &Table) -> Result<usize, SaveError> {
+    update(dir, |t| {
+        let mut n = 0;
+        for e in &incoming.entries {
+            match t.find(&e.surface, &e.reading) {
+                Some(i) => {
+                    let old = t.entries[i].clone();
+                    let mut new = if e.songs > old.songs {
+                        e.clone()
+                    } else {
+                        old.clone()
+                    };
+                    new.last = old.last.clone().max(e.last.clone());
+                    n += usize::from(new != old);
+                    t.entries[i] = new;
+                }
+                None if t.entries.len() < MAX_ENTRIES
+                    && t.lookup(&e.surface).len() < MAX_PER_SURFACE =>
+                {
+                    t.entries.push(e.clone());
+                    n += 1;
+                }
+                None => {}
+            }
+        }
+        Ok(n)
+    })
 }
 
 // ───────────────────────── 匯入、匯出（PV-464）

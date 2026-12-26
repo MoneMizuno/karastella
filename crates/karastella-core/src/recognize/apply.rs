@@ -502,6 +502,24 @@ pub(crate) fn merge_kana(host: &mut Line, kana: &Line) -> Option<usize> {
     Some(m.lost)
 }
 
+/// 檔案裡的一行當作 `host` 的假名行（指定每組的角色、逐項選分類）：和自動分軌一樣併進讀音，時間模式與行尾照那一行的時間決定；
+/// 對不上（含計算量超過上限）時整行放進對不齊的假名。
+pub(crate) fn absorb_kana(host: &mut Line, kana: &Line) {
+    let sk = super::split::skips(&line_text(host), &line_text(kana));
+    let (t, _) = build_target(host, sk.t);
+    let c = build_cand(kana, sk.c);
+    let budget = super::Budget::default();
+    let aligned = if (t.len() as u64).saturating_mul(c.len() as u64) > budget.pair {
+        None
+    } else {
+        super::align::align(&t, &c, budget.pair.saturating_mul(4))
+    };
+    match aligned {
+        Some(a) => merge_aligned(host, kana, &a.elems, sk.t, sk.c, false),
+        None => merge_unaligned(host, kana),
+    };
+}
+
 /// 假名行 `kana` 和 `host` 哪裡對得上、哪裡對不上（照原文的順序）：（原文的一段, 對到的假名（照原文寫的是空的）, 對不上）。
 /// 沒有漢字之類可以對的字、行太長時是空的。
 pub(crate) fn kana_spans(host: &Line, kana: &Line) -> Vec<(String, String, bool)> {
@@ -561,6 +579,10 @@ fn merge_same(host: &mut Line, c: &Line) -> Merge {
 /// 對不齊的整行假名（§6.6 第 5 步、ir-reference §4.8）。
 fn merge_unaligned(host: &mut Line, c: &Line) -> Merge {
     let mut m = Merge::default();
+    // 沒有字的行沒有假名可以放
+    if c.words.iter().all(|w| w.text.is_empty()) {
+        return m;
+    }
     let segs: Vec<Segment> = c
         .words
         .iter()
@@ -635,6 +657,44 @@ fn diag(code: &str, message: &str, reason: &str, track: Id, line: Id) -> Diagnos
             line: Some(line),
             ..Location::default()
         })
+}
+
+/// 主軌上離開的行（`to`：那一行 → 改配到哪一行，None＝沒有）：配對到它的別軌的行跟著改。
+/// 同一條軌上一行主歌詞最多被一行配對到——已經有的留著，`fresh`（這次搬來的）與改配的讓開。
+pub(crate) fn repair_pairs(
+    doc: &mut Document,
+    to: &BTreeMap<Id, Option<Id>>,
+    fresh: &BTreeSet<Id>,
+) {
+    // 改配到的那一行自己也離開時，再往下找（最多走完一輪，不會繞圈）
+    let settle = |id: Id| -> Option<Id> {
+        let mut at = Some(id);
+        for _ in 0..=to.len() {
+            match at.and_then(|a| to.get(&a)) {
+                Some(next) => at = *next,
+                None => return at,
+            }
+        }
+        None
+    };
+    for t in &mut doc.tracks {
+        if t.role == TrackRole::Main {
+            continue;
+        }
+        let mut used: BTreeSet<Id> = t
+            .lines
+            .iter()
+            .filter(|l| !fresh.contains(&l.id))
+            .filter_map(|l| l.pair)
+            .filter(|p| !to.contains_key(p))
+            .collect();
+        for l in &mut t.lines {
+            let Some(p) = l.pair else { continue };
+            if fresh.contains(&l.id) || to.contains_key(&p) {
+                l.pair = settle(p).filter(|x| used.insert(*x));
+            }
+        }
+    }
 }
 
 /// 套用分析的結果。
@@ -950,6 +1010,16 @@ pub(crate) fn apply(
     }
     let changed = !moved.is_empty() || !absorbed.is_empty();
     doc.tracks.extend(new_tracks);
+    // 配對到主軌上離開的行（併進讀音的、搬走的）：改配到掛上的那一行、它新配對的原文
+    if changed {
+        let mut to: BTreeMap<Id, Option<Id>> =
+            jobs.iter().map(|j| (j.cand, Some(j.host))).collect();
+        for (id, _, m) in &moves {
+            to.insert(*id, m.map(|m| repair.get(&m).copied().unwrap_or(m)));
+        }
+        to.retain(|id, _| moved.contains(id) || absorbed.contains(id));
+        repair_pairs(doc, &to, &moved);
+    }
     // ── 一行多個時間的重排（§6.2）
     if changed {
         reorder(doc, origins, plan, &before_ids, out);

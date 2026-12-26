@@ -48,6 +48,7 @@ export component StudioReadingPane inherits VerticalLayout {
     alignment: start;
     Text { text: StudioReadingTab.original-label; font-size: 12px; opacity: 0.75; }
     LineEdit {
+        accessible-label: Mn.spoken(StudioReadingTab.original-label);
         height: Kit.row;
         read-only: true;
         text: StudioReadingTab.original;

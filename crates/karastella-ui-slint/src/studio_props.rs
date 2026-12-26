@@ -328,14 +328,16 @@ impl Panel {
         let w = Rc::downgrade(&panel);
         g.on_leave(move || {
             if let Some(p) = w.upgrade() {
+                p.take_back();
                 p.again();
                 (p.host.leave)();
             }
         });
-        // 離開時間欄：打了沒按 Enter 的不算，回到目前的時間
+        // 離開時間欄：打了沒按 Enter 的不算，回到目前的時間（狀態列說一聲）
         let w = Rc::downgrade(&panel);
         g.on_time_left(move || {
             if let Some(p) = w.upgrade() {
+                p.warn_dropped();
                 p.again();
             }
         });
@@ -345,6 +347,7 @@ impl Panel {
     /// 打的時間：空的＝清除時間；看不懂的寫在狀態列、欄位回到原本的時間。
     fn set_time(&self, text: &str) {
         let text = text.trim();
+        self.take_back();
         if (self.host.source)() || (self.host.tapping)() {
             // 這時不能改：欄位回到目前的時間
         } else if text.is_empty() {
@@ -355,6 +358,73 @@ impl Panel {
             (self.host.status)(&crate::tf("Panels", "不是有效的時間：{0}", &[text]));
         }
         self.again();
+    }
+
+    /// 儲存、匯出、關閉、進打點模式之前：時間欄打了、還沒按 Enter 的，看得懂就套用（同按 Enter）。空的、看不懂的回到目前的時間並
+    /// 說一聲，回 false＝那件事這次不做（做了的話，說明馬上被「已儲存」蓋掉）。
+    pub fn finish(&self) -> bool {
+        let Some(ui) = self.ui.upgrade() else {
+            return true;
+        };
+        let typed = ui.global::<crate::StudioProps>().get_time();
+        let typed = typed.trim();
+        let shown = (self.shown.borrow().as_ref())
+            .filter(|x| x.0.form && x.0.time != typed)
+            .map(|x| x.0.time.clone());
+        let Some(shown) = shown else { return true };
+        let parse = crate::studio_transform::parse_time;
+        let ms = parse(typed);
+        if ms.is_some() && ms == parse(&shown) {
+            // 同一個時間換個寫法（1.5 與 00:01.500）
+            self.take_back();
+            self.again();
+            return true;
+        }
+        if ms.is_some() && !(self.host.source)() && !(self.host.tapping)() {
+            // 核心不收（狀態列寫了原因）：文件沒有變
+            let revision = || {
+                let mut now = 0;
+                (self.host.with_session)(&mut |s: &mut Session| now = s.revision());
+                now
+            };
+            let from = revision();
+            self.set_time(typed);
+            return revision() != from;
+        }
+        self.warn_dropped();
+        self.again();
+        if ms.is_none() && !typed.is_empty() {
+            (self.host.status)(&crate::tf("Panels", "不是有效的時間：{0}", &[typed]));
+        }
+        false
+    }
+
+    /// 時間欄裡打了、還沒按 Enter 的字收回成填進去的那個；和原本不同時回 true。
+    fn take_back(&self) -> bool {
+        let Some(ui) = self.ui.upgrade() else {
+            return false;
+        };
+        let g = ui.global::<crate::StudioProps>();
+        let typed = g.get_time();
+        let Some(time) = (self.shown.borrow().as_ref())
+            .filter(|x| x.0.form && x.0.time != typed.trim())
+            .map(|x| x.0.time.clone())
+        else {
+            return false;
+        };
+        g.set_time(time.as_str().into());
+        true
+    }
+
+    /// 打的時間沒按 Enter 就要被蓋掉：在狀態列說沒有變更。
+    fn warn_dropped(&self) {
+        if self.take_back() {
+            (self.host.status)(&crate::tc(
+                "Panels",
+                "",
+                "時間沒有變更。輸入後請按 Enter 套用。",
+            ));
+        }
     }
 
     /// 不管有沒有變都照目前的文件重填（畫面上的勾、打的字先變了，文件不一定照著改）。
@@ -413,6 +483,8 @@ impl Panel {
         if self.shown.borrow().as_ref() == Some(&now) {
             return;
         }
+        // 換了選取或進打點模式，比焦點離開早到：打到一半的字也是在這裡被蓋掉
+        self.warn_dropped();
         let g = ui.global::<crate::StudioProps>();
         fill(&g, &now.0, &now.1, now.2, &(self.host.font)());
         g.set_marks_enabled(now.0.marks && now.3);
@@ -427,6 +499,7 @@ pub const SET_TO: &str = "tag.setTo:";
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
+    use karastella_core::edit::actions::TimeAction;
     use karastella_core::edit::selection::Selection;
 
     fn session() -> Session {
@@ -506,5 +579,99 @@ mod tests {
         let p = of(&s);
         assert!(!p.form);
         assert_eq!(p.place, t("未選取：專案資訊"));
+    }
+
+    /// 時間欄打了沒按 Enter：離開或換了選取都不算，但要說一聲；按 Enter、Esc、沒改過的不說。
+    #[test]
+    fn a_dropped_time_is_reported() {
+        i_slint_backend_testing::init_no_event_loop();
+        let ui = crate::StudioWindow::new().unwrap();
+        let s = Rc::new(RefCell::new(session()));
+        let (t0, l0) = {
+            let s = s.borrow();
+            let tr = &s.document().tracks[0];
+            (tr.id, tr.lines[0].id)
+        };
+        s.borrow_mut()
+            .select(Selection::at(t0, l0, Station::Unit(0)));
+        let said = Rc::new(std::cell::Cell::new(0));
+        let with: crate::studio_tidy::WithSession = {
+            let s = s.clone();
+            Rc::new(move |f| {
+                f(&mut s.borrow_mut());
+                true
+            })
+        };
+        let (s2, said2) = (s.clone(), said.clone());
+        let panel = Panel::new(
+            Host {
+                with_session: with.clone(),
+                tapping: Rc::new(|| false),
+                source: Rc::new(|| false),
+                epoch: Rc::new(|| 1),
+                project: Rc::new(String::new),
+                font: Rc::new(String::new),
+                command: Rc::new(move |id| {
+                    let eff = id.strip_prefix(SET_TO).unwrap().parse().unwrap();
+                    let station = Station::Unit(0);
+                    s2.borrow_mut()
+                        .apply_time(TimeAction::Set { station, eff })
+                        .unwrap();
+                }),
+                marks: crate::studio_singers::Marks::new(crate::studio_singers::Host {
+                    with_session: with,
+                    changed: Rc::new(|| {}),
+                    status: Rc::new(|_| {}),
+                    singers: Rc::new(karastella_core::display::Singers::default),
+                }),
+                status: Rc::new(move |m| {
+                    assert_eq!(m, t("時間沒有變更。輸入後請按 Enter 套用。"));
+                    said2.set(said2.get() + 1);
+                }),
+                leave: Rc::new(|| {}),
+            },
+            &ui,
+        );
+        panel.refresh();
+        let g = ui.global::<crate::StudioProps>();
+        assert_eq!(g.get_time(), time_text(1_000));
+
+        g.invoke_time_left();
+        assert_eq!(said.get(), 0, "沒改過");
+        g.set_time("00:01.200".into());
+        g.invoke_time_left();
+        assert_eq!((said.get(), g.get_time().as_str()), (1, "00:01.000"));
+        // 換了選取比焦點離開早到：只說一次
+        g.set_time("00:01.200".into());
+        s.borrow_mut()
+            .select(Selection::at(t0, l0, Station::Unit(1)));
+        panel.refresh();
+        g.invoke_time_left();
+        assert_eq!((said.get(), g.get_time().as_str()), (2, "00:01.500"));
+        // Esc、Enter
+        g.set_time("00:01.600".into());
+        g.invoke_leave();
+        g.invoke_time_left();
+        assert_eq!((said.get(), g.get_time().as_str()), (2, "00:01.500"));
+        s.borrow_mut()
+            .select(Selection::at(t0, l0, Station::Unit(0)));
+        panel.refresh();
+        g.set_time("00:01.200".into());
+        g.invoke_time_accepted("00:01.200".into());
+        g.invoke_time_left();
+        assert_eq!((said.get(), g.get_time().as_str()), (2, "00:01.200"));
+        // 儲存、關閉之前：看得懂的套用；空的不算、說一聲，那件事先不做
+        for (typed, time, go, told) in [
+            ("00:01.300", "00:01.300", true, 2),
+            ("1.3", "00:01.300", true, 2),
+            ("", "00:01.300", false, 3),
+            ("00:01.250", "00:01.250", true, 3),
+        ] {
+            g.set_time(typed.into());
+            assert_eq!(panel.finish(), go, "{typed}");
+            assert!(panel.finish(), "再按一次就做");
+            g.invoke_time_left();
+            assert_eq!((said.get(), g.get_time().as_str()), (told, time), "{typed}");
+        }
     }
 }

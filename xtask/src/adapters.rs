@@ -467,6 +467,8 @@ fn build(root: &Path) -> Result<PathBuf, String> {
             "/utf-8",
             "/LD",
             "/O2",
+            // 不寫編譯與連結的時刻（連結的那一半在 /link 後面）
+            "/Brepro",
             "/MD",
             "/EHsc",
             "/W3",
@@ -496,6 +498,7 @@ fn build(root: &Path) -> Result<PathBuf, String> {
                 .to_string(),
             "/link".into(),
             "/NOLOGO".into(),
+            "/Brepro".into(),
         ]);
         args.extend(libs.iter().map(|p| p.display().to_string()));
         args.push(
@@ -629,6 +632,7 @@ fn build_winamp(root: &Path) -> Result<PathBuf, String> {
         "/utf-8",
         "/LD",
         "/O2",
+        "/Brepro",
         "/MT",
         "/W3",
         "/WX",
@@ -653,6 +657,7 @@ fn build_winamp(root: &Path) -> Result<PathBuf, String> {
             .to_string(),
         "/link".into(),
         "/NOLOGO".into(),
+        "/Brepro".into(),
         "advapi32.lib".into(),
         "user32.lib".into(),
     ]);
@@ -852,6 +857,8 @@ fn build_vlc(root: &Path) -> Result<PathBuf, String> {
         // （匯入程式庫的符號名稱帶著它的完整路徑）
         format!("-ffile-prefix-map={}=.", root.display()),
         "-s".into(),
+        // 不寫連結的時刻
+        "-Wl,--no-insert-timestamp".into(),
         "-o".into(),
         dll.display().to_string(),
         "-D__PLUGIN__".into(),
@@ -942,6 +949,7 @@ fn build_aimp(root: &Path) -> Result<PathBuf, String> {
         "/utf-8",
         "/LD",
         "/O2",
+        "/Brepro",
         "/MD",
         "/EHsc",
         "/W3",
@@ -971,6 +979,7 @@ fn build_aimp(root: &Path) -> Result<PathBuf, String> {
             .to_string(),
         "/link".into(),
         "/NOLOGO".into(),
+        "/Brepro".into(),
         "advapi32.lib".into(),
         "user32.lib".into(),
     ]);

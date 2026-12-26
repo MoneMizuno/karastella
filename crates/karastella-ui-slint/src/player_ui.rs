@@ -178,6 +178,7 @@ thread_local! {
 }
 
 /// 讀取中的圖案的樣式（`[player] loading_style`：`star`＝掃光的星〔預設〕、`sparkles`＝閃爍的星點、`bar`＝掃光條；PV-493）。
+/// 星與星點取自正式的圖示：非官方建置沒有設定時用掃光條（branding §2）。
 fn loading_style(layer: Option<&karastella_core::settings::Layer>) -> i32 {
     use karastella_core::settings::Value;
     // 鍵可能單獨存，也可能整個 [player] 表存成一個值（和 player_focus::safe_area 同樣兩種都認）
@@ -190,9 +191,11 @@ fn loading_style(layer: Option<&karastella_core::settings::Layer>) -> i32 {
             })
     });
     match v {
+        Some(Value::Str(s)) if s == "star" => 0,
         Some(Value::Str(s)) if s == "sparkles" => 1,
         Some(Value::Str(s)) if s == "bar" => 2,
-        _ => 0,
+        _ if karastella_core::brand::official() => 0,
+        _ => 2,
     }
 }
 
@@ -473,6 +476,34 @@ pub(crate) fn open_look_over_studio(
         );
     });
     true
+}
+
+/// 還原了備份（設定檔、播放清單都換過了；之後畫面會重建）：設定頁連同還沒按「確定」的修改一起關掉，清單重讀，
+/// 系統沒有允許的開關改回關，浮動歌詞照新的設定（字型在它打開時才讀，本來就開著的重開一次）。
+#[cfg(all(target_os = "android", kt_studio_ui))]
+pub(crate) fn after_restore(dir: &Path) {
+    use crate::tablet_settings::{FLOATING, lookup};
+    SETTINGS_POLL.with(slint::Timer::stop);
+    SETTINGS.with(|s| s.borrow_mut().take());
+    let _ = restore(dir);
+    sync_permission_toggles(dir);
+    crate::android::load_in_app(dir);
+    crate::android::use_appearance(dir);
+    let want = matches!(
+        lookup(&load_layer(dir), FLOATING),
+        Some(karastella_core::settings::Value::Bool(true))
+    );
+    if crate::android::floating() {
+        crate::intent::overlay(false);
+    }
+    crate::android::set_floating(want);
+    if want {
+        slint::Timer::single_shot(std::time::Duration::from_millis(800), || {
+            if crate::intent::overlay(true) != Some(true) {
+                crate::android::set_floating(false);
+            }
+        });
+    }
 }
 
 #[cfg(target_os = "android")]
@@ -1358,7 +1389,7 @@ fn open_ready(p: PathBuf) {
 }
 
 fn save_queue(config_dir: Option<&Path>, pos_ms: i64) {
-    let Some(d) = config_dir else {
+    let Some(d) = config_dir.filter(|_| !crate::restoring::on()) else {
         return;
     };
     let json = ST.with(|st| {
@@ -1380,10 +1411,24 @@ fn save_queue(config_dir: Option<&Path>, pos_ms: i64) {
 /// 記住的清單（App 重開後還原；第一輪才讀）。回要開的那一首（目前沒在播別首時）。
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 pub(crate) fn restore(config_dir: &Path) -> Option<PathBuf> {
-    let bytes = karastella_core::sandbox::ConfigDir::open(config_dir, false)
-        .ok()?
-        .read(RECORD, 1 << 20)
-        .ok()?;
+    use karastella_core::sandbox::{ConfigDir, ReadFailure};
+    let cd = ConfigDir::open(config_dir, false).ok()?;
+    let bytes = match cd.read(RECORD, 1 << 20) {
+        Ok(b) => b,
+        // 沒有紀錄（復原之後，還原之前本來就沒有）：記憶體裡的也清掉，不然等一下又寫回去
+        Err(ReadFailure::Io(e)) if e.code == "io.not_found" => {
+            ST.with(|st| {
+                let (mut st, new) = (st.borrow_mut(), State::default());
+                st.queue = new.queue;
+                st.info_custom = new.info_custom;
+                st.info_level = new.info_level;
+                st.info_level_read = new.info_level_read;
+                st.folders = new.folders;
+            });
+            return None;
+        }
+        Err(_) => return None,
+    };
     let v: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
     let (q, _) = player::queue_from_json(&v);
     ST.with(|st| {
@@ -2376,17 +2421,17 @@ pub(crate) fn attach(ui: &LyricsView, ctx: Ctx) -> slint::Timer {
                 push_fields(&u);
                 g.set_fields_open(true);
             }
-            "about" => g.set_status(
-                format!(
-                    "{} · Made with Slint",
-                    crate::tf(
-                        "Player",
-                        "{app} {0}（新版預覽）",
-                        &[env!("CARGO_PKG_VERSION")],
-                    )
-                )
-                .into(),
-            ),
+            "about" => {
+                let text = format!(
+                    "{} {} · Made with Slint",
+                    karastella_core::brand::substitute("{app}"),
+                    karastella_core::brand::version_label().0
+                );
+                #[cfg(all(target_os = "android", kt_studio_ui))]
+                crate::backup_ui::about(&text);
+                #[cfg(not(all(target_os = "android", kt_studio_ui)))]
+                g.set_status(text.into());
+            }
             #[cfg(all(target_os = "android", kt_studio_ui))]
             "licenses" => crate::about::show_licenses(),
             // 結束（PV-414）：Android 關浮動歌詞與 Activity、桌面版直接結束迴圈；清單先記一次（下次開還原得到）
@@ -3167,7 +3212,7 @@ fn remove_folder(u: &LyricsView, tree: &str, workdir: Option<PathBuf>, cfg: Opti
 /// 只改 records/player.json 的 folders（其他照原本的；清單與位置不動）。
 #[cfg(target_os = "android")]
 fn save_folders(config_dir: Option<&Path>) {
-    let Some(d) = config_dir else {
+    let Some(d) = config_dir.filter(|_| !crate::restoring::on()) else {
         return;
     };
     let Ok(cd) = karastella_core::sandbox::ConfigDir::open(d, false) else {
@@ -3876,6 +3921,47 @@ fn unique_list_name(workdir: Option<&std::path::Path>, base: &str) -> String {
 #[cfg(test)]
 mod source_tests {
     use super::*;
+
+    /// 還原備份期間播放器不寫紀錄：剛放回來的播放清單不可以被記憶體裡的舊清單蓋掉。
+    #[test]
+    #[allow(clippy::disallowed_methods)]
+    fn the_queue_is_not_written_while_restoring() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/tmp/queue-restoring");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("records")).unwrap();
+        let file = dir.join(RECORD);
+        let put_back = r#"{"items":["restored.mp3"],"current":0}"#;
+        std::fs::write(&file, put_back).unwrap();
+        ST.with(|st| st.borrow_mut().queue.play(vec!["old.mp3".into()], 0));
+
+        assert!(crate::restoring::start());
+        save_queue(Some(&dir), 10_000);
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), put_back);
+        // 讀進記憶體之後才放開：之後寫的就是放回來的那一份
+        assert_eq!(restore(&dir), Some("restored.mp3".into()));
+        crate::restoring::end();
+        save_queue(Some(&dir), 0);
+        let now = std::fs::read_to_string(&file).unwrap();
+        assert!(now.contains("restored.mp3") && !now.contains("old.mp3"));
+    }
+
+    /// 復原之後沒有紀錄檔（還原之前本來就沒有）：記憶體裡的清單也清掉，不會又寫回去。
+    #[test]
+    #[allow(clippy::disallowed_methods)]
+    fn no_record_means_an_empty_queue() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/tmp/queue-none");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        ST.with(|st| {
+            let mut st = st.borrow_mut();
+            st.queue.play(vec!["restored.mp3".into()], 0);
+            st.folders = vec!["content://x".into()];
+        });
+        assert_eq!(restore(&dir), None);
+        save_queue(Some(&dir), 0);
+        let now = std::fs::read_to_string(dir.join(RECORD)).unwrap();
+        assert!(!now.contains("restored.mp3") && !now.contains("content://"));
+    }
 
     /// 先叫的慢慢讀、後叫的先到，先叫的不能蓋掉它；兩種各算各的（看別首的資訊，不影響正在播的那首找歌詞）。
     #[test]

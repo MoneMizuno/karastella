@@ -17,7 +17,7 @@ mod split;
 mod syllable;
 mod text;
 
-pub(crate) use apply::{basis, first_times, kana_spans, merge_kana};
+pub(crate) use apply::{absorb_kana, basis, first_times, kana_spans, merge_kana, repair_pairs};
 pub(crate) use cues::split_line as split_cue_line;
 pub(crate) use prefix::{Written, everyone_names, loose_len, readback, same_people};
 

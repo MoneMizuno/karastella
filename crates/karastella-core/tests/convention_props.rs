@@ -98,6 +98,7 @@ fn reverting_then_recognizing_again_matches_opening() {
         };
         s.revert_commit(plan.revision).unwrap();
         let before = normalized(s.document());
+        let before_source = s.document().source.clone();
         if s.convention_run(&opts).is_err() {
             continue;
         }
@@ -108,9 +109,14 @@ fn reverting_then_recognizing_again_matches_opening() {
         if shape(&normalized(s.document())) == shape(&r0) {
             same += 1;
         }
-        // 一個復原步驟：復原回到辨識之前
+        let (after, after_source) = (normalized(s.document()), s.document().source.clone());
+        // 一個復原步驟：復原回到辨識之前，重做回到辨識之後；讀入來源的紀錄（寫法的選項）也是
         s.undo().unwrap();
         assert_eq!(normalized(s.document()), before, "{}: undo", p.display());
+        assert_eq!(s.document().source, before_source, "{}", p.display());
+        s.redo().unwrap();
+        assert_eq!(normalized(s.document()), after, "{}: redo", p.display());
+        assert_eq!(s.document().source, after_source, "{}", p.display());
     }
     // 一行多個時間的重排、cue 的拆法等只在開檔時做，那些樣本的樣子可能不同；其餘應該一樣
     assert!(ran >= 30, "only {ran} ran");

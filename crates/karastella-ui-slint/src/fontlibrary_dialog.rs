@@ -116,13 +116,13 @@ fn weight_choices(r: &Row) -> Vec<u16> {
 /// 樣本句（合成的，不是歌詞）：（讀音, 主行, 第二行），照字型涵蓋的文字挑。
 fn sample(r: &Row) -> (&'static str, &'static str, &'static str) {
     if r.scripts.contains("ja") || r.scripts.is_empty() {
-        ("あさ　ひかり　まど", "朝の光が窓に届く", "静かな部屋で")
+        ("ほしぞら　うた　とも", "星空に歌が灯る", "小さな声で")
     } else if r.scripts.iter().any(|s| s.starts_with("zh")) {
-        ("", "晨光照進窗邊", "安靜的房間裡")
+        ("", "星空亮起歌聲", "小小的聲音裡")
     } else if r.scripts.contains("ko") {
-        ("", "아침 햇살이 창가에", "조용한 방에서")
+        ("", "별이 뜬 밤에 노래가", "작은 목소리로")
     } else {
-        ("", "Morning light", "In a quiet room")
+        ("", "Starlit song", "In a tiny voice")
     }
 }
 
@@ -760,7 +760,7 @@ mod tests {
         assert_eq!(weights_text(&r), "300・700");
         assert_eq!(weight_choices(&r), [300, 700]);
         assert_eq!(state_text(&r), "使用中（韓文、日文）");
-        assert_eq!(sample(&r).1, "아침 햇살이 창가에");
+        assert_eq!(sample(&r).1, "별이 뜬 밤에 노래가");
         let r = row(&[], false, &[], State::TooLarge);
         assert_eq!(
             (weights_text(&r), scripts_text(&r)),

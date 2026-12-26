@@ -890,7 +890,8 @@ pub fn isolate(s: &str) -> String {
     format!("\u{2068}{s}\u{2069}")
 }
 
-/// 系統匣的剪影：照工作列換白色或深色的那一份。從執行檔往上找 `apps/karastella_qt/icons/`（開發版），或執行檔旁的 `icons/`。
+/// 系統匣的剪影：照工作列換白色或深色的那一份。執行檔旁的 `icons/`（發行物），或從執行檔往上找
+/// `apps/karastella_qt/icons/`（開發版；照這個建置用的那一套圖示）。
 fn icon_file() -> Option<PathBuf> {
     let name = if karastella_shell::theme::taskbar_light() {
         "tray-on-light.ico"
@@ -908,6 +909,7 @@ fn icon_file() -> Option<PathBuf> {
             d.join("apps")
                 .join("karastella_qt")
                 .join("icons")
+                .join(karastella_core::brand::icon_set())
                 .join(name)
         })
         .find(|p| Path::new(p).is_file())

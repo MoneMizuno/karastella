@@ -206,6 +206,18 @@ pub fn get_clipboard_bytes(mime: &str) -> Option<Vec<u8>> {
     }
 }
 
+/// 用瀏覽器打開使用手冊的網頁（[`crate::notices::manual_page`]）。回傳有沒有開起來。
+#[cfg_attr(not(windows), allow(unused_variables))]
+#[must_use]
+pub fn open_page(path: &std::path::Path) -> bool {
+    #[cfg(windows)]
+    {
+        karastella_shell::winutil::open_page(path)
+    }
+    #[cfg(not(windows))]
+    false
+}
+
 /// 在檔案總管打開資料夾（Android：系統的檔案 App；App 自己的資料夾系統不讓它看）。成功回 true。
 #[must_use]
 pub fn open_folder(path: &std::path::Path) -> bool {

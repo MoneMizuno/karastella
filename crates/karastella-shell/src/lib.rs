@@ -42,6 +42,8 @@ pub mod keyboard;
 pub mod load;
 #[cfg(windows)]
 pub mod locale;
+#[cfg(target_os = "macos")]
+mod mac;
 // Linux 桌面環境的播放器資訊；算法每個平台都測
 #[cfg(any(target_os = "linux", test))]
 pub mod mpris;
@@ -121,7 +123,7 @@ pub struct Saved {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ShellError {
-    /// 這個平台還沒有薄層（macOS、Linux 未做）。
+    /// 這個平台沒有薄層（Linux 用 Qt 的對話框）。
     Unsupported,
     /// 已經有一個對話框開著。
     Busy,
@@ -153,7 +155,11 @@ pub fn open_files(owner: isize, options: &OpenOptions) -> Result<Option<Vec<Path
     {
         win::open_files(owner, options)
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        mac::open_files(owner, options)
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         let _ = (owner, options);
         Err(ShellError::Unsupported)
@@ -166,7 +172,11 @@ pub fn save_file(owner: isize, options: &SaveOptions) -> Result<Option<Saved>, S
     {
         win::save_file(owner, options)
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        mac::save_file(owner, options)
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         let _ = (owner, options);
         Err(ShellError::Unsupported)
@@ -179,7 +189,11 @@ pub fn pick_folder(owner: isize, options: &Common) -> Result<Option<PathBuf>, Sh
     {
         win::pick_folder(owner, options)
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        mac::pick_folder(owner, options)
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         let _ = (owner, options);
         Err(ShellError::Unsupported)
@@ -202,6 +216,42 @@ pub(crate) fn spec(filter: &Filter) -> String {
         .filter(|p| !p.is_empty())
         .collect::<Vec<_>>()
         .join(";")
+}
+
+/// 一種檔案類型的副檔名（不含點）；有「全部檔案」的樣式、或沒有樣式時不限（None）。
+#[cfg(any(target_os = "macos", test))]
+fn extensions(filter: &Filter) -> Option<Vec<String>> {
+    let v: Option<Vec<String>> = filter
+        .patterns
+        .iter()
+        .map(|p| {
+            let x = p.trim().strip_prefix("*.")?;
+            (!x.is_empty() && !x.contains(['*', '?'])).then(|| x.to_owned())
+        })
+        .collect();
+    v.filter(|v| !v.is_empty())
+}
+
+/// 拿掉助記符：macOS 沒有這個東西（「儲存(&S)」→「儲存」、「&Save」→「Save」、「&&」→「&」）。
+#[cfg(any(target_os = "macos", test))]
+fn without_mnemonic(text: &str) -> String {
+    let c: Vec<char> = text.chars().collect();
+    let (mut out, mut k) = (String::new(), 0);
+    while k < c.len() {
+        match (c[k], c.get(k + 1), c.get(k + 3)) {
+            ('(', Some('&'), Some(')')) => k += 4,
+            ('&', Some('&'), _) => {
+                out.push('&');
+                k += 2;
+            }
+            ('&', ..) => k += 1,
+            (x, ..) => {
+                out.push(x);
+                k += 1;
+            }
+        }
+    }
+    out
 }
 
 /// 這個行程的工作列身分（AppUserModelID）：工作列不會把我們的視窗併到 Python 底下，釘選也釘到
@@ -298,6 +348,34 @@ pub fn mono_ms() -> f64 {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn panel_types_and_labels() {
+        let f = |p: &[&str]| {
+            super::extensions(&super::Filter {
+                name: String::new(),
+                patterns: p.iter().map(|x| (*x).to_string()).collect(),
+            })
+        };
+        assert_eq!(
+            f(&["*.lrc", "*.srt"]),
+            Some(vec!["lrc".into(), "srt".into()])
+        );
+        // 全部檔案、混著全部檔案、沒有樣式：不限
+        for any in [&["*.*"][..], &["*"], &["*.lrc", "*"], &[]] {
+            assert_eq!(f(any), None, "{any:?}");
+        }
+        for (a, b) in [
+            ("儲存(&S)", "儲存"),
+            ("開啟(&O)…", "開啟…"),
+            ("&Save", "Save"),
+            ("A && B", "A & B"),
+            ("曲名(A)", "曲名(A)"),
+            ("", ""),
+        ] {
+            assert_eq!(super::without_mnemonic(a), b);
+        }
+    }
+
     #[test]
     fn app_ids_follow_the_system_rules() {
         assert!(super::valid_app_id("Karastella.Studio"));

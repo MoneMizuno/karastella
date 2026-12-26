@@ -457,6 +457,7 @@ impl Session {
             tracks: Some(Box::new((before_tracks, after))),
             settings: None,
             stakes: None,
+            source: None,
             before: prev,
             after: plan.selection_after,
         });

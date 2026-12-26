@@ -97,11 +97,20 @@ def _flush_deleted_widgets(qapp):
 
 
 @pytest.fixture(autouse=True)
+def _no_real_browser(monkeypatch):
+    """打開網頁、資料夾的動作（使用手冊、開啟所在資料夾）在測試裡一律不真的叫出瀏覽器與檔案總管，當作開不了；要測的自己再換。"""
+    from PySide6.QtGui import QDesktopServices
+
+    monkeypatch.setattr(QDesktopServices, "openUrl", staticmethod(lambda *_a: False))
+
+
+@pytest.fixture(autouse=True)
 def _unsaved_answer(monkeypatch):
     """有未存變更時的詢問（模態對話框會卡住測試）：預設回「不儲存」；要測詢問的測試自己再換。"""
     from karastella_studio import document
 
     monkeypatch.setattr(document, "ask_unsaved", lambda win, name: "discard")
+    monkeypatch.setattr(document, "ask_unapplied", lambda win, panel: True)
 
 
 @pytest.fixture(autouse=True)
@@ -206,6 +215,23 @@ def _macos_bring_to_front():
         method(ctypes.c_bool, ctypes.c_long)(app, sel(b"setActivationPolicy:"), 0)  # Regular
         method(None, ctypes.c_bool)(app, sel(b"activateIgnoringOtherApps:"), True)
     return bool(is_active(app, sel(b"isActive")))
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _screen_on_macos(request):
+    """macOS：螢幕關閉或鎖定時程式不能成為前景，等焦點的測試會全部逾時（實測：鎖定時 69 項假失敗）。
+    一開始就停下來說明，不把環境的問題算成失敗。"""
+    if sys.platform != "darwin":
+        return
+    import time
+
+    qapp = request.getfixturevalue("qapp")
+    for _ in range(50):
+        if _macos_bring_to_front():
+            return
+        qapp.processEvents()
+        time.sleep(0.1)
+    pytest.exit("環境無效：程式不能成為前景。請解除螢幕鎖定，並以 caffeinate -dims 執行（只用 -i 時螢幕會關閉、鎖定）。", returncode=3)
 
 
 @pytest.fixture(autouse=True)

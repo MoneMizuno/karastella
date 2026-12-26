@@ -15,6 +15,7 @@ import gc
 
 import karastella
 from karastella_qt.dialogs import Dialog
+from karastella_qt.fieldnames import spoken
 from karastella_qt.i18n import translate
 from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtWidgets import QComboBox, QDialogButtonBox, QFrame, QLabel, QPushButton, QVBoxLayout
@@ -87,6 +88,7 @@ class CalibrationDialog(Dialog):
         col.addWidget(intro)
         self.device_box = QComboBox()
         self.device_box.setObjectName("calibration.device")
+        self.device_box.setAccessibleName(spoken(translate("Options", "輸出裝置：")))
         self.device_box.addItem(translate("Calibration", "系統預設"), None)
         try:
             for dev_id, name, _default in karastella.audio_devices():

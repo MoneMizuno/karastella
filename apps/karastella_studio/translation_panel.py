@@ -4,27 +4,32 @@
   後面（屬於「第一行之前」的排在最上面），標「未配對」。
 - 在某一行主歌詞旁輸入就是新增配對到那一行的行（同時歌詞照切分規則切；翻譯、羅馬字整行一個單位）；改已有的行走原地改字
   （tap-flow §6.1：會丟時間先列出並詢問）；把整行文字清空＝刪除這一行（有自己的時間時先確認，走刪除行）。
-  按 Enter 或離開那一格時提交。都一步就能復原。
+  按 Enter 或離開那一格時提交；存檔、匯出、關閉、進打點模式之前也先提交。都一步就能復原。
 - 「目前軌」：焦點在這個面板時，軌設定、刪除目前軌、重新對齊到行作用在這裡選的軌（studio-ui §2.2）。
 - 面板預設收起（PV-41），從「檢視 ▸ 面板 ▸ 翻譯」打開。打點模式中不能編輯。
 """
 
 import karastella
+from karastella_qt import ime
 from karastella_qt.emptyhint import hinted
 from karastella_qt.i18n import translate
 from PySide6.QtCore import QEvent, QObject, Qt
 from PySide6.QtWidgets import (
+    QAbstractItemDelegate,
     QAbstractItemView,
+    QApplication,
     QComboBox,
     QDockWidget,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QMenu,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
+from shiboken6 import isValid
 
 from karastella_studio.lyrics_table import track_name
 
@@ -43,6 +48,9 @@ class TranslationPanel(QObject):
         self.editing = editing
         self.segmenting = segmenting
         self._filling = False
+        # 正在提交這裡打的那一格；正在替存檔、進打點模式先收尾
+        self._committing = self._settling = False
+        self._session = None
         box = QWidget()
         col = QVBoxLayout(box)
         col.setContentsMargins(4, 4, 4, 4)
@@ -64,6 +72,7 @@ class TranslationPanel(QObject):
         col.addWidget(self.note)
         self.table = hinted(QTableWidget(0, 3))
         self.table.setObjectName("translation.table")
+        self.table.setItemDelegate(ime.CellDelegate(self.table))
         self.table.setHorizontalHeaderLabels(
             [translate("TranslationPanel", "行"), translate("TranslationPanel", "主歌詞"), translate("TranslationPanel", "這條軌")]
         )
@@ -86,6 +95,7 @@ class TranslationPanel(QObject):
         registry.action("tag.tapMode").toggled.connect(lambda _on: self._editable())
         editing.applied.connect(lambda _cs: self.refresh(tracks=True))
         document.sessionChanged.connect(lambda: self.refresh(tracks=True))
+        document.settlers.append(self.settle)
         self.refresh(tracks=True)
 
     # ------------------------------------------------------------------ 狀態
@@ -118,7 +128,67 @@ class TranslationPanel(QObject):
             | QAbstractItemView.EditTrigger.SelectedClicked
         )
 
+    def _typing(self):
+        """正在打字的那一格：（編輯框, 那一格）；沒有回 None。"""
+        item = self.table.currentItem()
+        box = next((w for w in self.table.viewport().findChildren(QLineEdit) if not w.isHidden()), None)
+        return None if box is None or item is None or item.column() != COL_TEXT else (box, item)
+
+    def settle(self):
+        """打到一半的那一格先提交（`Document.settle`）。使用者在影響預覽按了取消、或核心不收時回 False。"""
+        if self._typing() is None:
+            return True
+        ime.finish()
+        at = self._typing()
+        if at is None:
+            return True
+        box, item = at
+        s, before = self.doc.session, self.doc.session.revision
+        selected = s.selection
+        same = box.text() == item.data(ROW_ROLE)[2]
+        delegate = self.table.itemDelegate()
+        self._settling = True
+        try:
+            delegate.commitData.emit(box)
+            if isValid(box) and not box.isHidden():
+                delegate.closeEditor.emit(box, QAbstractItemDelegate.EndEditHint.NoHint)
+        finally:
+            self._settling = False
+        # 改字會選到翻譯那一行；接著要做的事（打點、刪除）照原來選的那一行
+        if selected is not None and s.selection != selected and s.row_of(selected[0], selected[1]) is not None:
+            self.editing.on_click(*selected[:3])
+        return same or s.revision != before
+
     def refresh(self, tracks=False):
+        """照文件重畫。別處改了文件（例：選單的「復原」）而這裡正在打字時，重畫之後接著打，不蓋掉。"""
+        at = None if self._committing or self._settling else self._typing()
+        session = self.doc.session
+        keep = None
+        if at is not None and session is self._session:
+            box, item = at
+            main, line, old = item.data(ROW_ROLE)
+            if box.text() != old:
+                keep = (self.track(), main, line, box.text())
+        self._fill(tracks)
+        self._session = session
+        if keep is None:
+            return
+        _track, main, line, text = keep
+        rows = [self.table.item(r, COL_TEXT) for r in range(self.table.rowCount())] if keep[0] == self.track() else []
+        # 原來的那一行；它不在了（例：復原掉剛新增的那一行）就放在同一行主歌詞旁空著的那一格
+        at = next((i for i in rows if i.data(ROW_ROLE)[:2] == (main, line)), None)
+        if at is None and main is not None:
+            at = next((i for i in rows if i.data(ROW_ROLE)[:2] == (main, None)), None)
+        if at is not None and not self.reg.action("tag.tapMode").isChecked():
+            self.table.setCurrentItem(at)
+            self.table.editItem(at)
+            again = self._typing()
+            if again is not None:
+                again[0].setText(text)
+                return
+        self._say(translate("TextEditing", "此行在輸入期間已變更，輸入的文字未套用。"))
+
+    def _fill(self, tracks):
         s = self.doc.session
         if tracks:
             keep = self.track()
@@ -135,6 +205,9 @@ class TranslationPanel(QObject):
         track = self.track()
         self._filling = True
         cur = (self.table.currentRow(), self.table.currentColumn())
+        # 剛打完一格：編輯框跟著舊的列一起消失，焦點要還給清單，方向鍵才能接著到下一行
+        at = QApplication.focusWidget()
+        typing = at is not None and at is not self.table and self.table.isAncestorOf(at)
         self.table.setRowCount(0)
         if s is None or track is None:
             self.note.setText(
@@ -164,6 +237,8 @@ class TranslationPanel(QObject):
         self.table.resizeColumnToContents(COL_NUMBER)
         if 0 <= cur[0] < len(rows):
             self.table.setCurrentCell(cur[0], max(0, cur[1]))
+        if typing:
+            self.table.setFocus(Qt.FocusReason.OtherFocusReason)
         self._editable()
         self._filling = False
 
@@ -175,13 +250,20 @@ class TranslationPanel(QObject):
     def _changed(self, item):
         if self._filling or item.column() != COL_TEXT:
             return
+        self._committing = True
+        try:
+            self._commit(item)
+        finally:
+            self._committing = False
+
+    def _commit(self, item):
         main, line, old = item.data(ROW_ROLE)
         text = item.text().replace("\r", "").replace("\n", " ")
         track = self.track()
         if text == old:
             return
         s = self.doc.session
-        if self.reg.action("tag.tapMode").isChecked():
+        if self.reg.action("tag.tapMode").isChecked() and not self._settling:
             self._say(translate("TranslationPanel", "打點模式中無法編輯翻譯面板。"))
             self.refresh()
             return
@@ -201,8 +283,9 @@ class TranslationPanel(QObject):
             return
         if not text:
             # 清空＝刪除這一行（有自己的時間時，刪除行會先列出並詢問）
-            s.select(track, line, "head")
-            self.win.lineops.run("delete")
+            with self.editing.keep_selection():
+                s.select(track, line, "head")
+                self.win.lineops.run("delete")
         else:
             self.win.textedit.commit(track, line, text)
         # 取消、拒絕時照文件重畫

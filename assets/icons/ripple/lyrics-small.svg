@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- 漣漪與筆尖：字落在水面，聲音一圈一圈散開 -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d5c63"/><stop offset="0.6" stop-color="#14857f"/><stop offset="1" stop-color="#44b89d"/></linearGradient><linearGradient id="nib" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#ffe3bd"/></linearGradient><clipPath id="c"><rect x="2" y="2" width="60" height="60" rx="13"/></clipPath></defs>
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="url(#bg)"/><g clip-path="url(#c)" fill="none" stroke="#dffcf0"><ellipse cx="32" cy="37" rx="25" ry="9.00" stroke-width="3.4" stroke-opacity="0.55"/><ellipse cx="32" cy="37" rx="12.5" ry="4.50" stroke-width="3.6" stroke-opacity="0.95"/></g><path d="M32 9 C36.6 16 40 20.2 40 25 A8 8 0 0 1 24 25 C24 20.2 27.4 16 32 9 Z" fill="url(#nib)"/><rect x="11" y="50.5" width="42" height="5.4" rx="2.7" fill="#fff6e4"/>
+</svg>

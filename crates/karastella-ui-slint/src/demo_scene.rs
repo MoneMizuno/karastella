@@ -78,23 +78,23 @@ pub fn demo_scene() -> Option<Scene> {
                 "main",
                 None,
                 vec![
-                    unit("言", Font::Ja, Some((0, 500)), Some(("こと", 0, 1))),
+                    unit("星", Font::Ja, Some((0, 500)), Some(("ほし", 0, 1))),
                     unit("の", Font::Ja, Some((500, 900)), None),
-                    unit("葉", Font::Ja, Some((900, 1_500)), Some(("は", 2, 3))),
-                    unit(" Lyrics", Font::Latin, Some((1_500, 2_500)), None),
+                    unit("歌", Font::Ja, Some((900, 1_500)), Some(("うた", 2, 3))),
+                    unit(" Stella", Font::Latin, Some((1_500, 2_500)), None),
                 ],
             ),
             row(
                 line,
                 "simultaneous",
                 Some(0),
-                vec![unit("ことのは", Font::Ja, Some((600, 1_800)), None)],
+                vec![unit("ほしのうた", Font::Ja, Some((600, 1_800)), None)],
             ),
             row(
                 line,
                 "translation",
                 None,
-                vec![unit("Words and leaves", Font::Latin, None, None)],
+                vec![unit("Song of the stars", Font::Latin, None, None)],
             ),
         ],
         valid_from: i64::MIN,
@@ -119,16 +119,16 @@ mod tests {
                 .flat_map(|u| u.runs.iter().map(|x| x.text.as_str()))
                 .collect()
         };
-        assert_eq!(text(&s.rows[0]), "言の葉 Lyrics");
-        assert_eq!(text(&s.rows[1]), "ことのは");
-        assert_eq!(text(&s.rows[2]), "Words and leaves");
+        assert_eq!(text(&s.rows[0]), "星の歌 Stella");
+        assert_eq!(text(&s.rows[1]), "ほしのうた");
+        assert_eq!(text(&s.rows[2]), "Song of the stars");
         let ruby: Vec<(usize, usize, &str)> = s.rows[0]
             .units
             .iter()
             .flat_map(|u| &u.ruby)
             .map(|r| (r.from, r.to, r.segs[0].text.as_str()))
             .collect();
-        assert_eq!(ruby, [(0, 1, "こと"), (2, 3, "は")]);
+        assert_eq!(ruby, [(0, 1, "ほし"), (2, 3, "うた")]);
         let py = std::fs::read_to_string(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join("../../apps/karastella_lyrics/settings_dialog.py"),

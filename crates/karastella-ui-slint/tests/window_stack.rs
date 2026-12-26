@@ -313,6 +313,10 @@ fn dialogs_stack_on_the_single_window() {
     keyboard_and_arrows_in_dialogs(&window);
     assert!(on_screen(&window, &main));
 
+    menu_items_work_while_typing(&window);
+
+    a_press_that_opens_a_dialog_is_not_a_long_press(&window);
+
     // PC 模式：直接 show／hide，不記疊
     window_stack::single_window(false);
     assert_eq!(window_stack::depth(), 0);
@@ -598,6 +602,44 @@ fn keyboard_and_arrows_in_dialogs(window: &MinimalSoftwareWindow) {
     }
     keyboard(540.0, 0.0);
     wait();
+    // 左欄放不下時只有左欄捲：Tab 走到的每一格都看得到，「套用」一直在同一個地方
+    let row = |role| karastella_ui_slint::CreditRow {
+        role,
+        label: "".into(),
+        value: "名".into(),
+    };
+    meta.set_roles([slint::SharedString::from("作詞"), "作曲".into()][..].into());
+    meta.set_credits([row(0), row(1), row(0), row(1), row(0)][..].into());
+    settle();
+    let apply = || {
+        let b = ElementQuery::from_root(&meta)
+            .match_accessible_role(AccessibleRole::Button)
+            .find_all()
+            .into_iter()
+            .find(|b| b.accessible_label().as_deref() == Some("適用"))
+            .expect("套用");
+        let y = b.absolute_position().y;
+        (y, y + b.size().height)
+    };
+    let fixed = apply();
+    assert!(
+        fixed.0 > 0.0 && fixed.1 <= 540.0 - 16.0,
+        "套用看得到：{fixed:?}"
+    );
+    let mut tops = Vec::new();
+    for n in 0..30 {
+        press(Key::Tab);
+        wait();
+        let (top, bottom) = field();
+        assert!(
+            top > -1.0 && bottom <= 540.0 - 16.0,
+            "第 {n} 格看得到：{top}～{bottom}"
+        );
+        assert_eq!(apply(), fixed, "第 {n} 格：套用沒有跟著捲");
+        tops.push(top);
+    }
+    tops.dedup();
+    assert!(tops.len() > 6, "真的走過很多格：{tops:?}");
     window_stack::hide(&meta).expect("關曲目資訊");
     window.set_size(slint::PhysicalSize::new(W, H));
     settle();
@@ -631,4 +673,276 @@ fn keyboard_and_arrows_in_dialogs(window: &MinimalSoftwareWindow) {
     assert!(window_stack::typing_now(), "下拉的上一個是文字框");
     window_stack::hide(&find).expect("關尋找");
     settle();
+}
+
+/// 打字的框有焦點時，選單列打開之後焦點離開、選單的內容跟著變（「復原」的快捷鍵放回去、名稱換了）：
+/// 第一次點的那一項就要有作用（改完字點「儲存專案」沒有存到）。收起來之後才換上新的內容。
+fn menu_items_work_while_typing(window: &MinimalSoftwareWindow) {
+    use karastella_ui_slint::StudioCommands;
+    use karastella_ui_slint::studio_menus::Commands;
+    use std::cell::RefCell;
+    let settle = || {
+        for _ in 0..4 {
+            frame(window);
+        }
+    };
+    let click = |x: f32, y: f32| {
+        let position = slint::LogicalPosition::new(x, y);
+        let button = PointerEventButton::Left;
+        let w = window.window();
+        w.dispatch_event(WindowEvent::PointerPressed { position, button });
+        w.dispatch_event(WindowEvent::PointerReleased { position, button });
+        settle();
+    };
+    window_stack::single_window(true);
+    let ui = StudioWindow::new().expect("主視窗");
+    let ran: Rc<RefCell<Vec<&'static str>>> = Rc::default();
+    let r = ran.clone();
+    let commands = Rc::new(Commands::attach(&ui, move |id| r.borrow_mut().push(id)));
+    assert!(commands.show("edit.undo", true) && commands.show("edit.find", true));
+    let c = commands.clone();
+    ui.on_lend_undo(move |typing| {
+        c.lend_undo(typing);
+        // 改的字套用了：名稱與能不能按也變
+        c.set_step_names(if typing { "" } else { "：改字" }, "");
+        c.enable("edit.undo", !typing);
+    });
+    window_stack::show(&ui).expect("顯示");
+    ui.set_source_text("甲".into());
+    ui.set_source_mode(true);
+    window
+        .window()
+        .dispatch_event(WindowEvent::WindowActiveChanged(true));
+    settle();
+    let name = || ui.global::<StudioCommands>().get_undo_name();
+    assert_eq!(name(), "", "停在打字的框");
+    let popup = || {
+        let inner = WindowInner::from_pub(window.window());
+        let p = inner.active_popups();
+        p.iter()
+            .find_map(|p| match &p.location {
+                i_slint_core::window::PopupWindowLocation::ChildWindow(at) => {
+                    let g = VRc::borrow_pin(&p.component).as_ref().item_geometry(0);
+                    Some((at.x + g.origin.x, at.y + g.origin.y, g.width(), g.height()))
+                }
+                _ => None,
+            })
+            .expect("選單開著")
+    };
+    for n in 0..2 {
+        // 選單列只有「編輯」
+        click(20.0, 12.0);
+        assert!(
+            window_stack::popup_open(window.window()),
+            "第 {n} 次：打開選單"
+        );
+        settle();
+        assert_eq!(name(), "", "選單開著時內容不變");
+        assert!(commands.is_enabled("edit.undo"), "程式看到的是現在的");
+        // 最後一項：尋找
+        let (x, y, w, h) = popup();
+        click(x + w / 2.0, y + h - 14.0);
+        assert!(!window_stack::popup_open(window.window()));
+        assert_eq!(*ran.borrow(), ["edit.find"], "第 {n} 次：點了就做");
+        ran.borrow_mut().clear();
+    }
+    // 動態子選單：選單開著時清單變了，按下時拿到的是畫面上那一份，現在的是新的——接的人比得出來
+    let item = |t: &str| karastella_ui_slint::DynItem {
+        title: t.into(),
+        enabled: true,
+        checkable: false,
+        checked: false,
+    };
+    let picks = Rc::new(RefCell::new(Vec::new()));
+    let (p, c) = (picks.clone(), commands.clone());
+    Commands::on_dynamic(&ui, move |menu, j, picked| {
+        p.borrow_mut()
+            .push((j, picked == Some(c.dynamic_titles(menu))));
+    });
+    let device = "menu.play.device";
+    let d = karastella_ui_slint::studio_menus::dynamic_menus()
+        .iter()
+        .position(|m| *m == device)
+        .and_then(|d| i32::try_from(d).ok())
+        .expect("輸出裝置");
+    commands.set_dynamic(device, vec![item("一"), item("二")]);
+    let pick = || {
+        ui.global::<StudioCommands>().invoke_dynamic_activated(d, 1);
+        settle();
+        picks.borrow_mut().pop()
+    };
+    assert_eq!(pick(), Some((1, true)), "清單沒變");
+    click(20.0, 12.0);
+    commands.set_dynamic(device, vec![item("二")]);
+    assert_eq!(pick(), Some((1, false)), "畫面上的還是舊的，內容已經換了");
+    assert!(window_stack::close_top());
+
+    // 選單列的每一個選單，第一層的每一項：打字的框有焦點時，點一次就要有作用
+    let leaves: Vec<&str> = karastella_ui_slint::studio_menus::MENUBAR
+        .iter()
+        .filter_map(|n| match n {
+            karastella_ui_slint::studio_menus::Node::Menu(m) => Some(m),
+            _ => None,
+        })
+        .flat_map(|m| m.children.iter())
+        .filter_map(|n| match n {
+            karastella_ui_slint::studio_menus::Node::Item(id, _) => Some(*id),
+            _ => None,
+        })
+        // 上面讓它在打字時不能按
+        .filter(|id| *id != "edit.undo")
+        .collect();
+    for id in &leaves {
+        commands.show(id, true);
+    }
+    // 這裡看的是點了有沒有反應，不收進「更多」（收起來的每一項在 phone_menus.rs）
+    ui.global::<StudioCommands>().set_menu_room(100_000.0);
+    settle();
+    let quick = |x: f32, y: f32| {
+        let position = slint::LogicalPosition::new(x, y);
+        let button = PointerEventButton::Left;
+        let w = window.window();
+        for event in [
+            WindowEvent::PointerPressed { position, button },
+            WindowEvent::PointerReleased { position, button },
+        ] {
+            w.dispatch_event(event);
+            slint::platform::update_timers_and_animations();
+        }
+        slint::platform::update_timers_and_animations();
+    };
+    let mut done = std::collections::BTreeSet::new();
+    let mut last = -1.0;
+    for x in (10..900).step_by(20).map(|x| x as f32) {
+        quick(x, 12.0);
+        if !window_stack::popup_open(window.window()) {
+            continue;
+        }
+        let (left, top, w, h) = popup();
+        window_stack::close_top();
+        if (left - last).abs() < 1.0 {
+            continue;
+        }
+        last = left;
+        let mut y = top + 6.0;
+        while y < top + h {
+            slint::platform::update_timers_and_animations();
+            assert_eq!(name(), "", "停在打字的框");
+            quick(x, 12.0);
+            quick(left + w / 2.0, y);
+            done.extend(ran.borrow_mut().drain(..));
+            while window_stack::popup_open(window.window()) {
+                window_stack::close_top();
+            }
+            y += 12.0;
+        }
+    }
+    let missed: Vec<_> = leaves.iter().filter(|id| !done.contains(*id)).collect();
+    assert!(missed.is_empty(), "點了沒反應：{missed:?}");
+
+    // 收起來、焦點也離開了打字的框：換上新的
+    ui.invoke_focus_table();
+    std::thread::sleep(std::time::Duration::from_millis(60));
+    settle();
+    assert_eq!(name(), "：改字");
+    window_stack::hide(&ui).expect("關掉");
+}
+
+/// 按下的那一刻開了對話框（改字要先看影響預覽）：放開的事件送到對話框去，底下那一層不知道手指放開了。
+/// 時間到了不能照樣跳出右鍵選單，對話框關掉之後也不能補跳。
+fn a_press_that_opens_a_dialog_is_not_a_long_press(window: &MinimalSoftwareWindow) {
+    use karastella_ui_slint::{Kit, StudioContext, StudioTable, studio_table};
+    use std::cell::Cell;
+    let settle = || {
+        for _ in 0..4 {
+            frame(window);
+        }
+    };
+    let hold = || {
+        std::thread::sleep(std::time::Duration::from_millis(650));
+        settle();
+    };
+    window_stack::single_window(true);
+    let ui = StudioWindow::new().expect("主視窗");
+    ui.global::<Kit>().set_touch(true);
+    let song = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tests/fixtures/formats/a2/016-ruby.lrc");
+    let s = studio_table::open(&song, None, None).expect("開得起來");
+    ui.global::<StudioTable>().set_rows(studio_table::rows(&s));
+    let menus = Rc::new(Cell::new(0));
+    let n = menus.clone();
+    ui.global::<StudioContext>().on_prepare(move |_, _, _, _| {
+        n.set(n.get() + 1);
+        slint::SharedString::default()
+    });
+    let preview = StudioNameDialog::new().expect("對話框");
+    let opens = Rc::new(Cell::new(false));
+    let (o, d) = (opens.clone(), preview.as_weak());
+    ui.global::<StudioTable>().on_unit_clicked(move |_, _, _| {
+        if let Some(d) = d.upgrade().filter(|_| o.get()) {
+            window_stack::show(&d).expect("疊上來");
+        }
+    });
+    window_stack::show(&ui).expect("顯示");
+    settle();
+    let e = ElementQuery::from_root(&ui)
+        .match_predicate(|e| e.accessible_label().is_some_and(|l| l == "漢"))
+        .find_first()
+        .expect("單位「漢」");
+    let (at, size) = (e.absolute_position(), e.size());
+    let position = slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0);
+    let button = PointerEventButton::Left;
+    let send = |e| window.window().dispatch_event(e);
+
+    // 對照：沒有開對話框，按住就是右鍵
+    send(WindowEvent::PointerPressed { position, button });
+    hold();
+    assert_eq!(menus.get(), 1, "按住不放＝右鍵選單");
+    send(WindowEvent::PointerReleased { position, button });
+
+    opens.set(true);
+    send(WindowEvent::PointerPressed { position, button });
+    assert!(on_screen(window, &preview), "按下就開了對話框");
+    send(WindowEvent::PointerReleased { position, button });
+    hold();
+    assert_eq!(menus.get(), 1, "對話框開著，不跳出底下那一層的選單");
+    window_stack::hide(&preview).expect("關掉");
+    assert!(on_screen(window, &ui));
+    hold();
+    assert_eq!(menus.get(), 1, "關掉對話框之後也不補跳");
+
+    // 按在行號上（整列那一塊是放開才算點一下）、對話框接著開了：放開送到對話框去，底下不算點過
+    let rows = Rc::new(Cell::new(0));
+    let n = rows.clone();
+    (ui.global::<StudioTable>()).on_row_clicked(move |_| n.set(n.get() + 1));
+    let number = slint::LogicalPosition::new(at.x.min(20.0), position.y);
+    let press = |p| {
+        send(WindowEvent::PointerPressed {
+            position: p,
+            button,
+        });
+    };
+    let release = |p| {
+        send(WindowEvent::PointerReleased {
+            position: p,
+            button,
+        });
+    };
+    press(number);
+    release(number);
+    assert_eq!(rows.get(), 1, "對照：點一下行號");
+    press(number);
+    window_stack::show(&preview).expect("疊上來");
+    release(number);
+    settle();
+    window_stack::hide(&preview).expect("關掉");
+    settle();
+    assert_eq!(rows.get(), 1, "放開送到對話框去了，不算點一下");
+
+    // 之後照常
+    opens.set(false);
+    send(WindowEvent::PointerPressed { position, button });
+    hold();
+    assert_eq!(menus.get(), 2, "下一次按住照常");
+    send(WindowEvent::PointerReleased { position, button });
 }

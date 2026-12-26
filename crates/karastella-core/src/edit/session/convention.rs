@@ -24,7 +24,7 @@ use crate::edit::history::{Step, StepLabel};
 use crate::edit::selection::{Selection, Station};
 use crate::edit::songrecord::GroupRole;
 use crate::formats::read::LineOrigins;
-use crate::ir::{Document, Id, LineKind, LineReading, TrackRole};
+use crate::ir::{Document, Id, LineKind, TrackRole};
 use crate::recognize::{self, Outcome};
 
 /// 做不了的原因。
@@ -369,6 +369,28 @@ impl Session {
             }
         }
         groups::sort_by_groups(&mut doc);
+        // 自己選的分類也是認出來的寫法：存回原格式時照原檔的排法（ir-reference §9 的 `recognize.*`）。這些行在原檔裡
+        // 各自是一個 cue 或事件；分到翻譯軌的照原檔寫在同一個檔裡
+        if !choices.is_empty() {
+            let translated = doc
+                .tracks
+                .iter()
+                .filter(|t| t.role == TrackRole::Translation)
+                .any(|t| {
+                    t.lines
+                        .iter()
+                        .any(|l| choices.iter().any(|(id, _)| *id == l.id))
+                });
+            if let Some(src) = doc.source.as_mut() {
+                src.options
+                    .entry("recognize.subtitle_layout".into())
+                    .or_insert_with(|| "separate".into());
+                if translated {
+                    src.options
+                        .insert("recognize.translation".into(), "inline".into());
+                }
+            }
+        }
         let c = self.convention.as_mut().ok_or(ConventionRefusal::Stale)?;
         c.plan = Some((applied.clone(), doc));
         Ok(ConventionPlan {
@@ -422,6 +444,7 @@ impl Session {
         let before_tracks = self.doc.tracks.clone();
         let before_meta = self.doc.meta.clone();
         let before_singers = self.doc.singers.clone();
+        let before_source = self.doc.source.clone();
         // 辨識在複本上新發的識別碼（新的軌）：下一個識別碼照複本的
         doc.next_id = doc.next_id.max(c.after.next_id).max(self.doc.next_id);
         self.doc = doc;
@@ -446,6 +469,8 @@ impl Session {
             tracks: Some(Box::new((before_tracks, self.doc.tracks.clone()))),
             settings: None,
             stakes: None,
+            source: (before_source != self.doc.source)
+                .then(|| Box::new((before_source, self.doc.source.clone()))),
             before: self.selection,
             after: sel,
         });
@@ -481,15 +506,48 @@ fn kana_line(doc: &mut Document, line: Id) -> Result<(), ConventionRefusal> {
     }
     let kana = lines[k].clone();
     let mut new_host = lines[host].clone();
-    if crate::recognize::merge_kana(&mut new_host, &kana).is_none() {
-        let text: String = kana.words.iter().map(|w| w.text.as_str()).collect();
-        new_host.reading_unaligned = Some(LineReading {
-            text,
-            segments: Vec::new(),
-        });
+    let text = |l: &crate::ir::Line| l.words.iter().map(|w| w.text.as_str()).collect::<String>();
+    let redundant = text(&kana) == text(&new_host);
+    // 沒有字的行：沒有假名可以放，只拿掉那一行
+    let blank = text(&kana).trim().is_empty();
+    if !blank {
+        crate::recognize::absorb_kana(&mut new_host, &kana);
+    }
+    // 假名行的原文：之後沒有改過時照原樣寫回（和開檔時的辨識相同）
+    if let Some(raw) = kana.raw.as_ref().filter(|_| !blank) {
+        new_host
+            .format_attrs
+            .insert("reading_raw".into(), raw.clone());
+        let b = crate::recognize::basis(&new_host, &doc.singers);
+        new_host.format_attrs.insert("reading_raw_basis".into(), b);
+    }
+    // 接在假名行後面的標籤（檔尾的 `@Ruby`）改接到它掛上的那一行
+    for tag in &mut doc.meta.tags {
+        if tag.after_line == Some(line) {
+            tag.after_line = Some(new_host.id);
+        }
+    }
+    // 配對到假名行的翻譯、羅馬字行改配到它掛上的那一行；那一行在同一條軌上已經有配對時不配對
+    let host_id = new_host.id;
+    for t in &mut doc.tracks {
+        let taken = t.lines.iter().any(|l| l.pair == Some(host_id));
+        for l in &mut t.lines {
+            if l.pair == Some(line) {
+                l.pair = (!taken).then_some(host_id);
+            }
+        }
     }
     let t = &mut doc.tracks[ti];
     t.lines[host] = new_host;
     t.lines.remove(k);
+    if let Some(src) = doc.source.as_mut().filter(|_| !blank) {
+        src.options
+            .insert("recognize.dual_line".into(), "on".into());
+        // 原檔連和歌詞一樣的句子也有假名行：存回時照寫
+        if redundant {
+            src.options
+                .insert("recognize.dual_fold".into(), "off".into());
+        }
+    }
     Ok(())
 }

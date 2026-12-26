@@ -131,6 +131,51 @@ fn revert_all_restores_the_baseline_for_every_sample() {
     assert_eq!(unedited, checked, "unedited after revert all");
 }
 
+/// 還原之後再改、復原、重做：整份文件（連同讀入來源的紀錄，寫檔時照它決定寫法）每一步都一樣，不因為走過復原就不同。
+#[test]
+fn undo_and_redo_after_reverting_restore_everything() {
+    use karastella_core::edit::selection::{Selection, Station};
+    use karastella_core::edit::session::LineAction;
+    let mut checked = 0;
+    for p in samples() {
+        let mut s = open(&p);
+        let mut states = vec![s.document().clone()];
+        let Ok(plan) = s.revert_all_plan() else {
+            continue;
+        };
+        s.revert_commit(plan.revision).unwrap();
+        states.push(s.document().clone());
+        for _ in 0..2 {
+            let m = s.document().main_track().unwrap();
+            let Some(l) = m.lines.first() else { break };
+            let at = Selection::at(m.id, l.id, Station::Head);
+            s.select(at);
+            let Ok(plan) = s.line_plan(LineAction::InsertBelow) else {
+                break;
+            };
+            s.line_commit(plan.revision).unwrap();
+            states.push(s.document().clone());
+        }
+        // 用過的識別碼不重用：復原時不倒退
+        let same = |a: &Document, b: &Document| {
+            let mut b = b.clone();
+            b.next_id = a.next_id;
+            *a == b
+        };
+        let n = states.len() - 1;
+        for k in (0..n).rev() {
+            s.undo().unwrap();
+            assert!(same(s.document(), &states[k]), "{}: undo {k}", p.display());
+        }
+        for (k, want) in states.iter().enumerate().skip(1) {
+            s.redo().unwrap();
+            assert!(same(s.document(), want), "{}: redo {k}", p.display());
+        }
+        checked += 1;
+    }
+    assert!(checked >= 40, "only {checked} samples");
+}
+
 #[test]
 fn edited_lines_are_skipped() {
     // 主行＋翻譯行（翻譯會被分到翻譯軌）；把翻譯行改掉 → 那一項不能還原

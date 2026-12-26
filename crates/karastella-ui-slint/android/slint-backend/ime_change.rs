@@ -216,18 +216,19 @@ impl ImeChange {
         }
     }
 
-    /// 文字框要失去焦點了（`InputMethodRequest::Disable`，Slint 把組字插進文字以前）：還沒確定的組字先照一般的「確定」寫進去
-    pub(crate) fn leaving(&self, window: &Window) {
+    /// 文字框要失去焦點了（`InputMethodRequest::Disable`，Slint 把組字插進文字以前），或手指按下了：還沒確定的組字先照
+    /// 一般的「確定」寫進去。回 true＝真的有；焦點還在的話，要請輸入法放掉組字
+    pub(crate) fn leaving(&self, window: &Window) -> bool {
         self.reshaping.set(false);
         let Some(item) = self.composing.take().upgrade() else {
-            return;
+            return false;
         };
         let Some(input) = item.downcast::<TextInput>() else {
-            return;
+            return false;
         };
         let preedit = input.as_pin_ref().preedit_text();
         if preedit.is_empty() {
-            return;
+            return false;
         }
         // 放回來之後選取的還是那幾個字，確定的字會換掉它
         self.put_back(window, &item);
@@ -240,5 +241,6 @@ impl ImeChange {
         };
         let adapter = WindowInner::from_pub(window).window_adapter();
         item.borrow().as_ref().key_event(&event, &adapter, &item);
+        true
     }
 }

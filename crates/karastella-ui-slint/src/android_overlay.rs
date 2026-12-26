@@ -1051,6 +1051,8 @@ pub(crate) fn fps_of(layer: Option<&karastella_core::settings::Layer>) -> u32 {
 }
 
 fn run(rx: &Receiver<Msg>) -> Result<(), String> {
+    // 最後才收：這條執行緒專用的變數
+    let _locals = crate::local::End;
     START.with(|c| c.set(Some(Instant::now())));
     // 第一則一定是 Init（Java 的 onCreate 先叫 nativeInit）
     let (dir, lang) = match rx.recv() {
@@ -1204,6 +1206,7 @@ fn run(rx: &Receiver<Msg>) -> Result<(), String> {
         // 設定檔改了：重算外觀與每秒格數（每秒看一次，和桌面一樣）
         if config_check.elapsed() >= Duration::from_secs(1) {
             config_check = Instant::now();
+            crate::android::note_keys();
             let l = load_layer(&dir);
             let at = stamp();
             let system = crate::contrast_on(layer.as_ref());

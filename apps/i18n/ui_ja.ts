@@ -1055,6 +1055,14 @@
         <translation>キャンセル</translation>
     </message>
     <message>
+        <source>尚未套用的變更</source>
+        <translation>未適用の変更</translation>
+    </message>
+    <message>
+        <source>捨棄並繼續(&amp;D)</source>
+        <translation>破棄して続行(&amp;D)</translation>
+    </message>
+    <message>
         <source>直接變更(&amp;K)</source>
         <translation>保存せずに変更(&amp;K)</translation>
     </message>
@@ -1183,6 +1191,12 @@
     <message>
         <source>{0} 有未儲存的變更</source>
         <translation>{0} には未保存の変更があります</translation>
+    </message>
+    <message>
+        <source>「{0}」面板中有尚未套用的變更，繼續將會捨棄。
+若要保留，請取消，並先按「套用」。</source>
+        <translation>「{0}」パネルに未適用の変更があります。続行すると破棄されます。
+保持する場合は、キャンセルしてから「適用」を押してください。</translation>
     </message>
     <message>
         <source>重試(&amp;R)</source>
@@ -1910,6 +1924,22 @@
         <translation>オフセットタグとして残す</translation>
     </message>
     <message>
+        <source>部分字元無法匯出</source>
+        <translation>書き出せない文字があります</translation>
+    </message>
+    <message>
+        <source>改用 UTF-8 匯出(&amp;U)</source>
+        <translation>UTF-8 で書き出す(&amp;U)</translation>
+    </message>
+    <message>
+        <source>編碼「{0}」無法表示歌詞中的部分字元（{1} 處）。匯出後，這些字元會變成「?」。
+
+需要保留時，請改用 UTF-8 匯出。</source>
+        <translation>文字コード「{0}」では、歌詞の一部の文字を表せません（{1} か所）。書き出すと、これらの文字は「?」になります。
+
+残す場合は、UTF-8 で書き出してください。</translation>
+    </message>
+    <message>
         <source>保留為偏移標籤（{0}）</source>
         <translation>オフセットタグとして残す（{0}）</translation>
     </message>
@@ -2128,6 +2158,10 @@
     <message>
         <source>全部的翻譯與羅馬字軌</source>
         <translation>すべての翻訳とローマ字トラック</translation>
+    </message>
+    <message>
+        <source>編碼「{0}」無法表示歌詞中的部分字元（{1} 處）。</source>
+        <translation>文字コード「{0}」では、歌詞の一部の文字を表せません（{1} か所）。</translation>
     </message>
     <message>
         <source>只有「{0}」與羅馬字軌</source>
@@ -2839,8 +2873,8 @@
         <translation>全体</translation>
     </message>
     <message>
-        <source>Windows 10／11</source>
-        <translation>Windows 10／11</translation>
+        <source>Windows 11</source>
+        <translation>Windows 11</translation>
     </message>
     <message>
         <source>✅ 完整</source>
@@ -2967,8 +3001,8 @@
         <translation>クイックスタート</translation>
     </message>
     <message>
-        <source>完整的快捷鍵在「說明 ▸ 鍵盤快捷鍵一覽」。完整的使用手冊在正式發佈前提供。</source>
-        <translation>すべてのショートカットは「ヘルプ ▸ キーボードショートカット一覧」にあります。完全なマニュアルは正式リリースまでに用意します。</translation>
+        <source>完整的快捷鍵在「說明 ▸ 鍵盤快捷鍵一覽」。</source>
+        <translation>すべてのショートカットは「ヘルプ ▸ キーボードショートカット一覧」にあります。</translation>
     </message>
     <message>
         <source>鍵盤快捷鍵一覽…(&amp;K)</source>
@@ -5771,8 +5805,8 @@
         <translation>操作は通知領域のアイコンを右クリックします（Windows ではタスクバー右側の「^」の中に隠れていることがあります）。「カラオケ風（透過）」は普段クリックが下に通ります。位置を動かすときは通知領域の「操作モード」を使います。</translation>
     </message>
     <message>
-        <source>Windows 10／11：完整支援</source>
-        <translation>Windows 10／11: 完全対応</translation>
+        <source>Windows 11：完整支援</source>
+        <translation>Windows 11: 完全対応</translation>
     </message>
     <message>
         <source>Linux X11：完整支援</source>
@@ -9106,8 +9140,8 @@
         <translation>伸ばす母音を前の文字とまとめる（そう、せい）(&amp;U)</translation>
     </message>
     <message>
-        <source>雙母音併入前一個字（だい、こい）(&amp;P)</source>
-        <translation>二重母音を前の文字とまとめる（だい、こい）(&amp;P)</translation>
+        <source>雙母音併入前一個字（だい、ない）(&amp;P)</source>
+        <translation>二重母音を前の文字とまとめる（だい、ない）(&amp;P)</translation>
     </message>
     <message>
         <source>諺文以空白分詞(&amp;H)</source>
@@ -9253,6 +9287,10 @@
         <translation>音声ファイル：未読み込み</translation>
     </message>
     <message>
+        <source>第 {0} 行輸入的整行假名未套用。</source>
+        <translation>{0} 行目に入力したかな行は適用されていません。</translation>
+    </message>
+    <message>
         <source>（多種）</source>
         <translation>（複数）</translation>
     </message>
@@ -9263,6 +9301,10 @@
     <message>
         <source>先選一行。</source>
         <translation>先に行を選択してください。</translation>
+    </message>
+    <message>
+        <source>時間沒有變更。輸入後請按 Enter 套用。</source>
+        <translation>時間は変更されていません。入力後に Enter を押すと適用されます。</translation>
     </message>
     <message>
         <source>未選取：專案資訊</source>
@@ -11838,6 +11880,10 @@
 <context>
     <name>TextEditing</name>
     <message>
+        <source>此行在輸入期間已變更，輸入的文字未套用。</source>
+        <translation>入力中にこの行が変更されたため、入力した文字は適用されていません。</translation>
+    </message>
+    <message>
         <source>編輯此行文字</source>
         <translation>この行のテキストを編集</translation>
     </message>
@@ -13345,6 +13391,10 @@
     <message>
         <source>音檔遺失：{0}</source>
         <translation>音声ファイルが見つかりません：{0}</translation>
+    </message>
+    <message>
+        <source>音檔位於網路位置，未自動開啟：{0}。請使用「檔案 ▸ 重新定位音訊…」指定。</source>
+        <translation>音声ファイルはネットワーク上の場所にあるため、自動では開きませんでした：{0}。「ファイル ▸ 音声ファイルの場所を再指定…」で指定してください。</translation>
     </message>
     <message>
         <source>已載入音訊：{0}（{1}，{2} kHz）</source>

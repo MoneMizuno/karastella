@@ -22,7 +22,7 @@ from pathlib import Path
 
 import karastella
 from karastella_qt import filedlg, plain, winpos
-from karastella_qt.dialogs import Dialog
+from karastella_qt.dialogs import ConfirmGuard, Dialog
 from karastella_qt.i18n import language, translate
 from karastella_qt.texts import FORMATS, code_label, code_text, file_label
 from PySide6.QtCore import QSize, Qt
@@ -232,10 +232,18 @@ def to_setting(key, value):
     return value
 
 
-def carry_last(last, fmt, computed):
-    """這個專案上次匯出的選擇用在這個格式：同一種格式照用；別種格式把它當成算出的預設、讀音照樣對映（dialogs §3.1）。"""
+def carry_last(last, fmt, computed, before=None):
+    """這個專案上次匯出的選擇用在這個格式：同一種格式照用；別種格式只帶使用者改過的（和 `before`＝那種格式的預設不同的），
+    讀音照樣對映（dialogs §3.1）。不然只是 ASS 的預設「雙行」會讓之後的 LRC 每一行寫兩次，SRT 的「不輸出」會讓讀音不見。"""
     opts = {k: v for k, v in (last.get("options") or {}).items() if k not in NOT_REMEMBERED}
-    if last.get("format") != fmt and "reading" in opts:
+    if last.get("format") == fmt:
+        return opts
+    # 那種格式只有一種做法的，不算改過的選項：字幕沒有偏移標籤（一律換算進時間）、WebVTT 只有 UTF-8
+    forced = {"offset"} if last.get("format") in SUBTITLE_FORMATS else set()
+    if last.get("format") == "vtt":
+        forced |= {"encoding", "bom"}
+    opts = {k: v for k, v in opts.items() if k not in forced and (k not in (before or {}) or str(before[k]) != str(v))}
+    if "reading" in opts:
         opts["reading"] = map_reading(opts["reading"], fmt, computed.get("reading"))
     return opts
 
@@ -464,6 +472,13 @@ def word_times_lost(fmt, result):
         return main, False
     inner = any(p.get("word") is not None for x in result["losses"] if x["code"] == "loss.pair_time" for p in x.get("positions") or [])
     return (count["loss.pair_time"], fmt in WORD_FORMATS) if inner else (0, False)
+
+
+def chars_lost(result):
+    """匯出前要先問的（dialogs §3.1）：有幾處的字元以這次寫出的編碼寫不出來、會變成「?」（一行算一處）。UTF-8、UTF-16 什麼字都寫得出。"""
+    if str(result["options"].get("encoding") or "utf-8").lower().startswith("utf"):
+        return 0
+    return next((x["count"] for x in result["losses"] if x["code"] == "loss.encoding"), 0)
 
 
 def lost_names(losses):
@@ -933,13 +948,21 @@ class ExportDialog(Dialog):
         except karastella.ExportBlocked:
             return {"encoding": "utf-8", "bom": False, "newline": "lf", "offset": "keep_tag"}
 
+    def _defaults_of(self, fmt):
+        """別種格式的預設（看上次的選擇哪些是使用者改的）；算不出來（那種外掛已經移除）時是空的。"""
+        try:
+            return dict(self.ex.run(fmt, {})["options"])
+        except (karastella.ExportBlocked, TypeError, ValueError):
+            return {}
+
     def _apply_defaults(self):
         """選項照這個格式的預設：這個專案上次匯出的選擇 ＞ 原檔的寫法 ＞ 本專案覆寫 ＞ 慣用輸出設定（dialogs §3.1）。"""
         computed = self._computed()
         o = dict(computed)
         last = self.ex.last()
         if last is not None:
-            o.update(carry_last(last, self.fmt(), computed))
+            before = {} if last["format"] == self.fmt() else self._defaults_of(last["format"])
+            o.update(carry_last(last, self.fmt(), computed, before))
         self._fill(o)
 
     def _fill(self, o):
@@ -1195,9 +1218,40 @@ class ExportDialog(Dialog):
             text = translate("Export", "以「{0}」匯出時，逐字時間不會寫入檔案（{1} 處）。\n\n需要保留逐字時間時，請按「取消」，再將「格式」改為「A2 LRC」。").format(self.format_box.currentText(), count)
         return plain.confirm(self, translate("Export", "逐字時間不會保留"), text, translate("Export", "仍要匯出(&E)"), translate("Export", "取消"), QMessageBox.Icon.Warning)
 
+    def confirm_chars(self, count):
+        """有字元寫不出來、會變成「?」：每次都先問，預設按鈕是取消（dialogs §3.1）。回 `utf8`（改用 UTF-8）、`export`（照寫）、`cancel`。"""
+        text = translate("Export", "編碼「{0}」無法表示歌詞中的部分字元（{1} 處）。匯出後，這些字元會變成「?」。\n\n需要保留時，請改用 UTF-8 匯出。").format(self.encoding_box.currentText(), count)
+        box = QMessageBox(QMessageBox.Icon.Warning, translate("Export", "部分字元無法匯出"), text, QMessageBox.StandardButton.NoButton, self)
+        box.setObjectName("export.charsConfirm")
+        box.setTextFormat(Qt.TextFormat.PlainText)
+        utf8 = box.addButton(translate("Export", "改用 UTF-8 匯出(&U)"), QMessageBox.ButtonRole.ActionRole)
+        keep = box.addButton(translate("Export", "仍要匯出(&E)"), QMessageBox.ButtonRole.AcceptRole)
+        no = box.addButton(translate("Export", "取消"), QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(no)
+        box.setEscapeButton(no)
+        guard = ConfirmGuard(box)
+        guard.start()
+        try:
+            box.exec()
+            clicked = box.clickedButton()
+        finally:
+            guard.stop()
+            box.deleteLater()
+        return "utf8" if clicked is utf8 else "export" if clicked is keep else "cancel"
+
     def accept_export(self):
         if self.outcome is None or self.ex.workdir is None:
             return
+        chars = chars_lost(self.outcome)
+        answer = self.confirm_chars(chars) if chars else "export"
+        if answer == "cancel":
+            self.encoding_box.setFocus()
+            return
+        if answer == "utf8":
+            self.encoding_box.setCurrentIndex(self.encoding_box.findData("utf-8"))
+            self.refresh()
+            if self.outcome is None:
+                return
         lost, paired = word_times_lost(self.fmt(), self.outcome)
         if lost and not self.ex.agreed(self.fmt()) and not self.confirm_lost(lost, paired):
             self.format_box.setFocus()
@@ -1298,6 +1352,11 @@ def quick_export(win, document):
         # 上次匯出時還沒有逐字時間（或那時沒有問過）：不默默丟掉，改開對話框確認
         name = next((n[1] for n in format_names(document.plugins) if n[0] == state["format"]), state["format"])
         return export_dialog(win, document, translate("Export", "以「{0}」匯出時，不會保留逐字時間。").format(name), set_main=True)
+    chars = chars_lost(result)
+    if chars:
+        # 上次匯出之後才加了這個編碼沒有的字元：不默默寫成「?」，改開對話框確認
+        name = str(result["options"]["encoding"])
+        return export_dialog(win, document, translate("Export", "編碼「{0}」無法表示歌詞中的部分字元（{1} 處）。").format(name, chars), set_main=True)
     foreign = foreign_sides(output_paths(path, result), state)
     if foreign:
         reason = translate("Export", "另存的翻譯檔已經存在：{0}").format("、".join(map(file_label, foreign)))

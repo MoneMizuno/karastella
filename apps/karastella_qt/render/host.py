@@ -396,6 +396,13 @@ class RenderHost:
         self.root.setProperty("align", align if align in ("left", "center", "right", "alternate") else "center")
         self.root.setProperty("sweepEasing", easing if easing in ("linear", "ease") else "linear")
 
+    def full_size(self):
+        """前面那一頁照現在的字級整個排開的（寬, 高）：比頁寬的列畫面上是裁掉的，`implicitWidth` 只到頁寬。"""
+        from PySide6.QtCore import Q_RETURN_ARG, QMetaObject, Qt
+
+        size = QMetaObject.invokeMethod(self.root, "fullSize", Qt.ConnectionType.DirectConnection, Q_RETURN_ARG("QVariant"))
+        return (float(size.width()), float(size.height())) if size is not None else (0.0, 0.0)
+
     def unit_item(self, row, index):
         """第 row 列第 index 個單位（測試用）。"""
         from PySide6.QtCore import Q_ARG, Q_RETURN_ARG, QMetaObject, Qt

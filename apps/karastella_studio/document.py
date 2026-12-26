@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 import karastella
-from karastella_qt import brand, filedlg, jobs, plain, waiting
+from karastella_qt import brand, filedlg, ime, jobs, plain, waiting
 from karastella_qt.i18n import translate
 from karastella_qt.texts import code_text, encoding_name, file_label
 from PySide6.QtCore import QObject, Qt, Signal
@@ -105,6 +105,18 @@ def ask_unsaved(win, name):
     box.exec()
     clicked = box.clickedButton()
     return "save" if clicked is save else "discard" if clicked is discard else "cancel"
+
+
+def ask_unapplied(win, panel):
+    """面板裡打了字、還沒按「套用」就要離開這份文件：要捨棄並繼續才回 True（測試換掉這個函式）。"""
+    return plain.confirm(
+        win,
+        translate("Document", "尚未套用的變更"),
+        translate("Document", "「{0}」面板中有尚未套用的變更，繼續將會捨棄。\n若要保留，請取消，並先按「套用」。").format(panel),
+        translate("Document", "捨棄並繼續(&D)"),
+        translate("Document", "取消"),
+        icon=QMessageBox.Icon.Warning,
+    )
 
 
 def ask_unsaved_workdir(win, name, reason=None):
@@ -268,10 +280,14 @@ class Document(QObject):
         self.stack = QStackedWidget()
         self.stack.addWidget(self.table)
         col.addWidget(self.stack, 1)
-        # 存檔、關閉、開檔之前要先問的（回 False＝那件事不做；例：原始碼模式先讀回）
-        self.before_leave = []
+        # 打到一半、離開那一格才算的字（原地改字、翻譯面板、屬性的時間）：先套用；回 False＝使用者取消或沒辦法套用
+        self.settlers = []
+        # 存檔、匯出、關閉、開檔之前要先做的（回 False＝那件事不做；例：原始碼模式先讀回）
+        self.before_leave = [self.settle]
         # 要離開這份文件（關閉、開別的、新增、復原、結束）、問未存變更之前先做的；存檔不算（例：結束打點模式）
         self.leaving = []
+        # 面板裡打了、還沒套用的字：有就回（面板的名稱, 打的字），沒有回 None；離開這份文件之前先問（存檔不問，字還在面板上）
+        self.unapplied = []
 
         self.format_label = QLabel()
         self.format_label.setObjectName("status.format")
@@ -289,12 +305,22 @@ class Document(QObject):
         if self.confirm_unsaved():
             self._use(karastella.Session.new_empty())
 
+    def settle(self):
+        """打到一半的字先套用（存檔、匯出、關閉、進打點模式之前）。不然會寫「已儲存」而檔案裡沒有，或不問就丟掉。"""
+        # 組字中的字先進輸入框（面板有沒有還沒套用的字也看得到它）
+        ime.finish()
+        return all(f() for f in self.settlers)
+
     def confirm_unsaved(self):
         """有未存變更時先問；可以繼續（存好了、不儲存、本來就沒有變更）回 True。"""
         for f in self.leaving:
             f()
         if not all(f() for f in self.before_leave):
             return False
+        for f in self.unapplied:
+            typed = f()
+            if typed is not None and not ask_unapplied(self.win, typed[0]):
+                return False
         s = self.session
         if not s.dirty:
             return True
@@ -338,8 +364,9 @@ class Document(QObject):
         before = self._mark()
 
         def work():
+            # 自動存檔就在它自己的資料夾裡；算是哪個檔由下面的 recovered 決定
             session = karastella.Session.open(
-                str(entry.path), config_dir=self.config_dir, workdir=None if workdir is None else str(workdir), plugins=self.plugins, records=True
+                str(entry.path), config_dir=self.config_dir, workdir=str(Path(entry.path).parent), plugins=self.plugins, records=True
             )
             # 嵌入的音檔要從原專案檔拿回來（可能很大）：一起在背景做
             session.recovered(None if entry.origin_path is None else str(entry.origin_path), None if workdir is None else str(workdir))
@@ -400,7 +427,8 @@ class Document(QObject):
         workdir = wd.path if wd is not None and wd.usable else None
         self.busy = True
         before = self._mark()
-        self.win.statusBar().showMessage(translate("Document", "開啟中：{0}").format(file_label(path)))
+        opening = translate("Document", "開啟中：{0}").format(file_label(path))
+        self.win.statusBar().showMessage(opening)
 
         def work():
             return karastella.Session.open(
@@ -420,10 +448,15 @@ class Document(QObject):
             self._log_plugins()
             if not self._still_leaving(before):
                 return
+            if data is None and getattr(self.win, "settings", None) is not None:
+                # 使用者自己從那裡開的：檔案裡記著同一台主機上的位置時就直接去看
+                self.win.settings.host_used(path)
             self._use(session)
             if session.read_only is not None:
                 self._refuse_read_only()
-            self.win.statusBar().showMessage(translate("Document", "已開啟：{0}").format(file_label(path)), 5000)
+            # 換上文件時說明過別的事（找不到音檔、只能檢視…）就留著，不蓋掉
+            if self.win.statusBar().currentMessage() in ("", opening):
+                self.win.statusBar().showMessage(translate("Document", "已開啟：{0}").format(file_label(path)), 5000)
             self._log_session(session)
 
         def failed(err):
@@ -633,17 +666,20 @@ class Document(QObject):
         return self.busy
 
     def _mark(self):
-        """開檔前（已經問過未存變更）記下目前的文件與它的修訂號。"""
+        """開檔前（已經問過未存變更）記下目前的文件、它的修訂號與面板裡還沒套用的字。"""
         s = self.session
-        return (s, s.revision)
+        return (s, s.revision, [f() for f in self.unapplied])
 
     def _still_leaving(self, before):
         """背景讀檔的期間舊文件又被改了：換上新文件前再問一次，不默默丟掉那些改動。
         可以換回 True；選取消就留在舊文件、丟掉剛讀好的那一份。"""
-        old, revision = before
-        if self.session is not old or old.revision == revision or not old.dirty:
+        old, revision, panels = before
+        # 讀檔的期間開始打的字也算新的修改
+        settled = self.session is not old or self.settle()
+        same = (old.revision == revision or not old.dirty) and panels == [f() for f in self.unapplied]
+        if settled and (self.session is not old or same):
             return True
-        if self.confirm_unsaved():
+        if settled and self.confirm_unsaved():
             return True
         self.win.statusBar().showMessage(translate("Document", "已取消開啟：讀檔期間此文件有新的修改。"), 5000)
         return False

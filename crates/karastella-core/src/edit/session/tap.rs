@@ -1786,6 +1786,47 @@ mod tests {
         assert_eq!(pieces(""), vec![""]);
     }
 
+    /// 讀音只蓋到漢字時，後面的助詞和重切切得一樣：看得到前面那個漢字（同一個單位裡，或前一個單位的最後一個字）。
+    #[test]
+    fn particles_after_a_kanji_with_a_reading_are_cut_like_the_line() {
+        use crate::edit::actions::{kana_stops, reading_stop_text, set_piece_rules};
+        let rules = crate::segment::Rules {
+            vowel_long: true,
+            vowel_pair: true,
+            ..crate::segment::Rules::default()
+        };
+        let texts = |text: &str| -> Vec<String> {
+            let s = session(text);
+            let line = &s.document().main_track().unwrap().lines[0];
+            set_piece_rules(rules);
+            let out = kana_stops(line)
+                .into_iter()
+                .map(|k| reading_stop_text(line, k))
+                .collect();
+            set_piece_rules(crate::segment::Rules::default());
+            out
+        };
+        let one = texts("[00:01.00]空がいる\n@Ruby1=空,そら\n");
+        assert_eq!(one, ["そ", "ら", "が", "い", "る"]);
+        let two = texts("[00:01.00]<00:01.00>空<00:01.50>がいる\n@Ruby1=空,そら\n");
+        assert_eq!(two, ["そ", "ら", "が", "い", "る"]);
+        // 使用者合併成一個單位的、重切時算同一個詞的：一個單位一站，不再拆開
+        let merged = texts("[00:01.00]<00:01.00>ね<00:01.50>がい\n");
+        assert_eq!(merged, ["ね", "がい"]);
+        let twice = texts("[00:01.00]<00:01.00>はい<00:01.50>はい\n");
+        assert_eq!(twice, ["はい", "はい"]);
+        // 附在單位上的標點、空格不算
+        let mark = texts("[00:01.00]<00:01.00>はい<00:01.50>はい、<00:02.00>ね\n");
+        assert_eq!(mark, ["はい", "はい", "ね"]);
+        let space = texts("[00:01.00]<00:01.00>ね<00:01.50>がい <00:02.00>ね\n");
+        assert_eq!(space, ["ね", "がい", "ね"]);
+        // 前面沒有字：是一個詞的開頭
+        assert_eq!(
+            texts("[00:01.00]はい空\n@Ruby1=空,そら\n"),
+            ["はい", "そ", "ら"]
+        );
+    }
+
     /// 照全假名打點（tap-flow §2.7）：共用主行的行與獨立的行各一套。
     #[test]
     fn kana_target_writes_the_kana_and_the_unit_together() {

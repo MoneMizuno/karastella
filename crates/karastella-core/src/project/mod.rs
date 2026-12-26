@@ -4,14 +4,16 @@
 //! - `project.json` 用這裡的**穩定型別**（不直接拿核心內部的型別，重構不會在不知不覺中改到檔案格式）。
 //!   頂層、`reading`、`history`、`work` 裡看不懂的鍵用 flatten 原樣帶著，存回時照寫（project-format §3）。
 //! - `lyric` 是 IR（ir-reference §11）：寬鬆解析（[`lenient`]），看不懂的欄位照 IR-8 保留、存回時沒改過的物件照寫。
-//! - 版本比這個程式新（`format_version`、`ir_version`），或解完之後結構規則（§6.1）不過：唯讀開啟、列出原因
-//!   （§6.1 的修補另外做；在那之前不讓有結構問題的文件被存回去）。開檔時的辨識結果版本較新：不用它、原樣寫回。
+//! - 版本比這個程式新（`format_version`、`ir_version`）：唯讀開啟、列出原因。開檔時的辨識結果版本較新：不用它、原樣寫回。
+//! - 結構規則（§6.1）不過：開檔與存檔都照它的表修補（[`repair`]）、列出改了什麼，照樣可以編輯；表以外修不了的才唯讀開啟。
 //! - `source/` 存讀入時的原檔，`lyric.source.stored_as` 指到它、`sha256` 是它的雜湊。
 
 pub mod audio;
 pub mod autosave;
 pub mod container;
+pub mod hosts;
 pub mod lenient;
+mod repair;
 
 pub use audio::AudioRef;
 pub use autosave::AutosaveInfo;
@@ -336,6 +338,24 @@ pub fn looks_like_project(bytes: &[u8]) -> bool {
     bytes.starts_with(b"PK\x03\x04")
 }
 
+/// 檔頭標籤（`@Ruby`、`[ti:]`…）原本接在後面的那一行已經刪掉或併掉時，改成沒有位置（和匯出一樣放在檔頭）。
+/// 不然存出去的專案檔結構不對，下次開啟只能檢視。回改了哪幾個標籤。
+fn settle_tags(doc: &mut Document) -> Vec<usize> {
+    let lines: std::collections::HashSet<crate::ir::Id> = doc
+        .tracks
+        .iter()
+        .flat_map(|t| t.lines.iter().map(|l| l.id))
+        .collect();
+    let mut moved = Vec::new();
+    for (i, tag) in doc.meta.tags.iter_mut().enumerate() {
+        if tag.after_line.is_some_and(|a| !lines.contains(&a)) {
+            tag.after_line = None;
+            moved.push(i);
+        }
+    }
+    moved
+}
+
 /// 讀專案檔。
 pub fn read(bytes: &[u8], limits: &Limits) -> Result<Project, ReadError> {
     let mut c = container::read(bytes, limits)?;
@@ -401,13 +421,31 @@ pub fn read(bytes: &[u8], limits: &Limits) -> Result<Project, ReadError> {
     let value = decoded
         .value
         .ok_or_else(|| bad_json("no_lyric", "lyric is not a usable object"))?;
-    let doc: Document =
+    let mut doc: Document =
         serde_json::from_value(value).map_err(|e| bad_json("syntax", format!("lyric: {e}")))?;
-    let structure = crate::validate::check_structure(&doc);
-    if !structure.is_empty() && read_only.is_none() {
+    // 只改放到檔頭、不影響編輯：留一則資訊，不算結構錯誤（ir-reference §6.1）
+    for i in settle_tags(&mut doc) {
+        let mut d = Diagnostic::new(
+            Severity::Info,
+            "struct.dangling_ref",
+            "after_line does not point to an existing line; the tag was moved to the header",
+        )
+        .arg("ref", "after_line");
+        d.at = Some(crate::diag::Location {
+            tag: u32::try_from(i).ok(),
+            ..crate::diag::Location::default()
+        });
+        diagnostics.push(d);
+    }
+    // 其他的結構規則照表修補；修不了的（表以外的值）只能檢視
+    if read_only.is_none() {
+        diagnostics.extend(repair::repair(&mut doc));
+    }
+    let left = crate::validate::check_structure(&doc);
+    if !left.is_empty() && read_only.is_none() {
         read_only = Some(ReadOnly::Structure);
     }
-    diagnostics.extend(structure);
+    diagnostics.extend(left);
     let source = doc
         .source
         .as_ref()
@@ -578,6 +616,8 @@ impl Project {
             return Err(format!("the project is read-only ({why:?})"));
         }
         let mut doc = self.doc.clone();
+        settle_tags(&mut doc);
+        repair::repair(&mut doc);
         let mut c = self.kept.container.clone();
         if let (Some(bytes), Some(src)) = (&self.source, doc.source.as_mut()) {
             let ext = src
@@ -915,6 +955,38 @@ mod tests {
         assert_eq!(changed.would_drop().len(), 1);
     }
 
+    /// 標籤寫在最後一行後面（`@Ruby` 最常見），那一行刪掉之後再存：重新開啟照樣能編輯，標籤還在；
+    /// 已經存成那樣的檔也打得開。
+    #[test]
+    fn a_tag_after_a_deleted_line_does_not_lock_the_project() {
+        let bytes = b"[00:01.00]a\n[00:03.00]c\n@Ruby1=a,b\n".to_vec();
+        let mut d = crate::formats::read_as(FormatId::Spec, &bytes, &ReadOptions::default())
+            .unwrap()
+            .unwrap()
+            .document;
+        let last = d.tracks[0].lines.pop().unwrap().id;
+        assert!(d.meta.tags.iter().any(|t| t.after_line == Some(last)));
+        let file = Project::new(d, Some(bytes))
+            .write(&Limits::default())
+            .unwrap();
+        let p = read(&file, &Limits::default()).unwrap();
+        assert_eq!(p.read_only(), None, "{:?}", p.diagnostics);
+        assert!(p.doc.meta.tags.iter().any(|t| t.key == "Ruby1"));
+        // 舊的寫法存的
+        let old = tweak(&file, |v| {
+            for t in v["lyric"]["meta"]["tags"].as_array_mut().unwrap() {
+                t["after_line"] = serde_json::json!(last.get());
+            }
+        });
+        let p = read(&old, &Limits::default()).unwrap();
+        assert_eq!(p.read_only(), None);
+        assert!(
+            p.diagnostics
+                .iter()
+                .any(|d| d.code == "struct.dangling_ref" && d.severity == Severity::Info)
+        );
+    }
+
     #[test]
     fn newer_or_broken_projects_are_read_only() {
         let (d, bytes) = doc();
@@ -934,7 +1006,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(newer_ir.read_only(), Some(ReadOnly::Newer));
-        // 兩條主軌：結構規則不過 → 唯讀（修補另外做）
+        // 兩條主軌：第二條起改成同時歌詞軌，照樣可以編輯
         let broken = read(
             &tweak(&file, |v| {
                 let t = v["lyric"]["tracks"][0].clone();
@@ -946,7 +1018,15 @@ mod tests {
             &Limits::default(),
         )
         .unwrap();
-        assert_eq!(broken.read_only(), Some(ReadOnly::Structure));
+        assert_eq!(broken.read_only(), None);
+        let roles: Vec<_> = broken.doc.tracks.iter().map(|t| t.role).collect();
+        assert_eq!(
+            roles,
+            [
+                crate::ir::TrackRole::Main,
+                crate::ir::TrackRole::Simultaneous
+            ]
+        );
         assert!(
             broken
                 .diagnostics

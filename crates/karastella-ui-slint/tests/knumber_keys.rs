@@ -116,6 +116,27 @@ fn minus_sign_can_be_typed_and_arrows_start_from_the_typed_number() {
     assert_eq!(got.borrow().last(), Some(&-11));
 }
 
+/// 打字當下就交出合格的值，同一個值不交兩次；超出範圍的交夾過的值，框裡的字等按 Enter 才改。
+#[test]
+fn typed_numbers_are_reported_once_and_clamped_at_the_end() {
+    let (w, got) = window();
+    focus_field(&w);
+    press(&w, Key::End);
+    press(&w, "0");
+    press(&w, Key::Return);
+    assert_eq!(*got.borrow(), [50], "5 → 50，Enter 不再交一次");
+    press(&w, "0");
+    assert_eq!(*got.borrow(), [50, 100], "500 超出範圍：交上限");
+    press(&w, Key::Backspace);
+    assert_eq!(*got.borrow(), [50, 100, 50], "框裡還是 500，退一格是 50");
+    press(&w, "0");
+    press(&w, Key::Return);
+    assert_eq!(*got.borrow(), [50, 100, 50, 100], "Enter 不再交一次");
+    // 框裡也寫成夾過的：接著按 ↓ 從 100 算
+    press(&w, Key::DownArrow);
+    assert_eq!(got.borrow().last(), Some(&99));
+}
+
 #[test]
 fn keys_do_nothing_without_focus() {
     let (w, got) = window();

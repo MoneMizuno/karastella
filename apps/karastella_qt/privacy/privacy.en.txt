@@ -1,13 +1,15 @@
 {app} privacy notice
 
-[No network access]
+[No connections to the internet]
 {studio}, {lyrics} and the karastella command-line tool never connect to any server: they do not check for updates, send usage data or download anything. The player plug-ins talk only to {lyrics} on this computer (a Windows named pipe), never to the network.
+When you open or save a file at a network location (such as a NAS or a shared folder), the operating system connects to that location. If the audio file a project refers to is on a host you have not used before, the program does not open it automatically; you specify the file yourself.
 
-[What {app} itself writes]
-1. Your working folder (the folder you choose): saved files, exports, autosaves, skins, and log files when logging is turned on (size-limited and rotated). Files outside the working folder are only ever read.
-2. The settings folder: %LOCALAPPDATA%\Karastella\ for the installed version, or settings\ in the program folder for the portable version. It holds the settings file karastella.toml; remembered choices (lyrics chosen for an audio file and how its kanji are treated, settings remembered for a lyrics file, the encoding you picked when opening a file, recently opened files); a list of the folders read while looking for lyrics (folder paths, the names of the files and subfolders in them, and tags such as song titles; it speeds up the next search, and the cache folder can be deleted at any time); the readings (dictionary folder) and fonts (fonts folder) you added; window and panel layouts; and a "running" marker used to offer recovery after the program did not exit normally.
+[What {app} itself writes (Windows)]
+1. Your working folder (the folder you choose): saved files, exports, autosaves, skins, and log files (on by default, can be turned off in the options; size-limited and rotated). Files outside the working folder are only ever read.
+2. The settings folder: %LOCALAPPDATA%\Karastella\ for the installed version, or settings\ in the program folder for the portable version. It holds the settings file karastella.toml; remembered choices (lyrics chosen for an audio file and how its kanji are treated, settings remembered for a lyrics file, the encoding you picked when opening a file, recently opened files); the host names of the network locations you have used (only to decide whether a location recorded in a project file may be opened automatically); a list of the folders read while looking for lyrics (folder paths, the names of the files and subfolders in them, and tags such as song titles; it speeds up the next search, and the cache folder can be deleted at any time); the readings (dictionary folder) and fonts (fonts folder) you added; window and panel layouts; and a "running" marker used to offer recovery after the program did not exit normally.
 3. The program folder: written only by Setup. If you select player plug-ins in Setup, it also keeps a list, installed-adapters.json, used to remove them when uninstalling.
 4. A player's plug-in folder: a plug-in is copied only when you select that player in Setup; foobar2000 installs its component itself.
+5. Windows shortcuts: created by Setup; "Tools > Repair Shortcuts…" creates or removes them in the Start menu, on the desktop and in the Startup folder, according to what you select.
 
 [What Windows records on its own ({app} cannot prevent this)]
 - The system file dialog remembers recent folders and its window size (registry HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32, LastVisitedPidlMRU and CIDSizeMRU; recorded per executable name, which is runtime\python.exe for the released version). {app} asks not to add files to Recent items.
@@ -19,8 +21,17 @@
 [Development statistics in test (alpha) builds]
 Only test builds count things in the interface state in the settings folder: which commands you used, which dialogs opened, how many taps, and the codes of warnings and errors. Dates are kept per day, for the last 120 days only. No lyrics, file names, paths or song titles are recorded, and nothing is sent anywhere. Help > Development Statistics shows, copies or resets them. Release builds do not have this feature.
 
-[Uninstalling]
-Uninstalling removes the program folder, shortcuts and file type registrations, and removes the player plug-ins it installed according to the list (files that you or a player replaced are kept). It asks whether to delete the settings folder too (No by default). Your working folder and lyric files are never deleted.
+[Uninstalling (Windows)]
+Uninstalling removes the program folder, shortcuts and file type registrations, and removes the player plug-ins it installed according to the list (files that you or a player replaced are kept; remove the foobar2000 component in foobar2000). It asks whether to delete the settings folder too (No by default). Your working folder and lyric files are never deleted.
+
+[Android]
+- The app does not request permission to use the network, so it cannot connect to the internet.
+- Where it writes: the app's own folder (settings, saved lyrics, autosaves, playlists and log files). When you play songs from a folder you added, a copy of each song is kept there as well, up to about 2 GB in total. Files that you open or share from other apps, and the lyrics in a lyrics folder you select, are also copied here. After you change the working folder in the editor, saved and exported lyrics, autosaves, log files and imported skins are written to that folder instead. If that folder is outside the app's own folder, its files are not deleted when you uninstall the app. Backup files are written to the location you choose; on a TV, to the Karastella folder inside Download. Your original songs and lyrics files are only ever read.
+- The "Music and audio" permission is used only to list and read music.
+- The "All files" permission (off by default) is used to list and read music and lyrics. If you set the working folder to a folder outside the app's own folder, it is also used to write to that folder.
+- "Notification access" (off by default) is used to read the name of other music apps and the title, artist, album, length and playback position of the song they are playing, in order to find and show the lyrics. The contents of other notifications are not read, and nothing is sent anywhere.
+- The app does not use the cloud backup of Android: your settings and lyrics are not backed up to your Google account. Use "Backup and Restore" in the app when you need a backup.
+- When you uninstall the app, Android also deletes the app's own folder, including the lyrics saved there. Create a backup first.
 
 [macOS and Linux]
-Only the Windows version is released for now. This notice will list the locations for macOS and Linux when those versions are released.
+The Windows and Android versions are released for now. This notice will list the locations for macOS and Linux when those versions are released.

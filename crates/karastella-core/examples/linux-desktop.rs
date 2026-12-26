@@ -49,8 +49,20 @@ fn run(out: &Path, studio: &str, lyrics: &str) -> Result<usize, String> {
     }
     let mime = format!("{}.xml", brand::desktop_id(App::Product));
     fs::write(packages.join(mime), linux_desktop::mime_xml()).map_err(io)?;
-    let icons = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/linux/icons/hicolor");
-    copy_tree(&icons, &out.join("icons").join("hicolor")).map_err(io)
+    let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let theme = out.join("icons").join("hicolor");
+    let set = brand::icon_set();
+    if set.is_empty() {
+        return copy_tree(&assets.join("linux/icons/hicolor"), &theme).map_err(io);
+    }
+    // 非官方建置的圖示只放向量檔（圖示主題的 scalable）
+    for (source, category, name) in linux_desktop::ICONS {
+        let dir = theme.join("scalable").join(category);
+        fs::create_dir_all(&dir).map_err(io)?;
+        let from = assets.join("icons").join(set).join(source);
+        fs::copy(from, dir.join(format!("{name}.svg"))).map_err(io)?;
+    }
+    Ok(linux_desktop::ICONS.len())
 }
 
 fn main() -> ExitCode {

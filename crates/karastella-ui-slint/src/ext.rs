@@ -378,6 +378,18 @@ pub fn write_formats() -> Vec<(String, String, String)> {
         .collect()
 }
 
+/// 安裝著的外掛：（代號, 名稱, 版本）。
+#[cfg(all(target_os = "android", kt_studio_ui))]
+pub(crate) fn installed() -> Vec<(String, String, String)> {
+    let Some(p) = current() else {
+        return Vec::new();
+    };
+    descriptors(&p)
+        .iter()
+        .map(|d| (d.id.clone(), d.name.clone(), d.version.clone()))
+        .collect()
+}
+
 /// 外掛的名稱（描述檔裡寫的）；沒載入、沒寫名稱時 None。
 #[must_use]
 pub fn plugin_name(id: &str) -> Option<String> {

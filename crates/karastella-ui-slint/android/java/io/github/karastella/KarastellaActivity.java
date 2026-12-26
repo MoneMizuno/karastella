@@ -71,6 +71,12 @@ public class KarastellaActivity extends NativeActivity {
     static final String EXTRA_CHOOSE = "io.github.karastella.CHOOSE";
     private String chooseReady;
     private boolean chooseStartChecked;
+    /** 存備份檔（系統的「儲存到…」）。 */
+    private static final int SAVE = 0x4b57;
+    /** 要存出去的檔（App 資料夾裡；存完由 Rust 端刪）。 */
+    private String saveFrom;
+    /** 存好了沒（等 Rust 端拿；null＝還沒有結果）：ok（後面接檔名）、cancel、error（後面接原因），中間是 tab。 */
+    private String saveReady;
     private final Object lock = new Object();
     /** 等 Rust 端拿的網址（null＝沒有；空陣列＝取消了）。 */
     private Uri[] ready;
@@ -79,6 +85,20 @@ public class KarastellaActivity extends NativeActivity {
 
     /** Rust 端呼叫（任何執行緒）：叫出系統的選檔畫面。已經開著時不再開，回 false。 */
     public boolean pickFiles() {
+        return pick("Music", true);
+    }
+
+    /** Rust 端呼叫：同上，從「下載」開始、只選一個（還原備份）。 */
+    public boolean pickOne() {
+        return pick("Download", false);
+    }
+
+    /** Rust 端呼叫：這台裝置的型號（備份的清單記著，還原時看是不是同一台）。 */
+    public String deviceModel() {
+        return android.os.Build.MODEL;
+    }
+
+    private boolean pick(final String start, final boolean multiple) {
         synchronized (lock) {
             if (picking) {
                 return false;
@@ -91,9 +111,9 @@ public class KarastellaActivity extends NativeActivity {
                 Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("*/*");
-                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, multiple);
                 // 從「Music」開始（沒有這個資料夾時系統照它自己的起點，PV-311）
-                i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, primary("Music"));
+                i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, primary(start));
                 try {
                     startActivityForResult(i, PICK);
                 } catch (RuntimeException e) {
@@ -127,6 +147,15 @@ public class KarastellaActivity extends NativeActivity {
             }
             return;
         }
+        if (requestCode == SAVE) {
+            final Uri to = resultCode == RESULT_OK && data != null ? data.getData() : null;
+            if (to == null) {
+                saved("cancel");
+            } else {
+                copyOut(to, false);
+            }
+            return;
+        }
         if (requestCode != PICK) {
             return;
         }
@@ -137,6 +166,161 @@ public class KarastellaActivity extends NativeActivity {
         synchronized (lock) {
             picking = false;
             ready = out.toArray(new Uri[0]);
+        }
+    }
+
+    private void saved(String what) {
+        synchronized (lock) {
+            saveReady = what;
+        }
+    }
+
+    /**
+     * Rust 端呼叫：把 App 資料夾裡做好的檔（path）存出去，建議的檔名是 name。電視（downloads）沒有選位置的畫面：
+     * 直接存到「下載」的 Karastella 資料夾，不需要權限，移除 App 也不會刪掉。結果用 takeSaved 拿。
+     */
+    public void saveFile(final String path, final String name, final boolean downloads) {
+        synchronized (lock) {
+            saveFrom = path;
+            saveReady = null;
+        }
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (downloads) {
+                        android.content.ContentValues v = new android.content.ContentValues();
+                        v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                        v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream");
+                        v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download/Karastella");
+                        // 寫完之前別的 App 看不到
+                        v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1);
+                        Uri to = getContentResolver().insert(
+                                android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                        if (to == null) {
+                            saved("error\tno place");
+                        } else {
+                            copyOut(to, true);
+                        }
+                        return;
+                    }
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("application/octet-stream");
+                    i.putExtra(Intent.EXTRA_TITLE, name);
+                    i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, primary("Download"));
+                    startActivityForResult(i, SAVE);
+                } catch (RuntimeException e) {
+                    saved("error\t" + e);
+                }
+            }
+        });
+    }
+
+    /** 在背景把 saveFrom 複製到 to；失敗時把寫到一半的刪掉。 */
+    private void copyOut(final Uri to, final boolean pending) {
+        final String from;
+        synchronized (lock) {
+            from = saveFrom;
+        }
+        new Thread("save-out") {
+            @Override
+            public void run() {
+                android.content.ContentResolver r = getContentResolver();
+                String name = null;
+                try (java.io.InputStream in = new java.io.FileInputStream(from);
+                        java.io.OutputStream out = openToReplace(r, to)) {
+                    if (out == null) {
+                        throw new java.io.IOException("no stream");
+                    }
+                    byte[] buf = new byte[1 << 16];
+                    long total = 0;
+                    for (int n = in.read(buf); n >= 0; n = in.read(buf)) {
+                        out.write(buf, 0, n);
+                        total += n;
+                    }
+                    out.flush();
+                    cutTail(out, total);
+                } catch (java.io.IOException | RuntimeException e) {
+                    remove(r, to, pending);
+                    saved("error\t" + e);
+                    return;
+                }
+                // 還標著「寫入中」的檔，別的 App 看不到、過幾天系統會刪掉：改不過來就是沒有存好
+                if (pending) {
+                    try {
+                        android.content.ContentValues v = new android.content.ContentValues();
+                        v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0);
+                        if (r.update(to, v, null, null) != 1) {
+                            throw new IllegalStateException("still pending");
+                        }
+                    } catch (RuntimeException e) {
+                        remove(r, to, true);
+                        saved("error\t" + e);
+                        return;
+                    }
+                }
+                try {
+                    // 同名時系統會加編號：照實際的名稱回報
+                    try (android.database.Cursor c = r.query(to, new String[] {android.provider.OpenableColumns.DISPLAY_NAME},
+                            null, null, null)) {
+                        if (c != null && c.moveToFirst()) {
+                            name = c.getString(0);
+                        }
+                    }
+                } catch (RuntimeException e) {
+                    Log.w("Karastella", "存檔：" + e);
+                }
+                saved("ok\t" + (name == null ? "" : name));
+            }
+        }.start();
+    }
+
+    /**
+     * 打開來整個換掉。「w」截不截斷由提供者決定（「下載」常常不截斷）：選同名的舊檔覆寫、新的比較小時，後面會留著舊檔的
+     * 尾巴。不認得「wt」的提供者才用「w」。
+     */
+    private static java.io.OutputStream openToReplace(android.content.ContentResolver r, Uri to) throws java.io.IOException {
+        try {
+            return r.openOutputStream(to, "wt");
+        } catch (java.io.IOException | RuntimeException e) {
+            Log.w("Karastella", "存檔：不認得 wt（" + e + "）");
+            return r.openOutputStream(to, "w");
+        }
+    }
+
+    /** 保險：寫完之後把多出來的截掉；不是一般檔案時做不到，略過。 */
+    private static void cutTail(java.io.OutputStream out, long size) {
+        if (out instanceof java.io.FileOutputStream) {
+            try {
+                java.nio.channels.FileChannel c = ((java.io.FileOutputStream) out).getChannel();
+                if (c.size() > size) {
+                    c.truncate(size);
+                }
+            } catch (java.io.IOException | RuntimeException e) {
+                Log.w("Karastella", "存檔：截不短：" + e);
+            }
+        }
+    }
+
+    private static void remove(android.content.ContentResolver r, Uri u, boolean pending) {
+        try {
+            if (pending) {
+                r.delete(u, null, null);
+            } else {
+                DocumentsContract.deleteDocument(r, u);
+            }
+        } catch (java.io.IOException | RuntimeException e) {
+            Log.w("Karastella", "寫到一半的檔刪不掉：" + e);
+        }
+    }
+
+    /** Rust 端呼叫：存好了沒；拿了就清掉。還沒有結果時 null。 */
+    public String takeSaved() {
+        synchronized (lock) {
+            String s = saveReady;
+            saveReady = null;
+            return s;
         }
     }
 
@@ -610,6 +794,7 @@ public class KarastellaActivity extends NativeActivity {
     /**
      * Rust 端呼叫：Studio 疊上來時藏起狀態列（從頂端往下滑暫時出現）、關掉時放回來（PV-470）。NativeActivity 的畫面
      * 佔滿整個視窗，Studio 的選單列（Slint 內建的 MenuBar，不照安全區留邊）會畫在狀態列底下、點不到。
+     * 手機橫放時，三個按鈕的導覽列在旁邊，也疊在畫面上（工具列的「⋮」在它底下）：一起藏，從邊緣滑一下會出現。
      */
     public void setStatusBarHidden(final boolean hidden) {
         runOnUiThread(new Runnable() {
@@ -621,9 +806,20 @@ public class KarastellaActivity extends NativeActivity {
                 }
                 if (hidden) {
                     c.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                    c.hide(android.view.WindowInsets.Type.statusBars());
+                    int bars = android.view.WindowInsets.Type.statusBars();
+                    android.view.WindowInsets now = getWindow().getDecorView().getRootWindowInsets();
+                    if (now != null) {
+                        // 只看左右兩側：在底下的（平板）照舊
+                        // 不管現在藏著沒：換語言重開編輯器時，上一次藏的可能還沒放回來
+                        android.graphics.Insets tap = now.getInsetsIgnoringVisibility(
+                                android.view.WindowInsets.Type.tappableElement());
+                        if (tap.left > 0 || tap.right > 0) {
+                            bars |= android.view.WindowInsets.Type.navigationBars();
+                        }
+                    }
+                    c.hide(bars);
                 } else {
-                    c.show(android.view.WindowInsets.Type.statusBars());
+                    c.show(android.view.WindowInsets.Type.systemBars());
                 }
             }
         });
@@ -639,6 +835,13 @@ public class KarastellaActivity extends NativeActivity {
                 finishAndRemoveTask();
             }
         });
+    }
+
+    /** Rust 端呼叫：主程式結束了。不是使用者按「結束」、也不是系統收掉的話，畫面留著也不會動，關掉它。 */
+    public void loopEnded() {
+        if (!isFinishing() && !isDestroyed()) {
+            quitApp();
+        }
     }
 
     /**

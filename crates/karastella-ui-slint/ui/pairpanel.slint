@@ -50,6 +50,9 @@ export global StudioPairTab {
     in property <float> scale: 1.0;
     callback zoom-wheel(length);
     in-out property <bool> focused;
+    // 打到一半、還沒提交的（第幾列、字；-1＝沒有）：清單捲動會把看不見的列拆掉，捲回來時照這個補上
+    in property <int> draft-row: -1;
+    in property <string> draft;
     callback track-changed();
     callback row-clicked(int);
     callback edited(int, string);
@@ -74,6 +77,8 @@ export component StudioPairPane inherits VerticalLayout {
             }
         }
         FocusScope {
+            // 疊在 KPress 上面：預設會吃掉拿焦點的那一下（右鍵選單第一下打不開）
+            focus-on-click: false;
             // 下拉不接的鍵往上傳到這裡
             key-pressed(e) => {
                 if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) {
@@ -106,6 +111,7 @@ export component StudioPairPane inherits VerticalLayout {
                     }
                 }
                 track-box := ComboBox {
+                    accessible-label: Mn.spoken(StudioPairTab.text.track);
                     horizontal-stretch: 1;
                     model: StudioPairTab.tracks;
                     current-index <=> StudioPairTab.track-index;
@@ -167,12 +173,13 @@ export component StudioPairPane inherits VerticalLayout {
                         }
                         // 這條軌的格子：選到的那一列能編輯時是文字框（Enter 或離開才提交），其他列是字
                         if row.editable && i == StudioPairTab.current: LineEdit {
+                            accessible-label: StudioPairTab.text.column;
                             horizontal-stretch: 1;
                             preferred-width: 1px;
                             height: 24px * StudioPairTab.scale;
                             font-size: 12px * StudioPairTab.scale;
                             font-family: StudioPairTab.font;
-                            text: row.text;
+                            text: i == StudioPairTab.draft-row ? StudioPairTab.draft : row.text;
                             edited(s) => { StudioPairTab.edited(i, s); }
                             accepted(s) => { StudioPairTab.committed(i, s); }
                             changed has-focus => {

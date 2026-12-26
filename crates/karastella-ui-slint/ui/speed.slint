@@ -7,10 +7,10 @@
 // │                    [確定] [取消]  │
 // └────────────────────────┘
 import { LineEdit, Palette } from "std-widgets.slint";
-import { KDialog, Kit, KButton, KStack } from "kit.slint";
+import { KDialog, Kit, KButton, KStack, Mn } from "kit.slint";
 
 export component StudioSpeedDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 300px;
@@ -70,6 +70,7 @@ export component StudioSpeedDialog inherits KDialog {
                         accept
                     }
                     le := LineEdit {
+                        accessible-label: Mn.spoken(root.label);
                         width: 100%;
                         height: Kit.row;
                         text <=> root.value;

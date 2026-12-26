@@ -1,7 +1,7 @@
 """說明選單（studio-ui §2.2「說明」；design/dialogs §10）：使用說明（快速上手）、鍵盤快捷鍵一覽、桌面歌詞支援的平台。
 
-- 使用說明（F1）：——內建一份精簡的「快速上手」（三語、離線）：開檔與工作目錄、打點、切分與改字、
-  讀音與翻譯、匯出，每節寫出相關指令目前的快捷鍵（照你的設定）。完整手冊在正式發佈前提供。
+- 使用說明（F1）：用瀏覽器打開附在程式裡的使用手冊（karastella_qt.manual，照介面語言）。沒有手冊、瀏覽器開不了時，改開內建的
+  「快速上手」（三語、離線）：開檔與工作目錄、打點、切分與改字、讀音與翻譯、匯出，每節寫出相關指令目前的快捷鍵（照你的設定）。
 
 - 鍵盤快捷鍵一覽：依範圍分組的唯讀清單（studio-ui §4）——「全域」「指令面（歌詞表、時間軸）」從已登錄指令目前的快捷鍵算
   （之後自訂了也照實際的），歌詞表與打點模式直接處理的鍵照 §4.3、§4.4、§4.5 列出；可以複製。
@@ -16,6 +16,7 @@ import sys
 from karastella_qt.dialogs import Dialog
 from karastella_qt.emptyhint import hinted
 from karastella_qt.i18n import translate
+from karastella_qt.manual import open_manual
 from PySide6.QtCore import QObject, Qt
 from PySide6.QtGui import QAction, QGuiApplication, QKeySequence
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QMenu, QPushButton, QTextBrowser, QTreeWidget, QTreeWidgetItem, QVBoxLayout
@@ -121,7 +122,7 @@ def current_platform():
 def platform_rows():
     """tech-stack §4：[(鍵, 平台, 桌面歌詞, 說明)]。"""
     return [
-        ("windows", translate("Help", "Windows 10／11"), translate("Help", "✅ 完整"), translate("Help", "無框、置頂、不搶焦點、滑鼠穿透")),
+        ("windows", translate("Help", "Windows 11"), translate("Help", "✅ 完整"), translate("Help", "無框、置頂、不搶焦點、滑鼠穿透")),
         ("x11", translate("Help", "Linux X11"), translate("Help", "✅ 完整"), translate("Help", "同上")),
         ("macos", translate("Help", "macOS 13 以上"), translate("Help", "✅ 可用"), translate("Help", "疊在其他程式的全螢幕上為盡力支援")),
         ("wayland-other", translate("Help", "Linux Wayland（KDE、Sway 等）"), translate("Help", "✅ 原生"), translate("Help", "layer-shell；只能以螢幕邊與邊距定位")),
@@ -336,7 +337,7 @@ class QuickStartDialog(Dialog):
             cursor.insertText(text, body)
         cursor.insertBlock()
         cursor.insertBlock()
-        cursor.insertText(translate("Help", "完整的快捷鍵在「說明 ▸ 鍵盤快捷鍵一覽」。完整的使用手冊在正式發佈前提供。"), body)
+        cursor.insertText(translate("Help", "完整的快捷鍵在「說明 ▸ 鍵盤快捷鍵一覽」。"), body)
         doc.setModified(False)
         col.addWidget(self.browser, 1)
         row = QHBoxLayout()
@@ -390,6 +391,7 @@ class TextDialog(Dialog):
 
 class Help(QObject):
     run = staticmethod(lambda d: d.exec())
+    open_manual = staticmethod(open_manual)
 
     def __init__(self, win, registry):
         super().__init__(win)
@@ -405,7 +407,8 @@ class Help(QObject):
             registry.action("help.devStats").triggered.connect(self.dev_stats)
 
     def contents(self):
-        self.run(QuickStartDialog(self.win, self.reg))
+        if not self.open_manual():
+            self.run(QuickStartDialog(self.win, self.reg))
 
     def shortcuts(self):
         groups = shortcut_groups(self.reg)

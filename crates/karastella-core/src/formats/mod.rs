@@ -132,6 +132,16 @@ pub fn write_as(
         Some(d) => (d, None),
         None => (doc, original),
     };
+    // 整份都沒有讀音：雙行的讀音行只會把每一句再寫一次（ASS 的預設就是雙行，選擇也會從別種格式帶過來），一律摺疊
+    let folded = write::WriteOptions {
+        dual_fold: true,
+        ..*opts
+    };
+    let opts = if opts.reading.dual() && sublayout::no_readings(doc) {
+        &folded
+    } else {
+        opts
+    };
     let written = match opts.format {
         FormatId::A2 | FormatId::Simple | FormatId::Spec | FormatId::Dot => {
             lrc_write::write(doc, opts, original)

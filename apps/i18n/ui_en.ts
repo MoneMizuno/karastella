@@ -1057,6 +1057,14 @@ Calibrate this output device with the keyboard first: what is stored here is the
         <translation>Cancel</translation>
     </message>
     <message>
+        <source>尚未套用的變更</source>
+        <translation>Unapplied Changes</translation>
+    </message>
+    <message>
+        <source>捨棄並繼續(&amp;D)</source>
+        <translation>&amp;Discard and Continue</translation>
+    </message>
+    <message>
         <source>直接變更(&amp;K)</source>
         <translation>Change and &amp;Keep Edits</translation>
     </message>
@@ -1194,6 +1202,12 @@ Calibrate this output device with the keyboard first: what is stored here is the
     <message>
         <source>{0} 有未儲存的變更</source>
         <translation>{0} has unsaved changes</translation>
+    </message>
+    <message>
+        <source>「{0}」面板中有尚未套用的變更，繼續將會捨棄。
+若要保留，請取消，並先按「套用」。</source>
+        <translation>There are unapplied changes in the {0} panel. If you continue, they will be discarded.
+To keep them, cancel and press Apply first.</translation>
     </message>
     <message>
         <source>重試(&amp;R)</source>
@@ -1921,6 +1935,22 @@ Calibrate this output device with the keyboard first: what is stored here is the
         <translation>Keep as offset tag</translation>
     </message>
     <message>
+        <source>部分字元無法匯出</source>
+        <translation>Some Characters Cannot Be Exported</translation>
+    </message>
+    <message>
+        <source>改用 UTF-8 匯出(&amp;U)</source>
+        <translation>Export in &amp;UTF-8</translation>
+    </message>
+    <message>
+        <source>編碼「{0}」無法表示歌詞中的部分字元（{1} 處）。匯出後，這些字元會變成「?」。
+
+需要保留時，請改用 UTF-8 匯出。</source>
+        <translation>The encoding “{0}” cannot represent some characters in the lyrics (places: {1}). They become “?” in the exported file.
+
+To keep them, export in UTF-8 instead.</translation>
+    </message>
+    <message>
         <source>保留為偏移標籤（{0}）</source>
         <translation>Keep as offset tag ({0})</translation>
     </message>
@@ -2139,6 +2169,10 @@ Calibrate this output device with the keyboard first: what is stored here is the
     <message>
         <source>全部的翻譯與羅馬字軌</source>
         <translation>All translation and romanization tracks</translation>
+    </message>
+    <message>
+        <source>編碼「{0}」無法表示歌詞中的部分字元（{1} 處）。</source>
+        <translation>The encoding “{0}” cannot represent some characters in the lyrics (places: {1}).</translation>
     </message>
     <message>
         <source>只有「{0}」與羅馬字軌</source>
@@ -2850,8 +2884,8 @@ This export: now</translation>
         <translation>Global</translation>
     </message>
     <message>
-        <source>Windows 10／11</source>
-        <translation>Windows 10/11</translation>
+        <source>Windows 11</source>
+        <translation>Windows 11</translation>
     </message>
     <message>
         <source>✅ 完整</source>
@@ -2978,8 +3012,8 @@ This export: now</translation>
         <translation>Quick Start</translation>
     </message>
     <message>
-        <source>完整的快捷鍵在「說明 ▸ 鍵盤快捷鍵一覽」。完整的使用手冊在正式發佈前提供。</source>
-        <translation>All shortcuts are listed under Help ▸ Keyboard Shortcut Reference. A full manual will be provided before the release.</translation>
+        <source>完整的快捷鍵在「說明 ▸ 鍵盤快捷鍵一覽」。</source>
+        <translation>All shortcuts are listed under Help ▸ Keyboard Shortcut Reference.</translation>
     </message>
     <message>
         <source>鍵盤快捷鍵一覽…(&amp;K)</source>
@@ -5782,8 +5816,8 @@ Ctrl+Z undoes the change after applying</translation>
         <translation>Right-click the tray icon to control it (on Windows it may be hidden under the ^ at the right of the taskbar). Transparent Karaoke lets clicks pass through; use Interactive Mode in the tray menu to move it.</translation>
     </message>
     <message>
-        <source>Windows 10／11：完整支援</source>
-        <translation>Windows 10/11: full support</translation>
+        <source>Windows 11：完整支援</source>
+        <translation>Windows 11: full support</translation>
     </message>
     <message>
         <source>Linux X11：完整支援</source>
@@ -9119,8 +9153,8 @@ Ctrl+Z undoes the change after applying</translation>
         <translation>Join drawn-o&amp;ut vowels (そう, せい) to the previous character</translation>
     </message>
     <message>
-        <source>雙母音併入前一個字（だい、こい）(&amp;P)</source>
-        <translation>Join vowel &amp;pairs (だい, こい) to the previous character</translation>
+        <source>雙母音併入前一個字（だい、ない）(&amp;P)</source>
+        <translation>Join vowel &amp;pairs (だい, ない) to the previous character</translation>
     </message>
     <message>
         <source>諺文以空白分詞(&amp;H)</source>
@@ -9266,6 +9300,10 @@ Ctrl+Z undoes the change after applying</translation>
         <translation>Audio: not loaded</translation>
     </message>
     <message>
+        <source>第 {0} 行輸入的整行假名未套用。</source>
+        <translation>The kana line typed for line {0} was not applied.</translation>
+    </message>
+    <message>
         <source>（多種）</source>
         <translation>(mixed)</translation>
     </message>
@@ -9276,6 +9314,10 @@ Ctrl+Z undoes the change after applying</translation>
     <message>
         <source>先選一行。</source>
         <translation>Select a line first.</translation>
+    </message>
+    <message>
+        <source>時間沒有變更。輸入後請按 Enter 套用。</source>
+        <translation>The time was not changed. Press Enter to apply what you type.</translation>
     </message>
     <message>
         <source>未選取：專案資訊</source>
@@ -11852,6 +11894,10 @@ After applying, press Ctrl+Z to undo</translation>
 <context>
     <name>TextEditing</name>
     <message>
+        <source>此行在輸入期間已變更，輸入的文字未套用。</source>
+        <translation>This line was changed while you were typing. The text you typed was not applied.</translation>
+    </message>
+    <message>
         <source>編輯此行文字</source>
         <translation>Edit Line Text</translation>
     </message>
@@ -13361,6 +13407,10 @@ Paste in sequence instead (ignoring the text, one stop to one stop)?</translatio
     <message>
         <source>音檔遺失：{0}</source>
         <translation>Audio file missing: {0}</translation>
+    </message>
+    <message>
+        <source>音檔位於網路位置，未自動開啟：{0}。請使用「檔案 ▸ 重新定位音訊…」指定。</source>
+        <translation>The audio file is at a network location and was not opened automatically: {0}. Use File ▸ Relink Audio File… to specify it.</translation>
     </message>
     <message>
         <source>已載入音訊：{0}（{1}，{2} kHz）</source>

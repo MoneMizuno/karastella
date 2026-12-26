@@ -15,6 +15,7 @@ from pathlib import Path
 
 import karastella
 from karastella_qt import filedlg, jobs, plain
+from karastella_qt.fieldnames import spoken
 from karastella_qt.i18n import translate
 from karastella_qt.texts import clock_text, code_text, file_label, time_text
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
@@ -264,6 +265,8 @@ class Transport(QObject):
         tb.addWidget(self.time_label)
         self.speed_box = QComboBox()
         self.speed_box.setObjectName("transport.speed")
+        # 報讀的名稱自己給：從工具提示取的會帶著快捷鍵，改了按鍵之後還念舊的
+        self.speed_box.setAccessibleName(spoken(translate("Menu", "速度(&D)", "menu.play.speed")))
         self.speed_box.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         for v in SPEEDS.values():
             self.speed_box.addItem(speed_text(v), v)
@@ -450,7 +453,8 @@ class Transport(QObject):
 
     def _update_time(self):
         if self.player is not None:
-            pos = self.player.position()[0]
+            # 剛跳過位置時照要跳去的位置：音訊時鐘差一個輸出延遲才走到，停著的時候之後也不會再有通知
+            pos = self.position_ms()
             if self._stop_at is not None and self.playing and pos >= self._stop_at:
                 # 播放選取範圍：播到結束就停（在播放頭的更新間隔內）
                 self._stop_at = None
@@ -514,7 +518,10 @@ class Transport(QObject):
                     return
         if ref is not None:
             self.state = "missing"
-            self._say(code_text("audio.missing", {"path": ref.get("absolute") or ref.get("path") or ""}), 8000)
+            if at := ref.get("held_back"):
+                self._say(translate("Transport", "音檔位於網路位置，未自動開啟：{0}。請使用「檔案 ▸ 重新定位音訊…」指定。").format(at), 12000)
+            else:
+                self._say(code_text("audio.missing", {"path": ref.get("absolute") or ref.get("path") or ""}), 8000)
             if self.logger is not None:
                 self.logger.event("warning", "audio.missing", "audio file not found", path=str(ref.get("absolute") or ref.get("path") or ""))
         self._refresh()
@@ -585,6 +592,10 @@ class Transport(QObject):
     def _loaded(self, data, mode, expect):
         s = self.doc.session
         path = Path(str(data.path))
+        settings = getattr(self.win, "settings", None)
+        if mode in ("load", "relink") and settings is not None:
+            # 使用者自己指定的：之後專案檔記著同一台主機上的音檔就直接開
+            settings.host_used(path)
         if mode in ("load", "relink", "auto") and expect is not None and expect.get("sha256") and data.sha256 != expect["sha256"]:
             if not self.confirm_mismatch(data, expect):
                 self.state = "missing" if mode == "auto" or self.data is None else "ready"
@@ -775,11 +786,13 @@ class Transport(QObject):
             return 0.0
         pos = self.player.position()[0]
         # 跳轉送出後、聽到新位置之前，時鐘還是舊的位置：先回跳轉的目標（時鐘跟上了就不再需要）。
-        # 「跟上了」的範圍要算進送出之後實際過了多久：主執行緒忙（Linux 測試環境的軟體繪製卡了近 3 秒）時第一次來問，
-        # 時鐘早已走過目標＋1.5 秒，固定的範圍會讓播放頭永遠停在目標上。超過 1 秒還沒跟上也改信時鐘。
+        # 播放中「跟上了」的範圍是目標＋送出之後實際過了多久（外加一點誤差）：主執行緒忙（Linux 測試環境的軟體繪製卡了近 3 秒）
+        # 時第一次來問，時鐘早已走過去了；比這個範圍後面的是還沒跳之前的位置（往回跳一兩秒時）。超過 1 秒還沒跟上改信時鐘。
         if self._seek_target is not None:
             waited = time.monotonic() - self._seek_at
-            if waited > SEEK_TRUST_S or self._seek_target - 1 <= pos <= self._seek_target + 1500 + waited * 1000 * self.rate:
+            # 停著時時鐘不會往前走：剛好在目標上才算
+            ahead = 120 + waited * 1000 * self.rate if self.playing else 1
+            if waited > SEEK_TRUST_S or self._seek_target - 1 <= pos <= self._seek_target + ahead:
                 self._seek_target = None
             else:
                 return self._seek_target
@@ -836,6 +849,7 @@ class Transport(QObject):
         self._seek_player(ms)
         if not self.playing:
             self.start_ms = ms
+        self._update_time()
         self.jumped.emit(ms, moves_cursor)
 
     def audition(self, ms):

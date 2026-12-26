@@ -11,6 +11,31 @@ pub const TR_EXTRA: &[(&str, &str, &str, &str, &str)] = &[
         "ここから選択",
         "여기부터 선택",
     ),
+    // 手機橫放的打點畫面（按鈕要排成一列）：同「QuickTap」那幾句，英文用短的
+    (
+        "QuickTapShort",
+        "這一行重來",
+        "Restart line",
+        "この行を打ち直す",
+        "이 줄 다시 찍기",
+    ),
+    ("QuickTapShort", "上一行", "Previous", "前の行", "이전 줄"),
+    ("QuickTapShort", "下一行", "Next", "次の行", "다음 줄"),
+    (
+        "QuickTapShort",
+        "循環這一行",
+        "Loop line",
+        "この行をループ",
+        "이 줄 반복",
+    ),
+    // 屬性分頁的時間：打了沒按 Enter 就離開
+    (
+        "Panels",
+        "時間沒有變更。輸入後請按 Enter 套用。",
+        "The time was not changed. Press Enter to apply what you type.",
+        "時間は変更されていません。入力後に Enter を押すと適用されます。",
+        "시간이 변경되지 않았습니다. 입력한 후 Enter를 누르면 적용됩니다.",
+    ),
     ("Table", "再加一段", "Add Range", "範囲を追加", "범위 추가"),
     ("Table", "取消", "Cancel", "キャンセル", "취소"),
     (
@@ -801,7 +826,7 @@ pub const TR_EXTRA: &[(&str, &str, &str, &str, &str)] = &[
         "無法開啟視窗。",
         "The window could not be opened.",
         "画面を開けませんでした。",
-        "화면을 열 수 없습니다.",
+        "창을 열 수 없습니다.",
     ),
     ("MetaInfo", "刪除", "Delete", "削除", "삭제"),
     // studio_plugins.rs
@@ -841,7 +866,7 @@ pub const TR_EXTRA: &[(&str, &str, &str, &str, &str)] = &[
         "無法開啟視窗。",
         "The window could not be opened.",
         "画面を開けませんでした。",
-        "화면을 열 수 없습니다.",
+        "창을 열 수 없습니다.",
     ),
     ("Readings", "範圍：", "Range:", "範囲：", "범위:"),
     (
@@ -919,7 +944,7 @@ pub const TR_EXTRA: &[(&str, &str, &str, &str, &str)] = &[
         "無法開啟視窗。",
         "The window could not be opened.",
         "画面を開けませんでした。",
-        "화면을 열 수 없습니다.",
+        "창을 열 수 없습니다.",
     ),
     (
         "Marks",
@@ -1017,5 +1042,13 @@ pub const TR_EXTRA: &[(&str, &str, &str, &str, &str)] = &[
         "Applies as soon as you pick one; your own settings still override the skin. Imported skins go into the skins/ folder of the working folder; if one with the same name is already there, delete it first or rename the source folder before importing.",
         "選ぶとすぐ適用されます。あなたの設定はスキンより優先されます。読み込んだスキンは作業フォルダーの skins/ に入ります。同じ名前のものがあるときは、先に削除するか、元のフォルダーの名前を変えてから読み込んでください。",
         "고르면 바로 적용됩니다. 내 설정이 스킨보다 우선합니다. 가져온 스킨은 작업 폴더의 skins/에 들어갑니다. 같은 이름이 이미 있으면 먼저 삭제하거나 원본 폴더 이름을 바꾼 뒤 가져오세요.",
+    ),
+    // 選單開著時清單變了（裝置拔掉、軌刪掉），按下的那一項已經不在原來的位置
+    (
+        "Menu",
+        "選單內容已變更，請重新選擇。",
+        "The menu has changed. Choose the command again.",
+        "メニューの内容が変更されました。もう一度選択してください。",
+        "메뉴 내용이 변경되었습니다. 다시 선택하십시오.",
     ),
 ];

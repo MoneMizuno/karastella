@@ -106,6 +106,53 @@ def test_replace_asks_with_the_count_first(qtbot, studio):
     assert (work / "批次輸出" / "a.srt").stat().st_mtime_ns >= before
 
 
+PAIRS = "[00:01.00]夜の空に\n[00:01.00]在夜空裡\n[00:03.00]歌がひとつ\n[00:03.00]有一首歌\n[00:05.00]小さな声で\n[00:05.00]用小小的聲音\n[00:07.00]\n"
+
+
+@pytest.mark.parametrize("how", [batch.NUMBER, batch.SKIP, batch.REPLACE])
+def test_a_separate_translation_file_does_not_overwrite(qtbot, language, tmp_path, monkeypatch, how):
+    """翻譯另存成一個檔時，那個檔也照「同名時」的設定；加入清單的原檔不管選什麼都不會被取代。"""
+    language("zh-Hant-TW")
+    work = tmp_path / "work"
+    out = work / "批次輸出"
+    out.mkdir(parents=True)
+    settings = Settings(tmp_path / "config")
+    settings.save({"output.translation": "separate"})
+    win = build_main_window(config_dir=tmp_path / "config", settings=settings)
+    qtbot.addWidget(win)
+    win.workdir = Workdir(work, "ok")
+    src = tmp_path / "song.lrc"
+    src.write_text(PAIRS, encoding="utf-8")
+    monkeypatch.setattr(batch.BatchDialog, "confirm", staticmethod(lambda *a: True))
+    d = batch.BatchDialog(win.batch)
+    win.batch.dialog = d
+    d.format_box.setCurrentIndex(d.format_box.findData("a2"))
+    d.add_paths([src])
+    run_all(qtbot, d)
+    first = sorted(p.name for p in out.iterdir())
+    assert len(first) == 2, (first, d.items[0].detail)
+    side = next(p for p in out.iterdir() if p.name != "song.lrc")
+    # 主檔不在、翻譯檔是使用者自己的：不蓋掉
+    (out / "song.lrc").unlink()
+    side.write_text("自己的翻譯", encoding="utf-8")
+    d.collision_box.setCurrentIndex(d.collision_box.findData(how))
+    run_all(qtbot, d)
+    names = sorted(p.name for p in out.iterdir())
+    if how == batch.REPLACE:
+        assert names == first and side.read_text(encoding="utf-8-sig") != "自己的翻譯"
+    else:
+        assert side.read_text(encoding="utf-8") == "自己的翻譯"
+        assert len(names) == (3 if how == batch.NUMBER else 1), names
+    # 翻譯檔本身也在清單裡：不取代
+    side.write_text("[00:01.00]自己的翻譯\n", encoding="utf-8")
+    (out / "song.lrc").unlink(missing_ok=True)
+    d.add_paths([side])
+    run_all(qtbot, d, [d.items[0]])
+    assert side.read_text(encoding="utf-8") == "[00:01.00]自己的翻譯\n"
+    d.running = False
+    d.deleteLater()
+
+
 def test_stop_discards_the_current_one(qtbot, studio):
     _win, d, _src, work, _asked = studio
     d.add_folder()

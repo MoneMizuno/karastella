@@ -19,7 +19,7 @@ import { CheckBox, ComboBox, LineEdit, SpinBox, Palette } from "std-widgets.slin
 import { KDialog, Kit, KLabel, KBuddy, KButton, KRadio, KCheck, Mn } from "kit.slint";
 
 export component StudioFindDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     in property <bool> replace-mode;
@@ -79,6 +79,7 @@ export component StudioFindDialog inherits KDialog {
                     jump => { q.focus(); }
                 }
                 q := LineEdit {
+                    accessible-label: Mn.spoken(root.labels[0]);
                     height: Kit.row;
                     horizontal-stretch: 1;
                     text <=> root.query;
@@ -95,6 +96,7 @@ export component StudioFindDialog inherits KDialog {
                     jump => { rep.focus(); }
                 }
                 rep := LineEdit {
+                    accessible-label: Mn.spoken(root.labels[1]);
                     height: Kit.row;
                     horizontal-stretch: 1;
                     text <=> root.replacement;
@@ -110,6 +112,7 @@ export component StudioFindDialog inherits KDialog {
                     jump => { scope.focus(); }
                 }
                 scope := ComboBox {
+                    accessible-label: Mn.spoken(root.labels[2]);
                     width: Kit.combo;
                     height: Kit.row;
                     model: root.scopes;
@@ -169,7 +172,7 @@ export component StudioFindDialog inherits KDialog {
 }
 
 export component StudioGotoDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     // 時間、行、時間的提示、取消、移至
@@ -213,6 +216,7 @@ export component StudioGotoDialog inherits KDialog {
                     }
                 }
                 LineEdit {
+                    accessible-label: Mn.spoken(root.labels[0]);
                     height: Kit.row;
                     horizontal-stretch: 1;
                     text <=> root.time-text;
@@ -236,6 +240,7 @@ export component StudioGotoDialog inherits KDialog {
                     }
                 }
                 ComboBox {
+                    accessible-label: Mn.spoken(root.labels[1]);
                     height: Kit.row;
                     horizontal-stretch: 1;
                     model: root.tracks;
@@ -246,6 +251,7 @@ export component StudioGotoDialog inherits KDialog {
                     }
                 }
                 SpinBox {
+                    accessible-label: Mn.spoken(root.labels[1]);
                     width: 120px;
                     height: Kit.row;
                     minimum: 1;

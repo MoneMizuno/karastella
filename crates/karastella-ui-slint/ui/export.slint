@@ -46,6 +46,7 @@ component ComboRow inherits HorizontalLayout {
         jump => { cb.focus(); }
     }
     cb := ComboBox {
+        accessible-label: Mn.spoken(root.label);
         // 右邊有按鈕時窄一點，按鈕的字（各語言長短不同）才放得下
         width: root.button == "" ? Kit.combo : 200px;
         height: Kit.row;
@@ -122,6 +123,7 @@ export component ExtraRow inherits VerticalLayout {
             jump => { num.focus(); }
         }
         num := KNumber {
+            label: root.item.label;
             value: root.item.value;
             minimum: root.item.minimum;
             maximum: root.item.maximum;
@@ -146,8 +148,9 @@ component GroupTitle inherits Text {
 }
 
 export component StudioExportDialog inherits KDialog {
+    own-scroll: true;
     // 視窗與工作列的圖示（程式自己的；否則會是預設圖示）
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 640px;

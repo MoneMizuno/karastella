@@ -23,7 +23,7 @@
 | 核心 | Rust `karastella-core`，以 **PyO3＋maturin（abi3 wheel）** 提供 Python 模組 | PyO3 仍在 1.0 前、改版常有破壞性變更 → **鎖定版本**（目前 0.30.1）；重活用 `Python::detach`（0.26 前名為 `allow_threads`）釋放 GIL |
 | 格式外掛 | **WebAssembly 模組，由 Wasmtime 執行**（取代原本的 C ABI；`crates/karastella-plugin-runtime`，Wasmtime 51，只開 `cranelift`、`runtime`、`std`） | 外掛**沒有任何權限**（不給任何匯入），碰不到主程式的記憶體；計算量、記憶體、輸出都有上限（extension-and-abi §2.6）。Apache-2.0 加 LLVM 例外，不會「感染」外掛的授權。代價：程式大約多 15.5 MB。首版在本程式的行程裡執行，作業系統層的第二道防線列在 M6（W-1） |
 | 音訊輸出 | **cpal ≥ 0.18.2**（Apache-2.0） | 時間戳已含硬體輸出延遲；有 `StreamTrait::now()`；WASAPI／CoreAudio／PipeWire／PulseAudio／ALSA 皆有後端 |
-| 解碼 | **Symphonia（MPL-2.0）**（FFmpeg 不採用；S-3） | 整首解碼成記憶體 PCM → 取樣級精準的跳轉、拖曳試聽、循環（編碼延遲與授權見表後） |
+| 解碼 | **Symphonia（MPL-2.0）**（FFmpeg 不採用；S-3） | 整首解碼成記憶體 PCM（邊解碼邊轉成裝置的取樣率，載入時只留一份：一小時的歌約 1.5 GB）→ 取樣級精準的跳轉、拖曳試聽、循環（編碼延遲與授權見表後） |
 | 變速不變調 | Signalsmith Stretch（MIT），**直接綁定**（R-1）：`crates/karastella-stretch`，原始碼 1.4.0（＋signalsmith-linear 0.6.4）放在它的 `vendor/`，用 MinGW 的 g++ 編、C++ 執行期靜態連結 | 可回報延遲、支援 seek。第三方的 Rust 包裝（0.1.3）建置時要 bindgen，不採用。宣告的延遲經 SP1 實測與離線量測可信（§6.2） |
 | 取樣率轉換 | **rubato 5.0.1**（MIT／Apache-2.0；R-3） | 音檔與裝置取樣率不同時，開檔時整首預先轉成裝置的取樣率（FFT 同步轉換器，修掉自己的啟動延遲）；三個平台行為一樣，不交給作業系統轉 |
 | 測試參考時鐘 | **WASAPI loopback 錄音＋libmpv 的 `audio-pts`，兩個互相印證**（S-4） | **只用在測試**比對時鐘，不隨產品發佈；libmpv 放 `.toolchain/libmpv/` |
@@ -73,8 +73,8 @@
 | 平台 | 標示 |
 |---|---|
 | Windows 11（x64） | **支援** |
-| Linux（X11） | **規劃中**：測試能跑，播放器外掛的連線、單一執行個體、全域熱鍵與發行包在 M6；完成後才改成「支援」 |
-| macOS | **實驗性**：只驗過 Intel，不保證 Apple Silicon |
+| Linux（X11） | **開發中**：測試能跑，播放器外掛的連線、單一執行個體、全域熱鍵與發行包在 M6；完成後才改成「支援」 |
+| macOS | **開發中**：沒有發行物；測試只在 Intel 上跑過，Apple Silicon 未驗 |
 | Arm（Linux aarch64 等） | **實驗性**：測試能跑，沒有發行物 |
 | Windows 10 | **未驗**（PV-117） |
 
@@ -84,7 +84,7 @@
 |---|---|---|---|
 | Windows（Qt 版：Studio、桌面歌詞） | Windows 10 1809、x64 | Qt 6.11（Windows 10 1809 起；Python 3.13 是 Windows 8.1 起、Rust 1.99 是 Windows 10 起，都比它低） | Windows 11；Windows 10 未驗（PV-117） |
 | Windows（Rust 版） | Windows 10、x64 | Rust 1.99（1.78 起 Windows 目標最低 Windows 10） | Windows 11 |
-| macOS | macOS 13 | PySide6 6.10 起、Qt 6.11 | Intel（實驗性）；Apple Silicon 未驗 |
+| macOS | macOS 13 | PySide6 6.10 起、Qt 6.11 | Intel（只跑測試）；Apple Silicon 未驗 |
 | Linux | 依 Qt 6.11 官方二進位：glibc 2.34 起（PySide6 輪檔的實際下限在發行前核對，§3 C3） | Qt 6.11 | Ubuntu 24.04（x64）；Debian aarch64（實驗性） |
 | Android | Android 11（API 30，`minSdkVersion`）；目標 API 35 | `AndroidManifest.xml` | Android 13～15（含 32 位元）；Android 11、12 未驗 |
 
@@ -95,7 +95,7 @@
 
 | 平台 | 桌面歌詞 overlay | 做法 |
 |---|---|---|
-| Windows 10／11 | ✅ 完整 | Qt 旗標（無框、置頂、工具視窗、不搶焦點、滑鼠穿透）即可 |
+| Windows 11 | ✅ 完整 | Qt 旗標（無框、置頂、工具視窗、不搶焦點、滑鼠穿透）即可 |
 | Linux X11 | ✅ 完整 | 同上 |
 | macOS 13+ | ✅ 可用；疊在其他 App 全螢幕上為盡力支援 | Qt 旗標加一小段原生設定（非啟用面板、可加入所有桌面空間） |
 | Linux Wayland：KDE／Sway／Hyprland／COSMIC／niri 等 | ✅ 原生 | layer-shell（以**同版 Qt** 建置的 LayerShellQt，或 Rust 自繪的 overlay 行程）；只能以「螢幕邊錨點＋邊距」定位 |

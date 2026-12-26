@@ -256,16 +256,13 @@ pub fn kana_merge(
     }
     let text = text_of(line);
     let old = ranges_of(line);
+    let joins = segment::joins_previous_kana(rules, &text);
     let mut out: Vec<Range<usize>> = Vec::with_capacity(old.len());
     for r in &old {
         if let Some(prev) = out.last_mut() {
             let piece = &text[r.clone()];
             let single = piece.graphemes(true).count() == 1;
-            let last = text[prev.clone()].graphemes(true).next_back();
-            if single
-                && prev.end == r.start
-                && last.is_some_and(|g| segment::joins_kana_after(rules, g, piece))
-            {
+            if single && prev.end == r.start && prev.start < prev.end && joins(r.start) {
                 prev.end = r.end;
                 continue;
             }

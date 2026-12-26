@@ -3,11 +3,11 @@
 照平台分三條路（原本每個呼叫點直接用平台薄層，macOS 上一選工作目錄就丟
 `NotImplementedError`、Studio 只能唯讀；畫面測試都把選檔換成假的，沒有測到真的對話框）：
 
-1. **有平台薄層**（Windows）：`karastella.file_open`／`file_save`／`folder_pick`（Common Item Dialog，不經 Qt）。
+1. **有平台薄層**（Windows、macOS）：`karastella.file_open`／`file_save`／`folder_pick`（Windows 是 Common Item Dialog，
+   macOS 是 NSOpenPanel、NSSavePanel；都不經 Qt）。
 2. **Linux**：Qt 的 `QFileDialog`（照桌面環境的平台外掛：GTK、xdg-desktop-portal 或 Qt 自己的）。它關閉時會把最近的資料夾
    寫進 Qt 的共用設定；`karastella_qt.settings.redirect_qt_settings` 已經把那份改到程式設定資料夾的 `qt/`（建 Settings 時做）。
-3. **其他**（macOS）：Qt 的共用設定在 macOS 是系統的偏好設定、改不了位置，所以不用 `QFileDialog`；系統的面板（NSOpenPanel）
-   還沒做之前，暫時請你輸入完整路徑（PV-124）。
+3. **兩者都不能用**（Qt 的共用設定改不了位置的平台，不用 `QFileDialog`）：請使用者輸入完整路徑（PV-124）。
 
 對話框只是「讓使用者指出路徑」：選到的路徑之後照樣經核心的沙箱閘門讀寫，這裡不碰檔案。
 傳回值和平台薄層一樣：開檔＝`list[Path] | None`、存檔＝`(Path, 選的篩選序號) | None`、資料夾＝`Path | None`；取消回 `None`。

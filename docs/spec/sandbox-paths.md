@@ -113,6 +113,7 @@
 | Android 選檔時複製進來的舊檔 | `opened/` 底下單一層的一個檔，或 `opened/<數字>/` 裡的一個檔（檔名相同、來源不同的各放一個資料夾）；只留最近幾首 | design/tablet-adaptation |
 | 從來源拿掉加入的資料夾 | `folders/<槽>/` 整個資料夾與 `folders/<槽>.tsv`（Android 選歌「你加入的資料夾」的本機複本：歌詞、佔位檔、複製過的音檔、走訪清單；不在也算成功） | android-flows §4.1；PV-454 |
 | 刪除播放器的清單 | `playlists/` 底下單一層的 `<名稱>.m3u8`（刪除清單；改名＝寫新檔再刪舊檔） | design/player §5.9 |
+| 退回還原備份時新增的檔與資料夾 | 還原紀錄（`restore/journal.json`）列的檔：一般檔案、內容和記下的雜湊相同才刪，之後改過的不動；列的資料夾：空的才刪 | backup-format §6.1 |
 | 建立資料夾 | 工作目錄內任何位置 | 另存、匯出到子資料夾、批次輸出 |
 
 - 沒有一般的「刪除任何檔」；新增項目要改本份。
@@ -234,7 +235,7 @@ pub struct ConfigWriter { /* 只由設定模組建立 */ }
 
 - **Qt 的共用設定（PV-124）**：Qt 的檔案對話框關閉時寫 `QSettings(UserScope, "QtProject")`（原生格式）。
   - 只有 Linux 等 Unix 的原生格式是 INI 檔、改得了位置：設定模組（`karastella_qt.settings.redirect_qt_settings`）建 Settings 時把它改到設定資料夾的 `qt/`——這是設定資料夾裡唯一不經核心寫的檔（具名例外，由 Qt 寫）。
-  - Windows（登錄檔）與 macOS（偏好設定）改不了，所以那兩個平台**不建 `QFileDialog`**（Windows 用平台薄層、macOS 暫時輸入路徑）；畫面測試在 Windows 上也不建它（實測：建了就會寫進 `HKCU\Software\QtProject`）。
+  - Windows（登錄檔）與 macOS（偏好設定）改不了，所以那兩個平台**不建 `QFileDialog`**（都用平台薄層叫出系統的對話框）；畫面測試在 Windows 上也不建它（實測：建了就會寫進 `HKCU\Software\QtProject`）。
 
 ## 8. 測試
 

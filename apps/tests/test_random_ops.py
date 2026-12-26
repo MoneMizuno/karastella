@@ -5,13 +5,25 @@
 """
 
 import json
+import os
 import random
 
 import pytest
 from karastella_studio.app import build_main_window
+from karastella_studio.multisel import merged_range
 from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import QDialog, QInputDialog, QMessageBox
 from test_transport import make_wav, needs_output
+
+
+def seeds(usual):
+    """要跑哪些種子：平常是固定的幾個；長時間跑時用 KARASTELLA_RANDOM_SEEDS=100-400。"""
+    span = os.environ.get("KARASTELLA_RANDOM_SEEDS", "")
+    if not span:
+        return usual
+    first, _, last = span.partition("-")
+    return range(int(first), int(last or first) + 1)
+
 
 SAMPLE = """[ti:合成測試]
 [ar:甲、乙]
@@ -81,8 +93,15 @@ def opened(qtbot, language, tmp_path, monkeypatch, rng, log):
     lrc = tmp_path / "song.lrc"
     lrc.write_text(SAMPLE, encoding="utf-8")
     win.document.open_path(lrc)
-    qtbot.waitUntil(lambda: not win.document.busy, timeout=10_000)
+    # 平常不到一秒；長時間跑時硬碟可能正忙
+    qtbot.waitUntil(lambda: not win.document.busy, timeout=60_000)
     return win
+
+
+def drawn_range(session):
+    """核心的範圍照歌詞表記的樣子：{行: 選到的幾段}，沒有選到的行不列。"""
+    got = merged_range(session)
+    return {} if got is None else {line: spans for line, spans in got[1].items() if spans}
 
 
 def stepper(qtbot, win, log):
@@ -96,6 +115,12 @@ def stepper(qtbot, win, log):
             QCoreApplication.processEvents()
         assert not raised, (what, raised, log[-15:])
         assert win.document.table.model().rowCount() == s.row_count(), (what, log[-15:])
+        # 標示的那一行＝核心選取的那一行，而且看得到（不然「刪除行」會作用在別行）
+        core, mark = s.selection, win.document.table.model_.selection
+        assert (core and tuple(core[:3])) == (mark and tuple(mark[:3])), (what, core, mark, log[-15:])
+        assert core is None or s.row_of(core[0], core[1]) is not None, (what, core, log[-15:])
+        # 畫的範圍＝核心的範圍（含多段）
+        assert win.document.table.model_.range == drawn_range(s), (what, win.document.table.model_.range, log[-15:])
 
     return step
 
@@ -118,7 +143,7 @@ def finish(win, start, step, log):
     assert content(win) == edited, log[-15:]
 
 
-@pytest.mark.parametrize("seed", [1, 2, 3, 4])
+@pytest.mark.parametrize("seed", seeds([1, 2, 3, 4]))
 def test_random_commands_keep_the_table_and_undo_right(qtbot, language, tmp_path, monkeypatch, seed):
     rng, log = random.Random(seed), []
     win = opened(qtbot, language, tmp_path, monkeypatch, rng, log)
@@ -146,7 +171,7 @@ def test_random_commands_keep_the_table_and_undo_right(qtbot, language, tmp_path
 
 
 @needs_output
-@pytest.mark.parametrize("seed", [1, 2, 3])
+@pytest.mark.parametrize("seed", seeds([1, 2, 3]))
 def test_random_tapping_keeps_the_table_and_undo_right(qtbot, language, tmp_path, monkeypatch, seed):
     """有音檔時的打點：編輯器的打點模式與全螢幕快速打點輪流進出，隨機打點（含邊打邊切）、移游標、點單位、這一行重來、
     換對象、變速、循環、跳轉、復原與重做。"""

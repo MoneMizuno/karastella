@@ -164,7 +164,21 @@ fn fontpack_is_current(manifest: &str, paths: &[String]) -> bool {
         })
 }
 
-/// 字型包（`tools/fontpack.py`，只寫 `target/fontpack/`）：已經有、而且來源沒有換版本就沿用，不然從來源檔產生一次。
+/// 清單列的每個檔都在、內容也相同（寫到一半中斷、被刪掉一個檔的不算備好）。
+fn fontpack_is_complete(manifest: &str, dir: &Path) -> bool {
+    let Ok(m) = serde_json::from_str::<serde_json::Value>(manifest) else {
+        return false;
+    };
+    m["files"].as_array().is_some_and(|files| {
+        files.iter().all(|f| {
+            f["name"].as_str().is_some_and(|name| {
+                crate::dict::sha256_file(&dir.join(name)).ok().as_deref() == f["sha256"].as_str()
+            })
+        })
+    })
+}
+
+/// 字型包（`tools/fontpack.py`，只寫 `target/fontpack/`）：已經有、檔案齊全、而且來源沒有換版本就沿用，不然從來源檔產生一次。
 pub(crate) fn fontpack(root: &Path, py: &Py) -> bool {
     println!("── 字型包（target/fontpack/）");
     let fonts = root.join("target").join("fontpack");
@@ -181,9 +195,10 @@ pub(crate) fn fontpack(root: &Path, py: &Py) -> bool {
     let have: Vec<Option<bool>> = ["mincho", "gothic"]
         .iter()
         .map(|p| {
-            std::fs::read_to_string(fonts.join(p).join("manifest.json"))
+            let dir = fonts.join(p);
+            std::fs::read_to_string(dir.join("manifest.json"))
                 .ok()
-                .map(|m| fontpack_is_current(&m, &paths))
+                .map(|m| fontpack_is_current(&m, &paths) && fontpack_is_complete(&m, &dir))
         })
         .collect();
     if have.iter().all(|x| *x == Some(true)) {
@@ -191,7 +206,7 @@ pub(crate) fn fontpack(root: &Path, py: &Py) -> bool {
         return true;
     }
     if have.contains(&Some(false)) {
-        println!("字型的來源換了版本，重新產生");
+        println!("字型的來源換了版本，或檔案不齊，重新產生");
     }
     let mut c = Command::new(&py.python);
     c.current_dir(root)
@@ -265,7 +280,7 @@ pub fn studio(root: &Path, args: &[String]) -> ExitCode {
         return ExitCode::from(1);
     }
     match build(root, &py, false) {
-        Some(site) if translations(root) => {
+        Some(site) if translations(root) && manual(root, &py) => {
             let how = if cfg!(windows) {
                 "雙擊 studio.cmd 開 Studio、lyrics.cmd 開桌面歌詞"
             } else {
@@ -309,6 +324,28 @@ fn third_party(root: &Path) -> bool {
         .arg(root.join("tools").join("third_party.py"))
         .arg(root.join("target").join("studio").join("licenses"));
     ok("third_party.py", &mut c)
+}
+
+/// 使用手冊（`target/studio/manual/<語言>.html`，按 F1 打開）與它的示範檔（`manual/sample/`）。
+/// 開發版是非官方建置，手冊裡的名稱跟著換（docs/design/branding.md §2）。
+fn manual(root: &Path, py: &Py) -> bool {
+    println!("── 使用手冊");
+    let out = root.join("target").join("studio").join("manual");
+    let tools = root.join("tools").join("manual");
+    [("build.py", out.clone()), ("sample.py", out.join("sample"))]
+        .into_iter()
+        .all(|(tool, dir)| {
+            let mut c = Command::new(&py.python);
+            c.current_dir(root)
+                .args(["-I", "-B", "-X", "utf8"])
+                .arg(tools.join(tool))
+                .arg("--out")
+                .arg(dir);
+            if tool == "build.py" {
+                c.arg("--unofficial");
+            }
+            ok(tool, &mut c)
+        })
 }
 
 pub fn studio_test(root: &Path, args: &[String]) -> ExitCode {
@@ -396,8 +433,9 @@ pub fn lint(root: &Path) -> bool {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::disallowed_methods)]
 mod tests {
-    use super::fontpack_is_current;
+    use super::{fontpack_is_complete, fontpack_is_current};
 
     #[test]
     fn a_fontpack_from_another_version_is_not_reused() {
@@ -408,5 +446,23 @@ mod tests {
         // 空的、讀不了的清單也不算
         assert!(!fontpack_is_current(r#"{"files":[]}"#, &paths));
         assert!(!fontpack_is_current("", &paths));
+    }
+
+    /// 缺一個檔、內容不同，都不算備好。
+    #[test]
+    fn a_font_pack_with_a_missing_or_changed_file_is_built_again() {
+        let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../target/tmp")
+            .join(format!("xtask-fontpack-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("a.otf"), b"abc").unwrap();
+        let hash = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        let one = |name: &str| format!(r#"{{"files":[{{"name":"{name}","sha256":"{hash}"}}]}}"#);
+        assert!(fontpack_is_complete(&one("a.otf"), &dir));
+        assert!(!fontpack_is_complete(&one("b.otf"), &dir));
+        std::fs::write(dir.join("a.otf"), b"ab").unwrap();
+        assert!(!fontpack_is_complete(&one("a.otf"), &dir));
+        std::fs::remove_file(dir.join("a.otf")).unwrap();
+        std::fs::remove_dir(&dir).unwrap();
     }
 }

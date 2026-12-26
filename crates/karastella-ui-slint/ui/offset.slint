@@ -16,7 +16,7 @@ import { KDialog, Kit, KLabel, KBuddy, KButton, KNumber, KGlyph } from "kit.slin
 export struct OffsetText { title: string, current: string, value: string, unit: string, note: string, hint: string, cancel: string, apply: string }
 
 export component StudioOffsetDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <OffsetText> text;
     title: root.text.title;
     preferred-width: 520px;
@@ -47,6 +47,7 @@ export component StudioOffsetDialog inherits KDialog {
                 jump => { value-box.focus(); }
             }
             value-box := KNumber {
+                label: root.text.value;
                 value: root.value;
                 minimum: -86400000;
                 maximum: 86400000;

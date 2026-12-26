@@ -789,6 +789,8 @@ export struct DynItem {
 }
 
 export global StudioCommands {
+    // 選單最多能多高：觸控時是畫面的高，比它高的選單後半段收進「更多」；滑鼠（PC）的選單會捲，不必收
+    in-out property <length> menu-room: 100000px;
     // 做好了、畫面上出現
     in property <[bool]> shown;
     // 現在能不能按
@@ -1039,10 +1041,15 @@ export component StudioWindow inherits Window {
         root.lend-undo(self.typing);
     }
     KTextMenu { }
+    // 觸控畫面：比畫面高的選單，後半段收進「更多」（build.rs 的 short_split）。這裡的高不含選單列，算得少一點
+    property <length> menu-room: Kit.touch ? root.height : 100000px;
+    changed menu-room => { StudioCommands.menu-room = self.menu-room; }
+    // 一開始就是矮的時候 changed 不會叫：建好時先設一次
+    Rectangle { width: 0px; height: 0px; init => { StudioCommands.menu-room = root.menu-room; } }
     // 打字的框拿到或失去焦點：復原、重做的快捷鍵先讓給它（介面庫先比選單列的快捷鍵，不讓的話復原的是文件、不是剛打的字）
     callback lend-undo(bool);
     // 視窗與工作列的圖示（程式自己的；否則會是預設圖示）
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     in property <string> status;
     // 訊息旁邊可以按的字（例：載入辭典時「取消」、沒校正時「延遲校正…」；studio-ui §1.6）：跟著那一則訊息，訊息換掉就不見
@@ -1149,6 +1156,14 @@ export component StudioWindow inherits Window {
     public function focus-table() {
         table-keys.focus();
     }
+    // 主視窗現在不是使用中的（切到別的程式）
+    callback window-away() -> bool;
+    // 離開正在打字的框（輸入法還沒確定的字照平台的做法先確定），焦點不給任何人：接著的按鍵不會落到歌詞表上
+    public function end-typing() {
+        if (TextInputInterface.text-input-focused) {
+            mn-keys.focus();
+        }
+    }
     // 指令面的焦點：歌詞表和時間軸都算打點面（tap-flow §1.3），在兩邊之間點來點去不算離開
     function surface-focus() {
         StudioTable.focus-changed(table-keys.has-focus, table-keys.has-focus || tl-keys.has-focus);
@@ -1226,7 +1241,9 @@ export component StudioWindow inherits Window {
     in-out property <length> pv-h;
     out property <length> pv-frame-h: root.pv-pos == 1 ? root.pv-top-h
         : root.below ? root.side-h-now - 28px
-        : root.pv-h > 0px ? min(root.pv-max-h, root.pv-h) : root.va-bottom ? 300px : 210px;
+        : root.pv-h > 0px ? min(root.pv-max-h, root.pv-h) : root.tp-shown ? min(root.pv-short-h, root.va-bottom ? 300px : 210px) : root.va-bottom ? 300px : 210px;
+    // 文字面板開著、視窗又矮時，沒有自己拖過高的預覽讓出來（最少 100），下面才放得下幾行可以編輯的文字
+    property <length> pv-short-h: 300px;
     // 右欄的預覽最高到哪裡（視窗高減 360；視窗的高變了才重算，寫成綁定會和版面互相依賴）
     property <length> pv-max-h: 2000px;
     // 校對工作區（藍圖 bp-studio-main-zh-proof）：驗證清單接在時間軸下面、橫跨全寬，右欄的「驗證」分頁藏起來；
@@ -1240,10 +1257,15 @@ export component StudioWindow inherits Window {
     // 精簡條（[preview] look = compact）：放上方時框高約視窗高 14%（連標題列；藍圖 bp-ergo-preview-strip）
     in property <bool> pv-compact;
     changed height => { root.fit-top(); }
+    changed va-bottom => { root.fit-top(); }
+    changed va-shown => { root.fit-top(); }
+    changed va-h => { root.fit-top(); }
     changed pv-compact => { root.fit-top(); }
     function fit-top() {
         root.pv-top-h = max(root.pv-compact ? 60px : 120px, root.height * (root.pv-compact ? 0.14 : 0.26) - 28px);
         root.pv-max-h = max(100px, root.height - 360px);
+        // 校對工作區下面還有驗證清單那一條
+        root.pv-short-h = max(100px, min(300px, root.height - 640px - (root.va-bottom && root.va-shown ? root.va-h : 0px)));
     }
     // 框的大小變了：Rust 重算「符合預覽框」的字級
     changed pv-frame-w => { root.pv-resized(); }
@@ -1668,6 +1690,7 @@ export component StudioWindow inherits Window {
                     clicked => { StudioTransport.command("play.volume.mute"); table-keys.focus(); }
                 }
                 if !transport.slim: Slider {
+                    accessible-label: StudioTransport.labels[8];
                     width: 96px;
                     minimum: 0;
                     maximum: 100;
@@ -2120,12 +2143,18 @@ export component StudioWindow inherits Window {
                                     line: pt.preferred-height;
                                 }
                                 KPress {
+                                    // 這一下沒有按 Shift、Ctrl、Alt
+                                    property <bool> plain;
                                     clicked => {
                                         if (Kit.touch && StudioTable.pick != 0) {
                                             StudioTable.pick-tap(i, k);
+                                        } else if (Kit.touch && self.plain) {
+                                            // 觸控：抬起才算「點一下、停一下」（長按是右鍵選單，不開改字框）
+                                            StudioTable.unit-pressed(i, k, self.pressed-x / max(1px, self.width));
                                         }
                                     }
                                     pointer-event(e) => {
+                                        if (e.kind == PointerEventKind.down) { self.plain = false; }
                                         if (Kit.touch && StudioTable.pick != 0 && e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
                                             // 選範圍中：手指抬起才算（按下可能是要捲動）
                                             table-keys.focus();
@@ -2139,7 +2168,10 @@ export component StudioWindow inherits Window {
                                                 StudioTable.unit-clicked(i, k, e.modifiers.shift);
                                             }
                                             if (!e.modifiers.shift && !e.modifiers.control && !e.modifiers.alt) {
-                                                StudioTable.unit-pressed(i, k, self.mouse-x / max(1px, self.width));
+                                                self.plain = true;
+                                                if (!Kit.touch) {
+                                                    StudioTable.unit-pressed(i, k, self.mouse-x / max(1px, self.width));
+                                                }
                                             }
                                         }
                                         if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
@@ -2231,12 +2263,18 @@ export component StudioWindow inherits Window {
                             sung: StudioTransport.has-audio && u.start-ms >= 0 && u.start-ms <= StudioTransport.position-ms;
                             if !Kit.touch && u.ruby != "" && u.ruby != u.text: Tooltip { KTipBody { text: StudioTable.reading-tip(i, k); } }
                             KPress {
+                                // 這一下沒有按 Shift、Ctrl、Alt
+                                property <bool> plain;
                                 clicked => {
                                     if (Kit.touch && StudioTable.pick != 0) {
                                         StudioTable.pick-tap(i, k);
+                                    } else if (Kit.touch && self.plain) {
+                                        // 觸控：抬起才算「點一下、停一下」（長按是右鍵選單，不開改字框）
+                                        StudioTable.unit-pressed(i, k, self.pressed-x / max(1px, self.width));
                                     }
                                 }
                                 pointer-event(e) => {
+                                    if (e.kind == PointerEventKind.down) { self.plain = false; }
                                     if (Kit.touch && StudioTable.pick != 0 && e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
                                         // 選範圍中：手指抬起才算（按下可能是要捲動）
                                         table-keys.focus();
@@ -2256,7 +2294,10 @@ export component StudioWindow inherits Window {
                                             StudioTable.unit-clicked(i, k, e.modifiers.shift);
                                         }
                                         if (!e.modifiers.shift && !e.modifiers.control && !e.modifiers.alt) {
-                                            StudioTable.unit-pressed(i, k, self.mouse-x / max(1px, self.width));
+                                            self.plain = true;
+                                            if (!Kit.touch) {
+                                                StudioTable.unit-pressed(i, k, self.mouse-x / max(1px, self.width));
+                                            }
                                         }
                                     }
                                     if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
@@ -2383,20 +2424,32 @@ export component StudioWindow inherits Window {
             // Esc（沒有組字時才收得到）＝放棄
             key-pressed(e) => {
                 if (e.text == Key.Escape) {
+                    table-keys.focus();
                     root.line-edit-done(false, line-edit.text);
                     return accept;
                 }
                 reject
             }
             line-edit := LineEdit {
+                accessible-label: @tr("QuickTap" => "歌詞");
                 width: parent.width;
                 height: parent.height;
                 font-size: 20px;
                 text <=> root.line-edit-text;
-                accepted(t) => { root.line-edit-done(true, t); }
-                // 焦點離開也算套用（PV-13）；Rust 收到後先把 line-editing 關掉，不會重複
+                accepted(t) => {
+                    // 焦點先放回去：套用可能會開影響預覽，之後才放會搶走對話框的焦點
+                    table-keys.focus();
+                    root.line-edit-done(true, t);
+                }
+                // 焦點離開也算套用（PV-13）；Rust 收到後先把 line-editing 關掉，不會重複。
+                // 只是切到別的程式：框留著，回來接著打（收掉的話，回來按退格會清除單位的時間）。
+                // 觸控裝置照樣套用：App 在背景時可能被系統結束，打好的字要先進到文件裡
                 changed has-focus => {
-                    if (!self.has-focus && root.line-editing) {
+                    if (!self.has-focus && root.line-editing && (Kit.touch || !root.window-away())) {
+                        // 點了別的文字框（屬性的時間）：焦點留在那裡。搶回歌詞表的話，接著打的字、退格會改到歌詞
+                        if (!TextInputInterface.text-input-focused) {
+                            table-keys.focus();
+                        }
                         root.line-edit-done(true, self.text);
                     }
                 }
@@ -2444,6 +2497,7 @@ export component StudioWindow inherits Window {
                 }
                 SourceEdit {
                     vertical-stretch: 1;
+                    label: Mn.spoken(@tr("Menu|view.sourceMode" => "原始碼模式(&E)"));
                     text <=> root.source-text;
                     ctrl <=> root.ctrl-held;
                     edited(t) => { root.source-edited(t); }
@@ -2505,8 +2559,11 @@ export component StudioWindow inherits Window {
             // 視窗很矮時這一列最少的高：預覽與標題都看得到
             min-height: root.side-shown && !root.below
                 ? (root.pv-shown && root.pv-pos == 0 ? 28px + root.pv-frame-h + Kit.split-hit : 0px) + (root.tp-shown ? 28px : 0px) + 30px : 0px;
-            if root.side-shown: Rectangle {
+            if root.side-shown: side-box := Rectangle {
                 property <bool> has-pv: root.pv-shown && root.pv-pos == 0;
+                // 文字面板最少的高（約四行，連說明與兩個按鈕）：分頁的內容先縮、留 48（看得出那裡有東西、可以捲）；
+                // 連這樣都放不下時有多少給多少
+                property <length> tp-min: max(0px, min(160px, self.height - (root.below ? 0px : self.pv-part) - 58px - 48px));
                 property <length> pv-w: !self.has-pv ? 0px : root.below ? self.width / 2 : self.width;
                 property <length> pv-part: !self.has-pv ? 0px : root.below ? self.height : 28px + root.pv-frame-h + Kit.split-hit;
                 x: root.below ? below-slot.absolute-position.x - side-slot.absolute-position.x : 0px;
@@ -2593,7 +2650,7 @@ export component StudioWindow inherits Window {
                     width: parent.width - self.x;
                     height: parent.height - self.y;
                     spacing: 0px;
-                    // 文字面板（標題列和預覽同一個元件；和下面的分頁各分一半高）
+                    // 文字面板（標題列和預覽同一個元件；和下面的分頁各分一半高，矮的時候先給它 tp-min）
                     if root.tp-shown: PreviewHead {
                         title: StudioTextTab.title;
                         close-text: StudioTextTab.close-text;
@@ -2601,6 +2658,7 @@ export component StudioWindow inherits Window {
                     }
                     if root.tp-shown: Rectangle {
                         vertical-stretch: 1;
+                        min-height: side-box.tp-min;
                         background: Palette.background;
                         StudioTextPane {
                             width: parent.width;
@@ -2646,7 +2704,13 @@ export component StudioWindow inherits Window {
                                     vertical-alignment: center;
                                 }
                                 tab-ta := KPress {
-                                    clicked => { root.side-tab = i; }
+                                    clicked => {
+                                        // 換頁會把這一頁的框整個拆掉：焦點先離開，輸入法還沒確定的字才進得到框裡
+                                        if (!root.line-editing) {
+                                            root.end-typing();
+                                        }
+                                        root.side-tab = i;
+                                    }
                                     pointer-event(e) => {
                                         if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
                                             root.show-ctx(StudioContext.prepare("S20", -1, -1, 0), {

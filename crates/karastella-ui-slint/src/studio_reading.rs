@@ -464,7 +464,9 @@ pub fn open_cross_reading(
         if let Some(d) = wk.upgrade() {
             let _ = crate::window_stack::hide(&d);
         }
+        crate::studio_impact::resync();
     });
+    crate::studio_impact::resync_on_close(&dlg);
     let _ = crate::window_stack::show(&dlg);
     crate::raise(dlg.window());
     Ok(dlg)
@@ -797,8 +799,8 @@ pub struct Reading {
     ruby: RefCell<Option<crate::StudioRubyDialog>>,
     ruby_times: RefCell<Vec<Option<i64>>>,
     ruby_fixed: std::cell::Cell<bool>,
-    /// 時間看不懂的那一格（第幾個字, 打的字）：照樣留著給你改，那時不能套用
-    ruby_bad: RefCell<Option<(usize, String)>>,
+    /// 時間看不懂的每一格（第幾個字 → 打的字）：照樣留著給你改，還有任何一格時不能套用
+    ruby_bad: RefCell<std::collections::BTreeMap<usize, String>>,
     ruby_rev: std::cell::Cell<u64>,
     ruby_review: std::cell::Cell<bool>,
 }
@@ -813,7 +815,7 @@ impl Reading {
             ruby: RefCell::new(None),
             ruby_times: RefCell::new(Vec::new()),
             ruby_fixed: std::cell::Cell::new(false),
-            ruby_bad: RefCell::new(None),
+            ruby_bad: RefCell::default(),
             ruby_rev: std::cell::Cell::new(0),
             ruby_review: std::cell::Cell::new(false),
         })
@@ -1174,7 +1176,7 @@ impl Reading {
         dlg.set_reading(target.reading.as_str().into());
         *self.ruby_times.borrow_mut() = target.times.clone();
         self.ruby_fixed.set(target.first_fixed);
-        *self.ruby_bad.borrow_mut() = None;
+        self.ruby_bad.borrow_mut().clear();
         let me = Rc::downgrade(self);
         let wk = dlg.as_weak();
         dlg.on_edited(move || {
@@ -1192,16 +1194,15 @@ impl Reading {
                     if let Some(slot) = times.get_mut(i) {
                         let text = text.trim();
                         let mut bad = me.ruby_bad.borrow_mut();
-                        if bad.as_ref().is_some_and(|b| b.0 == i) {
-                            *bad = None;
-                        }
+                        bad.remove(&i);
                         *slot = crate::studio_transform::parse_time(text);
                         if slot.is_none() && !text.is_empty() {
-                            *bad = Some((i, text.to_string()));
+                            bad.insert(i, text.to_string());
                         }
                     }
                 }
-                me.ruby_fill(&d);
+                // 每一列都不換：換了的話正在打的那一格跟著重建，打第一個字就當成 0 秒、焦點也掉了
+                me.ruby_check(&d);
             }
         });
         let me = Rc::downgrade(self);
@@ -1237,10 +1238,9 @@ impl Reading {
         *self.ruby.borrow_mut() = Some(dlg);
     }
 
-    /// 讀音或範圍改了：時間的格數跟著讀音的字數，重新試算、換每個字一列與警示。
+    /// 讀音或範圍改了：時間的格數跟著讀音的字數，換每個字一列、重新試算。
     fn ruby_fill(&self, dlg: &crate::StudioRubyDialog) {
-        let reading = dlg.get_reading().to_string();
-        let chars: Vec<String> = reading.chars().map(|c| c.to_string()).collect();
+        let chars: Vec<String> = dlg.get_reading().chars().map(|c| c.to_string()).collect();
         {
             // 格數跟著字數：多的截掉、少的補空（第一個字是單位的開始時一律不存）
             let mut times = self.ruby_times.borrow_mut();
@@ -1253,11 +1253,40 @@ impl Reading {
         // 字刪掉了，那一格也不在了
         let bad = {
             let mut bad = self.ruby_bad.borrow_mut();
-            if bad.as_ref().is_some_and(|b| b.0 >= chars.len()) {
-                *bad = None;
-            }
+            bad.retain(|k, _| *k < chars.len());
             bad.clone()
         };
+        let segs: Vec<crate::RubySeg> = chars
+            .iter()
+            .enumerate()
+            .map(|(i, ch)| {
+                let fixed = i == 0 && self.ruby_fixed.get();
+                crate::RubySeg {
+                    ch: ch.as_str().into(),
+                    time: match bad.get(&i) {
+                        _ if fixed => String::new().into(),
+                        Some(typed) => typed.as_str().into(),
+                        None => time_field(times.get(i).copied().flatten()).into(),
+                    },
+                    editable: !fixed,
+                    note: if fixed {
+                        t("（單位的開始）").into()
+                    } else {
+                        String::new().into()
+                    },
+                }
+            })
+            .collect();
+        dlg.set_segs(slint::ModelRc::new(slint::VecModel::from(segs)));
+        self.ruby_check(dlg);
+    }
+
+    /// 照現在的讀音、範圍與時間重新試算：警示、說明、能不能套用。
+    fn ruby_check(&self, dlg: &crate::StudioRubyDialog) {
+        let reading = dlg.get_reading().to_string();
+        let times = self.ruby_times.borrow().clone();
+        // 有好幾格時先說最前面的
+        let bad = self.ruby_bad.borrow().keys().next().copied();
         let (from, to) = (dlg.get_from_char(), dlg.get_to_char());
         let (mut warn, mut can) = (String::new(), false);
         (self.host.with_session)(&mut |s: &mut Session| {
@@ -1275,29 +1304,7 @@ impl Reading {
                 }
             }
         });
-        let segs: Vec<crate::RubySeg> = chars
-            .iter()
-            .enumerate()
-            .map(|(i, ch)| {
-                let fixed = i == 0 && self.ruby_fixed.get();
-                crate::RubySeg {
-                    ch: ch.as_str().into(),
-                    time: match &bad {
-                        _ if fixed => String::new().into(),
-                        Some((k, typed)) if *k == i => typed.as_str().into(),
-                        _ => time_field(times.get(i).copied().flatten()).into(),
-                    },
-                    editable: !fixed,
-                    note: if fixed {
-                        t("（單位的開始）").into()
-                    } else {
-                        String::new().into()
-                    },
-                }
-            })
-            .collect();
-        dlg.set_segs(slint::ModelRc::new(slint::VecModel::from(segs)));
-        if let Some((k, _)) = &bad {
+        if let Some(k) = bad {
             warn = crate::tf(
                 "Readings",
                 "第 {0} 個字的時間無效（例：01:23.450）。",
@@ -1612,6 +1619,105 @@ impl Reading {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
+
+    /// 「輸入ルビ」的時間一個字一個字打：打到一半不當成 0 秒、那一格不重建（焦點不掉）；有一格看不懂時不能套用，
+    /// 去改別格也一樣；直接點「套用」寫進打完的時間。
+    #[test]
+    fn ruby_times_can_be_typed_key_by_key() {
+        use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery};
+        use karastella_core::edit::open::{OpenRequest, open_lyrics};
+        use karastella_core::edit::selection::{Selection, Station};
+        use karastella_core::plugins::host::{Host as Formats, NoCalls};
+        use slint::platform::{Key, PointerEventButton, WindowEvent};
+
+        i_slint_backend_testing::init_no_event_loop();
+        let bytes = "[00:05.00]<00:05.00>春<00:05.40>の<00:05.70>雨<00:06.10>が<00:06.40>\n@Ruby1=雨,あめり\n";
+        let formats = Formats::new(std::iter::empty(), &NoCalls);
+        let request = OpenRequest {
+            bytes: bytes.into(),
+            ext: "lrc".into(),
+            ..OpenRequest::default()
+        };
+        let settings = karastella_core::settings::Settings::default();
+        let opened = open_lyrics(&formats, &settings, &request).unwrap();
+        let mut s = Session::from_opened(opened, bytes.into());
+        let (track, line) = {
+            let t = &s.document().tracks[0];
+            (t.id, t.lines[0].id)
+        };
+        s.select(Selection::at(track, line, Station::Unit(2)));
+        let s = Rc::new(RefCell::new(s));
+        let s2 = s.clone();
+        let r = Reading::new(Host {
+            with_session: Rc::new(move |f: &mut dyn FnMut(&mut Session)| {
+                f(&mut s2.borrow_mut());
+                true
+            }),
+            tapping: Rc::new(|| false),
+            changed: Rc::new(|| {}),
+            status: Rc::new(|_: &str| {}),
+            keep_impact: Rc::new(|_| {}),
+        });
+        r.open_ruby();
+        let dlg = r.dialogs().1.unwrap();
+        let w = dlg.window();
+        w.set_size(slint::LogicalSize::new(640.0, 560.0));
+        w.dispatch_event(WindowEvent::WindowActiveChanged(true));
+        let click = |e: &ElementHandle| {
+            let (p, s) = (e.absolute_position(), e.size());
+            let position = slint::LogicalPosition::new(p.x + s.width / 2.0, p.y + s.height / 2.0);
+            let button = PointerEventButton::Left;
+            w.dispatch_event(WindowEvent::PointerPressed { position, button });
+            slint::platform::update_timers_and_animations();
+            w.dispatch_event(WindowEvent::PointerReleased { position, button });
+            slint::platform::update_timers_and_animations();
+        };
+        let press = |text: slint::SharedString| {
+            w.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+            w.dispatch_event(WindowEvent::KeyReleased { text });
+            slint::platform::update_timers_and_animations();
+        };
+        let cell = |ch: char| {
+            ElementQuery::from_root(&dlg)
+                .match_accessible_role(AccessibleRole::TextInput)
+                .find_all()
+                .into_iter()
+                .find(|e| e.accessible_label().is_some_and(|l| l.starts_with(ch)))
+                .unwrap()
+        };
+        // 點那一格、清空、一個字一個字打
+        let fill = |ch: char, time: &str| {
+            click(&cell(ch));
+            press(Key::End.into());
+            for _ in 0..12 {
+                press(Key::Backspace.into());
+            }
+            let mut typed = String::new();
+            for c in time.chars() {
+                typed.push(c);
+                press(c.into());
+                let shown = cell(ch).accessible_value();
+                assert_eq!(shown.as_deref(), Some(typed.as_str()));
+            }
+        };
+        fill('め', "00:05,800");
+        assert!(!dlg.get_can_apply(), "「め」看不懂");
+        fill('り', "00:05.900");
+        assert!(!dlg.get_can_apply(), "「り」對了，「め」還是看不懂");
+        assert!(dlg.get_warn().contains('2'), "{}", dlg.get_warn());
+        assert_eq!(cell('め').accessible_value().as_deref(), Some("00:05,800"));
+        fill('め', "00:05.800");
+        assert!(dlg.get_can_apply(), "{}", dlg.get_warn());
+        let apply = ElementQuery::from_root(&dlg)
+            .match_accessible_role(AccessibleRole::Button)
+            .find_all()
+            .into_iter()
+            .find(|b| b.accessible_label().is_some_and(|l| l.starts_with("套用")))
+            .unwrap();
+        click(&apply);
+        let times = s.borrow().ruby_target().unwrap().times;
+        assert_eq!(times, [None, Some(5800), Some(5900)]);
+    }
 
     #[test]
     fn display_commands_map_to_the_three_kinds() {

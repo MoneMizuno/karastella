@@ -57,10 +57,15 @@ fn han(c: char) -> bool {
 /// 有漢字的整串一段（沒有讀音的漢字當一站，tap-flow §2.7 K-3）。回傳每一段的文字，依序相接等於原文。
 #[must_use]
 pub fn pieces(text: &str) -> Vec<String> {
+    cut_pieces(None, text, &piece_rules())
+}
+
+/// `before`：`text` 前面緊接的字（[`crate::segment::segment_after`]）。
+fn cut_pieces(before: Option<char>, text: &str, rules: &crate::segment::Rules) -> Vec<String> {
     if text.is_empty() || text.chars().any(han) {
         return vec![text.to_string()];
     }
-    let ranges = crate::segment::segment(text, &piece_rules());
+    let ranges = crate::segment::segment_after(before, text, rules);
     if ranges.is_empty() {
         return vec![text.to_string()];
     }
@@ -99,12 +104,16 @@ pub fn whole_readings() -> bool {
     WHOLE_READINGS.with(std::cell::Cell::get)
 }
 
-/// 一份還沒分段的讀音切成幾站：一份一站時整份一段，否則照切分規則（[`pieces`]）。
+/// 一份還沒分段的讀音切成幾站：一份一站時整份一段，否則照切分規則（同 [`pieces`]，但讀音是一個詞，裡面沒有助詞）。
 fn reading_pieces(text: &str) -> Vec<String> {
     if whole_readings() {
         vec![text.to_string()]
     } else {
-        pieces(text)
+        let rules = crate::segment::Rules {
+            within_word: true,
+            ..piece_rules()
+        };
+        cut_pieces(None, text, &rules)
     }
 }
 
@@ -265,9 +274,8 @@ fn stops_of(line: &Line) -> Vec<ReadingStop> {
                 u32::try_from(start).unwrap_or(u32::MAX),
                 u32::try_from(i).unwrap_or(u32::MAX),
             );
-            let run: String = chars[start..i].iter().collect();
             keyed.extend(
-                (0..pieces(&run).len())
+                (0..run_pieces(line, wi, from, to).len())
                     .map(|p| (wi, from, p, ReadingStop::Bare { w: wi, from, to, p })),
             );
         }
@@ -286,9 +294,33 @@ fn run_text(line: &Line, w: usize, from: u32, to: u32) -> String {
         .collect()
 }
 
+/// 一串沒有讀音蓋到的字切成幾站（單位 w 的 [from, to)）：和重切一樣看得到前面緊接的字——讀音蓋到的那個漢字，
+/// 或前一個單位的最後一個字。整個單位（附在上面的標點、空白不算）本來就是一段的——切好的、使用者合併的——不看前文，
+/// 不再拆開。
+fn run_pieces(line: &Line, w: usize, from: u32, to: u32) -> Vec<String> {
+    let (text, rules) = (run_text(line, w, from, to), piece_rules());
+    let unit = line.words[w].text.chars().enumerate();
+    if unit
+        .filter(|(i, _)| !(from as usize..to as usize).contains(i))
+        .all(|(_, c)| neutral(c))
+    {
+        let alone = cut_pieces(None, &text, &rules);
+        if alone.len() == 1 {
+            return alone;
+        }
+    }
+    let before = match from {
+        0 => w
+            .checked_sub(1)
+            .and_then(|p| line.words[p].text.chars().next_back()),
+        n => line.words[w].text.chars().nth(n as usize - 1),
+    };
+    cut_pieces(before, &text, &rules)
+}
+
 /// 一站的文字（狀態列與歌詞表的標示用）。
 pub fn reading_stop_text(line: &Line, stop: ReadingStop) -> String {
-    let piece = |text: &str, p: usize| pieces(text).get(p).cloned().unwrap_or_default();
+    let nth = |ps: Vec<String>, p: usize| ps.into_iter().nth(p).unwrap_or_default();
     match stop {
         ReadingStop::Segment { w, r, s } => line.words[w].readings[r].segments[s].text.clone(),
         ReadingStop::Piece { w, r, p } => {
@@ -297,7 +329,7 @@ pub fn reading_stop_text(line: &Line, stop: ReadingStop) -> String {
                 .cloned()
                 .unwrap_or_default()
         }
-        ReadingStop::Bare { w, from, to, p } => piece(&run_text(line, w, from, to), p),
+        ReadingStop::Bare { w, from, to, p } => nth(run_pieces(line, w, from, to), p),
         ReadingStop::LooseSegment { s } => line
             .reading_unaligned
             .as_ref()
@@ -306,7 +338,7 @@ pub fn reading_stop_text(line: &Line, stop: ReadingStop) -> String {
         ReadingStop::LoosePiece { p } => line
             .reading_unaligned
             .as_ref()
-            .map(|lr| piece(&lr.text, p))
+            .map(|lr| nth(pieces(&lr.text), p))
             .unwrap_or_default(),
     }
 }
@@ -326,7 +358,7 @@ fn stop_range(line: &Line, stop: ReadingStop) -> Option<(usize, u32, u32)> {
             Some((w, from, to))
         }
         ReadingStop::Bare { w, from, to, p } => {
-            let ps = pieces(&run_text(line, w, from, to));
+            let ps = run_pieces(line, w, from, to);
             let before: usize = ps.iter().take(p).map(|x| x.chars().count()).sum();
             let n = ps.get(p).map_or(0, |x| x.chars().count());
             let a = from + u32::try_from(before).unwrap_or(0);
@@ -417,8 +449,9 @@ fn reading_set(line: &mut Line, k: usize, v: Option<Ms>) {
     }
 }
 
-fn split_segments(text: &str) -> Vec<Segment> {
-    pieces(text)
+/// 切好的幾段還沒有時間的樣子。
+fn untimed(pieces: Vec<String>) -> Vec<Segment> {
+    pieces
         .into_iter()
         .map(|t| Segment {
             text: t,
@@ -460,6 +493,7 @@ fn stop_set(line: &mut Line, stop: ReadingStop, v: Option<Ms>) {
         ReadingStop::Bare { w, from, to, p } => {
             if v.is_some() {
                 let text = run_text(line, w, from, to);
+                let mut segments = untimed(run_pieces(line, w, from, to));
                 let word = &mut line.words[w];
                 let len = u32::try_from(word.text.chars().count()).unwrap_or(u32::MAX);
                 let base = (from != 0 || to != len).then_some(Base { from, to });
@@ -468,7 +502,6 @@ fn stop_set(line: &mut Line, stop: ReadingStop, v: Option<Ms>) {
                     .iter()
                     .position(|r| r.base.map_or(0, |b| b.from) > from)
                     .unwrap_or(word.readings.len());
-                let mut segments = split_segments(&text);
                 if let Some(seg) = segments.get_mut(p) {
                     seg.start = v;
                 }
@@ -493,7 +526,7 @@ fn stop_set(line: &mut Line, stop: ReadingStop, v: Option<Ms>) {
             if let Some(lr) = line.reading_unaligned.as_mut()
                 && v.is_some()
             {
-                lr.segments = split_segments(&lr.text);
+                lr.segments = untimed(pieces(&lr.text));
                 if let Some(seg) = lr.segments.get_mut(p) {
                     seg.start = v;
                 }

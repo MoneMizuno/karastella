@@ -15,7 +15,7 @@ use karastella_core::project::Limits;
 use karastella_core::project::autosave::{self, Origin};
 use karastella_core::sandbox::{ConfigDir, read_any};
 use karastella_core::settings::Settings;
-use karastella_core::settings::files::{add_pending, load_pending, remove_pending};
+use karastella_core::settings::files::{add_pending, load_pending, may_look, remove_pending};
 use slint::{ModelRc, VecModel};
 
 /// 復原清單的一項（Qt 版 `Entry`）。
@@ -65,6 +65,16 @@ fn peek(path: &Path) -> Option<(String, Origin, String)> {
 /// 工作目錄 `autosave/` 裡的，加上待決清單裡（可能在舊的工作目錄）還在的；不見了、看不懂的從待決清單拿掉
 /// （Qt 版 `collect`）。
 pub fn collect(config: Option<&ConfigDir>, workdir: Option<&Path>) -> Vec<Entry> {
+    // 原來的檔記在使用者沒有用過的主機上（別人給的自動存檔）：當作沒有存過，不去看它在不在
+    let known = |origin: Origin, f: &Path| {
+        let far = match &origin {
+            Origin::None => false,
+            Origin::Project(p) | Origin::Lyrics(p) => {
+                !may_look(config, &p.to_string_lossy(), Some(f))
+            }
+        };
+        if far { Origin::None } else { origin }
+    };
     let pending = config.map(|d| load_pending(d).0).unwrap_or_default();
     let pending_paths: Vec<PathBuf> = pending.iter().map(|p| PathBuf::from(&p.path)).collect();
     let mut out: Vec<Entry> = Vec::new();
@@ -85,9 +95,9 @@ pub fn collect(config: Option<&ConfigDir>, workdir: Option<&Path>) -> Vec<Entry>
             };
             let pending = pending_paths.contains(&f);
             out.push(Entry {
+                origin: known(origin, &f),
                 path: f,
                 session_id,
-                origin,
                 saved_at,
                 in_workdir: true,
                 pending,
@@ -100,9 +110,9 @@ pub fn collect(config: Option<&ConfigDir>, workdir: Option<&Path>) -> Vec<Entry>
         }
         match p.is_file().then(|| peek(&p)).flatten() {
             Some((session_id, origin, saved_at)) => out.push(Entry {
+                origin: known(origin, &p),
                 path: p,
                 session_id,
-                origin,
                 saved_at,
                 in_workdir: false,
                 pending: true,
@@ -656,6 +666,24 @@ mod tests {
             .map(|p| p.path)
             .collect();
         assert_eq!(left, vec![there.to_string_lossy().into_owned()]);
+        // 別人給的自動存檔：原來的檔記在沒有用過的主機上時當作沒有存過（不去看它在不在）；用過的照實列
+        let far = Path::new(r"\\kt-no-such-host\work\p.kstproj");
+        let mut asv = crate::studio_autosave::Autosaver::new();
+        asv.session_id = "dddddddddddddddddddddddddddddddd".into();
+        let crate::studio_autosave::Step::Write(job) =
+            asv.plan(Some(&s), Some(far), false, Some(&wd))
+        else {
+            panic!("該寫一份");
+        };
+        let given = crate::studio_autosave::write_snapshot(&job, Some(&cfg)).unwrap();
+        let origin = || {
+            let all = collect(Some(&config), Some(&wd));
+            all.into_iter().find(|e| e.path == given).unwrap().origin
+        };
+        assert_eq!(origin(), Origin::None);
+        karastella_core::settings::files::remember_host(&config, &far.to_string_lossy()).unwrap();
+        assert_eq!(origin(), Origin::Project(far.into()));
+        std::fs::remove_file(&given).unwrap();
         // 稍後再決定：目前工作目錄的那一份也進待決清單；捨棄：刪檔並拿掉
         leave_pending(Some(&config), &got);
         assert_eq!(load_pending(&config).0.len(), 2);

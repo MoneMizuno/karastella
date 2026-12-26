@@ -17,7 +17,7 @@
 // 每改一次就請核心重新試算（ruby_plan）：BadRange（親文字的範圍不對、格數不合）或 BadTime（減掉全曲偏移後是負的）
 // 時寫明、「套用」停用。會覆寫既有讀音或丟時間時，按套用先開影響預覽。
 import { LineEdit, ListView, Palette } from "std-widgets.slint";
-import { KDialog, Kit, KLabel, KFormLabel, KButton, KGlyph, KNumber, KBuddy } from "kit.slint";
+import { KDialog, Kit, KLabel, KFormLabel, KButton, KGlyph, KNumber, KBuddy, Mn } from "kit.slint";
 
 export struct RubySeg {
     // 讀音的那個字
@@ -47,7 +47,8 @@ export struct RubyText {
 }
 
 export component StudioRubyDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <RubyText> text;
     title: root.text.title;
     preferred-width: 560px;
@@ -101,6 +102,7 @@ export component StudioRubyDialog inherits KDialog {
                 jump => { from-box.focus(); }
             }
             from-box := KNumber {
+                label: root.text.from;
                 value: root.from-char;
                 minimum: 1;
                 maximum: root.char-count;
@@ -117,6 +119,7 @@ export component StudioRubyDialog inherits KDialog {
                 jump => { to-box.focus(); }
             }
             to-box := KNumber {
+                label: root.text.to;
                 value: root.to-char;
                 minimum: 1;
                 maximum: root.char-count;
@@ -138,6 +141,7 @@ export component StudioRubyDialog inherits KDialog {
                 jump => { reading-edit.focus(); }
             }
             reading-edit := LineEdit {
+                accessible-label: Mn.spoken(root.text.reading);
                 horizontal-stretch: 1;
                 height: Kit.row;
                 text <=> root.reading;
@@ -199,6 +203,7 @@ export component StudioRubyDialog inherits KDialog {
                                 padding-right: 6px;
                                 if seg.editable: TextInput {
                                     single-line: true;
+                                    accessible-label: seg.ch + " " + root.text.col-start;
                                     vertical-alignment: center;
                                     text: seg.time;
                                     color: Palette.foreground;

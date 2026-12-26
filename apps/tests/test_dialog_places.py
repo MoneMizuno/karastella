@@ -113,6 +113,35 @@ def test_a_dialog_follows_the_main_window_to_another_screen(qtbot, remembered, m
     assert opened(d)[1]
 
 
+def test_moving_the_main_window_away_keeps_the_dialog_with_it(qtbot, remembered, monkeypatch):
+    """對話框開著時搬走的是主視窗：對話框沒有動過，下次照樣跟著主視窗。自己把對話框搬到別的螢幕的才算分開。"""
+    from karastella_qt import winpos
+    from PySide6.QtWidgets import QMainWindow
+
+    main = QMainWindow()
+    qtbot.addWidget(main)
+    main.show()
+    at = {"main": "左", "dialog": "左"}
+    monkeypatch.setattr(winpos, "_screen_name", lambda w: at["main" if w is main else "dialog"])
+
+    def closed(**moved):
+        """在左邊的螢幕打開，開著時照 `moved` 搬，關掉之後記了什麼。"""
+        at.update(main="左", dialog="左")
+        d = Sample(main)
+        d.setObjectName("sample.b")
+        qtbot.addWidget(d)
+        d.show()
+        at.update(moved)
+        d.close()
+        got = remembered.ui_state()[0]["windows"]["sample.b"]
+        return got["screen"], got["with_main"]
+
+    assert closed() == ("左", True)
+    assert closed(main="右") == ("左", True)
+    assert closed(dialog="右") == ("右", False)
+    assert closed(main="右", dialog="右") == ("右", True)
+
+
 def test_nothing_is_written_without_settings(qtbot, tmp_path):
     dialogs.use(None)
     d = Sample()

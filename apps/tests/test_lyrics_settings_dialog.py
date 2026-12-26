@@ -30,7 +30,7 @@ def test_demo_text_while_open_and_gone_after(qtbot, lyr):
     assert lyr.presenter.demo is not None
     assert lyr.overlay.visible
     row = lyr.overlay.host.row(0)
-    assert row is not None and "".join(u["text"] for u in row.property("units")).startswith("言")
+    assert row is not None and "".join(u["text"] for u in row.property("units")).startswith("星")
     dlg.reject()
     assert lyr.presenter.demo is None
     assert lyr.overlay.host.row(0) is None

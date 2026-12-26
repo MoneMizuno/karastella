@@ -8,7 +8,7 @@
 - **名稱集中定義於一處，句子使用佔位字串；只有官方建置顯示正式名稱。** 作法與 Firefox（`brand.ftl` 的 `-brand-short-name`）、LibreOffice（`%PRODUCTNAME`）、VS Code（`product.json`）相同。
 - 專案檔副檔名為 **`.kstproj`**；舊名稱的 `.ktnproj` 仍可開啟。
 - Android 套件 ID 為 `io.github.karastella`（示範版加 `.demo`）。Linux 的桌面識別名稱（`.desktop` 檔名、圖示名稱、視窗的 app id）為 `io.github.karastella.studio`、`io.github.karastella.lyrics`。
-- 軟體圖示為「E 星空掃光」（gui-style §8）。
+- 軟體圖示為「E 星空掃光」（gui-style §8），只有官方建置使用；其他建置預設為「漣漪與筆尖」，另有三套可選（§2）。
 
 ## 1. 名稱表
 
@@ -32,7 +32,17 @@
 - 品牌只有一份定義（核心的 `brand` 模組；Python 與 Rust 皆由此取得），內容即上表的兩欄。
 - **只有本專案的發行流程**（`cargo xtask release --official`，含安裝程式；Android 的正式版：`android/build.sh` 加 `KARASTELLA_ANDROID_RELEASE=1` 與 `KARASTELLA_ANDROID_OFFICIAL=1`）帶有「官方品牌」旗標，所建置的程式才顯示正式名稱；發行閘門檢查旗標確實存在，且發行物中的名稱確實為正式名稱。
 - 其他任何建置（開發版、自原始碼自行建置的版本）預設為非官方建置：顯示中性名稱，「關於」註明「這是從原始碼建置的非官方版本」。
-- 自行建置的可攜版（`cargo xtask release --portable`）**功能與官方的可攜版相同**，只有名稱不同：執行檔為 `Lyric Studio.exe`、`Desktop Lyrics.exe`，修復捷徑時使用自己的名稱，不更動正式版的捷徑。安裝程式只供官方建置使用（其登錄項目屬於正式版）。
+- 圖示同樣分開：非官方建置使用下表的其中一套，建置時以環境變數 `KARASTELLA_ICONS` 指定，沒有指定時為第一套。寫了表中沒有的名稱時，建置會停止並列出可用的名稱。
+
+  | `KARASTELLA_ICONS` | 圖示 | 意象 |
+  |---|---|---|
+  | `ripple`（預設） | 漣漪與筆尖 | 字落在水面，聲音一圈一圈散開 |
+  | `bird` | 摺紙歌鳥 | 一張歌詞摺成會唱歌的鳥 |
+  | `shell` | 海螺 | 靠近耳邊，聽得見留在裡面的聲音 |
+  | `rings` | 年輪與新芽 | 時間一圈一圈記著，字從中間長出來 |
+
+  每一套都有編輯器、桌面歌詞、專案檔、系統匣與 Android 的圖示，來源在 `assets/icons/<名稱>/`。Android 版讀取中的圖案預設是取自正式圖示的星，非官方建置預設改為掃光條。
+- 自行建置的可攜版（`cargo xtask release --portable`）**功能與官方的可攜版相同**，只有名稱與圖示不同：執行檔為 `Lyric Studio.exe`、`Desktop Lyrics.exe`，修復捷徑時使用自己的名稱，不更動正式版的捷徑。安裝程式只供官方建置使用（其登錄項目屬於正式版）。
 - README 載明名稱使用規範：修改後再散佈必須更換名稱；可以寫「for Karastella」「基於 Karastella」，不可以稱為「某某 Karastella」（寫法參照 LibreOffice 的商標政策）。
 
 ## 3. 名稱出現的位置

@@ -4,6 +4,7 @@
 //!   （或其他算不出相對路徑的情況）時不寫。
 //! - `absolute`：絕對路徑，當備援（專案檔被搬走、相對路徑對不上時用）。
 //! - `sha256`、`duration_ms`：重新定位時確認是不是同一個檔（dialogs §3）。
+//! - `unconfirmed`：`absolute` 在使用者沒有用過的主機上（[`AudioRef::hold_back`]）：不自動去開，重新定位之後拿掉。
 //! - `embedded`：嵌入在專案檔的 `audio/` 裡。自動存檔不帶音檔、只留這個記號：復原時回原專案檔去拿（dialogs §3.2）。
 //! - 看不懂的鍵原樣帶著；認得的鍵型別不對時當作沒有（不會讓整份專案讀不起來）。
 
@@ -21,10 +22,18 @@ pub struct AudioRef {
     pub sha256: Option<String>,
     pub duration_ms: Option<u64>,
     pub embedded: bool,
+    unconfirmed: bool,
     unknown: Map<String, Value>,
 }
 
-const KNOWN: [&str; 5] = ["path", "absolute", "sha256", "duration_ms", "embedded"];
+const KNOWN: [&str; 6] = [
+    "path",
+    "absolute",
+    "sha256",
+    "duration_ms",
+    "embedded",
+    "unconfirmed",
+];
 
 impl AudioRef {
     /// 新綁定的音檔。
@@ -35,6 +44,7 @@ impl AudioRef {
             sha256: Some(sha256),
             duration_ms: Some(duration_ms),
             embedded: false,
+            unconfirmed: false,
             unknown: Map::new(),
         }
     }
@@ -51,6 +61,10 @@ impl AudioRef {
             sha256: text("sha256").filter(|h| is_sha256(h)),
             duration_ms: o.get("duration_ms").and_then(Value::as_u64),
             embedded: o.get("embedded").and_then(Value::as_bool).unwrap_or(false),
+            unconfirmed: o
+                .get("unconfirmed")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
             unknown: o
                 .iter()
                 .filter(|(k, _)| !KNOWN.contains(&k.as_str()))
@@ -59,18 +73,50 @@ impl AudioRef {
         })
     }
 
-    /// 要找的位置（照順序試）：相對於 `project_file` 所在資料夾的 `path`，再來是 `absolute`。
+    /// 剛打開專案檔 `project_file` 時叫一次：`absolute` 在使用者沒有用過的主機上（`known` 不認得，見
+    /// [`super::hosts::may_look`]）時，標成還沒確認、不自動去開；可以去看的就拿掉記號。照字面判斷：在別的系統上打開
+    /// 也標，存過一次再拿回 Windows 開時才擋得住。
+    pub fn hold_back(&mut self, project_file: Option<&Path>, known: impl FnOnce(&str) -> bool) {
+        if let Some(abs) = &self.absolute {
+            self.unconfirmed = !super::hosts::may_look(&abs.to_string_lossy(), project_file, known);
+        }
+    }
+
+    /// 在 `path` 找到了：之後從那裡開。還沒確認的位置本來就不會去找，所以找到的就是可以用的，記號拿掉。
+    pub fn found(&mut self, path: PathBuf) {
+        self.absolute = Some(path);
+        self.unconfirmed = false;
+    }
+
+    /// 因為還沒確認而沒有去開的位置。別的系統沒有這種路徑，不會連到別台主機。
+    #[must_use]
+    pub fn held_back(&self) -> Option<&Path> {
+        self.absolute
+            .as_deref()
+            .filter(|_| self.unconfirmed && cfg!(windows))
+    }
+
+    /// 要找的位置（照順序試）：相對於 `project_file` 所在資料夾的 `path`，再來是 `absolute`
+    /// （還沒確認的不列，見 [`AudioRef::hold_back`]）。
     pub fn candidates(&self, project_file: Option<&Path>) -> Vec<PathBuf> {
         let mut out = Vec::new();
         if let (Some(rel), Some(dir)) = (&self.path, project_file.and_then(Path::parent)) {
             let p = Path::new(rel);
-            if p.is_relative() {
+            // 只收往下、往上的寫法（`\??\…` 在 Windows 上也算「相對」）
+            let plain = |c| {
+                matches!(
+                    c,
+                    Component::Normal(_) | Component::CurDir | Component::ParentDir
+                )
+            };
+            if p.components().all(plain) {
                 out.push(normalize(&dir.join(p)));
             }
         }
         if let Some(abs) = &self.absolute
             && abs.is_absolute()
             && !out.contains(abs)
+            && self.held_back().is_none()
         {
             out.push(abs.clone());
         }
@@ -102,6 +148,11 @@ impl AudioRef {
             o.insert("duration_ms".into(), Value::from(d));
         }
         o.insert("embedded".into(), Value::Bool(self.embedded));
+        // 照字面看，不看這個系統認不認得那種路徑：手機上開過、存過之後，標記也要留著
+        let far = |p: &PathBuf| written_elsewhere(&p.to_string_lossy());
+        if self.unconfirmed && self.absolute.as_ref().is_some_and(far) {
+            o.insert("unconfirmed".into(), Value::Bool(true));
+        }
         Value::Object(o)
     }
 
@@ -146,12 +197,31 @@ pub fn read_to_embed(
     })
 }
 
+/// 照字面看，這個路徑是不是寫在網路上（或裝置命名空間裡）：`\\主機\共用`、`//主機/共用`、`\\?\…`、`\\.\…`、`\??\…`。
+/// 每個系統的答案都一樣。`\\?\D:\…` 只是本機磁碟的長路徑寫法，不算；中間夾了 `..` 的算（見 [`climbs`]）。
+pub(crate) fn written_elsewhere(path: &str) -> bool {
+    let p = path.trim_start().replace('/', "\\");
+    let drive = p.strip_prefix(r"\\?\").map(str::as_bytes);
+    if drive.is_some_and(|d| d.len() > 1 && d[0].is_ascii_alphabetic() && d[1] == b':') {
+        return climbs(&p);
+    }
+    p.starts_with("\\\\") || p.starts_with("\\??\\")
+}
+
+/// 有整段都是點的（`..`、`.`；後面帶空白的也算）；`path` 的分隔都已經換成反斜線。系統會把
+/// `//?/C:/../UNC/主機/共用` 收成 `\\?\UNC\主機\共用`：開頭看起來是本機的磁碟、或是用過的主機，其實在別台。
+/// 程式自己存的絕對路徑沒有這種段。
+pub(crate) fn climbs(path: &str) -> bool {
+    path.split('\\')
+        .any(|s| s.contains('.') && s.trim_matches(['.', ' ']).is_empty())
+}
+
 fn is_sha256(h: &str) -> bool {
     h.len() == 64 && h.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
 /// 去掉 `.` 與 `..`（只做字面上的，不碰檔案系統）。
-fn normalize(p: &Path) -> PathBuf {
+pub(crate) fn normalize(p: &Path) -> PathBuf {
     let mut out = PathBuf::new();
     for c in p.components() {
         match c {
@@ -263,6 +333,118 @@ mod tests {
                 PathBuf::from(r"D:\music\song.flac")
             ]
         );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn audio_on_another_host_waits_for_the_user() {
+        let inside = Path::new(r"D:\work\p.kstproj");
+        let from = |abs: &str, project: &Path, mine: &str| {
+            let mut a = AudioRef::from_value(&json!({"path": "x.flac", "absolute": abs})).unwrap();
+            a.hold_back(Some(project), |h| h == mine);
+            a
+        };
+        // 沒有用過的主機：寫成哪一種、專案檔放在哪裡都不自動去開；相對路徑照樣找
+        for abs in [
+            r"\\host\music\a.flac",
+            r"\\?\UNC\host\music\a.flac",
+            r"\\.\UNC\host\music\a.flac",
+            r"\\?\GLOBALROOT\Device\Mup\host\music\a.flac",
+            "//host/music/a.flac",
+            // 夾了 `..`：開頭看起來是本機的磁碟、用過的主機，系統收完在別台
+            "//?/C:/../UNC/host/music/a.flac",
+            r"\\?/C:/../UNC/host/music/a.flac",
+            "//?/C:/x/../../UNC/host/music/a.flac",
+            "//?/UNC/nas/../host/music/a.flac",
+            "//?/unc/nas/../../UNC/host/music/a.flac",
+        ] {
+            let a = from(abs, inside, "nas");
+            assert_eq!(a.held_back(), Some(Path::new(abs)), "{abs}");
+            assert_eq!(
+                a.candidates(Some(inside)),
+                [PathBuf::from(r"D:\work\x.flac")]
+            );
+            // 存過再打開，還是不自動去開
+            let mut again = AudioRef::from_value(&a.to_value(Some(inside))).unwrap();
+            again.hold_back(Some(inside), |_| false);
+            assert!(again.held_back().is_some(), "{abs}");
+        }
+        // 用過的主機、本機的路徑、專案檔就在那一台：照舊。之前標過的，用過之後就不必再指定一次
+        let nas = r"\\NAS\music\a.flac";
+        let marked = json!({"path": "x.flac", "absolute": nas, "unconfirmed": true});
+        let mut marked = AudioRef::from_value(&marked).unwrap();
+        assert!(marked.held_back().is_some());
+        marked.hold_back(Some(inside), |h| h == "nas");
+        for a in [
+            marked,
+            from(nas, inside, "nas"),
+            from(nas, Path::new(r"\\nas\work\p.kstproj"), ""),
+            from(r"D:\music\a.flac", Path::new(r"C:\Downloads\p.kstproj"), ""),
+            from(r"\\?\D:\music\a.flac", inside, ""),
+        ] {
+            assert_eq!(a.held_back(), None);
+            assert_eq!(a.candidates(Some(inside)).len(), 2);
+            assert!(a.to_value(None).get("unconfirmed").is_none());
+        }
+        // 相對位置只收往上往下的寫法
+        for rel in [
+            r"\??\UNC\host\music\a.flac",
+            "//host/music/a.flac",
+            r"\music\a.flac",
+            r"D:a.flac",
+        ] {
+            let a = AudioRef::from_value(&json!({ "path": rel })).unwrap();
+            assert!(a.candidates(Some(inside)).is_empty(), "{rel}");
+        }
+        // 重新定位時選的就是確定的位置
+        assert_eq!(
+            AudioRef::bound(nas.into(), "a".repeat(64), 1).held_back(),
+            None
+        );
+    }
+
+    /// 還沒確認的記號在哪個系統存都留著：在手機、Linux 上開過、存過，拿回 Windows 打開還是不自動連過去。
+    #[test]
+    fn the_unconfirmed_mark_survives_every_system() {
+        let save = |abs: &str, mark: bool| {
+            let v = json!({ "path": "x.flac", "absolute": abs, "unconfirmed": mark });
+            AudioRef::from_value(&v).unwrap().to_value(None)["unconfirmed"].clone()
+        };
+        for far in [
+            r"\\host\music\a.flac",
+            "//host/music/a.flac",
+            r"\\?\UNC\host\a.flac",
+        ] {
+            assert_eq!(save(far, true), json!(true), "{far}");
+            assert_eq!(save(far, false), Value::Null, "{far}");
+        }
+        for near in [r"D:\music\a.flac", "/music/a.flac"] {
+            assert_eq!(save(near, true), Value::Null, "{near}");
+        }
+        // 重新找到、指定過的：沒有記號
+        let mut a = AudioRef::bound(r"\\NAS\a.flac".into(), "a".repeat(64), 1);
+        assert!(a.to_value(None).get("unconfirmed").is_none());
+        a.unconfirmed = true;
+        assert_eq!(a.to_value(None)["unconfirmed"], json!(true));
+        a.found(r"\\NAS\b.flac".into());
+        assert!(a.to_value(None).get("unconfirmed").is_none());
+    }
+
+    /// 別人給的專案第一次在哪個系統打開，標記都一樣。
+    #[test]
+    fn holding_back_does_not_depend_on_the_system() {
+        let held = |abs: &str, mine: bool| {
+            let mut a = AudioRef::bound(abs.into(), "a".repeat(64), 1);
+            a.hold_back(Some(Path::new("/x/p.kstproj")), |_| mine);
+            a.to_value(None).get("unconfirmed").is_some()
+        };
+        for far in [r"\\host\music\a.flac", "//host/music/a.flac"] {
+            assert!(held(far, false), "{far}");
+            assert!(!held(far, true), "{far}：用過的主機");
+        }
+        for near in [r"D:\music\a.flac", r"\\?\D:\music\a.flac", "/music/a.flac"] {
+            assert!(!held(near, false), "{near}");
+        }
     }
 
     #[test]

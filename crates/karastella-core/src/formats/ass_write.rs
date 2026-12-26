@@ -61,6 +61,18 @@ fn cs(ms: i64) -> i64 {
     (ms + 5).div_euclid(10)
 }
 
+/// 只有第一個單位存了開始、而且就是事件的開始：改行頭或整段平移時，沒有逐字時間的行也會這樣存。
+/// 它不是逐字時間，沿用原樣式的事件不因此加上 `\k`（§7.4、ASS-6）。原本有 `\k`、明寫結束或讀音的不算。
+fn head_only(l: &Line, s_cs: i64, offset: i32) -> bool {
+    l.words.iter().enumerate().all(|(i, w)| {
+        w.end.is_none()
+            && w.readings.is_empty()
+            && !w.format_attrs.contains_key("ass.k")
+            && w.start
+                .is_none_or(|v| i == 0 && cs(i64::from(v.get()) + i64::from(offset)) == s_cs)
+    })
+}
+
 struct Writer<'a> {
     doc: &'a Document,
     /// 逐行推算有效時間用的索引
@@ -160,7 +172,7 @@ pub fn write(
         && s.unedited
         && same_format
         && doc.tracks.iter().all(|t| t.role == TrackRole::Main)
-        && *opts == WriteOptions::from_source(doc, FormatId::Ass)
+        && opts.same_as_source(doc)
     {
         return Ok(WriteOutput {
             files: vec![OutFile {
@@ -1411,7 +1423,9 @@ impl<'a> Writer<'a> {
     ) -> String {
         let eff = |m: Option<Ms>| m.map(|v| cs(i64::from(v.get()) + i64::from(offset)));
         let n = l.words.len();
-        let karaoke = force_k || l.words.iter().any(|w| w.start.is_some());
+        let karaoke = force_k
+            || (l.words.iter().any(|w| w.start.is_some())
+                && (self.tool_styles() || !head_only(l, s_cs, offset)));
         let variant = |i: usize| -> String {
             match self.opts.ass_karaoke {
                 AssKaraoke::Keep => l.words[i]
@@ -1638,6 +1652,8 @@ impl<'a> Writer<'a> {
         let mut voice: Option<Part> = None;
         // 前一個單位之後的空檔：寫進下一個單位的區塊（§7.4「區塊的寫法」）
         let mut pending_gap = 0i64;
+        // 剛寫完的音節以「親文字|讀音」結尾時，它的 `\k` 寫法：後面直接接字會變成讀音的一部分
+        let mut open_ruby: Option<String> = None;
         for i in 0..n {
             let w = &l.words[i];
             if consumed[i] {
@@ -1664,12 +1680,18 @@ impl<'a> Writer<'a> {
                     text.push_str(&format!("{{{tags}}}"));
                 }
                 let t = with_brackets(i, &w.text);
+                if !t.is_empty()
+                    && let Some(v) = open_ruby.take()
+                {
+                    text.push_str(&format!("{{\\{v}0}}"));
+                }
                 text.push_str(&self.escape(li, l, &t, &mut as_tag));
                 if !w.readings.is_empty() {
                     self.reading_loss(li, l, i);
                 }
                 continue;
             };
+            open_ruby = None;
             // 這個音節到哪裡：下一個實際用的開始、明寫結束、事件的結束
             let tail = group_end[i];
             if tail > i
@@ -1825,9 +1847,46 @@ impl<'a> Writer<'a> {
                     text.push_str(&format!("{{\\{v}{}}}#|", (seg_end - t).max(0)));
                     text.push_str(&self.escape(li, l, &s.0, &mut as_tag));
                 }
-                if !post.is_empty() {
+                open_ruby = Some(v.to_string());
+                // 同一個單位後面的其他讀音：各寫成一個 `\k0` 的音節；寫不出的列入會失去
+                let mut at = if whole { chars.len() } else { to };
+                for x in w.readings.iter().filter(|x| !time_only(l, i, x)).skip(1) {
+                    let place = x.base.filter(|_| x.span <= 1 && tail == i).and_then(|b| {
+                        let from = usize::try_from(b.from).ok()?;
+                        let to = usize::try_from(b.to).ok()?;
+                        (at <= from && from < to && to <= chars.len()).then_some((from, to))
+                    });
+                    let Some((from, to)) = place else {
+                        self.reading_loss(li, l, i);
+                        continue;
+                    };
+                    if x.segments.iter().any(|g| g.start.is_some()) {
+                        self.loss("loss.reading_time", li, l, Some(i));
+                    }
+                    if at < from {
+                        let plain: String = chars[at..from].iter().collect();
+                        text.push_str(&format!("{{\\{v}0}}"));
+                        text.push_str(&self.escape(li, l, &plain, &mut as_tag));
+                    }
+                    let base: String = chars[from..to].iter().collect();
+                    text.push_str(&format!("{{\\{v}0}}"));
+                    text.push_str(&self.escape(li, l, &base, &mut as_tag));
+                    text.push('|');
+                    text.push_str(&self.escape(li, l, &x.text, &mut as_tag));
+                    if x.text.starts_with('＜') {
+                        let k = self.key(li, Some(i));
+                        self.fullwidth_flag.insert(k);
+                    }
+                    if x.text.starts_with(['!', '<', '！']) {
+                        as_tag = true;
+                    }
+                    at = to;
+                }
+                if at < chars.len() {
+                    let post: String = chars[at..].iter().collect();
                     text.push_str(&format!("{{\\{v}0}}"));
                     text.push_str(&self.escape(li, l, &post, &mut as_tag));
+                    open_ruby = None;
                 }
                 if merged[0].0.starts_with(['!', '<', '！']) {
                     as_tag = true;
@@ -2140,6 +2199,18 @@ impl<'a> Writer<'a> {
         Ok(out)
     }
 
+    /// 這一行的文字從讀入之後沒有改過。
+    fn main_unchanged(&self, l: &Line) -> bool {
+        let names = self.events_names();
+        l.raw
+            .as_deref()
+            .and_then(|r| self.read_event(r, &names))
+            .is_some_and(|(b, _)| {
+                let plain: String = b.words.iter().map(|w| w.text.as_str()).collect();
+                sublayout::text_unchanged(l, self.prefix(l).as_deref(), &plain)
+            })
+    }
+
     /// L 的假名行（§7.5；README §10.3、§10.4）。
     fn kana_row(&mut self, li: usize, l: &Line, same: bool) -> Option<KanaRow> {
         if !self.opts.reading.dual() {
@@ -2164,12 +2235,17 @@ impl<'a> Writer<'a> {
         );
         let own = sublayout::kana_own_times(l);
         let whole = raw.is_some_and(|r| is_event_line(r));
-        if basis_ok && let Some(r) = raw {
-            if same && !whole {
+        // 原文優先：只有寫回同一種格式時（別種格式的寫法在這裡是錯的）
+        if basis_ok
+            && self.same_format
+            && let Some(r) = raw
+        {
+            if same && !whole && self.main_unchanged(l) {
                 // 片段：照原文的文字（§4.6）
                 return Some(KanaRow {
                     text: self.fragment_text(r).unwrap_or(generated),
                     raw: None,
+                    verbatim: false,
                     prefix,
                 });
             }
@@ -2177,6 +2253,7 @@ impl<'a> Writer<'a> {
                 return Some(KanaRow {
                     text: generated,
                     raw: Some(r.clone()),
+                    verbatim: true,
                     prefix,
                 });
             }
@@ -2207,6 +2284,7 @@ impl<'a> Writer<'a> {
         Some(KanaRow {
             text: generated,
             raw: whole.then(|| raw.cloned()).flatten(),
+            verbatim: false,
             prefix,
         })
     }
@@ -2262,6 +2340,7 @@ impl<'a> Writer<'a> {
         let ev_names: Vec<String> = names.map_or_else(|| self.events_names(), <[String]>::to_vec);
         // 原文優先：L 照 raw 或模板寫出、偏移 0、沿用樣式與效果、沒有要修的寫法
         if let Some(r) = &k.raw
+            && k.verbatim
             && self.same_format
             && keep
             && kept
@@ -2667,6 +2746,8 @@ fn has_non_k_override(m: &str) -> bool {
 struct KanaRow {
     text: String,
     raw: Option<String>,
+    /// 讀音沒有改過，`raw` 可以原樣寫；改過時 `raw` 只當樣式與欄位的來源。
+    verbatim: bool,
     prefix: Option<String>,
 }
 

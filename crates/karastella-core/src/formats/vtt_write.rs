@@ -144,7 +144,7 @@ pub fn write(
         && sig_ok
         && s.encoding.as_deref() == Some("utf-8")
         && doc.tracks.iter().all(|t| t.role == TrackRole::Main)
-        && *opts == WriteOptions::from_source(doc, FormatId::Vtt)
+        && opts.same_as_source(doc)
     {
         return Ok(WriteOutput {
             files: vec![OutFile {
@@ -586,9 +586,13 @@ impl<'a> Writer<'a> {
         let text_with = |t: &str| format!("{}{t}", prefix.clone().unwrap_or_default());
         let generated = text_with(&sublayout::kana_text(l));
         let own = sublayout::kana_own_times(l);
-        if basis_ok && let Some(r) = raw {
+        // 原文優先：只有寫回同一種格式時（別種格式的寫法在這裡是錯的，例：SRT 的時間行用逗號）
+        if basis_ok
+            && self.same_format
+            && let Some(r) = raw
+        {
             let whole = r.lines().any(|x| x.contains("-->"));
-            if same && !whole {
+            if same && !whole && self.main_unchanged(l) {
                 let t: String = vtt_text::parse(r).base.iter().collect();
                 return Some(KanaRow { text: t, raw: None });
             }
@@ -621,6 +625,15 @@ impl<'a> Writer<'a> {
             text: generated,
             raw: None,
         })
+    }
+
+    /// 這一行的文字從讀入之後沒有改過。
+    fn main_unchanged(&self, l: &Line) -> bool {
+        let Some((_, body)) = l.raw.as_deref().and_then(|r| r.split_once('\n')) else {
+            return false;
+        };
+        let plain: String = vtt_text::parse(body).base.iter().collect();
+        sublayout::text_unchanged(l, self.prefix(l).as_deref(), &plain)
     }
 
     /// `loss.reading_form`（lrc-family §7.4「重寫時列出」；webvtt §4.6 讀出 `<rt>` 外的文字）。
@@ -709,6 +722,8 @@ impl<'a> Writer<'a> {
     }
 
     /// 各自一個 cue 的假名行 cue（README §10.3：開始＝L 的有效開始，結束＝L 的有效結束或 reading_end）。
+    /// `kept`：L 照原文寫出，原本的假名行 cue 也照寫（lrc-family §7.9）；否則時間照現在的，原本的 cue 當模板（§6.3 第 8 步）。
+    #[allow(clippy::too_many_arguments)]
     fn kana_block(
         &mut self,
         li: usize,
@@ -716,17 +731,21 @@ impl<'a> Writer<'a> {
         k: KanaRow,
         start: i64,
         end: i64,
+        kept: bool,
     ) -> Option<Block> {
-        if let Some(lines) = k.raw {
-            return Some(Block {
-                lines,
-                start: Some(start),
-                is_cue: true,
-                early: false,
-                key: Some((self.main_idx + 1, li + 1, 0, 1)),
-                extra: Vec::new(),
-            });
-        }
+        let raw = match k.raw {
+            Some(lines) if kept => {
+                return Some(Block {
+                    lines,
+                    start: Some(start),
+                    is_cue: true,
+                    early: false,
+                    key: Some((self.main_idx + 1, li + 1, 0, 1)),
+                    extra: Vec::new(),
+                });
+            }
+            raw => raw,
+        };
         let offset = self.doc.meta.offset.as_ref().map_or(0, |o| o.ms.get());
         let prefix = self
             .prefix(l)
@@ -737,17 +756,71 @@ impl<'a> Writer<'a> {
             .map(|e| i64::from(e.get()) + i64::from(offset))
             .filter(|e| *e > start)
             .unwrap_or(end);
+        let mut timing = format!(
+            "{} --> {}",
+            fmt_time(start, self.omit_hours),
+            fmt_time(kend, self.omit_hours)
+        );
+        // 原本的 cue：識別碼、位置設定、文字
+        let old = raw.as_ref().and_then(|ls| {
+            let at = ls.iter().position(|x| x.contains("-->"))?;
+            let settings: Vec<&str> = ls[at]
+                .split_once("-->")?
+                .1
+                .split([' ', '\t', '\u{000C}'])
+                .filter(|x| !x.is_empty())
+                .skip(1)
+                .collect();
+            Some((
+                ls[..at].to_vec(),
+                settings.join(" "),
+                ls[at + 1..].join("\n"),
+            ))
+        });
+        let mut all: Vec<String> = Vec::new();
+        if let Some((id, settings, _)) = &old {
+            all.extend(id.iter().cloned());
+            if !settings.is_empty() {
+                timing.push(' ');
+                timing.push_str(settings);
+            }
+        }
+        // `no_prefix` 之前先看：比的時候要連前綴
+        let same_text = self.main_unchanged(l);
         self.no_prefix = true;
-        let lines = self.generate(li, &kl, start, kend, offset);
+        let mut lines = old
+            .as_ref()
+            .and_then(|(_, _, body)| self.retime(li, &kl, &timing, body, start, kend, offset))
+            .map(|t| t.split('\n').map(str::to_string).collect::<Vec<_>>())
+            .unwrap_or_default();
+        if lines.is_empty() {
+            lines = self.generate(li, &kl, start, kend, offset);
+            if let Some((_, _, body)) = &old {
+                // 沒有逐字的時間、原文也沒有改過：文字照原本的寫法
+                let stamp = |x: &str| {
+                    x.split('<')
+                        .skip(1)
+                        .any(|y| y.starts_with(|c: char| c.is_ascii_digit()))
+                };
+                if !stamp(body) && !stamp(&lines.join("\n")) && same_text {
+                    lines = body.split('\n').map(str::to_string).collect();
+                } else {
+                    self.reading_form(li, l, &k.text);
+                    if body
+                        .split('<')
+                        .skip(1)
+                        .any(|y| !y.starts_with(|c: char| c.is_ascii_digit()))
+                    {
+                        self.loss("loss.format_attrs", li, l, None);
+                    }
+                }
+            }
+        }
         self.no_prefix = false;
         if lines.is_empty() {
             return None;
         }
-        let mut all = vec![format!(
-            "{} --> {}",
-            fmt_time(start, self.omit_hours),
-            fmt_time(kend, self.omit_hours)
-        )];
+        all.push(timing);
         all.extend(lines);
         Some(Block {
             lines: all,
@@ -770,9 +843,10 @@ impl<'a> Writer<'a> {
         extra: &[(usize, usize)],
         start: i64,
         end: i64,
+        kept: bool,
     ) -> Result<(), WriteError> {
         if let Some(k) = kana
-            && let Some(b) = self.kana_block(li, l, k, start, end)
+            && let Some(b) = self.kana_block(li, l, k, start, end, kept)
         {
             out.push(b);
         }
@@ -915,7 +989,7 @@ impl<'a> Writer<'a> {
                         extra: extra_keys.clone(),
                     });
                     if !same && let Some(ct) = ct_all {
-                        self.push_separate(&mut out, li, l, kana, &extra, ct.start, ct.end)?;
+                        self.push_separate(&mut out, li, l, kana, &extra, ct.start, ct.end, true)?;
                     }
                     continue;
                 }
@@ -945,7 +1019,7 @@ impl<'a> Writer<'a> {
                         });
                     }
                 } else {
-                    self.push_separate(&mut out, li, l, kana, &extra, ct.start, ct.end)?;
+                    self.push_separate(&mut out, li, l, kana, &extra, ct.start, ct.end, false)?;
                 }
                 continue;
             }
@@ -1044,7 +1118,7 @@ impl<'a> Writer<'a> {
                 extra: extra_keys.clone(),
             });
             if !same {
-                self.push_separate(&mut out, li, l, kana, &extra, ct.start, ct.end)?;
+                self.push_separate(&mut out, li, l, kana, &extra, ct.start, ct.end, false)?;
             }
         }
         // 沒有配對的翻譯、羅馬字行與同時歌詞行：各自一個 cue（排序照 §11 VTT-1）

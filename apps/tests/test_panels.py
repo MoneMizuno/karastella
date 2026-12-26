@@ -3,6 +3,10 @@
 文件是合成的句子（不是歌詞）。"""
 
 from karastella_studio.app import build_main_window
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFocusEvent, QInputMethodEvent
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication
 
 TEXT = "[00:01.00]<00:01.00>漢<00:01.40>字<00:01.80>です<00:02.20>\n[00:03.00]<00:03.00>明<00:03.40>日<00:03.80>\n"
 
@@ -26,6 +30,13 @@ def select(win, row, station):
     win.properties.refresh()
     win.reading_panel.refresh()
     return r
+
+
+def ime(widget, text):
+    """像輸入法那樣送字（QTest.keyClicks 只收 ASCII，日文字會讓行程直接結束）。"""
+    e = QInputMethodEvent()
+    e.setCommitString(text)
+    QApplication.sendEvent(widget, e)
 
 
 def test_properties_fields_and_edits(qtbot, language, tmp_path):
@@ -83,6 +94,75 @@ def test_reading_panel_previews_and_applies(qtbot, language, tmp_path):
 
     ruby = rp.dock.findChild(QToolButton, "readingPanel.ruby")
     assert ruby.defaultAction() is win.commands.action("lyric.reading.ruby")
+
+
+def test_reading_panel_keeps_what_you_typed_on_the_same_line(qtbot, language, tmp_path):
+    """打到一半、還沒套用：別處改了歌詞、進出打點模式都留著；換到別行才放棄，狀態列說是第幾行。"""
+    win = open_window(qtbot, language, tmp_path)
+    rp, s = win.reading_panel, win.document.session
+    select(win, 0, 0)
+    before = s.kana_line_text() or ""
+    ime(rp.kana, "かん")
+    typed = rp.kana.text()
+    assert typed != before and rp.unapplied()
+    # 別處改了歌詞（同一行）
+    win.editing.run(lambda x: x.set_time(1_234))
+    assert rp.kana.text() == typed and rp.unapplied()
+    # 進出打點模式
+    tap = win.commands.action("tag.tapMode")
+    tap.setChecked(True)
+    assert rp.kana.text() == typed and not rp.kana.isEnabled()
+    tap.setChecked(False)
+    assert rp.kana.text() == typed and rp.kana.isEnabled()
+    # 換到別行：說一聲
+    select(win, 1, 0)
+    assert "整行假名未套用" in win.statusBar().currentMessage()
+    assert not rp.unapplied() and rp.kana.text() == (s.kana_line_text() or "")
+    # 沒打字就換行：不說
+    win.statusBar().clearMessage()
+    select(win, 0, 0)
+    assert win.statusBar().currentMessage() == "" and rp.kana.text() == before
+
+
+def test_typed_time_without_enter_is_dropped_and_said(qtbot, language, tmp_path):
+    """屬性的時間：打了沒按 Enter 就離開不算，回到目前的時間，狀態列說一聲；按 Enter 照舊套用、不說。"""
+    win = open_window(qtbot, language, tmp_path)
+    pp, s = win.properties, win.document.session
+    select(win, 0, 0)
+    old, time = pp.time.text(), s.rows(0, 1)[0][7][0][2]
+    said = "時間沒有變更"
+    # 焦點真的放在時間欄（不然 Enter 會被歌詞表的快捷鍵收走）
+    win.commands.action("view.panel.properties").setChecked(True)
+    pp.dock.raise_()
+    pp.time.setFocus()
+    qtbot.waitUntil(pp.time.hasFocus, timeout=3000)
+
+    def leave(reason):
+        QApplication.sendEvent(pp.time, QFocusEvent(QFocusEvent.Type.FocusOut, reason))
+
+    pp.time.selectAll()
+    QTest.keyClicks(pp.time, "0:09")
+    # 切到別的程式：打到一半的留著
+    leave(Qt.FocusReason.ActiveWindowFocusReason)
+    assert pp.time.text() == "0:09" and said not in win.statusBar().currentMessage()
+    leave(Qt.FocusReason.MouseFocusReason)
+    assert pp.time.text() == old and said in win.statusBar().currentMessage()
+    assert s.rows(0, 1)[0][7][0][2] == time
+    # 換了選取：同樣說一聲，新的那一格填它自己的時間
+    win.statusBar().clearMessage()
+    pp.time.selectAll()
+    QTest.keyClicks(pp.time, "0:09")
+    select(win, 1, 0)
+    assert said in win.statusBar().currentMessage() and pp.time.text() != "0:09"
+    # 按 Enter：套用，不說
+    win.statusBar().clearMessage()
+    select(win, 0, 0)
+    pp.time.selectAll()
+    QTest.keyClicks(pp.time, "0:09")
+    QTest.keyClick(pp.time, Qt.Key.Key_Return)
+    leave(Qt.FocusReason.MouseFocusReason)
+    assert s.rows(0, 1)[0][7][0][2] == 9_000, win.statusBar().currentMessage()
+    assert said not in win.statusBar().currentMessage()
 
 
 def test_panels_are_in_the_tap_workspace(qtbot, language, tmp_path):

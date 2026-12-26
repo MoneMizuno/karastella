@@ -44,6 +44,11 @@ pub fn remember(app: &slint::android::AndroidApp) {
     }
 }
 
+/// 現在記著的是哪一個 Activity（只拿來比是不是同一個）。
+pub fn mine() -> Option<usize> {
+    HANDLES.lock().ok().and_then(|h| h.map(|x| x.1))
+}
+
 /// 在 Java 那邊做一件事（接上執行緒、取 Activity；Java 的例外印到系統記錄後清掉，當成錯誤）。
 fn with_activity<T>(
     f: impl FnOnce(&mut Env, &JObject) -> Result<T, jni::errors::Error>,
@@ -139,6 +144,110 @@ thread_local! {
 }
 
 type PickThen = Box<dyn FnOnce(Vec<std::path::PathBuf>)>;
+
+/// 選好的一個檔，還沒複製進來（[`pick_one`]）。
+#[cfg(kt_studio_ui)]
+#[derive(Clone, Debug)]
+pub(crate) enum Picked {
+    /// 開著所有檔案存取權：真實的路徑
+    Path(std::path::PathBuf),
+    /// 檔名與網址；內容用 [`copy_in`] 拿
+    Uri(String, String),
+}
+
+#[cfg(kt_studio_ui)]
+type OneThen = Box<dyn FnOnce(Option<Picked>)>;
+
+#[cfg(kt_studio_ui)]
+thread_local! {
+    /// 誰在等選一個檔（[`pick_one`]）
+    static ONE: std::cell::RefCell<Option<OneThen>> = const { std::cell::RefCell::new(None) };
+}
+
+/// 叫出選檔畫面（從「下載」開始、只選一個）；選好的不複製，交給 `then` 自己在背景拿——檔案可能很大。
+/// 取消、叫不出來時是 None。
+#[cfg(kt_studio_ui)]
+pub(crate) fn pick_one(then: impl FnOnce(Option<Picked>) + 'static) {
+    let ok = with_activity(|env, activity| {
+        env.call_method(activity, jni_str!("pickOne"), jni_sig!("()Z"), &[])?
+            .z()
+    })
+    .unwrap_or(false);
+    if ok {
+        ONE.with(|w| *w.borrow_mut() = Some(Box::new(then)));
+    } else {
+        then(None);
+    }
+}
+
+/// [`copy_in`] 停下來的原因。
+#[cfg(kt_studio_ui)]
+pub(crate) enum CopyError {
+    /// 開頭不是 zip：不必整個複製進來才知道（可能是幾 GB 的影片）
+    NotZip,
+    /// 打不開
+    Unopened,
+    Io(karastella_core::sandbox::IoError),
+}
+
+/// 把選好的檔（網址；要是 zip）複製到 App 資料夾的 `rel`；`step` 給複製了多少、回 false＝停。背景用。
+#[cfg(kt_studio_ui)]
+pub(crate) fn copy_in(
+    uri: &str,
+    dir: &Path,
+    rel: &Path,
+    max: u64,
+    step: impl FnMut(u64) -> bool,
+) -> Result<(), CopyError> {
+    /// （來源, 讀了多少, 每讀一塊問一次, 開頭不是 zip）
+    struct Told<R, F>(R, u64, F, bool);
+    impl<R: std::io::Read, F: FnMut(u64) -> bool> std::io::Read for Told<R, F> {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if !(self.2)(self.1) {
+                return Err(std::io::Error::other("canceled"));
+            }
+            let n = self.0.read(buf)?;
+            if self.1 == 0 && !buf[..n].starts_with(b"PK") {
+                self.3 = true;
+                return Err(std::io::Error::other("not a zip"));
+            }
+            self.1 += n as u64;
+            Ok(n)
+        }
+    }
+    const CHUNK: usize = 1 << 20;
+    let sandbox =
+        karastella_core::sandbox::Sandbox::open(dir, &Default::default()).map_err(CopyError::Io)?;
+    if let Some(d) = rel.parent() {
+        sandbox.create_dir_all(d).map_err(CopyError::Io)?;
+    }
+    let src = DocStream::open(uri, CHUNK).ok_or(CopyError::Unopened)?;
+    let src = Told(crate::uri::Capped::new(src, max), 0, step, false);
+    let mut src = std::io::BufReader::with_capacity(CHUNK, src);
+    match sandbox.write_atomic_from(rel, &mut src) {
+        Ok(_) => Ok(()),
+        Err(_) if src.get_ref().3 => Err(CopyError::NotZip),
+        Err(e) => Err(CopyError::Io(e)),
+    }
+}
+
+/// 裝置的型號（`android.os.Build.MODEL`）；問不到時 None。
+#[cfg(kt_studio_ui)]
+pub(crate) fn device_model() -> Option<String> {
+    with_activity(|env, activity| {
+        let s = env
+            .call_method(
+                activity,
+                jni_str!("deviceModel"),
+                jni_sig!("()Ljava/lang/String;"),
+                &[],
+            )?
+            .l()?;
+        java_string(env, s)
+    })
+    .ok()
+    .flatten()
+}
 
 /// 叫出選檔畫面，選好的檔交給 `then`（取消、叫不出來時是空的）。檔案照 [`take`]：有所有檔案存取權時是真實路徑，
 /// 否則先複製進 `opened/`。
@@ -338,6 +447,64 @@ pub fn take_lyrics_folder() -> Option<String> {
     })
     .ok()
     .flatten()
+}
+
+/// 把做好的檔存出去（`KarastellaActivity.saveFile`）：手機、平板叫出系統的「儲存到…」；`downloads`（電視）直接存到
+/// 「下載」的 `Karastella` 資料夾。結果用 [`take_saved`] 拿。回 false：叫不出來。
+#[cfg(kt_studio_ui)]
+pub fn save_file(path: &Path, name: &str, downloads: bool) -> bool {
+    let r = with_activity(|env, activity| {
+        let p = env.new_string(path.to_string_lossy())?;
+        let n = env.new_string(name)?;
+        env.call_method(
+            activity,
+            jni_str!("saveFile"),
+            jni_sig!("(Ljava/lang/String;Ljava/lang/String;Z)V"),
+            &[
+                jni::objects::JValue::Object(&p),
+                jni::objects::JValue::Object(&n),
+                jni::objects::JValue::from(downloads),
+            ],
+        )?
+        .v()
+    });
+    if let Err(e) = &r {
+        crate::say!("存檔叫不出來：{e}");
+    }
+    r.is_ok()
+}
+
+/// 存出去的結果。
+#[cfg(kt_studio_ui)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SavedAs {
+    /// 存好了；系統用的檔名（同名時會加編號，問不到時是空的）
+    Done(String),
+    Canceled,
+    Failed(String),
+}
+
+/// 存好了沒；還沒有結果時 None。
+#[cfg(kt_studio_ui)]
+pub fn take_saved() -> Option<SavedAs> {
+    let s = with_activity(|env, activity| {
+        let s = env
+            .call_method(
+                activity,
+                jni_str!("takeSaved"),
+                jni_sig!("()Ljava/lang/String;"),
+                &[],
+            )?
+            .l()?;
+        java_string(env, s)
+    })
+    .ok()
+    .flatten()?;
+    Some(match s.split_once('\t') {
+        Some(("ok", name)) => SavedAs::Done(name.to_string()),
+        Some((_, why)) => SavedAs::Failed(why.to_string()),
+        None => SavedAs::Canceled,
+    })
 }
 
 /// 在畫面下方跳一則短訊息（`KarastellaActivity.toast`）。舊的打包沒有這段時什麼都不做。
@@ -553,6 +720,18 @@ pub fn quit() -> bool {
         Ok(())
     })
     .is_ok()
+}
+
+/// 主程式結束了：它的 Activity（[`mine`]）還開著就關掉（`KarastellaActivity.loopEnded`；系統自己收掉時不動）。
+/// 已經又開了新的 Activity 時什麼都不做：現在記著的是新的那一個。
+pub fn loop_ended(mine: Option<usize>) {
+    if mine.is_none() || self::mine() != mine {
+        return;
+    }
+    let _ = with_activity(|env, activity| {
+        env.call_method(activity, jni_str!("loopEnded"), jni_sig!("()V"), &[])?;
+        Ok(())
+    });
 }
 
 /// 播放中請系統維持最高更新率、暫停時交還（`KarastellaActivity.highRefresh`；PV-429）。回 false：舊的打包或沒有 Activity。
@@ -1233,6 +1412,18 @@ pub fn take(dir: &Path) -> Option<Received> {
         }
         read_uris(env, activity, uris, &mut out).map(Some)
     });
+    #[cfg(kt_studio_ui)]
+    if !matches!(got, Ok(None))
+        && let Some(f) = ONE.with(|w| w.borrow_mut().take())
+    {
+        let path = out.saved.drain(..).next().map(Picked::Path);
+        let uri = got.ok().flatten().and_then(|f| f.into_iter().next());
+        // 等這一輪的回呼做完再開對話框
+        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+            f(path.or(uri.map(|(name, uri)| Picked::Uri(name, uri))));
+        });
+        return Some(out);
+    }
     match got {
         Ok(None) => return None,
         Ok(Some(files)) => save(dir, files, &mut out),

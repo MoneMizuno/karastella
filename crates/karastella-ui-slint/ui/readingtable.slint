@@ -43,7 +43,8 @@ export struct ReadingTableText {
 }
 
 export component StudioReadingTableDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <ReadingTableText> text;
     title: root.text.title;
     preferred-width: 760px;
@@ -102,6 +103,7 @@ export component StudioReadingTableDialog inherits KDialog {
             HorizontalLayout {
                 spacing: 8px;
                 LineEdit {
+                    accessible-label: root.text.search;
                     width: 260px;
                     height: Kit.row;
                     placeholder-text: root.text.search;
@@ -115,6 +117,7 @@ export component StudioReadingTableDialog inherits KDialog {
                     jump => { how-box.focus(); }
                 }
                 how-box := ComboBox {
+                    accessible-label: Mn.spoken(root.text.how);
                     // 藍圖的寬（不跟著視窗拉長）
                     width: 140px;
                     height: Kit.row;
@@ -260,7 +263,7 @@ export component StudioReadingTableDialog inherits KDialog {
 
 // 新增／編輯一筆（Qt 版 PairDialog）：寫法（編輯時不能改）、讀音；不合規則時寫原因、「確定」不能按。
 export component StudioReadingPairDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 380px;
@@ -312,6 +315,7 @@ export component StudioReadingPairDialog inherits KDialog {
                         jump => { s.focus(); }
                     }
                     s := LineEdit {
+                        accessible-label: Mn.spoken(root.surface-label);
                         height: Kit.row;
                         horizontal-stretch: 1;
                         text <=> root.surface;
@@ -329,6 +333,7 @@ export component StudioReadingPairDialog inherits KDialog {
                         jump => { r.focus(); }
                     }
                     r := LineEdit {
+                        accessible-label: Mn.spoken(root.reading-label);
                         height: Kit.row;
                         horizontal-stretch: 1;
                         text <=> root.reading;

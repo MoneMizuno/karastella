@@ -15,6 +15,9 @@
 #       KARASTELLA_APK_KEY_ALIAS（可省）、KARASTELLA_APK_KEY_PASS（可省，預設同金鑰檔的密碼）。
 #     沒有指定金鑰檔時不簽，結果是 <名稱>-unsigned.apk（要自己簽過才能安裝）；這支不會產生金鑰。
 #
+# 版本：發行流程給 KARASTELLA_RELEASE_SERIAL=<序號>（1～65535，每次發行加一）——顯示的版本是 `<套件版本>-alpha.<序號>`
+#   （「關於」也讀同一個），系統比新舊用的版本代碼是 20000000＋序號；序號只加不減，較舊的才裝不回去。沒給時照 manifest 寫的。
+#
 # 兩個 App（可以並存；docs/design/tablet-adaptation.md §6）：
 #   KARASTELLA_APP=demo（預設）：示範，套件名 io.github.karastella.demo。
 #   KARASTELLA_APP=next：套件名 io.github.karastella，cargo 加 --features app-next，輸出 karastella-app.apk。
@@ -49,6 +52,14 @@ case "$official" in 0 | 1) ;; *) echo "KARASTELLA_ANDROID_OFFICIAL 只能是 0 �
 if [ "$official" = 1 ] && [ "$release" != 1 ]; then echo "KARASTELLA_ANDROID_OFFICIAL=1 只能配正式版（KARASTELLA_ANDROID_RELEASE=1）" >&2; exit 1; fi
 if [ "$release" = 1 ] && { [ "$app" != next ] || [ "${KARASTELLA_STUDIO:-0}" != 1 ]; }; then
   echo "正式版要 KARASTELLA_APP=next 與 KARASTELLA_STUDIO=1" >&2; exit 1
+fi
+serial=${KARASTELLA_RELEASE_SERIAL:-}
+if [ -n "$serial" ]; then
+  case "$serial" in 0* | *[!0-9]* | ??????*) ok=0 ;; *) ok=$((serial <= 65535)) ;; esac
+  [ "$ok" = 1 ] || { echo "KARASTELLA_RELEASE_SERIAL 要是 1～65535 的整數：$serial" >&2; exit 1; }
+  export KARASTELLA_RELEASE_SERIAL
+else
+  unset KARASTELLA_RELEASE_SERIAL
 fi
 export ANDROID_HOME=${ANDROID_HOME:-$HOME/Android/Sdk}
 NDK=${ANDROID_NDK_ROOT:-$ANDROID_HOME/ndk/30.0.16248370}
@@ -114,6 +125,11 @@ patch_args=(--config "patch.crates-io.i-slint-backend-android-activity.path=\"$b
 export KARASTELLA_SLINT_ANDROID_PATCH=$backend  # build.rs 照它開 kt_touch_down
 echo "Slint 的 Android 後端（已套上修改）：$backend"
 
+# 程式庫裡不留建置機器的路徑（錯誤訊息會帶原始碼的位置）：換成短名稱。範圍大的排前面——對到好幾條時用最後一條
+remap=""
+for m in "$HOME=home" "${RUSTUP_HOME:-$HOME/.rustup}=rustup" "${CARGO_HOME:-$HOME/.cargo}=cargo" "$root=karastella" "$CARGO_TARGET_DIR=target"; do
+  remap+=$'\x1f'"--remap-path-prefix=$m"
+done
 # 1. 原生程式庫：交叉編譯的環境變數（名字含連字號的用 env 傳）；每個架構各編一次
 api=30
 abis=${KARASTELLA_ABIS:-arm64-v8a armeabi-v7a}
@@ -126,7 +142,7 @@ for abi in $abis; do
     *) echo "KARASTELLA_ABIS 只能有 arm64-v8a、armeabi-v7a：$abi" >&2; exit 1 ;;
   esac
   up=$(echo "$rt" | tr 'a-z-' 'A-Z_')
-  rustflags="-Clink-arg=--target=$ct$api"$'\x1f'"-L"$'\x1f'"$CARGO_TARGET_DIR/cargo-apk-temp-extra-link-libraries"
+  rustflags="-Clink-arg=--target=$ct$api"$'\x1f'"-L"$'\x1f'"$CARGO_TARGET_DIR/cargo-apk-temp-extra-link-libraries$remap"
   echo "== 原生程式庫：$abi（$rt）"
   (cd "$here/.." && env \
     "AR_$rt=$TC/llvm-ar" \
@@ -154,6 +170,13 @@ mapfile -t cls < <(find "$work/classes" -name '*.class' | sort)
 sed -e "s/package=\"io\.github\.karastella\.demo\"/package=\"$pkg\"/" \
   -e "s/authorities=\"io\.github\.karastella\.demo\.share\"/authorities=\"$pkg.share\"/" \
   "$here/AndroidManifest.xml" > "$work/AndroidManifest.xml"
+version=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$work/AndroidManifest.xml")
+code=$(sed -n 's/.*android:versionCode="\([0-9]*\)".*/\1/p' "$work/AndroidManifest.xml")
+if [ -n "$serial" ]; then
+  sed -i -e "s/android:versionName=\"[^\"]*\"/android:versionName=\"$version-alpha.$serial\"/" \
+    -e "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$((20000000 + serial))\"/" "$work/AndroidManifest.xml"
+  version=$version-alpha.$serial code=$((20000000 + serial))
+fi
 grep -q "package=\"$pkg\"" "$work/AndroidManifest.xml" || { echo "manifest 的套件名沒換到（$pkg）" >&2; exit 1; }
 grep -q "authorities=\"$pkg.share\"" "$work/AndroidManifest.xml" || { echo "manifest 的分享名稱沒換到（$pkg）" >&2; exit 1; }
 # 系統畫面上的名稱（桌面圖示、快速設定），照系統語言；寫法同核心 brand（docs/design/branding.md §1）
@@ -173,7 +196,20 @@ strings values-ja "$brand${demo[2]}${mark[2]}" "$brand 画面をオンのまま"
 strings values-ko "$brand${demo[3]}${mark[3]}" "$brand 화면 켜짐 유지"
 "$BT/aapt2" compile --dir "$work/strings" -o "$work/strings.zip"
 # 資源（通知展開後的版面、圖示；Java 用名字找，不產生 R 類別）
-"$BT/aapt2" compile --dir "$here/res" -o "$work/res.zip"
+res=$here/res
+if [ "$official" != 1 ]; then
+  # 正式的圖示只給官方建置；其他建置用 KARASTELLA_ICONS 選的一套（沒寫時 ripple）。只放最大的一張，系統自己縮小
+  icons=${KARASTELLA_ICONS:-ripple}
+  [ -f "$here/icons/$icons.png" ] || { echo "KARASTELLA_ICONS 沒有這一套圖示：$icons" >&2; exit 1; }
+  res=$work/res
+  for d in "$here"/res/*/; do
+    d=$(basename "$d")
+    case $d in mipmap-*) ;; *) mkdir -p "$res/$d"; cp "$here/res/$d"/* "$res/$d/" ;; esac
+  done
+  mkdir -p "$res/mipmap-xxxhdpi"
+  cp "$here/icons/$icons.png" "$res/mipmap-xxxhdpi/ic_launcher.png"
+fi
+"$BT/aapt2" compile --dir "$res" -o "$work/res.zip"
 res_args=(-R "$work/res.zip" -R "$work/strings.zip" --auto-add-overlay)
 # 開發版才能除錯
 [ "$release" = 1 ] || res_args+=(--debug-mode)
@@ -229,7 +265,13 @@ notices=(--android "$features")
 [ "$release" = 1 ] && notices+=(--strict)
 notices+=(--cargo-config "${patch_args[1]}")
 python3 -I -B "$root/tools/third_party.py" "$work/stage/assets/licenses" "${notices[@]}"
-(cd "$work/stage" && zip -q -r "$work/u.apk" classes.dex lib $( [ -d assets ] && echo assets ))
+# 檔案時間一律 1980-01-01、照名稱排：同樣的內容做出同樣的安裝檔，也不透露什麼時候建的
+(
+  cd "$work/stage"
+  export TZ=UTC
+  find . -exec touch -h -d '1980-01-01 00:00:00' {} +
+  find classes.dex lib $( [ -d assets ] && echo assets ) -type f | LC_ALL=C sort | zip -q -X -D "$work/u.apk" -@
+)
 # 4. 對齊、簽章、驗
 if [ -n "$KS" ]; then
   apk=$out/$name.apk
@@ -248,8 +290,9 @@ for abi in $abis; do
   grep -q "lib/$abi/libkarastella_ui_slint\.so\$" "$work/list.txt" || { echo "APK 裡沒有 $abi 的 .so" >&2; exit 1; }
 done
 "$BT/aapt2" dump packagename "$apk" | grep -qx "$pkg" || { echo "APK 的套件名不是 $pkg" >&2; exit 1; }
-# 能不能除錯、名稱：和這次要建的一致
+# 能不能除錯、名稱、版本：和這次要建的一致
 "$BT/aapt2" dump badging "$apk" > "$work/badging.txt"
+grep -q "^package: .*versionCode='$code' versionName='$version'" "$work/badging.txt" || { echo "APK 的版本不是 $version（$code）" >&2; exit 1; }
 if [ "$release" = 1 ]; then
   ! grep -q '^application-debuggable' "$work/badging.txt" || { echo "正式版不該能除錯" >&2; exit 1; }
 else

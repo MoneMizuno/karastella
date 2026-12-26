@@ -17,7 +17,8 @@
         "absolute": { "description": "絕對路徑（備援）", "type": "string" },
         "sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" },
         "duration_ms": { "type": "integer", "minimum": 0 },
-        "embedded": { "type": "boolean", "default": false }
+        "embedded": { "type": "boolean", "default": false },
+        "unconfirmed": { "description": "absolute 在別台主機上：不自動去開，重新定位之後拿掉", "type": "boolean", "default": false }
       }
     },
     "reading": {

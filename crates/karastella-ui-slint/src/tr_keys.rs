@@ -75,6 +75,14 @@ pub const TR_KEYS: &[(&str, &str, &str)] = &[
     ("Document", "", "另存專案"),
     ("Document", "", "未命名"),
     ("Document", "", "未儲存的變更"),
+    // 面板上打了、還沒按「套用」就關閉或開別的檔（Qt 版 document.ask_unapplied）
+    ("Document", "", "尚未套用的變更"),
+    (
+        "Document",
+        "",
+        "「{0}」面板中有尚未套用的變更，繼續將會捨棄。\n若要保留，請取消，並先按「套用」。",
+    ),
+    ("Document", "", "捨棄並繼續(&D)"),
     (
         "Tapping",
         "",
@@ -145,6 +153,11 @@ pub const TR_KEYS: &[(&str, &str, &str)] = &[
     ("Transport", "", "所有檔案"),
     ("Transport", "", "載入中…"),
     ("Transport", "", "音檔遺失：{0}"),
+    (
+        "Transport",
+        "",
+        "音檔位於網路位置，未自動開啟：{0}。請使用「檔案 ▸ 重新定位音訊…」指定。",
+    ),
     ("Transport", "", "音檔未載入：{0}"),
     ("Transport", "", "尚未載入音訊（Ctrl+Shift+O）"),
     ("Transport", "", "無法載入音訊"),
@@ -593,6 +606,11 @@ pub const TR_KEYS: &[(&str, &str, &str)] = &[
     ("Segmenting", "", "略過 {0} 行（讀音無法套用新的切分）"),
     // 原地改字（Qt 版 apps/karastella_studio/textedit.py）
     ("TextEditing", "", "編輯此行文字"),
+    (
+        "TextEditing",
+        "",
+        "此行在輸入期間已變更，輸入的文字未套用。",
+    ),
     ("Segmenting", "", "保留這個時間"),
     // 剪下、複製、貼上、刪除（Qt 版 apps/karastella_studio/clipboard.py）
     ("Clipboard", "", "先選一行或一段。"),
@@ -740,7 +758,7 @@ pub const TR_KEYS: &[(&str, &str, &str)] = &[
         "操作時，請在系統匣的圖示上按右鍵（Windows 可能將圖示收在工作列右側的「^」中）。透明 KTV 平時不攔截滑鼠；要拖移位置時，請使用系統匣的「互動模式」。",
     ),
     ("LyricsWelcome", "", "各平台的支援："),
-    ("LyricsWelcome", "", "Windows 10／11：完整支援"),
+    ("LyricsWelcome", "", "Windows 11：完整支援"),
     ("LyricsWelcome", "", "Linux X11：完整支援"),
     (
         "LyricsWelcome",
@@ -1440,7 +1458,7 @@ pub const TR_KEYS: &[(&str, &str, &str)] = &[
     ("Options", "", "長音併入前一個字(&N)"),
     ("Options", "", "撥音（ん）併入前一個字(&M)"),
     ("Options", "", "拉長的母音併入前一個字（そう、せい）(&U)"),
-    ("Options", "", "雙母音併入前一個字（だい、こい）(&P)"),
+    ("Options", "", "雙母音併入前一個字（だい、ない）(&P)"),
     ("Options", "", "諺文以空白分詞(&H)"),
     ("Options", "", "預捲秒數(&P)："),
     ("Options", "", " 秒"),
@@ -2728,6 +2746,7 @@ pub const TR_KEYS: &[(&str, &str, &str)] = &[
     ),
     // 讀音面板（Qt 版 panels.py 的 ReadingPanel）
     ("Panels", "", "先選一行。"),
+    ("Panels", "", "第 {0} 行輸入的整行假名未套用。"),
     ("Panels", "", "原文行："),
     ("Panels", "", "套用(&A)"),
     ("Panels", "", "整行假名(&K)："),
@@ -2784,11 +2803,7 @@ pub const TR_KEYS: &[(&str, &str, &str)] = &[
         "",
         "{lyrics} 是另一個程式：在您慣用的播放器播放歌曲時，將逐字歌詞疊加顯示於桌面（透明 KTV），或顯示於一般視窗中（視窗樣式）。歌詞依下列順序尋找：工作目錄、與音檔同名的歌詞檔、設定的歌詞資料夾、音檔內嵌的歌詞。外觀、熱鍵與歌詞資料夾可在其系統匣圖示 ▸ 設定中變更；在互動模式下可以拖曳、調整寬度，其他時候滑鼠操作會穿透視窗。",
     ),
-    (
-        "Help",
-        "",
-        "完整的快捷鍵在「說明 ▸ 鍵盤快捷鍵一覽」。完整的使用手冊在正式發佈前提供。",
-    ),
+    ("Help", "", "完整的快捷鍵在「說明 ▸ 鍵盤快捷鍵一覽」。"),
     (
         "Help",
         "",
@@ -4132,7 +4147,7 @@ pub const TR_KEYS: &[(&str, &str, &str)] = &[
         "",
         "沙箱內無法使用 layer-shell 時，採用 X11 相容模式",
     ),
-    ("Help", "", "Windows 10／11"),
+    ("Help", "", "Windows 11"),
     ("Help", "", "Linux Wayland（GNOME）"),
     ("Editing", "", "微調"),
     ("Editing", "", "讀音打樁"),
@@ -4390,6 +4405,9 @@ pub const TR_KEYS: &[(&str, &str, &str)] = &[
     ("QuickTap", "", "上一行"),
     ("QuickTap", "", "下一行"),
     ("QuickTap", "", "循環這一行"),
+    ("QuickTap", "", "歌詞"),
+    // 原始碼模式的文字框給報讀軟體念的名稱（ui/studio.slint）
+    ("Menu", "view.sourceMode", "原始碼模式(&E)"),
     ("Options", "", "遊戲手把"),
     ("Options", "", "手把："),
     ("Options", "", "手把按鍵…(&Y)"),

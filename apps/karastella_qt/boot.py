@@ -16,7 +16,7 @@ def prepare():
     os.environ["QT_DISABLE_SHADER_DISK_CACHE"] = "1"
     # 動畫照實際經過的時間推進（不照「畫了幾幀 × 每幀的時間」）：預設的驅動在主執行緒忙的時候會讓掃光比真實時間
     # 走得慢、一路晚下去，要等跳轉重新對時才回來（「逐字會偏掉、拉時間軸又正常」；
-    # target 的量測：預設的 2 輪後段掉到 −610、−904 ms，開這個之後 2 輪都不偏）
+    # 實測：預設的 2 輪後段掉到 −610、−904 ms，開這個之後 2 輪都不偏）
     os.environ["QSG_USE_SIMPLE_ANIMATION_DRIVER"] = "1"
     # 字的反鋸齒用灰階，不用次像素（ClearType）：預覽與桌面歌詞的白字疊在深色或透明的底上，次像素會在字的左右緣
     # 留下藍、橙的細邊。外框改成材質之後主文字不再帶 Text.Outline 樣式（那個樣式剛好會關掉次像素），彩邊就出來了
@@ -44,9 +44,11 @@ def application(argv, name, icon=None):
     app.setOrganizationName(ORGANIZATION)
     app.setApplicationName(name)
     # 滾輪不改沒有焦點的數字框、下拉選單、滑桿
-    from karastella_qt import wheelguard
+    from karastella_qt import fieldnames, wheelguard
 
     wheelguard.install(app)
+    # 沒有名稱的欄位補上報讀軟體念的名稱
+    fieldnames.install(app)
     if icon is not None:
         from karastella_qt import icons
 

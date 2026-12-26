@@ -400,10 +400,11 @@ impl Marks {
 
     /// 管理演唱者…
     pub fn open_manage(self: &Rc<Self>) {
-        if self.list.borrow().is_some() {
-            if let Some(d) = self.list.borrow().as_ref() {
-                crate::raise(d.window());
-            }
+        // 開著才拉到前面：用標題列的 ✕、Esc、手機的返回鍵關掉時這份紀錄還在，那時要重新開一個
+        if let Some(d) = self.list.borrow().as_ref()
+            && crate::window_stack::is_visible(d)
+        {
+            crate::raise(d.window());
             return;
         }
         let Ok(dlg) = crate::StudioSingersDialog::new() else {
@@ -1147,6 +1148,38 @@ mod tests {
             o.style,
             karastella_core::display::SingerStyle::from_key(Some("plate_color"))
         );
+    }
+
+    /// 用標題列的 ✕ 關掉之後（Esc 與手機的返回鍵走同一條路）還能再開，再開的看得見、也關得掉；
+    /// 開著時再按一次，還是原本的那一個。
+    #[test]
+    fn the_manage_dialog_opens_again_after_the_title_bar_close() {
+        i_slint_backend_testing::init_no_event_loop();
+        let marks = Marks::new(Host {
+            with_session: Rc::new(|_| false),
+            changed: Rc::new(|| {}),
+            status: Rc::new(|_| {}),
+            singers: Rc::new(karastella_core::display::Singers::default),
+        });
+        let close = |d: &crate::StudioSingersDialog| {
+            d.window()
+                .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+        };
+        marks.open_manage();
+        let first = marks.manage_dialog().unwrap();
+        assert!(crate::window_stack::is_visible(&first));
+        marks.open_manage();
+        assert!(std::ptr::eq(
+            first.window(),
+            marks.manage_dialog().unwrap().window()
+        ));
+        close(&first);
+        assert!(!crate::window_stack::is_visible(&first));
+        marks.open_manage();
+        let again = marks.manage_dialog().unwrap();
+        assert!(crate::window_stack::is_visible(&again));
+        close(&again);
+        assert!(!crate::window_stack::is_visible(&again));
     }
 
     #[test]

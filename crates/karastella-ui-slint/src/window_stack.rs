@@ -285,6 +285,11 @@ fn rest_end() {
     REST_POLL.with(slint::Timer::stop);
 }
 
+/// 換到第幾層了（`KStack.layer-now`：長按的計時拿來認「按下之後換過層」）。
+pub(crate) fn layer() -> i32 {
+    LAYER.with(|l| i32::from_ne_bytes(l.get().to_ne_bytes()))
+}
+
 /// 換了一層（開、關、收到一旁、放回來）：前一層的方向鍵不算數，也沒有文字框拿著焦點。
 /// 不清的話，關掉對話框之後，編輯器的原地改字叫不出螢幕鍵盤。
 ///
@@ -829,6 +834,17 @@ mod kept {
         /// 有沒有開始記（測試不記）；寫到哪個設定資料夾（沒有＝只在這次執行記）；每個視窗的
         static KEPT: RefCell<Option<Kept>> =
             const { RefCell::new(None) };
+        /// 每個對話框打開的那一刻，主視窗在哪個螢幕（[`opened`]）
+        static MAIN_AT_OPEN: RefCell<std::collections::HashMap<&'static str, String>> =
+            RefCell::new(std::collections::HashMap::new());
+    }
+
+    /// 對話框要打開了：記下主視窗在哪個螢幕。關掉時才分得出是主視窗搬走了，還是使用者把對話框放到別的螢幕。
+    pub fn opened(key: &'static str) {
+        MAIN_AT_OPEN.with(|m| match super::main_monitor() {
+            Some(main) => m.borrow_mut().insert(key, main.id()),
+            None => m.borrow_mut().remove(key),
+        });
     }
 
     /// 讀進記住的，之後關掉時寫回。
@@ -896,7 +912,14 @@ mod kept {
                 .and_then(|(_, map)| map.get(key).filter(|v| place_of(v).is_some()).cloned())
         });
         let main = super::main_monitor().map(|m| m.id());
-        let v = noted(now, old, win.is_maximized(), main.as_deref());
+        let at_open = MAIN_AT_OPEN.with(|m| m.borrow().get(key).cloned());
+        let v = noted(
+            now,
+            old,
+            win.is_maximized(),
+            main.as_deref(),
+            at_open.as_deref(),
+        );
         let dir = KEPT.with(|k| {
             let mut k = k.borrow_mut();
             let (dir, map) = k.as_mut()?;
@@ -924,13 +947,20 @@ mod kept {
 
     /// 要記下的那一筆。最大化時的大小就是螢幕：還原之後的大小與位置照之前記的（`old`），螢幕照現在的——
     /// 在另一個螢幕最大化之後關掉，下次要開在那個螢幕。`main`：主視窗在哪個螢幕；關掉時在同一個的，之後跟著主視窗
-    /// （[`Place::left_behind`]）。
-    fn noted(now: Value, old: Option<Value>, maximized: bool, main: Option<&str>) -> Value {
+    /// （[`Place::left_behind`]）。`at_open`：打開的那一刻主視窗在哪個螢幕；對話框還在那裡＝開著時搬走的是主視窗，一樣算在一起。
+    fn noted(
+        now: Value,
+        old: Option<Value>,
+        maximized: bool,
+        main: Option<&str>,
+        at_open: Option<&str>,
+    ) -> Value {
         let screen = now["screen"].clone();
         let mut v = old.filter(|_| maximized).unwrap_or(now);
         v["max"] = json!(maximized);
         if let Some(main) = main {
-            v["with_main"] = json!(screen == json!(main));
+            let on = screen.as_str();
+            v["with_main"] = json!(on == Some(main) || (at_open.is_some() && on == at_open));
         }
         v["screen"] = screen;
         v
@@ -1091,21 +1121,35 @@ mod kept {
                 json!({"screen": "右", "x": 0, "y": 0, "w": 2560.0, "h": 1400.0, "max": false});
             // 在右邊的螢幕（主視窗也在那裡）最大化：還原之後的大小照舊，螢幕是右邊、和主視窗在一起；看不懂的欄位留著
             assert_eq!(
-                noted(now.clone(), Some(old.clone()), true, Some("右")),
+                noted(now.clone(), Some(old.clone()), true, Some("右"), None),
                 json!({"screen": "右", "x": 100, "y": 50, "w": 640.0, "h": 480.0, "max": true, "with_main": true, "k": 1})
             );
             // 主視窗在左邊：使用者自己放到右邊的
-            let v = noted(now.clone(), Some(old.clone()), true, Some("左"));
+            let v = noted(now.clone(), Some(old.clone()), true, Some("左"), Some("左"));
             assert_eq!(
                 (&v["screen"], &v["with_main"]),
                 (&json!("右"), &json!(false))
             );
             // 沒有最大化：照現在的；第一次就最大化：沒有舊的可以照
             assert_eq!(
-                noted(now.clone(), Some(old), false, Some("右"))["w"],
+                noted(now.clone(), Some(old), false, Some("右"), None)["w"],
                 2560.0
             );
-            assert_eq!(noted(now, None, true, None)["max"], true);
+            assert_eq!(noted(now, None, true, None, None)["max"], true);
+        }
+
+        /// 對話框開著時搬走的是主視窗：對話框沒有動過，照樣算和主視窗在一起。
+        #[test]
+        fn moving_the_main_window_away_keeps_the_dialog_with_it() {
+            let on = |screen: &str, main: &str, at_open: Option<&str>| {
+                let now = json!({"screen": screen, "x": 0, "y": 0, "w": 640.0, "h": 480.0});
+                noted(now, None, false, Some(main), at_open)["with_main"] == json!(true)
+            };
+            assert!(on("左", "左", Some("左")));
+            assert!(on("左", "右", Some("左")));
+            assert!(!on("右", "左", Some("左")));
+            assert!(on("右", "右", Some("左")));
+            assert!(!on("左", "右", None));
         }
 
         #[test]
@@ -1225,6 +1269,8 @@ fn centered(main: Frame, size: (i32, i32), area: Option<Frame>) -> (i32, i32) {
 
 /// 顯示。PC：開在主視窗中央、登記（[`Hosted::BLOCKS`] 的擋住先開的）；單一視窗時換上畫面、放在疊的最上面（已經在疊裡就移到最上面）。
 pub fn show<C: Hosted>(c: &C) -> Result<(), slint::PlatformError> {
+    #[cfg(target_os = "android")]
+    crate::android::note_keys();
     c.wire_text();
     if !single() {
         let again = opened_before(&c.item_tree());
@@ -1234,6 +1280,7 @@ pub fn show<C: Hosted>(c: &C) -> Result<(), slint::PlatformError> {
         // 先照記住的放；沒記過、或那個螢幕不在了，才照（記住的）大小置中
         #[cfg(windows)]
         if !c.window().is_visible() {
+            kept::opened(kept::key_of::<C>());
             let placed = place_kept(c, again, crate::has_native_window(c.window()));
             if !placed.at {
                 center(c, again, placed.size);
@@ -1713,6 +1760,20 @@ pub fn is_visible<C: Hosted>(c: &C) -> bool {
                 .is_some_and(|t| VRc::ptr_eq(&t, &me))
         })
     })
+}
+
+/// 視窗現在是使用中的嗎（切到別的程式時不是）。
+pub fn active<C: ComponentHandle>(c: &C) -> bool {
+    WindowInner::from_pub(c.window()).active()
+}
+
+/// 有幾個對話框在等回答（PC 各開各的視窗時只分得出有沒有：0 或 1）。做一件事前後各問一次，變多＝那件事開了對話框。
+pub fn waiting<C: Hosted>(c: &C) -> usize {
+    if single() {
+        depth()
+    } else {
+        usize::from(blocked(c))
+    }
 }
 
 /// 疊了幾層（不算最底下那一層）。給測試與記錄用。

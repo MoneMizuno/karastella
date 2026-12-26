@@ -2,7 +2,7 @@
 // 「顯示控制面板」打開的小視窗，提供和系統匣（L1）同一組操作。按鈕交給 Rust 照指令 ID 分派（和系統匣、熱鍵同一個）。
 // 只放 Rust 版已經做好的指令（和系統匣同一條規則：還沒做的不出現）。字由 Rust 照 Qt 版的翻譯給（拿掉助記符的 &）。
 import { Button, CheckBox, ComboBox, VerticalBox, HorizontalBox, ScrollView, AboutSlint, Palette } from "std-widgets.slint";
-import { Kit, KButton, KBuddy, KCheck, KDialog, KGlyph, KEmpty } from "kit.slint";
+import { Kit, KButton, KBuddy, KCheck, KDialog, KGlyph, KEmpty, Mn } from "kit.slint";
 
 // 畫面上的字（Rust 照介面語言填）
 export struct PanelText {
@@ -35,7 +35,7 @@ export component ControlPanel inherits KDialog {
     own-enter: true;
     escape-first => { return true; }
     // 視窗與工作列的圖示（程式自己的；否則會是預設圖示）
-    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+    icon: @image-url("lyrics-small.svg");
     in property <PanelText> text;
     title: root.text.title;
     min-width: max(520px, root.body-min-width);
@@ -76,6 +76,7 @@ export component ControlPanel inherits KDialog {
                 jump => { src.focus(); }
             }
             src := ComboBox {
+                accessible-label: Mn.spoken(root.text.source);
                 min-width: 170px;
                 model: root.source-items;
                 current-index: root.source-index;
@@ -88,6 +89,7 @@ export component ControlPanel inherits KDialog {
                 jump => { mode.focus(); }
             }
             mode := ComboBox {
+                accessible-label: Mn.spoken(root.text.mode);
                 model: [root.text.ktv, root.text.window];
                 current-index: root.mode-index;
                 selected => { root.command(self.current-index == 0 ? "lyrics.mode.ktv" : "lyrics.mode.window"); }
@@ -236,7 +238,7 @@ export component Notice inherits KDialog {
         return true;
     }
     // 視窗與工作列的圖示（程式自己的；否則會是預設圖示）
-    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+    icon: @image-url("lyrics-small.svg");
     in property <string> message;
     in property <string> ok-text: "OK";
     callback ok();
@@ -270,7 +272,7 @@ export component ChooseLyrics inherits KDialog {
         root.cancel();
         return true;
     }
-    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+    icon: @image-url("lyrics-small.svg");
     in property <string> window-title;
     title: root.window-title;
     in property <string> prompt;
@@ -287,6 +289,7 @@ export component ChooseLyrics inherits KDialog {
             text: root.prompt;
         }
         ComboBox {
+            accessible-label: Mn.spoken(root.prompt);
             model: root.items;
             current-index <=> root.current;
         }
@@ -316,7 +319,7 @@ export component ChooseLyrics inherits KDialog {
 //   │ [開啟外掛檔所在資料夾] [複製路徑] │
 //   │ 操作在系統匣的圖示上按右鍵…… │
 //   │ 各平台的支援： │
-//   │ ▶ Windows 10／11：完整支援（你現在的平台） │
+//   │ ▶ Windows 11：完整支援（你現在的平台） │
 //   │ 　Linux X11：完整支援 …… │
 //   │ （沒有工作目錄時）還沒有工作目錄：…… [選擇工作目錄…] │
 //   │ （訊息：工作目錄設好了／不能用的原因／記不住「已顯示過」） │
@@ -335,7 +338,7 @@ export struct WelcomePlayer {
 }
 
 export component LyricsWelcome inherits Window {
-    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+    icon: @image-url("lyrics-small.svg");
     in property <string> window-title;
     title: root.window-title;
     in property <string> intro;
@@ -507,7 +510,7 @@ export component LyricsWelcome inherits Window {
 // 桌面歌詞的關於（Qt 版 karastella_studio/about.py 的 app="lyrics"）：名稱、版本等文字（about.rs）＋
 // Slint 的署名元件 AboutSlint（免版稅授權 2.0 的條件，和 Studio 的關於一樣）＋關閉。
 export component LyricsAboutWindow inherits Window {
-    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+    icon: @image-url("lyrics-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 420px;
@@ -539,7 +542,7 @@ export component LyricsAboutWindow inherits Window {
             if root.heading != "": HorizontalLayout {
                 spacing: 16px;
                 Image {
-                    source: @image-url("../../../assets/icons/lyrics.svg");
+                    source: @image-url("lyrics.svg");
                     width: 64px;
                     height: 64px;
                 }

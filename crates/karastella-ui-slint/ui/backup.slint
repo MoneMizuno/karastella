@@ -1,0 +1,226 @@
+// 備份與還原（docs/design/backup-restore.md）：建立備份、選備份檔（電視）、還原前的確認、完成，都是這一個對話框；
+// 內容由 Rust（src/backup_ui.rs）給，這裡只畫、把勾選與按鈕交回去。
+//   ┌ 建立備份 ─────────────────────────── ✕ ┐
+//   │ 請選擇要放進備份的項目：               │
+//   │ ☑ 設定                          18 KB  │ ← 放不下時這一塊自己捲
+//   │    外觀、操作與快捷鍵                  │
+//   │ …                                      │
+//   ├────────────────────────────────────────┤
+//   │                    [取消] [選擇位置…]  │ ← 一直看得到
+//   └────────────────────────────────────────┘
+import { Palette, ProgressIndicator } from "std-widgets.slint";
+import { KDialog, Kit, KButton, KCheck, KRadio, KStack } from "kit.slint";
+
+export struct BackupRow {
+    name: string,
+    note: string,
+    size: string,
+    on: bool,
+    enabled: bool,
+}
+
+// 字照觸控的大小；太長換行，不把右邊的大小擠出去
+component Line inherits Text {
+    wrap: word-wrap;
+    // 長的檔名（沒有空格）也要能換行
+    min-width: 0px;
+    font-size: Kit.text;
+}
+
+export component StudioBackupDialog inherits KDialog {
+    own-scroll: true;
+    icon: @image-url("lyrics-small.svg");
+    confirm-guard: true;
+    in property <string> heading;
+    title: root.heading;
+    preferred-width: 560px;
+    // 不用整數：和畫面的高剛好相同時（電視是 540），疊在畫面上會被當成沒有寫建議的高度，內容整個縮掉（window_stack 的 preferred_stacked）
+    preferred-height: 533px;
+    min-width: 320px;
+    min-height: max(280px, root.body-min-height);
+    // 清單上面：要做什麼、檔名（粗體）、說明
+    in property <string> ask;
+    in property <string> lead;
+    in property <string> sub;
+    in property <[BackupRow]> rows;
+    // 清單是選一個（電視選備份檔），不是勾選
+    in property <bool> pick-one;
+    in property <string> total;
+    // 要特別注意的（重新選資料夾、重新做延遲校正、沒有放進去的檔…）
+    in property <[string]> warns;
+    in property <string> hint;
+    in property <string> ok-text;
+    in property <string> cancel-text;
+    in property <bool> can-ok: true;
+    // 做到一半：蓋掉清單，只留進度與「取消」
+    in property <bool> busy;
+    in property <string> busy-text;
+    in property <float> progress;
+    callback toggled(int);
+    callback ok();
+    callback cancel();
+
+    own-min-height: KStack.stacked ? 200px : 280px;
+    VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        padding: 16px;
+        spacing: Kit.gap;
+        Rectangle {
+            vertical-stretch: 1;
+            if root.busy: VerticalLayout {
+                alignment: center;
+                spacing: Kit.gap;
+                Line { text: root.busy-text; horizontal-alignment: center; }
+                ProgressIndicator {
+                    progress: root.progress;
+                    indeterminate: root.progress <= 0;
+                }
+            }
+            if !root.busy: Rectangle {
+                body := Flickable {
+                    interactive: self.content-height > self.height;
+                    VerticalLayout {
+                        alignment: start;
+                        spacing: Kit.gap;
+                        if root.ask != "": Line { text: root.ask; }
+                        if root.lead != "": Line { text: root.lead; font-weight: 700; }
+                        if root.sub != "": Line {
+                            text: root.sub;
+                            color: Palette.foreground.with-alpha(0.7);
+                        }
+                        if root.lead != "" && root.rows.length > 0: Rectangle { height: 1px; background: Palette.border; }
+                        for row[i] in root.rows: Rectangle {
+                            TouchArea {
+                                enabled: row.enabled;
+                                clicked => { root.toggled(i); }
+                            }
+                            HorizontalLayout {
+                                spacing: Kit.gap;
+                                // 勾選框的字給報讀軟體念；看得到的字在旁邊，太長時才能換行
+                                VerticalLayout {
+                                    alignment: start;
+                                    Rectangle {
+                                        width: 22px;
+                                        height: Kit.touch ? 32px : 24px;
+                                        clip: true;
+                                        if !root.pick-one: KCheck {
+                                            x: 0px;
+                                            text: row.name;
+                                            checked: row.on;
+                                            // 自己按過之後上面那一行就不再跟著清單（元件自己寫了 checked）：按旁邊的字時由這裡換
+                                            property <bool> on: row.on;
+                                            changed on => { self.checked = self.on; }
+                                            enabled: row.enabled;
+                                            toggled => { root.toggled(i); }
+                                        }
+                                        if root.pick-one: KRadio {
+                                            x: 0px;
+                                            text: row.name;
+                                            checked: row.on;
+                                            enabled: row.enabled;
+                                            clicked => { root.toggled(i); }
+                                        }
+                                    }
+                                }
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    alignment: start;
+                                    padding-top: 4px;
+                                    padding-bottom: 4px;
+                                    Line {
+                                        text: row.name;
+                                        color: Palette.foreground.with-alpha(row.enabled ? 1 : 0.5);
+                                    }
+                                    if row.note != "": Line {
+                                        text: row.note;
+                                        font-size: Kit.text - 2px;
+                                        color: Palette.foreground.with-alpha(0.7);
+                                    }
+                                }
+                                Text {
+                                    min-width: 72px;
+                                    text: row.size;
+                                    font-size: Kit.text;
+                                    horizontal-alignment: right;
+                                    vertical-alignment: center;
+                                    color: Palette.foreground.with-alpha(0.8);
+                                }
+                            }
+                        }
+                        if root.total != "": Rectangle { height: 1px; background: Palette.border; }
+                        if root.total != "": Line { text: root.total; font-weight: 700; }
+                        for w in root.warns: Rectangle {
+                            background: Palette.accent-background.with-alpha(0.16);
+                            border-radius: 6px;
+                            HorizontalLayout {
+                                padding: 10px;
+                                spacing: 10px;
+                                Rectangle { width: 4px; border-radius: 2px; background: Palette.accent-background; }
+                                Line { horizontal-stretch: 1; text: w; }
+                            }
+                        }
+                        if root.hint != "": Line {
+                            text: root.hint;
+                            font-size: Kit.text - 2px;
+                            color: Palette.foreground.with-alpha(0.7);
+                        }
+                    }
+                }
+                // 看得出還有多少沒捲到
+                if body.content-height > body.height: Rectangle {
+                    x: parent.width + 6px;
+                    y: -body.content-y * body.height / body.content-height;
+                    width: 4px;
+                    height: body.height * body.height / body.content-height;
+                    border-radius: 2px;
+                    background: Palette.foreground.with-alpha(0.45);
+                }
+            }
+        }
+        Rectangle { height: 1px; background: Palette.border; }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            Rectangle { horizontal-stretch: 1; }
+            if root.cancel-text != "": KButton { text: root.cancel-text; clicked => { root.cancel(); } }
+            if !root.busy && root.ok-text != "": KButton {
+                text: root.ok-text;
+                primary: true;
+                enabled: root.can-ok;
+                clicked => { root.ok(); }
+            }
+        }
+    }
+}
+
+// 第一次打開（還沒有選過歌曲）：選歌，或從備份還原；✕、返回鍵＝先看看範例
+export component StudioStartCard inherits KDialog {
+    icon: @image-url("lyrics-small.svg");
+    in property <string> heading;
+    title: root.heading;
+    in property <string> body;
+    in property <string> pick-text;
+    in property <string> restore-text;
+    in property <string> hint;
+    callback pick();
+    callback restore();
+    preferred-width: 420px;
+    min-width: 280px;
+    own-min-height: box.min-height;
+    box := VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        alignment: center;
+        Line { text: root.body; horizontal-alignment: center; }
+        KButton { text: root.pick-text; primary: true; clicked => { root.pick(); } }
+        KButton { text: root.restore-text; clicked => { root.restore(); } }
+        Line {
+            text: root.hint;
+            horizontal-alignment: center;
+            font-size: Kit.text - 2px;
+            color: Palette.foreground.with-alpha(0.7);
+        }
+    }
+}

@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 from karastella_studio import segmenting, textedit, tracks
 from karastella_studio.app import build_main_window
-from PySide6.QtWidgets import QDialog
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication, QDialog
 
 SAMPLE = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "recognize" / "simple" / "001-translation.lrc"
 
@@ -144,3 +145,28 @@ def test_unpaired_rows_and_no_tracks(qtbot, language, tmp_path, run):
     reg.action("lyric.track.delete").trigger()
     assert panel.track() is None and panel.track_box.count() == 0
     assert not panel.note.isHidden() and not panel.table.isEnabled()
+
+
+def test_enter_then_down_moves_to_the_next_line(qtbot, language, tmp_path):
+    """照手冊：輸入翻譯、按 Enter、按 ↓，就在下一行接著打，不必再用滑鼠點。新增與修改都一樣。"""
+    win = open_window(qtbot, language, tmp_path)
+    panel, s = win.translation_panel, win.document.session
+    tid, cs = s.add_track("translation", name="新的")
+    win.editing._apply(cs)
+    panel.track_box.setCurrentIndex(panel.track_box.findData(tid))
+    table = panel.table
+    table.setFocus()
+    qtbot.waitUntil(table.hasFocus, timeout=3000)
+    for words in (("one", "two", "three"), ("uno", "dos", "tres")):
+        table.setCurrentCell(0, 2)
+        for w in words:
+            assert QApplication.focusWidget() is table
+            qtbot.keyClicks(table, w[0])
+            editor = QApplication.focusWidget()
+            assert editor is not table
+            qtbot.keyClicks(editor, w[1:])
+            qtbot.keyClick(editor, Qt.Key.Key_Return)
+            qtbot.wait(20)
+            assert table.hasFocus(), "焦點回到清單"
+            qtbot.keyClick(table, Qt.Key.Key_Down)
+        assert [table.item(r, 2).text() for r in range(3)] == list(words)

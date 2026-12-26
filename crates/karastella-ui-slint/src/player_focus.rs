@@ -202,6 +202,8 @@ pub struct Snap {
     pub fields: Option<(Vec<bool>, Vec<bool>)>,
     /// 清單多選中
     pub selecting: bool,
+    /// 手機橫向：換清單與排序那兩排收起來了
+    pub short: bool,
     /// 「資訊」分頁的每一列停不停（分區的標題不停）、是不是「自訂」（多一顆「選欄位…」）
     pub info_rows: Vec<bool>,
     pub info_custom: bool,
@@ -323,12 +325,12 @@ pub fn blocks(s: &Snap) -> Vec<Block> {
                 v.push(Block::new(id::INFO_PICK, col, Row, vec![true]));
             }
         } else {
-            if s.next_ready || s.lists_ready {
+            if (s.next_ready || s.lists_ready) && !s.short {
                 let mut l = vec![true; s.lists];
                 l.push(true);
                 v.push(Block::new(id::LISTS, col, Row, l));
             }
-            if s.list_ops_ready {
+            if s.list_ops_ready && !s.short {
                 v.push(Block::new(id::LIST_SORT, col, Row, vec![true]));
             }
             v.push(Block::new(id::ROWS, col, List, vec![true; s.queue_len]));
@@ -652,6 +654,7 @@ pub fn snap(ui: &crate::LyricsView) -> Snap {
             (on(g.get_fields_a()), on(g.get_fields_b()))
         }),
         selecting: g.get_selecting(),
+        short: g.get_short(),
         info_rows: g.get_info().iter().map(|r| !r.label.is_empty()).collect(),
         info_custom: g.get_info_level() == 3,
     }
@@ -999,6 +1002,22 @@ mod tests {
         f.set((id::MENU_POP, 2));
         f.set((id::B_ROWS, 5));
         assert_eq!(f.resumed().unwrap().at, Some((id::CTL, ctl::EDIT)));
+    }
+
+    /// 手機橫向：收起來的換清單、排序不走，清單照走。
+    #[test]
+    fn rows_hidden_on_a_short_screen_are_not_walked() {
+        let s = Snap {
+            queue_len: 2,
+            queue_open: true,
+            lists_ready: true,
+            list_ops_ready: true,
+            ..tv()
+        };
+        let has = |s: &Snap, id: i32| blocks(s).iter().any(|b| b.id == id);
+        assert!(has(&s, id::LISTS) && has(&s, id::LIST_SORT) && has(&s, id::ROWS));
+        let s = Snap { short: true, ..s };
+        assert!(!has(&s, id::LISTS) && !has(&s, id::LIST_SORT) && has(&s, id::ROWS));
     }
 
     /// 多選中把清單收起來、切到「資訊」：不走看不見的清單。

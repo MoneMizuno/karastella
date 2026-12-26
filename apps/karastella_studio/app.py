@@ -618,13 +618,19 @@ def close_guard(win, settings=None):
 
     class _Guard(QObject):
         def eventFilter(self, obj, e):
+            if obj is win and e.type() == QEvent.Type.Close and getattr(win, "over", False):
+                # 系統要登出、關閉程式，已經收尾了：未存的變更在自動存檔裡，不再問
+                return False
             if obj is win and e.type() == QEvent.Type.Close and not (win.batch.confirm_quit() and win.metabatch.confirm_quit() and win.document.confirm_unsaved()):
                 e.ignore()
                 return True
-            if obj is win and e.type() == QEvent.Type.Close and settings is not None:
-                from karastella_qt import winpos
+            if obj is win and e.type() == QEvent.Type.Close:
+                # 問過了（或沒有未存的變更）：先前的登出被擋下來過的話，照平常收尾
+                win.autosave.keep = False
+                if settings is not None:
+                    from karastella_qt import winpos
 
-                winpos.remember(win, settings, MAIN_WINDOW_KEY)
+                    winpos.remember(win, settings, MAIN_WINDOW_KEY)
             return False
 
     return _Guard(win)
@@ -834,15 +840,19 @@ def main(argv=None, config_dir=None, i18n_dir=None, program_dir=None, extra_plug
         win.statusBar().showMessage(translate("Studio", "「不檢查原始歌詞檔的合計大小」已自動關閉，專案檔的大小上限恢復正常。"))
 
     def cleanup():
+        win.over = True
         win.autosave.shutdown()
         win.transport.close()
         win.logger.close()
         if getattr(win, "instance", None) is not None:
             win.instance.close()
-        if settings is not None and run is not None and run.detectable:
+        # 登出、關機時還有未存的變更：「執行中」的記號留著，下次啟動時照「上次未正常結束」列出來
+        if settings is not None and run is not None and run.detectable and not win.autosave.keep:
             settings.finish_running("studio")
 
     app.aboutToQuit.connect(cleanup)
+    # 登出、關機：系統不關視窗，問完就結束行程（參數是工作階段的管理員，這裡用不到）
+    app.commitDataRequest.connect(lambda _manager: win.autosave.keep_for_next_time())
     if settings is not None:
         # 照上次關掉時的大小與位置；那個螢幕不在了時照系統的預設
         from karastella_qt import winpos

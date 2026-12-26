@@ -4,6 +4,7 @@
 
 ## 總覽
 
+- [manual/README.md](manual/README.md)：使用手冊（正體中文、英文、日文）。
 - [architecture.md](architecture.md)：組成元件、資料流與主要的設計原則。
 
 ## 規格
@@ -19,6 +20,7 @@
 | [spec/authoring-conventions.md](spec/authoring-conventions.md) | 慣例：演唱者、聲部、資訊行、結尾標記，與讀檔時的自動分軌規則 |
 | [spec/formats/srt.md](spec/formats/srt.md)、[webvtt.md](spec/formats/webvtt.md)、[ass.md](spec/formats/ass.md) | 字幕格式 SRT、WebVTT、ASS |
 | [spec/project-format.md](spec/project-format.md) | 專案檔 `.kstproj`：容器、結構、上限與行為 |
+| [spec/backup-format.md](spec/backup-format.md) | 備份檔 `.ksbackup`：容器、清單、核對與還原的規則 |
 | [spec/extension-and-abi.md](spec/extension-and-abi.md) | 格式外掛（WebAssembly）的契約 |
 | [spec/plugin-ipc.md](spec/plugin-ipc.md) | 播放器外掛與桌面歌詞之間的通訊、歌詞探索 |
 | [spec/overlay-design.md](spec/overlay-design.md) | 桌面歌詞的顯示：模式、渲染、字型、樣式包 |
@@ -55,6 +57,7 @@
 | [design/font-library.md](design/font-library.md) | 字型資料夾與字型管理庫 |
 | [design/android-flows.md](design/android-flows.md) | Android 的歌曲來源、授權流程、返回鍵 |
 | [design/player.md](design/player.md) | Android 的播放器：控制列、選歌、清單、媒體控制、遙控器 |
+| [design/backup-restore.md](design/backup-restore.md) | 備份與還原的畫面與流程（Android） |
 | [design/tablet-adaptation.md](design/tablet-adaptation.md) | 平板與觸控的調適、Android 上的 Studio |
 | [design/i18n-terms.md](design/i18n-terms.md) | 三語用語、選單助記符、繁中訊息的用語風格 |
 | [design/branding.md](design/branding.md) | 產品名稱、官方建置與非官方建置 |
@@ -62,6 +65,8 @@
 設計圖的線框只表示位置與內容，不代表外觀；實際外觀依平台原生樣式。
 
 文件與程式註解裡的 `PV-<數字>` 是暫定值的編號：先採用、之後以實際使用調整的數值或做法，內容就寫在編號旁邊。
+
+文件裡的 `M0`～`M6` 是開發階段的編號；標為 `M6` 的項目尚未提供。
 
 ## 開發與發行
 

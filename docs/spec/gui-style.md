@@ -86,6 +86,7 @@
 - 「跟隨系統／淺色／深色」切換即時生效，重開後記住。
 - Windows：Alt 顯示助記符、每個選單字母可用且不重複。macOS：選單出現在系統頂端，「關於／偏好設定／結束」位於應用程式選單。
 - 以假資料讓操作失敗，畫面顯示的是失敗訊息而非空白結果。
+- 每個欄位、清單與只有圖示的按鈕都有報讀軟體念得出來的名稱：標籤帶助記符的由 Qt 從標籤取得，其餘由 `karastella_qt.fieldnames` 在視窗打開時依旁邊的標籤、工具提示、群組標題補上；取不到的要自己設（`setAccessibleName`）。測試逐一打開每個視窗檢查。
 - **右鍵選單覆蓋清單**：每個面板／元件列出應有的右鍵項目，自動化測試逐一送出右鍵事件（含鍵盤觸發），確認選單存在、項目正確、與選單列的同名動作一致；系統匣選單同樣檢查。**缺任何一個就不放行。**
 
 ## 8. 軟體圖示
@@ -95,6 +96,7 @@
 > Windows 的程式、系統匣、`.kstproj`、安裝程式都已接上（M5.1）。macOS 的 `.icns`（`assets/icons/`；圖案佔 824／1024，PV-508）與 Linux 的圖示主題（`assets/linux/icons/hicolor/`；檔名都以桌面識別名稱開頭，Flatpak 才會匯出）也由同一支工具產生；
 > Linux 的 `.desktop` 與檔案類型由核心的 `linux_desktop` 產生文字，打包時用 `cargo run -p karastella-core --example linux-desktop` 排成 `share` 資料夾。
 > 兩個平台的安裝包在 M6，那時接上並在實機確認。
+> 以上是官方建置的圖示。其他建置用另外四套（預設「漣漪與筆尖」），形狀的規則相同：編輯器圓形、桌面歌詞圓角方形、專案檔是紙張、系統匣是單色剪影（branding §2）。
 
 - 應用程式圖示：Karastella Studio、Karastella Lyrics（Windows `.ico` 多尺寸、macOS `.icns`、Linux 圖示主題＋`.desktop`）。
 - 系統匣圖示：淺色／深色工作列都清楚（macOS 用範本圖示）。

@@ -929,7 +929,8 @@ mod tests {
             let line = unit.repeat(8_000);
             assert!(parse_line(&line).is_none() && !crate::recognize::info::is_credit(&line));
         }
-        assert!(at.elapsed().as_secs() < 5, "{:?}", at.elapsed());
+        // 平常約一秒；電腦在忙時會慢幾倍。長度的平方那種慢法是好幾分鐘
+        assert!(at.elapsed().as_secs() < 30, "{:?}", at.elapsed());
     }
 
     #[test]

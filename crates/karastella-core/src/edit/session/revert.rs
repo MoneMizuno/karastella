@@ -347,6 +347,7 @@ impl Session {
         let before_tracks = self.doc.tracks.clone();
         let before_meta = self.doc.meta.clone();
         let before_singers = self.doc.singers.clone();
+        let before_source = self.doc.source.clone();
         let next = self.doc.next_id;
         self.doc = plan.doc;
         self.doc.next_id = next;
@@ -368,6 +369,8 @@ impl Session {
             tracks: Some(Box::new((before_tracks, self.doc.tracks.clone()))),
             settings: None,
             stakes: None,
+            source: (before_source != self.doc.source)
+                .then(|| Box::new((before_source, self.doc.source.clone()))),
             before: self.selection,
             after: sel,
         });
@@ -650,6 +653,27 @@ pub(super) fn swap(
     doc.tracks.retain(|t| {
         !(r0_tracks.contains(&t.id) && !base_tracks.contains(&t.id) && t.lines.is_empty())
     });
+    // 配對到這次離開主軌的行（併進讀音的、搬走的、當成圖層的）：跟著改配（那些行可能是辨識之後才加的，不在上面放回的裡面）
+    let mut to: BTreeMap<Id, Option<Id>> = BTreeMap::new();
+    let mut fresh: BTreeSet<Id> = BTreeSet::new();
+    for &i in &redo {
+        match &all[i] {
+            Item::Reading { line, host, .. } | Item::Unaligned { line, host } => {
+                to.insert(*line, Some(*host));
+            }
+            Item::Moved { line, pair, .. } => {
+                to.insert(*line, *pair);
+                fresh.insert(*line);
+            }
+            Item::LayerCopy { line, copies } => {
+                to.extend(copies.iter().map(|&c| (c, Some(*line))));
+            }
+            _ => {}
+        }
+    }
+    if !to.is_empty() {
+        crate::recognize::repair_pairs(&mut doc, &to, &fresh);
+    }
     groups::sort_by_groups(&mut doc);
     Some(Swap {
         doc,

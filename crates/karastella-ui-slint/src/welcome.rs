@@ -171,7 +171,7 @@ fn current_platform() -> &'static str {
 fn platform_rows() -> Vec<(String, bool)> {
     let now = current_platform();
     let names = [
-        ("windows", "Windows 10／11：完整支援"),
+        ("windows", "Windows 11：完整支援"),
         ("x11", "Linux X11：完整支援"),
         (
             "macos",

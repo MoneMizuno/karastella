@@ -120,17 +120,43 @@ fn playback_page() -> Page {
                     ("off", "不留"),
                 ],
             ),
-            // 讀取中的圖案（藍圖 bp-loading-spinner：三種都有，預設第一種；PV-493）
-            pick(
-                &["player", "loading_style"],
-                "讀取中的圖案：",
-                vec![
+            // 讀取中的圖案（藍圖 bp-loading-spinner：三種都有，預設第一種；PV-493）。非官方建置預設是掃光條
+            pick(&["player", "loading_style"], "讀取中的圖案：", {
+                let mut styles = vec![
                     ("star", "掃光的星"),
                     ("sparkles", "閃爍的星點"),
                     ("bar", "掃光條"),
-                ],
-            ),
+                ];
+                if !karastella_core::brand::official() {
+                    styles.rotate_right(1);
+                }
+                styles
+            }),
             note("選歌清單讀取資料夾、計算歌曲數時顯示。系統關閉動畫時，改為顯示靜止的圖案。"),
+        ],
+    )
+}
+
+/// 備份與還原（docs/design/backup-restore.md §2）：Android 才有的一頁，排在最後。
+fn backup_page() -> Page {
+    let go = |label, id| f(&[], label, Kind::Command(id), Value::Bool(false));
+    (
+        "備份與還原",
+        vec![
+            note(
+                "移除 App 時，系統會一併刪除 App 內的設定、儲存的歌詞與打點進度。移除之前，請先建立備份。",
+            ),
+            go("建立備份…", "backup.create"),
+            f(
+                &[],
+                "上次備份：",
+                Kind::Info("backup.last"),
+                Value::Bool(false),
+            ),
+            f(&[], "", Kind::Separator, Value::Bool(false)),
+            go("從備份還原…", "backup.restore"),
+            note("還原之前會先顯示備份的內容，確認之後才開始。目前的資料會先另存一份，可以復原。"),
+            go("復原上次的還原", "backup.undo"),
         ],
     )
 }
@@ -385,5 +411,8 @@ pub(super) fn android_pages(pages: Vec<Page>) -> Vec<Page> {
         .position(|(n, _)| *n == "行為")
         .map_or(out.len(), |i| i + 1);
     out.insert(at, playback_page());
+    if cfg!(any(not(target_os = "android"), kt_studio_ui)) {
+        out.push(backup_page());
+    }
     out
 }

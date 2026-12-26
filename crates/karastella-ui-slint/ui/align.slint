@@ -31,7 +31,8 @@ export struct AlignTableRow {
 }
 
 export component StudioAlignDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 900px;
@@ -218,6 +219,7 @@ export component StudioAlignDialog inherits KDialog {
                         alignment: start;
                         KButton { text: root.move-text; enabled: root.can-move; clicked => { root.move-to(root.move-index); } }
                         ComboBox {
+                            accessible-label: Mn.spoken(root.move-text);
                             width: 90px;
                             height: Kit.row;
                             model: root.other-groups;
@@ -283,10 +285,14 @@ export component StudioAlignDialog inherits KDialog {
                                             overflow: elide;
                                         }
                                         KPress {
-                                            clicked => { root.to-cell(ri, ci); }
+                                            clicked => {
+                                                root.to-cell(ri, ci);
+                                                tkeys.focus();
+                                            }
                                             pointer-event(e) => {
                                                 if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
                                                     root.to-cell(ri, ci);
+                                                    tkeys.focus();
                                                     cell-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
                                                 }
                                             }
@@ -295,6 +301,7 @@ export component StudioAlignDialog inherits KDialog {
                                     Rectangle {
                                         width: root.col-w;
                                         if r.conflict: ComboBox {
+                                            accessible-label: r.field;
                                             x: 2px;
                                             y: 1px;
                                             width: parent.width - 4px;
@@ -319,6 +326,8 @@ export component StudioAlignDialog inherits KDialog {
                         tkeys := FocusScope {
                             width: parent.width;
                             height: parent.height;
+                            // 疊在格子上面：預設會吃掉拿焦點的那一下（格子、下拉、右鍵第一下都沒反應）
+                            focus-on-click: false;
                             key-pressed(e) => {
                                 if (root.table.length == 0 || root.headers.length < 2 || e.modifiers.control || e.modifiers.alt) { return reject; }
                                 // 遙控器走到邊上再往外：交回去換欄位，不然走進來就出不去（電腦版照舊停住）
@@ -375,7 +384,7 @@ export component StudioAlignDialog inherits KDialog {
                     buddy-focused: folder-box.has-focus;
                     jump => { folder-box.focus(); }
                 }
-                folder-box := LineEdit { width: 260px; height: Kit.row; enabled: !root.scanning && !root.applying; text <=> root.folder; }
+                folder-box := LineEdit { accessible-label: Mn.spoken(root.folder-label); width: 260px; height: Kit.row; enabled: !root.scanning && !root.applying; text <=> root.folder; }
             }
             Text { text: root.status; wrap: word-wrap; min-height: max(Kit.row, self.preferred-height); vertical-alignment: center; }
             HorizontalLayout {

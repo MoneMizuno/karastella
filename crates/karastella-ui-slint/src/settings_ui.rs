@@ -1724,6 +1724,8 @@ fn info_text(
             Some(Value::Str(a)) if a == "dark" => crate::tc("Options", "", "深色"),
             _ => crate::tc("Options", "", "跟隨系統"),
         },
+        #[cfg(all(target_os = "android", kt_studio_ui))]
+        "backup.last" => crate::backup_ui::last(dir),
         #[cfg(target_os = "android")]
         "workdir" => host::workdir_text(dir, layer),
         #[cfg(not(target_os = "android"))]
@@ -2499,8 +2501,13 @@ impl State {
                         .collect::<Vec<_>>(),
                 ));
             }
-            Kind::Command(_) => {
+            Kind::Command(which) => {
                 r.kind = 13;
+                #[cfg(all(target_os = "android", kt_studio_ui))]
+                if *which == "backup.undo" {
+                    r.enabled = crate::backup_ui::can_undo(&self.dir);
+                }
+                let _ = which;
             }
             Kind::Live(which, none) => {
                 r.kind = 18;
@@ -4498,6 +4505,23 @@ impl SettingsUi {
                 {
                     let _ = crate::shell::open_folder(&d);
                 }
+                return;
+            }
+            // 備份與還原（背景做；開著的對話框疊在設定上面）
+            #[cfg(all(target_os = "android", kt_studio_ui))]
+            if let Some(c) = command.and_then(|c| c.strip_prefix("backup.")) {
+                let dir = s2.borrow().dir.clone();
+                match c {
+                    "create" => crate::backup_ui::open_create(&dir),
+                    "restore" => crate::backup_ui::open_restore(&dir),
+                    _ => crate::backup_ui::undo(&dir),
+                }
+                let (s3, w3) = (s2.clone(), w.clone());
+                crate::backup_ui::when_closed(move || {
+                    if let (Some(u), Ok(s)) = (w3.upgrade(), s3.try_borrow()) {
+                        u.set_rows(s.rows_model());
+                    }
+                });
                 return;
             }
             // 分享記錄檔（App 的資料夾多半打不開）

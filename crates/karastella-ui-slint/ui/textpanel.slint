@@ -103,6 +103,7 @@ export component StudioTextPane inherits FocusScope {
                 width: parent.width;
                 height: parent.height;
                 area: "S15";
+                label: StudioTextTab.title;
                 font-size: 14px * StudioTextTab.scale;
                 font-family: StudioTextTab.font;
                 text <=> StudioTextTab.text;
@@ -152,7 +153,8 @@ export component StudioTextPane inherits FocusScope {
 
 // 只包這一段的視窗：留給出圖（textpanel）；主程式不用它
 export component StudioTextPanel inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     title: StudioTextTab.title;
     preferred-width: 420px;
     preferred-height: 560px;

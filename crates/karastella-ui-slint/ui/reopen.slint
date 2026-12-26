@@ -24,7 +24,8 @@ import { ExportExtra, ExtraRow } from "export.slint";
 export struct ReopenRow { name: string, note: string, group: bool, expander: int, child: bool, selected: bool }
 
 export component StudioReopenDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 640px;
@@ -177,6 +178,7 @@ export component StudioReopenDialog inherits KDialog {
             }
             Text { text: root.preview-label; }
             TextEdit {
+                accessible-label: Mn.spoken(root.preview-label);
                 vertical-stretch: 2;
                 read-only: true;
                 wrap: no-wrap;

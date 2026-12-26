@@ -11,9 +11,11 @@
 //! 「檢視 ▸ 面板 ▸ 讀音」＝切到這一頁。原文與假名用這首歌詞的字型（PV-408）。
 //! 和 Qt 版不同（簡化，暫定 PV-373）：Qt 版是停靠面板；整行假名的右鍵選單（讀音 ▸）不做（選單列的「歌詞 ▸ 讀音」有同樣的指令）。
 
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use karastella_core::edit::session::Session;
+use karastella_core::ir::Id;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
 /// 三個工具按鈕：（指令 ID, 選單上的字）。
@@ -46,13 +48,26 @@ pub fn units_text(units: &[(String, Vec<String>)]) -> String {
         .join(&crate::tc("Readings", "", "｜"))
 }
 
-/// 選取那一行的原文（單位的字接起來）；沒有選取時 None。
-#[must_use]
-pub fn original_of(s: &Session) -> Option<String> {
+/// 面板對著的那一行。
+struct Shown {
+    at: (Id, Id),
+    /// 第幾行（歌詞表的 #）
+    number: usize,
+    /// 原文（單位的字接起來）
+    original: String,
+    kana: String,
+}
+
+/// 選取那一行；沒有選取時 None。
+fn shown_of(s: &Session) -> Option<Shown> {
     let (t, l) = s.selection().line?;
-    let r = s.row_of(t, l)?;
-    let v = s.row_view(r)?;
-    Some(v.units.iter().map(|u| u.text.as_str()).collect())
+    let v = s.row_view(s.row_of(t, l)?)?;
+    Some(Shown {
+        at: (t, l),
+        number: v.number,
+        original: v.units.iter().map(|u| u.text.as_str()).collect(),
+        kana: s.kana_line_text().unwrap_or_default(),
+    })
 }
 
 /// 主視窗交給面板的東西。
@@ -64,6 +79,8 @@ pub struct Host {
     pub reading: Rc<crate::studio_reading::Reading>,
     /// 執行一個指令（三個工具按鈕；和按選單同一條路）
     pub command: Rc<dyn Fn(&str)>,
+    /// 狀態列
+    pub status: Rc<dyn Fn(&str)>,
 }
 
 /// 右欄的第幾頁是讀音（屬性 0、讀音 1、翻譯 2、驗證 3）。
@@ -73,6 +90,12 @@ pub const TAB: i32 = 1;
 pub struct ReadingPanel {
     host: Host,
     ui: slint::Weak<crate::StudioWindow>,
+    /// 假名框對著哪一行、是第幾行（沒有選取時 None）
+    at: Cell<Option<((Id, Id), usize)>>,
+    /// 填進假名框的字；框裡的和它不同＝打了、還沒套用
+    filled: RefCell<String>,
+    /// 按過「套用」：文件的讀音照著改了之後，框裡換成文件的寫法
+    applying: Cell<bool>,
 }
 
 impl ReadingPanel {
@@ -92,10 +115,14 @@ impl ReadingPanel {
         let panel = Rc::new(ReadingPanel {
             host,
             ui: ui.as_weak(),
+            at: Cell::new(None),
+            filled: RefCell::default(),
+            applying: Cell::new(false),
         });
         let w = Rc::downgrade(&panel);
         g.on_edited(move |_t| {
             if let Some(p) = w.upgrade() {
+                p.applying.set(false);
                 p.preview();
             }
         });
@@ -143,12 +170,25 @@ impl ReadingPanel {
         }
     }
 
-    /// 選取、文件、打點模式換了：重填原文、假名、試算與按鈕。
+    /// 假名框裡有打了、還沒套用的字。
+    #[must_use]
+    pub fn unapplied(&self) -> bool {
+        self.at.get().is_some() && self.tab(|w| w.get_kana().as_str() != *self.filled.borrow())
+    }
+
+    /// 換文件：打了、還沒套用的不要（關檔前問過了），之後照新的文件重填。
+    pub fn forget(&self) {
+        self.at.set(None);
+        self.applying.set(false);
+    }
+
+    /// 選取、文件、打點模式換了：重填原文、假名、試算與按鈕。還在同一行時，打了、還沒套用的假名留著；換到別行＝沒有套用
+    /// （狀態列說一聲）。
     pub fn refresh(&self) {
         let tapping = (self.host.tapping)();
         let mut got = None;
         let has_session = (self.host.with_session)(&mut |s: &mut Session| {
-            got = Some(original_of(s).map(|o| (o, s.kana_line_text().unwrap_or_default())));
+            got = Some(shown_of(s));
         });
         let mut font = "";
         let mut paired = false;
@@ -172,7 +212,7 @@ impl ReadingPanel {
         &self,
         w: &crate::StudioReadingTab<'_>,
         (has_session, tapping, paired): (bool, bool, bool),
-        got: Option<(String, String)>,
+        got: Option<Shown>,
     ) {
         w.set_tool_enabled(ModelRc::new(VecModel::from(
             TOOLS
@@ -180,8 +220,19 @@ impl ReadingPanel {
                 .map(|(id, _)| crate::studio_reading::enabled(id, has_session, tapping, paired))
                 .collect::<Vec<_>>(),
         )));
+        let typed = self.unapplied();
+        let here = got.as_ref().map(|g| g.at);
+        let before = self.at.replace(got.as_ref().map(|g| (g.at, g.number)));
+        if typed && let Some((_, n)) = before.filter(|(at, _)| Some(*at) != here) {
+            (self.host.status)(&crate::tf(
+                "Panels",
+                "第 {0} 行輸入的整行假名未套用。",
+                &[&n.to_string()],
+            ));
+        }
         match got {
             None => {
+                self.filled.borrow_mut().clear();
                 w.set_original("".into());
                 w.set_kana("".into());
                 w.set_kana_enabled(false);
@@ -190,9 +241,15 @@ impl ReadingPanel {
                 w.set_warn("".into());
                 w.set_note(tp("先選一行。").into());
             }
-            Some((original, kana)) => {
+            Some(Shown { original, kana, .. }) => {
                 w.set_original(original.into());
-                w.set_kana(kana.into());
+                let moved = before.map(|(at, _)| at) != here;
+                let applied = self.applying.get() && *self.filled.borrow() != kana;
+                if !typed || moved || applied {
+                    w.set_kana(kana.as_str().into());
+                    self.applying.set(false);
+                }
+                *self.filled.borrow_mut() = kana;
                 w.set_kana_enabled(!tapping);
                 self.preview();
             }
@@ -228,6 +285,7 @@ impl ReadingPanel {
         let Some(text) = self.tab(|w| w.get_can_apply().then(|| w.get_kana().to_string())) else {
             return;
         };
+        self.applying.set(true);
         self.host.reading.apply_kana_line(&text);
     }
 
@@ -254,7 +312,7 @@ impl ReadingPanel {
             self.refresh();
         } else if let Some(t) = cmd.strip_prefix("readingPanel.kana:") {
             w.set_kana(t.into());
-            self.preview();
+            w.invoke_edited(t.into());
         } else if cmd == "readingPanel.apply" {
             self.apply();
         } else if cmd == "readingPanel.dump" {
@@ -296,5 +354,99 @@ mod tests {
         ];
         assert_eq!(units_text(&u), "日本（にほん）｜の｜歌（う・た）");
         assert_eq!(units_text(&[]), "");
+    }
+
+    #[test]
+    fn typed_kana_stays_on_the_same_line_and_is_reported_when_leaving_it() {
+        use karastella_core::edit::selection::{Selection, Station};
+        i_slint_backend_testing::init_no_event_loop();
+        let ui = crate::StudioWindow::new().unwrap();
+        let s = crate::studio_tidy::session_of(
+            "[00:01.00]<00:01.00>漢<00:01.50>字<00:02.00>\n[00:03.00]<00:03.00>空<00:03.50>\n",
+        )
+        .unwrap();
+        let lines: Vec<_> = {
+            let tr = &s.document().tracks[0];
+            tr.lines.iter().map(|l| (tr.id, l.id)).collect()
+        };
+        let s = Rc::new(RefCell::new(s));
+        let go = |i: usize| {
+            let (t, l) = lines[i];
+            s.borrow_mut().select(Selection::at(t, l, Station::Head));
+        };
+        go(0);
+        let told: Rc<RefCell<Vec<String>>> = Rc::default();
+        let tapping = Rc::new(Cell::new(false));
+        let with = |s: &Rc<RefCell<Session>>| -> crate::studio_tidy::WithSession {
+            let s = s.clone();
+            Rc::new(move |f: &mut dyn FnMut(&mut Session)| {
+                f(&mut s.borrow_mut());
+                true
+            })
+        };
+        let reading = crate::studio_reading::Reading::new(crate::studio_reading::Host {
+            with_session: with(&s),
+            tapping: Rc::new(|| false),
+            changed: Rc::new(|| {}),
+            status: Rc::new(|_: &str| {}),
+            keep_impact: Rc::new(|_| {}),
+        });
+        let (tap, log) = (tapping.clone(), told.clone());
+        let panel = ReadingPanel::new(
+            Host {
+                with_session: with(&s),
+                tapping: Rc::new(move || tap.get()),
+                reading,
+                command: Rc::new(|_: &str| {}),
+                status: Rc::new(move |m: &str| {
+                    let log: &RefCell<Vec<String>> = &log;
+                    log.borrow_mut().push(m.to_string());
+                }),
+            },
+            &ui,
+        );
+        let g = ui.global::<crate::StudioReadingTab>();
+        let write = |t: &str| {
+            g.set_kana(t.into());
+            g.invoke_edited(t.into());
+        };
+        assert!(!panel.unapplied());
+        write("かんじ");
+        assert!(panel.unapplied());
+        // 進出打點模式、換分頁：同一行，字留著
+        for on in [true, false] {
+            tapping.set(on);
+            panel.refresh();
+            assert_eq!(g.get_kana(), "かんじ");
+        }
+        assert!(told.borrow().is_empty());
+        // 套用之後框裡是文件的寫法，不算還沒套用
+        panel.apply();
+        panel.refresh();
+        assert!(!panel.unapplied(), "框裡是「{}」", g.get_kana());
+        assert_eq!(
+            s.borrow().kana_line_text().as_deref(),
+            Some(g.get_kana().as_str())
+        );
+        // 換到別行：說是第幾行的，框裡換成那一行的
+        write("からて");
+        go(1);
+        panel.refresh();
+        assert_eq!(
+            *told.borrow(),
+            [crate::tf(
+                "Panels",
+                "第 {0} 行輸入的整行假名未套用。",
+                &["1"]
+            )]
+        );
+        assert!(!panel.unapplied());
+        // 換文件：不說、不留
+        write("そら");
+        panel.forget();
+        go(0);
+        panel.refresh();
+        assert!(!panel.unapplied());
+        assert_eq!(told.borrow().len(), 1);
     }
 }

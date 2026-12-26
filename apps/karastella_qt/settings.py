@@ -371,3 +371,13 @@ class Settings:
 
     def remove_pending_autosave(self, path):
         return _saved(self._store.pending_remove, str(path))
+
+    # ── 用過的主機（docs/spec/project-format.md §2）
+
+    def host_used(self, path):
+        """使用者自己開了 `path`、或指定了它當音檔：在別台主機上時記住那台主機。"""
+        return _saved(self._store.host_used, str(path))
+
+    def may_look(self, path, file=None):
+        """檔案 `file` 裡寫的 `path` 可不可以直接去看。在使用者沒有用過的主機上時不行：檔案可能是別人給的，看了就會連過去。"""
+        return self._store.may_look(str(path), None if file is None else str(file))

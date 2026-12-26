@@ -20,10 +20,13 @@ xtask 先建好 Rust 的部分（兩個啟動程式、CLI、Rust 版桌面歌詞
                  安裝程式照 <發行資料夾>.fonts.iss 分成兩個元件（預設勾、可以不裝）
     dictionary\\ 讀音自動推測的辭典（cargo xtask dict 產生；照 SHA256SUMS 逐檔核對後原樣放進來，清單一起放，
                  程式載入時再核對一次；design/auto-reading §2.6）
+    manual\\ 使用手冊（docs/manual；一種語言一個網頁，不需要網路，名稱照這次的建置）
+                 sample\\ 手冊第 2 章的示範檔（tools/manual/sample.py 產生的歌詞與旋律，全部自製）
     karastella-portable 只有 --portable（zip 的可攜版）才放
 
 全部 .py 預先編成 .pyc（unchecked-hash：不看修改時間，安裝程式改了時間也照用；執行時 -B 不寫）。
 閘門（任一項不過就刪掉產出、結束碼 1）：逐檔核對、GPL／Designer／Virtual Keyboard 拒絕清單、不得出現的東西、
+自己的執行檔不得帶建置的時刻與提交編號、
 karastella 模組不得有 testing／spike 的名稱、發行內容檢查（含二進位；本機絕對路徑、登入名稱，
 以及環境變數 KARASTELLA_SCAN_PATTERNS 指的規則檔）。
 報告寫在 <發行資料夾>.report.json（不放進發行資料夾）。
@@ -33,14 +36,17 @@ import argparse
 import fnmatch
 import functools
 import hashlib
+import importlib.util
 import io
 import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tarfile
+import time
 import zipfile
 from pathlib import Path
 
@@ -57,6 +63,9 @@ class Names:
 
     def __init__(self, official):
         self.official = official
+        self.icons = "" if official else os.environ.get("KARASTELLA_ICONS") or ICON_SETS[0]
+        if self.icons and self.icons not in ICON_SETS:
+            raise Fail(f"KARASTELLA_ICONS 可以是 {'、'.join(ICON_SETS)}，不是 {self.icons}")
         product, self.studio, self.lyrics = ("Karastella", "Karastella Studio", "Karastella Lyrics") if official else ("Lyric Studio", "Lyric Studio", "Desktop Lyrics")
         # 句子裡的佔位：隱私說明放進 licenses\\ 時代入
         self.placeholders = (("{app}", product), ("{studio}", self.studio), ("{lyrics}", self.lyrics))
@@ -74,6 +83,9 @@ class Names:
 
 RUST_LYRICS_BIN = "lyrics-demo.exe"
 TRAY_ICONS = ("tray-on-dark.ico", "tray-on-light.ico")
+# 圖示：官方建置用正式的（放在 icons\\ 最上層），其他建置用 KARASTELLA_ICONS 指定的一套、沒寫時第一套
+# （核心 `brand::ICON_SETS` 同一份名單；試跑時核對執行檔用的是同一套）
+ICON_SETS = ("ripple", "bird", "shell", "rings")
 
 # 執行環境裡用不到的（標準函式庫的資料夾、DLLs 的檔名樣式、最上層）
 LIB_DROP = {"idlelib", "tkinter", "turtledemo", "ensurepip", "venv", "pydoc_data", "site-packages", "__pycache__", "__phello__"}
@@ -212,13 +224,16 @@ USAGE_MODULE = Path("karastella_qt") / "usage_dev.py"
 CHANNEL_FILE = Path("karastella_qt") / "channel.txt"
 
 
-def place_apps(out, made, channel="alpha"):
+def place_apps(out, made, channel="alpha", icons=""):
+    """`icons`＝用哪一套圖示（`Names.icons`）；其他套不放進發行物。"""
     app = out / "app"
     for name in APPS:
         src = ROOT / "apps" / name
         for p in src.rglob("*"):
             if p.is_file() and "__pycache__" not in p.parts:
                 rel = Path(name) / p.relative_to(src)
+                if rel.parts[1] == "icons" and rel.parts[2:-1] != ((icons,) if icons else ()):
+                    continue
                 if rel in (USAGE_MODULE, CHANNEL_FILE) and (channel != "alpha" or rel == CHANNEL_FILE):
                     continue
                 dst = app / rel
@@ -247,7 +262,7 @@ def place_files(out, bins, i18n, licenses, portable, made, names):
     copy(src, out / names.rust_lyrics)
     made.add(out / names.rust_lyrics)
     for name in TRAY_ICONS:
-        icon = ROOT / "apps" / "karastella_qt" / "icons" / name
+        icon = ROOT / "apps" / "karastella_qt" / "icons" / names.icons / name
         if not icon.is_file():
             raise Fail(f"找不到 {icon}")
         copy(icon, out / "icons" / name)
@@ -431,6 +446,35 @@ def place_adapters(out, adapters, made):
         dst = out / "adapters" / dst_rel
         copy(src, dst)
         made.add(dst)
+
+
+def manual_tool(name):
+    """tools/manual/ 的一支工具（模組名稱另取，不和別的 build 混在一起）。"""
+    spec = importlib.util.spec_from_file_location(f"manual_{name}", ROOT / "tools" / "manual" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def place_manual(out, made, names):
+    """`manual\\`：使用手冊，一種語言一個網頁（內容照這次建置的名稱），與第 2 章的示範檔。"""
+    build, sample = manual_tool("build"), manual_tool("sample")
+    dst = out / "manual"
+    dst.mkdir()
+    for lang in build.LANGS:
+        try:
+            page = build.build(lang, unofficial=not names.official)
+        except build.Stop as e:
+            raise Fail(f"使用手冊（{lang}）：{e}") from e
+        (dst / f"{lang}.html").write_bytes(page.encode("utf-8"))
+        made.add(dst / f"{lang}.html")
+        made.update(sample.make(lang, dst / "sample"))
+    return len(build.LANGS)
+
+
+def is_sample(out, p):
+    """手冊的示範檔：發行資料夾裡唯一可以出現的歌詞與音檔（自製；多出來的檔由逐檔核對擋下）。"""
+    return p.parent == out / "manual" / "sample" and p.suffix.lower() in {".lrc", ".wav"}
 
 
 def place_licenses(out, licenses_json, made, names):
@@ -639,6 +683,7 @@ def smoke(out, names):
         "from PySide6.QtCore import QLibraryInfo as L\n"
         "print(json.dumps({'path': sys.path, 'version': karastella.__version__, 'names': sorted(dir(karastella)),"
         " 'official': karastella.brand_official(), 'title': karastella.brand_title('studio', 'en'),"
+        " 'icons': karastella.brand_icon_set(),"
         " 'placeholders': [list(p) for p in karastella.brand_placeholders()],"
         " 'executables': {k: karastella.brand_executable(k) for k in ('studio', 'lyrics')},"
         " 'flags': [sys.flags.isolated, sys.flags.no_site],"
@@ -652,6 +697,8 @@ def smoke(out, names):
     # 品牌（docs/design/branding.md §2）：官方與非官方建置不能混在一起，名稱要和 `Names` 一致
     if info["official"] is not names.official or not info["title"].startswith(names.studio):
         raise Fail(f"品牌不對（要{'官方' if names.official else '非官方'}建置；官方旗標 {info['official']}、名稱「{info['title']}」）")
+    if info["icons"] != names.icons:
+        raise Fail(f"執行檔用的圖示是「{info['icons'] or '正式的'}」，放進發行物的是「{names.icons or '正式的'}」")
     if [tuple(p) for p in info["placeholders"]] != list(names.placeholders):
         raise Fail(f"Names 和發行物的產品名稱不一致：{info['placeholders']}")
     exes = [info["executables"][k] for k in ("studio", "lyrics")]
@@ -777,6 +824,69 @@ def rust_clean_run(out, work, names):
         shutil.rmtree(work, ignore_errors=True)
 
 
+PROGRAMS = (".exe", ".dll", ".pyd")
+# 版本號後面接提交編號：外掛執行環境的編譯器在建置時把目前倉庫的提交寫進自己的版本字串。照樣式找，不管是哪一個提交
+# （建置資料夾會留著以前的產物，只比現在的提交會漏掉）；字串在執行檔裡一個接一個，後面接什麼都算
+COMMIT_IN_VERSION = re.compile(rb"\d+\.\d+\.\d+-[0-9a-f]{9}")
+# 除錯目錄的一種：標頭的時間是內容的雜湊（微軟的連結程式加 /Brepro）
+REPRO = 16
+
+
+def pe_time(data):
+    """執行檔標頭裡寫的連結時刻（TimeDateStamp）；不是執行檔、或那一格其實是內容的雜湊時 None。"""
+    if data[:2] != b"MZ" or len(data) < 0x40:
+        return None
+    at = struct.unpack_from("<I", data, 0x3C)[0]
+    if data[at : at + 4] != b"PE\0\0":
+        return None
+    sections, stamp, optional = struct.unpack_from("<H", data, at + 6)[0], struct.unpack_from("<I", data, at + 8)[0], struct.unpack_from("<H", data, at + 20)[0]
+    head = at + 24
+    if optional >= 2:
+        # 資料目錄的第 7 格（除錯）：照節區表換成檔案裡的位置，看有沒有 REPRO 那一項
+        slot = head + (112 if data[head : head + 2] == b"\x0b\x02" else 96) + 6 * 8
+        rva, size = struct.unpack_from("<II", data, slot) if slot + 8 <= head + optional else (0, 0)
+        for i in range(sections):
+            _vsize, base, raw, where = struct.unpack_from("<IIII", data, head + optional + 40 * i + 8)
+            if rva and base <= rva < base + raw:
+                table = where + rva - base
+                if any(struct.unpack_from("<I", data, table + 28 * k + 12)[0] == REPRO for k in range(size // 28)):
+                    return None
+    return stamp
+
+
+def check_build_traces(out, files):
+    """自己建的執行檔（foobar2000 外掛套件裡的也算）不得帶建置的時刻，也不得帶提交編號。"""
+    own = [p for p in files if not is_third_party(out, p)]
+    programs = [(p.name, p.read_bytes()) for p in own if p.suffix.lower() in PROGRAMS]
+    for p in own:
+        if p.suffix.lower() == ".fb2k-component":
+            with zipfile.ZipFile(p) as z:
+                programs += [(f"{p.name} 裡的 {n}", z.read(n)) for n in z.namelist() if n.lower().endswith(PROGRAMS)]
+    # 2020 年以後、不晚於現在的，就是真的時刻（固定的 0、雜湊當成的值不算）
+    dated = [n for n, data in programs if (t := pe_time(data)) is not None and 1577836800 < t < time.time() + 2 * 86400]
+    if dated:
+        raise Fail("執行檔的標頭寫著建置的時刻：" + "、".join(dated))
+    named = [n for n, data in programs if COMMIT_IN_VERSION.search(data)]
+    if named:
+        raise Fail("執行檔裡有提交編號：" + "、".join(named))
+    return len(programs)
+
+
+def listing(out):
+    """發行資料夾裡每個檔的 SHA-256（{相對路徑: 雜湊}）：之後收下載頁的檔案時逐檔核對，過閘門之後多出來、被改過的都查得到。"""
+    return {p.relative_to(out).as_posix(): sha256(p) for p in sorted(out.rglob("*")) if p.is_file()}
+
+
+def neutral_times(out):
+    """每個檔、每個資料夾的修改時間換成同一個（環境變數 SOURCE_DATE_EPOCH；沒設時是 1980-01-01）：
+    同樣的內容做出同樣的發行物，安裝程式與壓縮檔也跟著。"""
+    stamp = int(os.environ.get("SOURCE_DATE_EPOCH") or 315532800)
+    for p in sorted(out.rglob("*"), reverse=True):
+        os.utime(p, (stamp, stamp))
+    os.utime(out, (stamp, stamp))
+    return stamp
+
+
 def gate(out, made, channel="alpha", official=True):
     """發行物的閘門：回傳報告的一節；有問題丟 Fail。"""
     files = sorted(p for p in out.rglob("*") if p.is_file())
@@ -790,7 +900,7 @@ def gate(out, made, channel="alpha", official=True):
         raise Fail("拒絕清單裡的檔：" + "、".join(denied))
     forbidden = [
         str(p.relative_to(out)) for p in files
-        if FORBIDDEN_PARTS & {x.lower() for x in p.relative_to(out).parts} or p.suffix.lower() in FORBIDDEN_SUFFIX
+        if FORBIDDEN_PARTS & {x.lower() for x in p.relative_to(out).parts} or (p.suffix.lower() in FORBIDDEN_SUFFIX and not is_sample(out, p))
     ]
     if forbidden:
         raise Fail("不得出現的東西：" + "、".join(forbidden[:20]))
@@ -798,7 +908,9 @@ def gate(out, made, channel="alpha", official=True):
     if hits:
         raise Fail("發行內容檢查命中：" + "、".join(f"{f}（{why}）" for f, why in hits[:20]))
     third = sum(1 for p in files if is_third_party(out, p))
+    own_programs = check_build_traces(out, files)
     return {
+        "own_programs": own_programs,
         "files": len(files),
         "bytes": sum(p.stat().st_size for p in files),
         "privacy": {
@@ -836,7 +948,9 @@ def privacy_patterns(local_only=False, official=True):
     return pats
 
 
-TEXT_SUFFIX = {".py", ".qml", ".toml", ".json", ".txt", ".pth", ".cfg", ".conf", ".pyi", ".qmltypes", ""}
+TEXT_SUFFIX = {".py", ".qml", ".toml", ".json", ".txt", ".pth", ".cfg", ".conf", ".pyi", ".qmltypes", ".html", ".lrc", ""}
+# 網頁裡內嵌的圖：編碼後的字母不是文字，不掃（圖的原檔在 docs/manual/images/）
+DATA_URI = re.compile(rb"data:image/png;base64,[A-Za-z0-9+/=]+")
 ZIP_SUFFIX = {".zip", ".fb2k-component"}
 ASCII_RUN = re.compile(rb"[\x20-\x7e]{4,}")
 UTF16_RUN = re.compile(rb"(?:[\x20-\x7e]\x00){4,}")
@@ -866,6 +980,8 @@ def scan_allow():
 def views(p, data):
     """要掃的文字：文字檔是全文（UTF-8）；二進位檔照 `strings` 的做法，只取連續 4 個以上可印字元的串（ASCII 與
     UTF-16LE 各一份）——整個檔當成 Latin-1 掃，名單裡的短詞會在機器碼的亂碼裡偶然湊出來（第一次建置）。"""
+    if p.suffix.lower() == ".html":
+        data = DATA_URI.sub(b"", data)
     if p.suffix.lower() in TEXT_SUFFIX or p.name == "qmldir":
         return [data.decode("utf-8", "replace")]
     if p.suffix.lower() in ZIP_SUFFIX:
@@ -888,7 +1004,7 @@ def views(p, data):
 def is_third_party(out, p):
     """原樣照搬的第三方檔：runtime\\ 底下（CPython 獨立版：雜湊核對；PySide6／shiboken6：pip 裝的 wheel），
     但不含我們自己建的 karastella 模組。這些檔只掃本機路徑與使用者名稱——規則檔是擋我們自己寫出的字樣，
-    第三方檔裡碰巧同字母的縮寫（例如 Qt 色彩管理用的一個術語）不是我們寫的（第一次建置）。"""
+    第三方檔裡碰巧同字母的縮寫不是我們寫的。"""
     rel = p.relative_to(out).parts
     # 字型包、辭典：原樣取出、逐檔核對過雜湊的第三方檔（place_fonts、place_dictionary）
     if rel[0] in ("fonts", "dictionary"):
@@ -946,17 +1062,20 @@ def main(argv=None):
         runtime = place_runtime(out, made)
         site = place_qt(runtime, made)
         place_karastella(a.site, site, made)
-        place_apps(out, made, a.channel)
+        place_apps(out, made, a.channel, names.icons)
         place_files(out, a.bins, a.i18n, a.licenses, a.portable, made, names)
         place_adapters(out, a.adapters, made)
         font_parts = place_fonts(out, a.fonts, made)
         report["dictionary"] = place_dictionary(out, a.dictionary, made)
+        report["manual"] = place_manual(out, made, names)
         precompile(out, made)
         report["smoke"] = smoke(out, names)
         report["rust_lyrics"] = rust_brand(out, names)
         report["exe_versions"] = check_resources(out, names)
         report["rust_lyrics_clean"] = rust_clean_run(out, out.parent / (out.name + ".clean-run"), names)
         report["gate"] = gate(out, made, a.channel, a.official)
+        report["sha256"] = listing(out)
+        report["file_time"] = neutral_times(out)
         report["channel"] = a.channel
     except Fail as e:
         shutil.rmtree(out, ignore_errors=True)

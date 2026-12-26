@@ -13,8 +13,8 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
 use karastella_audio::{
-    AudioError, Command, DecodeError, Events, Notify, Pcm, Peaks, Player as CorePlayer,
-    decode_with, output_format, resample,
+    AudioError, Command, DecodeError, Events, MAX_RESAMPLED, Notify, Pcm, Peaks,
+    Player as CorePlayer, decode_with, output_format, resample, resampled_len,
 };
 use karastella_core::project::audio::sha256_hex;
 use karastella_core::sandbox::{ReadFailure, read_any};
@@ -145,7 +145,7 @@ impl AudioLoad {
             }
             // 波形的峰值金字塔（時間軸用）
             let peaks = Arc::new(Peaks::build(&original));
-            let ready = prepare(&original, self.device.as_deref())?;
+            let ready = prepare(&path, &original, self.device.as_deref())?;
             set(1.0);
             Ok(AudioData {
                 path: path.clone(),
@@ -169,12 +169,22 @@ fn duration_ms(pcm: &Pcm) -> u64 {
 }
 
 /// 轉成裝置的取樣率（從原始的那一份轉）。找不到裝置時照原樣（開播放器時再報錯）。
-fn prepare(original: &Pcm, device: Option<&str>) -> PyResult<Pcm> {
+fn prepare(path: &std::path::Path, original: &Pcm, device: Option<&str>) -> PyResult<Pcm> {
+    let path = path.to_string_lossy();
     match output_format(device) {
+        // 轉成較高的取樣率會變大：放不下就說明，不照它配記憶體
+        Ok((rate, _)) if resampled_len(original, rate) > MAX_RESAMPLED => {
+            let limit = MAX_RESAMPLED as u64 * 4;
+            Err(failed(
+                "audio.too_large",
+                serde_json::json!({ "path": path, "what": "pcm", "limit": limit }),
+                format!("the decoded audio is larger than {limit} bytes"),
+            ))
+        }
         Ok((rate, _)) => resample(original, rate).map_err(|e| {
             failed(
                 "audio.decode_failed",
-                serde_json::json!({ "path": "" }),
+                serde_json::json!({ "path": path }),
                 e.to_string(),
             )
         }),
@@ -288,7 +298,7 @@ impl AudioData {
     /// 換裝置用：轉成 `device` 的取樣率的同一首（從原始的轉；會阻塞，放開 GIL，在背景執行緒呼叫）。
     #[pyo3(signature = (device=None))]
     pub fn for_device(&self, py: Python<'_>, device: Option<String>) -> PyResult<AudioData> {
-        let ready = py.detach(|| prepare(&self.original, device.as_deref()))?;
+        let ready = py.detach(|| prepare(&self.path, &self.original, device.as_deref()))?;
         Ok(AudioData {
             path: self.path.clone(),
             sha256: self.sha256.clone(),

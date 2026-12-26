@@ -243,7 +243,7 @@ pub fn plan(items: &[&Item], out: &Path, ext_of: &dyn Fn(&Item) -> String) -> Ve
 
 /// 磁碟上已有同名的檔時，加編號找一個還沒有的名字（「名字 (2).lrc」起）。
 #[must_use]
-pub fn number_free(path: &Path) -> PathBuf {
+pub fn number_free(path: &Path, taken: &dyn Fn(&Path) -> bool) -> PathBuf {
     let stem = path
         .file_stem()
         .map(|s| s.to_string_lossy().into_owned())
@@ -254,7 +254,7 @@ pub fn number_free(path: &Path) -> PathBuf {
         .unwrap_or_default();
     let mut n = 2;
     let mut p = path.to_path_buf();
-    while p.exists() {
+    while taken(&p) {
         p = path.with_file_name(format!("{stem} ({n}){ext}"));
         n += 1;
     }
@@ -389,6 +389,38 @@ pub struct Place<'a> {
     pub workdir: &'a Path,
     pub cfg: Option<&'a ConfigDir>,
     pub cancel: &'a AtomicBool,
+    pub keep: &'a Keep,
+}
+
+/// 選「取代」時也不取代的檔：加入清單的原檔，與這次批次才寫出的檔。
+#[derive(Default)]
+pub struct Keep {
+    sources: Vec<PathBuf>,
+    /// 原檔的實際位置（第一次要用時才查）
+    real: std::sync::OnceLock<std::collections::HashSet<PathBuf>>,
+    written: std::sync::Mutex<std::collections::HashSet<PathBuf>>,
+}
+
+impl Keep {
+    fn new(sources: Vec<PathBuf>) -> Keep {
+        Keep {
+            sources,
+            ..Keep::default()
+        }
+    }
+
+    fn is_source(&self, p: &Path) -> bool {
+        let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+        self.real
+            .get_or_init(|| self.sources.iter().map(|x| real(x)).collect())
+            .contains(&real(p))
+    }
+
+    fn written(&self) -> std::sync::MutexGuard<'_, std::collections::HashSet<PathBuf>> {
+        self.written
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
 }
 
 /// 轉一個檔（開、試寫、處理同名、寫進工作目錄、轉紀錄）：改 `item` 的狀態、說明與輸出。
@@ -398,6 +430,7 @@ pub fn convert(item: &mut Item, target: &Path, renamed: bool, opts: &Options, pl
         workdir,
         cfg,
         cancel,
+        keep,
     } = place;
     let mut session = match open(
         &item.path,
@@ -461,15 +494,32 @@ pub fn convert(item: &mut Item, target: &Path, renamed: bool, opts: &Options, pl
         item.detail = tb("來源與輸出是同一個檔案：不寫入");
         return;
     }
-    if path.exists() {
-        match opts.collision {
+    // 另存的翻譯檔也算
+    let paths = studio_export::output_paths(&path, &outcome);
+    if paths.iter().any(|p| p.exists()) {
+        let mut collision = opts.collision;
+        if collision == Collision::Replace {
+            let written = keep.written();
+            if paths.iter().any(|p| written.contains(p)) {
+                collision = Collision::Number;
+            } else if paths.iter().any(|p| keep.is_source(p)) {
+                item.state = State::Failed;
+                item.detail = tb("來源與輸出是同一個檔案：不寫入");
+                return;
+            }
+        }
+        match collision {
             Collision::Skip => {
                 item.state = State::Skipped;
                 item.detail = tb("已有同名的檔案：略過");
                 return;
             }
             Collision::Number => {
-                path = number_free(&path);
+                path = number_free(&path, &|p| {
+                    studio_export::output_paths(p, &outcome)
+                        .iter()
+                        .any(|x| x.exists())
+                });
                 renamed = true;
             }
             Collision::Replace => {}
@@ -546,7 +596,10 @@ pub fn convert(item: &mut Item, target: &Path, renamed: bool, opts: &Options, pl
         }
     }
     match studio_export::write(workdir, cfg.map(ConfigDir::path), &path, &outcome) {
-        Ok((written, _)) => item.outputs = written,
+        Ok((written, _)) => {
+            keep.written().extend(written.iter().cloned());
+            item.outputs = written;
+        }
         Err(e) => {
             item.state = State::Failed;
             item.detail = e;
@@ -1361,6 +1414,7 @@ impl Batch {
         *self.waiting.borrow_mut() = jobs.iter().map(|(it, _)| it.path.clone()).collect();
         let settings = (self.host.settings)();
         let config = (self.host.config_dir)();
+        let keep = Keep::new(self.items.borrow().iter().map(|i| i.path.clone()).collect());
         *self.job.borrow_mut() = Some(spawn(
             jobs,
             self.permits.replace(usize::MAX),
@@ -1378,6 +1432,7 @@ impl Batch {
                         workdir: &workdir,
                         cfg: cfg.as_ref(),
                         cancel: &ctl.cancel,
+                        keep: &keep,
                     },
                 );
             },
@@ -2085,6 +2140,79 @@ mod tests {
         assert!(!i.low());
     }
 
+    /// 翻譯另存成一個檔時，那個檔也照「同名時」的設定；加入清單的原檔與這次才寫出的不取代。
+    #[test]
+    fn a_separate_translation_file_does_not_overwrite() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../target/test-tmp")
+            .join(format!("studio-batch-side-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let (src, wd) = (dir.join("src"), dir.join("wd"));
+        std::fs::create_dir_all(&src).unwrap();
+        std::fs::create_dir_all(wd.join("out")).unwrap();
+        let song = src.join("song.lrc");
+        std::fs::write(
+            &song,
+            "[00:01.00]夜の空に\n[00:01.00]在夜空裡\n[00:03.00]歌がひとつ\n[00:03.00]有一首歌\n[00:05.00]小さな声で\n[00:05.00]用小小的聲音\n[00:07.00]\n",
+        )
+        .unwrap();
+        let settings = Settings::default();
+        let cancel = AtomicBool::new(false);
+        let target = out_dir(&wd, "out").unwrap().join("song.lrc");
+        let run = |collision, keep: &Keep| {
+            let mut choice = Choice::default();
+            choice.overlay(&std::collections::BTreeMap::from([(
+                "translation".to_string(),
+                "separate".to_string(),
+            )]));
+            let opts = Options {
+                format: "a2".into(),
+                choice,
+                records: false,
+                collision,
+                meta: None,
+            };
+            let mut it = Item::new(song.clone());
+            detect(&mut it, &settings);
+            convert(
+                &mut it,
+                &target,
+                false,
+                &opts,
+                &Place {
+                    settings: &settings,
+                    workdir: &wd,
+                    cfg: None,
+                    cancel: &cancel,
+                    keep,
+                },
+            );
+            it
+        };
+        let first = run(Collision::Number, &Keep::default());
+        assert_eq!(first.outputs.len(), 2, "{}", first.detail);
+        let side = first.outputs[1].clone();
+        // 主檔不在、翻譯檔是自己的：加編號與略過都不蓋掉
+        std::fs::write(&side, "自己的翻譯").unwrap();
+        for how in [Collision::Skip, Collision::Number] {
+            let _ = std::fs::remove_file(&target);
+            let it = run(how, &Keep::default());
+            assert_eq!(std::fs::read_to_string(&side).unwrap(), "自己的翻譯");
+            assert_eq!(it.outputs.len(), if how == Collision::Skip { 0 } else { 2 });
+        }
+        // 取代：在清單裡的不取代；這次才寫出的加編號；其餘照選的取代
+        let it = run(Collision::Replace, &Keep::new(vec![side.clone()]));
+        assert_eq!(it.state, State::Failed);
+        assert_eq!(std::fs::read_to_string(&side).unwrap(), "自己的翻譯");
+        let keep = Keep::default();
+        let it = run(Collision::Replace, &keep);
+        assert_eq!(it.outputs[1], side);
+        assert_ne!(std::fs::read_to_string(&side).unwrap(), "自己的翻譯");
+        let again = run(Collision::Replace, &keep);
+        assert!(!again.outputs.contains(&side) && again.outputs.len() == 2);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn convert_writes_into_the_output_folder_and_numbers_existing_names() {
         // 只寫工作區的 target/（不寫系統的暫存資料夾）
@@ -2116,6 +2244,7 @@ mod tests {
             workdir: &wd,
             cfg: None,
             cancel: &cancel,
+            keep: &Keep::default(),
         };
         convert(&mut it, &target, false, &opts, &place);
         assert!(

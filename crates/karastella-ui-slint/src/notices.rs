@@ -18,6 +18,34 @@ pub fn licenses_dir() -> Option<std::path::PathBuf> {
     })
 }
 
+/// 使用手冊（程式資料夾的 `manual/<語言>.html`；開發版往上找 `studio/manual`）：照介面語言開，沒有那種語言的（韓文）開英文版；
+/// 找不到手冊時 None。程式資料夾以外的 `manual` 不看——那可能是別人的。和 Qt 版的 `karastella_qt.manual` 同一套規則。
+#[must_use]
+pub fn manual_page(language: &str) -> Option<std::path::PathBuf> {
+    manual_near(std::env::current_exe().ok()?.parent()?, language)
+}
+
+fn manual_near(folder: &std::path::Path, language: &str) -> Option<std::path::PathBuf> {
+    let dir = std::iter::once(folder.join("manual"))
+        .chain(
+            folder
+                .ancestors()
+                .take(4)
+                .map(|d| d.join("studio").join("manual")),
+        )
+        .find(|p| p.join("en.html").is_file())?;
+    let page = dir.join(match language {
+        "zh-Hant-TW" => "zh-TW.html",
+        "ja" => "ja.html",
+        _ => "en.html",
+    });
+    Some(if page.is_file() {
+        page
+    } else {
+        dir.join("en.html")
+    })
+}
+
 /// 清單附在程式裡、沒有程式資料夾可讀的平台（Android：在安裝檔裡）怎麼讀。
 type Embedded = std::sync::Arc<dyn Fn() -> Option<Vec<u8>> + Send + Sync>;
 static EMBEDDED: std::sync::Mutex<Option<Embedded>> = std::sync::Mutex::new(None);
@@ -159,5 +187,47 @@ mod tests {
             d.and_then(|d| d["entries"].as_array().map(Vec::len)),
             Some(1)
         );
+    }
+
+    /// 手冊照介面語言開；沒有那種語言的開英文版；沒有放手冊時不亂給，上一層別人的 `manual` 不算，開發版的位置算。
+    #[test]
+    #[allow(clippy::disallowed_methods)]
+    fn the_manual_follows_the_interface_language() {
+        let top = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../target/tmp")
+            .join(format!("manual-page-{}", std::process::id()));
+        let (exe, manual) = (top.join("bin"), top.join("bin").join("manual"));
+        std::fs::create_dir_all(&exe).expect("建得了資料夾");
+        std::fs::create_dir_all(&manual).expect("建得了資料夾");
+        let page = |lang: &str| manual_near(&exe, lang);
+        assert_eq!(page("en"), None, "沒有手冊");
+        let (other, dev) = (top.join("manual"), top.join("studio").join("manual"));
+        for d in [&other, &dev] {
+            std::fs::create_dir_all(d).expect("建得了資料夾");
+        }
+        std::fs::write(other.join("en.html"), "x").expect("寫得了檔");
+        assert_eq!(page("en"), None, "別人的手冊");
+        std::fs::write(dev.join("en.html"), "x").expect("寫得了檔");
+        assert_eq!(page("en"), Some(dev.join("en.html")), "開發版的位置");
+        for f in [other.join("en.html"), dev.join("en.html")] {
+            std::fs::remove_file(f).expect("刪得了檔");
+        }
+        for d in [&other, &dev, &top.join("studio")] {
+            std::fs::remove_dir(d).expect("刪得了資料夾");
+        }
+        for f in ["zh-TW.html", "en.html", "ja.html"] {
+            std::fs::write(manual.join(f), "x").expect("寫得了檔");
+        }
+        assert_eq!(page("zh-Hant-TW"), Some(manual.join("zh-TW.html")));
+        assert_eq!(page("ja"), Some(manual.join("ja.html")));
+        assert_eq!(page("ko"), Some(manual.join("en.html")));
+        std::fs::remove_file(manual.join("ja.html")).expect("刪得了檔");
+        assert_eq!(page("ja"), Some(manual.join("en.html")), "少了那一種");
+        for f in ["zh-TW.html", "en.html"] {
+            std::fs::remove_file(manual.join(f)).expect("刪得了檔");
+        }
+        for d in [&manual, &exe, &top] {
+            std::fs::remove_dir(d).expect("刪得了資料夾");
+        }
     }
 }

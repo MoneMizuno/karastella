@@ -197,6 +197,7 @@ export component TabletSettings inherits Rectangle {
                         HorizontalLayout {
                             spacing: 8px;
                             name-in := LineEdit {
+                                accessible-label: row.extra[2];
                                 height: 48px;
                                 horizontal-stretch: 1;
                                 font-size: 18px;
@@ -213,6 +214,7 @@ export component TabletSettings inherits Rectangle {
                     }
                     // 一行文字（種類 8；間奏的自訂提示）：改一個字寫一次，不重畫整頁（免得焦點被拿走）
                     if row.kind == 8: LineEdit {
+                        accessible-label: row.label;
                         height: 48px;
                         font-size: 18px;
                         text: row.value-text;

@@ -657,7 +657,7 @@ class QuickTap(QObject):
     def _window_changed(self, window):
         """對話框（存檔、延遲校正…）關掉之後，系統把焦點還給它掛著的編輯器；開著時一律回到這一頁。"""
         if self.active and window is not None and window is self.win.windowHandle():
-            QTimer.singleShot(0, self._take_back)
+            QTimer.singleShot(0, self, self._take_back)
 
     def _take_back(self):
         if self.active and QApplication.activeModalWidget() is None and QApplication.activeWindow() is self.win:
@@ -747,6 +747,7 @@ class QuickTap(QObject):
         try:
             cs, cleared = s.quick_restart_line(*at)
         except karastella.EditRefused:
+            self.tapping.editing.sync_mark()
             return
         self.tapping.restarted(cs)
         if cleared:

@@ -744,7 +744,7 @@ pub fn pages(ctx: &Ctx) -> Vec<Page> {
                             ("long_vowel", "長音併入前一個字(&N)"),
                             ("hatsuon", "撥音（ん）併入前一個字(&M)"),
                             ("vowel_long", "拉長的母音併入前一個字（そう、せい）(&U)"),
-                            ("vowel_pair", "雙母音併入前一個字（だい、こい）(&P)"),
+                            ("vowel_pair", "雙母音併入前一個字（だい、ない）(&P)"),
                             ("hangul_word", "諺文以空白分詞(&H)"),
                         ]
                         .iter()

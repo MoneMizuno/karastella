@@ -826,6 +826,46 @@ pub fn mark_tip(
     })
 }
 
+/// 歌詞表畫的和核心現在的一樣嗎：選到的行看得見（有列號）、整列的底色在那一列；每一列的字與時間、框起來的那一站、
+/// 選取範圍、多段都和重新算的相同。不一樣時回說明。測試在每個指令之後問；接著的指令照核心的選取做，畫在別處就會改錯。
+#[cfg(kt_studio)]
+pub fn mark_differs(s: &Session, table: &crate::StudioTable) -> Option<String> {
+    use slint::Model;
+    let row = s.selection().line.and_then(|(t, l)| s.row_of(t, l));
+    if s.selection().line.is_some() && row.is_none() {
+        return Some("選取在看不見的行".into());
+    }
+    let got = table.get_selected_row();
+    if row.map_or(-1, |r| i32::try_from(r).unwrap_or(-1)) != got {
+        return Some(format!("選取在 {row:?}、底色在第 {got} 列"));
+    }
+    // 一列裡和選取、內容有關的：（字、開始、框、在範圍裡）…，行頭、行尾
+    let look = |r: crate::StudioRow| {
+        let units: Vec<_> = (r.units.iter())
+            .map(|u| (u.text, u.time, u.cursor, u.in_range))
+            .collect();
+        (
+            (r.kind, r.head, r.plain, units),
+            (r.end, r.end_cursor, r.head_cursor, r.plain_cursor, r.in_seg),
+        )
+    };
+    let want = rows_marked(s, &std::collections::HashSet::new(), &Problems::new());
+    let now = table.get_rows();
+    if want.row_count() != now.row_count() {
+        return Some(format!(
+            "應該有 {} 列、畫了 {} 列",
+            want.row_count(),
+            now.row_count()
+        ));
+    }
+    want.iter()
+        .map(look)
+        .zip(now.iter().map(look))
+        .enumerate()
+        .find(|(_, (a, b))| a != b)
+        .map(|(i, (a, b))| format!("第 {i} 列應該是 {a:?}、畫的是 {b:?}"))
+}
+
 /// 同 [`rows`]，另外標行號旁的記號（[`row_marks`]）、即時驗證的問題，打點模式中加上下一站、將覆寫的標示。
 #[must_use]
 pub fn rows_marked(

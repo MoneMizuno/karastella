@@ -72,7 +72,8 @@ component FormRow inherits HorizontalLayout {
 }
 
 export component StudioBatchDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <string> window-title;
     title: root.window-title;
     preferred-width: 760px;
@@ -288,41 +289,43 @@ export component StudioBatchDialog inherits KDialog {
                 }
             }
             if root.meta-mode: TextEdit {
+                accessible-label: root.preview-placeholder;
                 height: Kit.touch ? 96px : 120px;
                 read-only: true;
                 wrap: word-wrap;
                 text: root.preview != "" ? root.preview : root.preview-placeholder;
             }
-            // 放不下時換行（平板直放、字比較長的語言）
+            // 放不下時換行（平板直放、字比較長的語言）。按鈕外面包一層：這種排版只量得到按鈕裡面的高度，觸控的大按鈕會疊到下一排
             FlexboxLayout {
                 spacing: Kit.gap;
-                KButton { text: root.remove-text; enabled: root.can-remove; clicked => { root.remove(); } }
-                if !root.meta-mode: KButton { text: root.retry-text; enabled: root.can-retry; clicked => { root.retry(); } }
-                if !root.meta-mode: KButton { text: root.encoding-button-text; enabled: root.can-encoding; clicked => { root.set-encoding(root.pick-encoding-index); } }
+                HorizontalLayout { KButton { text: root.remove-text; enabled: root.can-remove; clicked => { root.remove(); } } }
+                if !root.meta-mode: HorizontalLayout { KButton { text: root.retry-text; enabled: root.can-retry; clicked => { root.retry(); } } }
+                if !root.meta-mode: HorizontalLayout { KButton { text: root.encoding-button-text; enabled: root.can-encoding; clicked => { root.set-encoding(root.pick-encoding-index); } } }
                 if !root.meta-mode: ComboBox {
+                    accessible-label: Mn.spoken(root.encoding-button-text);
                     width: 120px;
                     height: Kit.row;
                     model: root.pick-encodings;
                     enabled: root.can-encoding;
                     current-index <=> root.pick-encoding-index;
                 }
-                KButton { text: root.open-source-text; enabled: root.can-open-source; clicked => { root.open-source(); } }
-                KButton { text: root.open-output-text; enabled: root.can-open-output; clicked => { root.open-output(); } }
-                KButton { text: root.copy-text; enabled: root.can-copy; clicked => { root.copy(); } }
+                HorizontalLayout { KButton { text: root.open-source-text; enabled: root.can-open-source; clicked => { root.open-source(); } } }
+                HorizontalLayout { KButton { text: root.open-output-text; enabled: root.can-open-output; clicked => { root.open-output(); } } }
+                HorizontalLayout { KButton { text: root.copy-text; enabled: root.can-copy; clicked => { root.copy(); } } }
             }
             if root.meta-mode: FormRow {
                 label: root.colon-label;
                 enabled: !root.running;
                 buddy-focused: colon-box.has-focus;
                 jump => { colon-box.focus(); }
-                colon-box := ComboBox { width: Kit.combo; height: Kit.row; model: root.colons; enabled: !root.running; current-index <=> root.colon-index; selected => { root.meta-changed(); } }
+                colon-box := ComboBox { accessible-label: Mn.spoken(root.colon-label); width: Kit.combo; height: Kit.row; model: root.colons; enabled: !root.running; current-index <=> root.colon-index; selected => { root.meta-changed(); } }
             }
             if root.meta-mode: FormRow {
                 label: root.case-label;
                 enabled: !root.running;
                 buddy-focused: case-box.has-focus;
                 jump => { case-box.focus(); }
-                case-box := ComboBox { width: Kit.combo; height: Kit.row; model: root.cases; enabled: !root.running; current-index <=> root.case-index; selected => { root.meta-changed(); } }
+                case-box := ComboBox { accessible-label: Mn.spoken(root.case-label); width: Kit.combo; height: Kit.row; model: root.cases; enabled: !root.running; current-index <=> root.case-index; selected => { root.meta-changed(); } }
             }
             if root.meta-mode: FormRow {
                 label: "";
@@ -337,30 +340,30 @@ export component StudioBatchDialog inherits KDialog {
                 enabled: !root.running;
                 buddy-focused: format-box.has-focus;
                 jump => { format-box.focus(); }
-                format-box := ComboBox { width: Kit.combo; height: Kit.row; model: root.formats; enabled: !root.running; current-index <=> root.format-index; }
+                format-box := ComboBox { accessible-label: Mn.spoken(root.format-label); width: Kit.combo; height: Kit.row; model: root.formats; enabled: !root.running; current-index <=> root.format-index; }
             }
             if !root.meta-mode: FormRow {
                 label: root.encoding-label;
                 enabled: !root.running;
                 buddy-focused: encoding-box.has-focus;
                 jump => { encoding-box.focus(); }
-                encoding-box := ComboBox { width: 150px; height: Kit.row; model: root.encodings; enabled: !root.running; current-index <=> root.encoding-index; }
-                ComboBox { width: 170px; height: Kit.row; model: root.boms; enabled: !root.running; current-index <=> root.bom-index; }
-                ComboBox { width: 170px; height: Kit.row; model: root.newlines; enabled: !root.running; current-index <=> root.newline-index; }
+                encoding-box := ComboBox { accessible-label: Mn.spoken(root.encoding-label); width: 150px; height: Kit.row; model: root.encodings; enabled: !root.running; current-index <=> root.encoding-index; }
+                ComboBox { accessible-label: Mn.spoken(@tr("Options" => "BOM(&Y)：")); width: 170px; height: Kit.row; model: root.boms; enabled: !root.running; current-index <=> root.bom-index; }
+                ComboBox { accessible-label: Mn.spoken(@tr("Options" => "換行(&N)：")); width: 170px; height: Kit.row; model: root.newlines; enabled: !root.running; current-index <=> root.newline-index; }
             }
             FormRow {
                 label: root.folder-label;
                 enabled: !root.running;
                 buddy-focused: folder-edit.has-focus;
                 jump => { folder-edit.focus(); }
-                folder-edit := LineEdit { width: 260px; height: Kit.row; enabled: !root.running; text <=> root.folder; }
+                folder-edit := LineEdit { accessible-label: Mn.spoken(root.folder-label); width: 260px; height: Kit.row; enabled: !root.running; text <=> root.folder; }
             }
             FormRow {
                 label: root.collision-label;
                 enabled: !root.running;
                 buddy-focused: collision-box.has-focus;
                 jump => { collision-box.focus(); }
-                collision-box := ComboBox { width: Kit.combo; height: Kit.row; model: root.collisions; enabled: !root.running; current-index <=> root.collision-index; }
+                collision-box := ComboBox { accessible-label: Mn.spoken(root.collision-label); width: Kit.combo; height: Kit.row; model: root.collisions; enabled: !root.running; current-index <=> root.collision-index; }
             }
             if !root.meta-mode: FormRow {
                 label: "";

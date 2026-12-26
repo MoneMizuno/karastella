@@ -5,7 +5,8 @@ all-features = true
 [advisories]
 yanked = "deny"
 # 已停止維護（unmaintained）的通報：只有 Rust 版畫面（karastella-ui-slint）經 Slint 帶進來的這 5 則，逐條放行；
-# 再加 chrono 一則。其他安全通報照常擋。
+# 再加 chrono 一則。
+# 其他安全通報照常擋。
 ignore = [
     { id = "RUSTSEC-2026-0441", reason = "pin-utils：Slint 1.19.1 帶進來的間接相依，只是已停止維護、沒有已知漏洞；我們不直接用它。Slint 升級時重看" },
     { id = "RUSTSEC-2026-0192", reason = "ttf-parser：Slint 1.19.1 帶進來的間接相依，只是已停止維護、沒有已知漏洞；我們不直接用它。Slint 升級時重看" },
@@ -13,6 +14,7 @@ ignore = [
     { id = "RUSTSEC-2026-0370", reason = "zvariant：Slint 1.19.1 帶進來的間接相依，只是已停止維護、沒有已知漏洞；我們不直接用它。Slint 升級時重看" },
     { id = "RUSTSEC-2026-0372", reason = "zvariant_derive：Slint 1.19.1 帶進來的間接相依，只是已停止維護、沒有已知漏洞；我們不直接用它。Slint 升級時重看" },
     { id = "RUSTSEC-2026-0543", reason = "chrono：Slint 1.19.1 的 i-slint-core 帶進來的間接相依，只是已停止維護、沒有已知漏洞；我們不直接用它，替代品（jiff、time）只有 Slint 能換。Slint 升級時重看，不用它了就拿掉" },
+    { crate = "field-offset@0.3.6", reason = "Slint 1.19.1 經 const-field-offset 帶進來的間接相依；作者發 0.3.8 時一起撤回舊版，沒有漏洞公告。下一次更新相依時換成 0.3.8 並拿掉這一行" },
 ]
 
 [licenses]

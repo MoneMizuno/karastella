@@ -55,7 +55,8 @@ component RecoveryRule inherits Rectangle {
 }
 
 export component StudioRecoveryDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <RecoveryText> text;
     title: root.text.title;
     preferred-width: 560px;

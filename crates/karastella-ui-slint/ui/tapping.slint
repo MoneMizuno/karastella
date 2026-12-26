@@ -185,8 +185,10 @@ component TapBand inherits Flickable {
     callback blank();
     property <float> s: max(0.1, root.band.scale);
     property <length> small: max(1px, root.band.small);
+    // 手機橫放：高度只夠放目前這一行和下一行，前一行不露出來
+    in property <bool> tight;
     // 目前這一行的框上面露出幾行：框（一列時高 150）的中間在上面三分之一，至少看得到前一行
-    property <length> top: max(1, floor((root.height / 3 - 75px * root.s) / root.small)) * root.small + 8px;
+    property <length> top: root.tight ? 0px : max(1, floor((root.height / 3 - 75px * root.s) / root.small)) * root.small + 8px;
     content-height: root.top + root.band.total + max(0px, root.height - root.band.h);
     function follow() {
         // 目前這一行切成很多列、游標那一列在畫面外時，再往下捲到看得到
@@ -346,12 +348,14 @@ component QButton inherits Rectangle {
     in property <string> hint;
     in property <bool> on;
     in property <bool> primary;
+    // 字左右的留白
+    in property <length> pad: Big.gap;
     callback clicked();
     accessible-role: button;
     accessible-label: root.label;
     accessible-action-default => { root.clicked(); }
     min-height: Big.button-height;
-    width: max(Big.button-height + 8px, row.preferred-width + 2 * Big.gap + 4px);
+    width: max(Big.button-height + 8px, row.preferred-width + 2 * root.pad + 4px);
     Rectangle {
         y: (parent.height - Big.button-height) / 2;
         height: Big.button-height;
@@ -436,7 +440,7 @@ export component TapPanel inherits Rectangle {
     property <length> host-height;
     init => { self.host-height = self.height; }
     changed height => { self.host-height = self.height; }
-    // 手機橫放：高度讓給歌詞（按鈕排成一列、打點區矮一點），目前這一行才看得到全部
+    // 手機橫放：高度讓給歌詞（按鈕縮窄、排成一列，打點區與說明矮一點），目前這一行才看得到全部
     property <bool> short: root.host-height > 0px && root.host-height < 500px;
     // 系統列的安全區（Android 的狀態列、手勢列、瀏海；由 LyricsView 照 Window 的 safe-area-insets 傳進來，桌面都是 0）：
     // 底色照樣鋪滿，按鈕與清單不放到它們底下（Android 平板：頂列的「‹ 顯示」被狀態列蓋住）
@@ -444,6 +448,8 @@ export component TapPanel inherits Rectangle {
     in property <length> inset-bottom;
     in property <length> inset-left;
     in property <length> inset-right;
+    property <length> pad: root.short ? 8px : Big.gap;
+    property <length> top-gap: root.short ? 4px : Big.gap * 0.7;
     property <length> row-h: 84px;
     background: root.full ? Palette.background : #101418;
     // 最底層：吃掉沒有按到東西的觸控（不讓下面桌面歌詞的「點一下暫停」收到）
@@ -469,16 +475,16 @@ export component TapPanel inherits Rectangle {
             background: Palette.alternate-background;
             FlexboxLayout {
                 alignment: stretch;
-                padding-left: Big.gap;
-                padding-right: Big.gap;
-                padding-top: 6px;
-                padding-bottom: 6px;
-                spacing-horizontal: Big.gap * 0.7;
+                padding-left: root.pad;
+                padding-right: root.pad;
+                padding-top: root.short ? 4px : 6px;
+                padding-bottom: root.short ? 4px : 6px;
+                spacing-horizontal: root.top-gap;
                 spacing-vertical: 4px;
                 HorizontalLayout {
                     horizontal-stretch: 1;
-                    spacing: Big.gap * 0.7;
-                    QButton { icon: "back"; text: @tr("QuickTap" => "結束"); hint: root.hints.end; clicked => { root.back(); } }
+                    spacing: root.top-gap;
+                    QButton { pad: root.pad; icon: "back"; text: @tr("QuickTap" => "結束"); hint: root.hints.end; clicked => { root.back(); } }
                     Text {
                         text: root.title;
                         font-size: Big.text * 1.05;
@@ -487,12 +493,13 @@ export component TapPanel inherits Rectangle {
                         vertical-alignment: center;
                         overflow: elide;
                         horizontal-stretch: 1;
-                        preferred-width: 160px;
+                        preferred-width: root.short ? 40px : 160px;
                     }
                 }
                 HorizontalLayout {
-                    spacing: Big.gap * 0.7;
+                    spacing: root.top-gap;
                     for name[i] in [@tr("TapTablet" => "行頭"), @tr("TapTablet" => "逐字"), @tr("TapTablet" => "讀音"), @tr("TapTablet" => "假名")]: QButton {
+                        pad: root.pad;
                         text: name;
                         on: i == root.target;
                         clicked => { root.set-target(i); }
@@ -500,18 +507,18 @@ export component TapPanel inherits Rectangle {
                 }
                 HorizontalLayout {
                     alignment: end;
-                    spacing: Big.gap * 0.7;
+                    spacing: root.top-gap;
                     clock-text := Text {
                         text: root.clock;
                         font-size: Big.text;
                         color: Palette.foreground;
                         vertical-alignment: center;
                     }
-                    QButton { text: root.speed; hint: root.hints.speed; on: root.speed != "1.0×"; clicked => { root.cycle-speed(); } }
+                    QButton { pad: root.pad; text: root.speed; hint: root.hints.speed; on: root.speed != "1.0×"; clicked => { root.cycle-speed(); } }
                 }
-                QButton { text: @tr("TapTablet" => "存檔"); clicked => { root.save(); } }
-                if root.can-share: QButton { text: @tr("TapTablet" => "分享"); clicked => { root.share(); } }
-                if root.restored: QButton { text: @tr("TapTablet" => "重來"); clicked => { root.start-over(); } }
+                QButton { pad: root.pad; text: @tr("TapTablet" => "存檔"); clicked => { root.save(); } }
+                if root.can-share: QButton { pad: root.pad; text: @tr("TapTablet" => "分享"); clicked => { root.share(); } }
+                if root.restored: QButton { pad: root.pad; text: @tr("TapTablet" => "重來"); clicked => { root.start-over(); } }
             }
         }
         // 歌詞帶：點字移游標、點空白的地方播放或暫停、左右滑倒退或前進 5 秒（往右＝前進，和播放畫面相同）
@@ -528,6 +535,7 @@ export component TapPanel inherits Rectangle {
                 width: parent.width;
                 height: parent.height;
                 lines: root.lines;
+                tight: root.short;
                 band: root.band;
                 seq: root.seq;
                 unit(l, k) => { root.unit(l, k); }
@@ -540,14 +548,16 @@ export component TapPanel inherits Rectangle {
             Text {
                 text: root.status;
                 color: Palette.foreground.with-alpha(0.75);
-                font-size: Big.text;
-                wrap: word-wrap;
+                font-size: root.short ? 13px : Big.text;
+                wrap: root.short ? no-wrap : word-wrap;
+                overflow: root.short ? elide : clip;
             }
         }
         // 兩塊打點區（左右手輪流；兩指重疊時各算一下）
         HorizontalLayout {
-            height: max(root.short ? 96px : 140px, root.host-height * 0.28);
-            padding: root.short ? Big.gap / 2 : Big.gap * 1.5;
+            // 手機橫放：兩塊各 64 高
+            height: root.short ? 72px : max(140px, root.host-height * 0.28);
+            padding: root.short ? 4px : Big.gap * 1.5;
             spacing: Big.gap * 1.5;
             StampPads {
                 left: root.calibrating ? @tr("TapTablet" => "請跟著滴答聲按此處") : @tr("QuickTap" => "打點（左手）");
@@ -566,36 +576,41 @@ export component TapPanel inherits Rectangle {
             background: Palette.alternate-background;
             FlexboxLayout {
                 alignment: center;
-                padding-left: Big.gap;
-                padding-right: Big.gap;
-                padding-top: root.short ? 6px : 12px;
-                padding-bottom: root.short ? 6px : 12px;
-                spacing-horizontal: root.short ? Big.gap / 2 : Big.gap;
-                spacing-vertical: 8px;
-                QButton { icon: "undo"; text: @tr("TapTablet" => "復原"); hint: root.hints.undo; clicked => { root.undo(); } }
-                QButton { icon: "redo"; label: @tr("TapTablet" => "重做"); hint: root.hints.redo; clicked => { root.redo(); } }
+                padding-left: root.pad;
+                padding-right: root.pad;
+                padding-top: root.short ? 4px : 12px;
+                padding-bottom: root.short ? 4px : 12px;
+                spacing-horizontal: root.short ? 4px : Big.gap;
+                spacing-vertical: root.short ? 4px : 8px;
+                // 手機橫放：看圖示就懂的只留圖示，英文另用短的說法（報讀照完整的）：四種語言都排得成一列
+                QButton { pad: root.pad; icon: "undo"; text: root.short ? "" : @tr("TapTablet" => "復原"); label: @tr("TapTablet" => "復原"); hint: root.hints.undo; clicked => { root.undo(); } }
+                QButton { pad: root.pad; icon: "redo"; label: @tr("TapTablet" => "重做"); hint: root.hints.redo; clicked => { root.redo(); } }
                 // 這一行重來：單位 −2 交給 Rust（tap_screen 的 RESTART_LINE；清掉這一行的時間、回到行頭）
                 QButton {
-                    text: @tr("QuickTap" => "這一行重來");
+                    pad: root.pad;
+                    text: root.short ? @tr("QuickTapShort" => "這一行重來") : @tr("QuickTap" => "這一行重來");
+                    label: @tr("QuickTap" => "這一行重來");
                     clicked => {
                         if (root.current >= 0 && root.current < root.lines.length) {
                             root.unit(root.lines[root.current].line, -2);
                         }
                     }
                 }
-                QButton { icon: root.short ? "" : "home"; text: @tr("QuickTap" => "上一行"); hint: root.hints.prev; clicked => { root.go-line(-1); } }
-                QButton { text: root.back-text; hint: root.hints.back; clicked => { root.seek(false); } }
+                QButton { icon: root.short ? "" : "home"; pad: root.pad; text: root.short ? @tr("QuickTapShort" => "上一行") : @tr("QuickTap" => "上一行"); label: @tr("QuickTap" => "上一行"); hint: root.hints.prev; clicked => { root.go-line(-1); } }
+                QButton { pad: root.pad; text: root.back-text; hint: root.hints.back; clicked => { root.seek(false); } }
                 QButton {
                     icon: root.playing ? "pause" : "play";
-                    text: root.playing ? @tr("TapTablet" => "暫停") : @tr("TapTablet" => "播放");
+                    pad: root.pad;
+                    text: root.short ? "" : root.playing ? @tr("TapTablet" => "暫停") : @tr("TapTablet" => "播放");
+                    label: root.playing ? @tr("TapTablet" => "暫停") : @tr("TapTablet" => "播放");
                     hint: root.hints.play;
                     primary: true;
                     clicked => { root.play(); }
                 }
-                QButton { text: root.forward-text; hint: root.hints.forward; clicked => { root.seek(true); } }
-                QButton { icon: root.short ? "" : "next"; text: @tr("QuickTap" => "下一行"); hint: root.hints.next; clicked => { root.go-line(1); } }
-                QButton { icon: root.short ? "" : "loop"; text: @tr("QuickTap" => "循環這一行"); hint: root.hints.loop; on: root.looping; clicked => { root.toggle-loop(); } }
-                QButton { text: @tr("TapTablet" => "校正"); on: root.calibrating; clicked => { root.calibrate(); } }
+                QButton { pad: root.pad; text: root.forward-text; hint: root.hints.forward; clicked => { root.seek(true); } }
+                QButton { icon: root.short ? "" : "next"; pad: root.pad; text: root.short ? @tr("QuickTapShort" => "下一行") : @tr("QuickTap" => "下一行"); label: @tr("QuickTap" => "下一行"); hint: root.hints.next; clicked => { root.go-line(1); } }
+                QButton { icon: root.short ? "" : "loop"; pad: root.pad; text: root.short ? @tr("QuickTapShort" => "循環這一行") : @tr("QuickTap" => "循環這一行"); label: @tr("QuickTap" => "循環這一行"); hint: root.hints.loop; on: root.looping; clicked => { root.toggle-loop(); } }
+                QButton { pad: root.pad; text: @tr("TapTablet" => "校正"); on: root.calibrating; clicked => { root.calibrate(); } }
             }
         }
     }

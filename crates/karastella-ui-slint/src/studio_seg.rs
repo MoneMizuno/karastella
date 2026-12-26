@@ -386,6 +386,7 @@ pub fn wire_keep(
             if let Some((rows, summary, losses, k)) = plan_again(&now) {
                 *keys.borrow_mut() = k;
                 crate::studio_impact::fill(d, &rows, &summary, losses, count);
+                crate::studio_impact::resync();
                 println!("影響預覽：重算（不留 {} 個時間）", now.len());
             }
         },

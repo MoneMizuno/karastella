@@ -1,7 +1,8 @@
 //! Studio Rust 版的「說明」選單（studio-ui §2.2「說明」；design/dialogs §10；Qt 版 `apps/karastella_studio/helpmenu.py`、
 //! `licenses.py`）。
 //!
-//! - 使用說明（help.contents，F1）：內建的「快速上手」（三語、離線），每節寫出相關指令目前的快捷鍵（照你的設定）。
+//! - 使用說明（help.contents，F1）：用瀏覽器打開附在程式裡的使用手冊（照介面語言）；沒有手冊、開不了、以及 Android，改開內建的
+//!   「快速上手」（三語、離線），每節寫出相關指令目前的快捷鍵（照你的設定）。
 //! - 鍵盤快捷鍵一覽（help.shortcuts）：依範圍分組的唯讀清單——全域、指令面從目前的指派算，歌詞表、打點模式、文字面板直接處理的鍵
 //!   照 studio-ui §4.3～§4.5；可以複製。
 //! - 桌面歌詞支援的平台（help.platforms）：tech-stack §4 的支援矩陣，粗體是現在的平台。
@@ -200,7 +201,7 @@ pub fn platform_rows() -> Vec<(&'static str, String, String, String)> {
     let rows = vec![
         r(
             "windows",
-            "Windows 10／11",
+            "Windows 11",
             "✅ 完整",
             "無框、置頂、不搶焦點、滑鼠穿透",
         ),
@@ -345,7 +346,7 @@ fn quick_start_pages(
     let mut parts = quick_start_sections(assign, taps);
     parts.push((
         String::new(),
-        th("完整的快捷鍵在「說明 ▸ 鍵盤快捷鍵一覽」。完整的使用手冊在正式發佈前提供。"),
+        th("完整的快捷鍵在「說明 ▸ 鍵盤快捷鍵一覽」。"),
     ));
     parts
 }
@@ -394,6 +395,8 @@ pub struct Host {
     pub licenses_dir: Rc<dyn Fn() -> Option<PathBuf>>,
     /// 程式設定資料夾（讀桌面歌詞的開發用統計；沒有時 None）
     pub config_dir: Rc<dyn Fn() -> Option<PathBuf>>,
+    /// 用瀏覽器打開使用手冊；沒有手冊、開不了時 false
+    pub open_manual: Rc<dyn Fn() -> bool>,
 }
 
 /// 說明選單（主視窗開一個；每個視窗按了才建，關了再按重建內容）。
@@ -502,7 +505,11 @@ impl Help {
     /// 執行一個說明指令（[`IDS`]）；不是說明指令時回 false。
     pub fn run(&self, id: &str) -> bool {
         match id {
-            "help.contents" => self.contents(),
+            "help.contents" => {
+                if !(self.host.open_manual)() {
+                    self.contents();
+                }
+            }
             "help.shortcuts" => self.shortcuts(),
             "help.platforms" => self.platforms(),
             "help.privacy" => {

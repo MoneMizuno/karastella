@@ -44,6 +44,8 @@
 | `dictionary/readings.json`（有 `.lock`） | 我的讀音表（讀音自動推測學到與你加的讀音，所有歌共用；寫法比照 §9.1，上限 2 萬筆；PV-462） | design/auto-reading §2.5 |
 | `running-studio.json`、`running-lyrics.json` | 「執行中」記號（偵測上次沒正常結束） | design/dialogs §3.2 |
 | `state/autosave-pending.json`（有 `.lock`） | 崩潰後復原選了「稍後再決定」的自動存檔清單（路徑與工作階段 id） | design/dialogs §3.2 |
+| `state/known-hosts.json`（有 `.lock`） | 使用者在這台電腦上用過的主機名稱（自己從那裡開過檔、指定過音檔；最多 64 台）：檔案裡寫的位置在別台主機上時，用過的才直接去看 | project-format §2 |
+| `restore/`（`journal.json` 與換掉的設定檔的複本） | 最近一次還原備份的紀錄：做到一半時退回、「復原上次的還原」用 | backup-format §6.1 |
 | `fonts/` | 你加入的字型 | design/font-library §1 |
 | `cache/`（`folders.txt`、`songs.txt`、`library.json`） | 走訪過的資料夾與算過的結果，下次不必整個重讀；隨時可以刪 | folder-scan §4 |
 | Qt 自己的檔（只有 Linux） | Qt 檔案對話框的設定（`QSettings.setPath`） | sandbox-paths §4 的具名例外 |
@@ -274,7 +276,7 @@
 | `android_unplug_wired`、`android_unplug_bt` | `pause`｜`warn`（改從喇叭播，先警告）｜`ignore` | `pause` | 拔掉有線耳機；藍牙斷線 |
 | `android_replug` | `stay`｜`resume` | `stay` | 接回耳機或藍牙 |
 | `safe_area` | `auto`（電視保留、其他不保留）｜`on`｜`off` | `auto` | 畫面留邊 |
-| `loading_style` | `star`｜`sparkles`｜`bar` | `star` | 讀取中的圖案 |
+| `loading_style` | `star`｜`sparkles`｜`bar` | `star` | 讀取中的圖案；非官方建置沒有設定時為 `bar`（branding §2） |
 
 ### 8.12 `[plugins]`
 

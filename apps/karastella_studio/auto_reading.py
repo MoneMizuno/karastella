@@ -35,6 +35,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from shiboken6 import isValid
 
 from karastella_studio.reading_table import refusal_text as reading_refusal
 from karastella_studio.transport import LoadProgress
@@ -435,9 +436,14 @@ class PreviewDialog(Dialog):
             self.set_checked(data["row"], on)
         elif "skipped" in data:
             if on:
-                self.add_lines([data["skipped"]])
+                # 加進來會重建整份清單：等 Qt 處理完這一項的勾選再做（這時就清掉的話，它手上的項目已經不在，整個程式會當掉）
+                QTimer.singleShot(0, self, lambda line=data["skipped"]: self.add_lines([line]))
         elif "section" in data:
-            self.set_section(data["section"], node.checkState(CHECK) == Qt.CheckState.Checked)
+            key, on = data["section"], node.checkState(CHECK) == Qt.CheckState.Checked
+            if key == "skipped":
+                QTimer.singleShot(0, self, lambda: self.set_section(key, on))
+            else:
+                self.set_section(key, on)
 
     def build_context_menu(self):
         """跳到那一行 ― 勾選 ☑／加進來 ― 整區勾選／整區取消 ― 全部勾選／只勾把握高的。"""
@@ -577,11 +583,11 @@ class AutoReading(QObject):
     def _session_changed(self):
         self._offer = self.doc.session
         # 文件換上之後，開檔的提示列那一則才寫上去：等這一輪做完再看
-        QTimer.singleShot(0, self._maybe_offer)
+        QTimer.singleShot(0, self, self._maybe_offer)
 
     def eventFilter(self, obj, e):
         if obj is self.doc.prompt and e.type() == QEvent.Type.Hide and self._offer is not None:
-            QTimer.singleShot(0, self._maybe_offer)
+            QTimer.singleShot(0, self, self._maybe_offer)
         return super().eventFilter(obj, e)
 
     def prompt_count(self, s):
@@ -648,7 +654,11 @@ class AutoReading(QObject):
         if self.dict.engine is None:
             self._show_progress()
         self._waiting = True
-        self.dict.request(lambda engine: self._loaded(s, only, engine), self._load_failed)
+        # 辭典整個程式共用一份、在背景載入：載好時這個視窗可能已經關掉了
+        self.dict.request(
+            lambda engine: self._loaded(s, only, engine) if isValid(self.win) else None,
+            lambda code, detail: self._load_failed(code, detail) if isValid(self.win) else None,
+        )
 
     def _selected_lines(self, s):
         rng = s.selection_range()

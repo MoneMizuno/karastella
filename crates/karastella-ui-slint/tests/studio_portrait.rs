@@ -1,10 +1,10 @@
 //! 直放的主視窗（design/tablet-adaptation §3、PV-567）：觸控、寬不到 1000 時右欄收到時間軸下面，預覽與分頁左右並排；
-//! 橫放、滑鼠都在右邊，轉回橫放時寬度不變。用測試後端排版面，不開視窗。
+//! 橫放、滑鼠都在右邊，轉回橫放時寬度不變。視窗矮的時候右欄的高怎麼分也在這裡。用測試後端排版面，不開視窗。
 
 use std::time::Duration;
 
 use i_slint_backend_testing::{AccessibleRole, ElementRoot};
-use karastella_ui_slint::{Kit, StudioWindow};
+use karastella_ui_slint::{Kit, StudioTextTab, StudioWindow};
 use slint::ComponentHandle;
 
 /// 「屬性」分頁左上角的位置（視窗座標）。
@@ -72,4 +72,40 @@ fn the_side_column_moves_below_the_timeline_only_in_portrait() {
     resize(&ui, 960.0, 700.0);
     let (x, y) = tab(&ui);
     assert!(x >= 960.0 - 420.0 && y < 500.0, "電腦版不變（{x}, {y}）");
+}
+
+/// 視窗矮的時候，文字面板還看得到幾行可以編輯的文字：沒有自己拖過高的預覽先讓出來，分頁的內容再縮。
+#[test]
+fn a_short_window_still_shows_a_few_lines_of_text() {
+    i_slint_backend_testing::init_no_event_loop();
+    let ui = StudioWindow::new().expect("主視窗");
+    let at = |height: f32| {
+        ui.window()
+            .set_size(slint::LogicalSize::new(1100.0, height));
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
+        (
+            ui.get_pv_frame_h(),
+            ui.global::<StudioTextTab>().get_view_h(),
+        )
+    };
+    at(900.0);
+    ui.show().expect("顯示");
+    assert!((at(640.0).0 - 210.0).abs() < 0.5, "文字面板關著：照舊");
+    ui.set_tp_shown(true);
+    let (preview, text) = at(900.0);
+    assert!(
+        (preview - 210.0).abs() < 0.5 && text > 60.0,
+        "{preview} {text}"
+    );
+    for height in [760.0, 720.0, 640.0] {
+        let (preview, text) = at(height);
+        assert!(preview > 99.0, "{height}：預覽 {preview}");
+        assert!(text >= 60.0, "{height}：文字只剩 {text}");
+    }
+    // 自己拖過的高照舊
+    ui.set_pv_h(240.0);
+    assert!((at(640.0).0 - 240.0).abs() < 0.5);
+    ui.set_pv_h(0.0);
+    ui.set_tp_shown(false);
+    assert!((at(640.0).0 - 210.0).abs() < 0.5);
 }

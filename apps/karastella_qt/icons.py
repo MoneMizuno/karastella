@@ -1,4 +1,4 @@
-"""軟體圖示（PV-119：D 時間葉；產生方式見 tools/make_icons.py）。
+"""軟體圖示（產生方式見 tools/make_icons.py）。官方建置用正式的圖示；其他建置用另外幾套（docs/design/branding.md §1）。
 
 - `app_icon("studio" | "lyrics")`：視窗與工作列的圖示。
 - `tray_icon`：系統匣的單色剪影。Windows 照工作列是深色或淺色換白色或深色的那一份（Windows 11 的慣例：
@@ -9,10 +9,11 @@
 import sys
 from pathlib import Path
 
+import karastella
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication, QIcon
 
-HERE = Path(__file__).resolve().parent / "icons"
+HERE = Path(__file__).resolve().parent / "icons" / karastella.brand_icon_set()
 
 
 def app_icon(kind):

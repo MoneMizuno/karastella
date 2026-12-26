@@ -80,7 +80,8 @@ def test_close_button_hides_instead_of_quitting(qtbot, make):
     qtbot.waitUntil(lyr.overlay.view.isVisible, timeout=3000)
     QGuiApplication.sendEvent(lyr.overlay.view, QCloseEvent())
     qtbot.waitUntil(lambda: not lyr.overlay.view.isVisible(), timeout=3000)
-    assert not lyr.reg.action("lyrics.visible").isChecked()
+    # 回到事件迴圈才存（分得出是使用者關的，不是程式正在結束）
+    qtbot.waitUntil(lambda: not lyr.reg.action("lyrics.visible").isChecked(), timeout=3000)
     assert lyr.conf("overlay.visible") is False
 
 
@@ -446,3 +447,21 @@ def test_settings_changes_keep_a_just_moved_window(qtbot, make, how):
     from karastella_lyrics.overlay import screen_id
 
     assert state["lyrics_window"]["screens"][screen_id(v.screen())][2:] == [want_w, want_h]
+
+
+def test_quitting_in_window_mode_does_not_hide_the_lyrics_next_time(qtbot, make):
+    """結束程式時 Qt 對視窗送的關閉事件不是使用者關的：不把「不顯示」存進設定；下次啟動照樣顯示。"""
+    lyr = make()
+    lyr.reg.action("lyrics.mode.window").trigger()
+    lyr.start()
+    if lyr.channel_busy:
+        pytest.skip("管道的名稱已經有人用（桌面歌詞在執行？）")
+    assert lyr.overlay.visible and lyr.conf("overlay.visible") is True
+    # 選單的「結束」：Qt 先關視窗，再走 aboutToQuit → close()
+    QGuiApplication.sendEvent(lyr.overlay.view, QCloseEvent())
+    lyr.close()
+    qtbot.wait(50)
+    assert lyr.conf("overlay.visible") is True and lyr.reg.action("lyrics.visible").isChecked()
+    again = make()
+    again.start()
+    assert again.overlay.mode == "window" and again.overlay.visible

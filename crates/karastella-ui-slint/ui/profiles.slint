@@ -24,7 +24,8 @@ export struct ProfilesText {
 }
 
 export component StudioProfilesDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <ProfilesText> text;
     title: root.text.title;
     preferred-width: 520px;

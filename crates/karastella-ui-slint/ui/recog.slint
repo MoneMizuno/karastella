@@ -95,7 +95,8 @@ export struct RecogText {
 }
 
 export component StudioRecogDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    own-scroll: true;
+    icon: @image-url("studio-small.svg");
     in property <RecogText> text;
     title: root.text.title;
     preferred-width: 860px;
@@ -298,6 +299,7 @@ export component StudioRecogDialog inherits KDialog {
                             }
                             // 下拉放在狀態欄、說明欄照樣寫（同 Qt 版 ResultsDialog 的 recognition.choice）
                             if row.options.length > 0: ComboBox {
+                                accessible-label: row.text != "" ? row.text : row.line;
                                 width: 260px;
                                 height: 26px;
                                 model: row.options;
@@ -429,7 +431,7 @@ export struct RolesText {
 }
 
 export component StudioRolesDialog inherits KDialog {
-    icon: @image-url("../../../assets/icons/studio-small.svg");
+    icon: @image-url("studio-small.svg");
     in property <RolesText> text;
     in property <[RolesRow]> rows;
     title: root.text.title;
@@ -469,6 +471,7 @@ export component StudioRolesDialog inherits KDialog {
                 overflow: elide;
             }
             ComboBox {
+                accessible-label: r.label;
                 width: root.col-role;
                 model: root.text.roles;
                 current-index: r.role-index;

@@ -347,6 +347,40 @@ fn running_marker_detects_an_unclean_exit() {
 }
 
 #[test]
+fn hosts_the_user_has_used_are_remembered() {
+    let (_root, dir) = fresh("hosts");
+    let file = dir.path().join("state/known-hosts.json");
+    assert!(known_hosts(&dir).is_empty());
+    // 在這台電腦上的不記，也不建檔
+    remember_host(&dir, r"D:\music\a.flac").unwrap();
+    assert!(!file.exists());
+    remember_host(&dir, r"\\NAS\music\a.flac").unwrap();
+    remember_host(&dir, "//box/music/b.flac").unwrap();
+    remember_host(&dir, r"\\nas\other\c.lrc").unwrap();
+    assert_eq!(known_hosts(&dir), ["nas", "box"]);
+    let may = |p: &str| may_look(Some(&dir), p, None);
+    assert!(may(r"\\Nas\x.flac") && may(r"D:\x.flac") && !may(r"\\else\x.flac"));
+    assert!(!may_look(None, r"\\nas\x.flac", None));
+    // 滿了拿掉最早的
+    for i in 0..70 {
+        remember_host(&dir, &format!(r"\\h{i}\a.flac")).unwrap();
+    }
+    let all = known_hosts(&dir);
+    assert_eq!((all.len(), all[63].as_str()), (64, "h69"));
+    assert!(!all.contains(&"nas".to_string()));
+    // 看不懂的當作都沒用過，再用一次就重寫；較新版本寫的不動
+    fs::write(&file, "x").unwrap();
+    assert!(known_hosts(&dir).is_empty());
+    remember_host(&dir, r"\\nas\a.flac").unwrap();
+    assert_eq!(known_hosts(&dir), ["nas"]);
+    let newer = r#"{"hosts_version": 2, "hosts": ["nas"]}"#;
+    fs::write(&file, newer).unwrap();
+    assert!(known_hosts(&dir).is_empty());
+    assert_eq!(remember_host(&dir, r"\\nas\a.flac"), Err(SaveError::Newer));
+    assert_eq!(fs::read_to_string(&file).unwrap(), newer);
+}
+
+#[test]
 fn pending_autosaves_add_and_remove() {
     let (_root, dir) = fresh("pending");
     add_pending(&dir, "D:/work/autosave/s1.ktnproj", "s1", t(1)).unwrap();

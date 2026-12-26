@@ -314,7 +314,7 @@ pub fn read(bytes: &[u8], limits: &Limits) -> Result<Container, ReadError> {
                 limit,
             ));
         }
-        if size > 0 && size / compressed.max(1) > limits.ratio {
+        if size > SMALL && size / compressed.max(1) > limits.ratio {
             return Err(too_large("ratio", limits.ratio));
         }
         total = total.saturating_add(size);
@@ -354,6 +354,23 @@ pub fn read(bytes: &[u8], limits: &Limits) -> Result<Container, ReadError> {
     Ok(out)
 }
 
+/// 解開後不超過這個大小的項目不看壓縮比：重複的歌詞也壓得很小，而這麼小的內容解開來沒有害處。
+pub(crate) const SMALL: u64 = 1024 * 1024;
+
+/// 壓縮之後會小到 1/100 以下嗎：這種改成不壓縮，讀的時候才不會被當成炸彈（先壓一次來量，只看夠大的）。
+pub(crate) fn repetitive(data: &[u8]) -> bool {
+    if data.len() as u64 <= SMALL {
+        return false;
+    }
+    let mut probe = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+    let ok = probe.start_file("x", opts).is_ok() && probe.write_all(data).is_ok();
+    match probe.finish() {
+        Ok(c) if ok => data.len() / c.into_inner().len().max(1) >= 100,
+        _ => true,
+    }
+}
+
 /// 寫出容器（記憶體裡）；超過上限時回英文說明。
 pub fn write(c: &Container, limits: &Limits) -> Result<Vec<u8>, String> {
     if c.audio
@@ -387,9 +404,11 @@ pub fn write(c: &Container, limits: &Limits) -> Result<Vec<u8>, String> {
     let mut buf = Cursor::new(Vec::new());
     {
         let mut z = zip::ZipWriter::new(&mut buf);
+        let stored = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
         let deflate = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
         let mut put = |name: &str, data: &[u8]| -> Result<(), String> {
-            z.start_file(name, deflate).map_err(|e| e.to_string())?;
+            let how = if repetitive(data) { stored } else { deflate };
+            z.start_file(name, how).map_err(|e| e.to_string())?;
             z.write_all(data).map_err(|e| e.to_string())
         };
         put("project.json", &c.project_json)?;
@@ -399,7 +418,6 @@ pub fn write(c: &Container, limits: &Limits) -> Result<Vec<u8>, String> {
         for (k, v) in &c.others {
             put(k, v)?;
         }
-        let stored = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
         for (k, v) in &c.audio {
             z.start_file(format!("audio/{k}"), stored)
                 .map_err(|e| e.to_string())?;
@@ -531,11 +549,38 @@ mod tests {
         );
     }
 
+    /// 存得出去的一定打得開：內容重複到壓縮比很高的歌詞（一行兩萬個相同的字、八千個空白、好幾 MB 都一樣）。
+    /// 以前存的（不管多重複都壓縮）小的也打得開。
+    #[test]
+    fn whatever_is_written_can_be_read_back() {
+        let l = Limits::default();
+        let long = "あ".repeat(20_000).into_bytes();
+        let blank = format!("[00:01.00]a{}b\n", " ".repeat(8_000)).into_bytes();
+        let huge = vec![b'x'; 5 * 1024 * 1024];
+        for text in [&long, &blank, &huge] {
+            let mut c = Container {
+                project_json: b"{}".to_vec(),
+                ..Container::default()
+            };
+            c.sources.insert("original.txt".into(), text.clone());
+            c.others.insert("notes.txt".into(), text.clone());
+            let back = read(&write(&c, &l).unwrap(), &l).unwrap();
+            assert_eq!(back.sources, c.sources);
+            assert_eq!(back.others, c.others);
+        }
+        let d = CompressionMethod::Deflated;
+        let old = zip_of(&[
+            ("project.json", b"{}", d),
+            ("source/original.txt", &long, d),
+        ]);
+        assert_eq!(read(&old, &l).unwrap().sources["original.txt"], long);
+    }
+
     #[test]
     fn counts_while_decompressing() {
         let d = CompressionMethod::Deflated;
         // 壓縮比極高的項目（防 zip bomb）
-        let bomb = vec![0u8; 1_000_000];
+        let bomb = vec![0u8; 2 * 1024 * 1024];
         assert_eq!(
             code(read(
                 &zip_of(&[("project.json", b"{}", d), ("x.bin", &bomb, d)]),

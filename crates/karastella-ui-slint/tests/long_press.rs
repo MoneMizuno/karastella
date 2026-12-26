@@ -133,3 +133,72 @@ fn long_press_is_right_click_in_touch_mode() {
     release(&ui, p, Right);
     assert_eq!(*asked.borrow(), vec!["S21".to_string()], "右鍵照舊");
 }
+
+/// 歌詞表的單位：「點一下、停一下」的那一下，觸控時抬起才算；長按是右鍵選單，不算那一下
+/// （不然改字框開在選單底下，拿不到焦點也關不掉）。
+#[test]
+fn a_long_press_on_a_unit_does_not_start_editing() {
+    use PointerEventButton::Left;
+    use karastella_ui_slint::{StudioTable, studio_table};
+    i_slint_backend_testing::init_no_event_loop();
+    let ui = StudioWindow::new().expect("主視窗");
+    ui.window().set_size(slint::LogicalSize::new(1280.0, 800.0));
+    ui.global::<Kit>().set_touch(true);
+    let menus: Rc<RefCell<Vec<String>>> = Rc::default();
+    let log = menus.clone();
+    ui.global::<StudioContext>()
+        .on_prepare(move |area, _row, _unit, _x| {
+            log.borrow_mut().push(area.to_string());
+            slint::SharedString::default()
+        });
+    let edits = Rc::new(std::cell::Cell::new(0));
+    let n = edits.clone();
+    ui.global::<StudioTable>()
+        .on_unit_pressed(move |_, _, _| n.set(n.get() + 1));
+    // 按下就叫（主程式在這裡停掉上一下的計時：點一下之後馬上按住不放，也只有長按選單）
+    let downs = Rc::new(std::cell::Cell::new(0));
+    let n = downs.clone();
+    ui.global::<StudioTable>()
+        .on_unit_clicked(move |_, _, _| n.set(n.get() + 1));
+    let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tests/fixtures/formats/a2/016-ruby.lrc");
+    let s = studio_table::open(&p, None, None).expect("開得起來");
+    ui.global::<StudioTable>().set_rows(studio_table::rows(&s));
+    ui.show().expect("顯示");
+    let e = ui
+        .root_element()
+        .query_descendants()
+        .match_predicate(|e| e.accessible_label().is_some_and(|l| l == "漢"))
+        .find_first()
+        .expect("單位「漢」");
+    let (p, s) = (e.absolute_position(), e.size());
+    let p = at(p.x + s.width / 2.0, p.y + s.height / 2.0);
+
+    press(&ui, p, Left);
+    assert_eq!((downs.get(), edits.get()), (1, 0), "還沒抬起");
+    release(&ui, p, Left);
+    assert_eq!(edits.get(), 1, "點一下");
+    hold();
+
+    press(&ui, p, Left);
+    assert_eq!(downs.get(), 2, "一按下就叫，不等長按");
+    hold();
+    release(&ui, p, Left);
+    assert_eq!(*menus.borrow(), vec!["S2".to_string()], "長按＝右鍵選單");
+    assert_eq!(edits.get(), 1, "長按不算");
+
+    // 滑鼠尺寸（PC）：照舊按下就算
+    ui.global::<Kit>().set_touch(false);
+    let e = ui
+        .root_element()
+        .query_descendants()
+        .match_predicate(|e| e.accessible_label().is_some_and(|l| l == "漢"))
+        .find_first()
+        .expect("單位「漢」");
+    let (p, s) = (e.absolute_position(), e.size());
+    let p = at(p.x + s.width / 2.0, p.y + s.height / 2.0);
+    press(&ui, p, Left);
+    assert_eq!(edits.get(), 2, "滑鼠按下");
+    release(&ui, p, Left);
+    assert_eq!(edits.get(), 2);
+}

@@ -254,6 +254,7 @@ impl Session {
                 tracks: None,
                 settings: None,
                 stakes: Some(Box::new((old, self.reading_stakes.clone()))),
+                source: None,
                 before: self.selection,
                 after: self.selection,
             });
@@ -316,6 +317,7 @@ impl Session {
             tracks: None,
             settings: None,
             stakes: None,
+            source: None,
             before: self.selection,
             after: self.selection,
         });

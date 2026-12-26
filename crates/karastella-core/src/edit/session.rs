@@ -239,6 +239,8 @@ pub struct Session {
     notes: Vec<Diagnostic>,
     row_opts: RowOptions,
     rows: Vec<Row>,
+    /// 重排之後列的數量或位置變了，還沒有在變更集裡告訴畫面
+    rows_moved: bool,
     /// 開專案時讀到、存回時照寫的部分（看不懂的鍵與檔案等）；從歌詞檔或空白開始時是 None
     project: Option<Project>,
     /// 讀音顯示（project-format `reading.display`）
@@ -497,6 +499,8 @@ impl Session {
         s.project_settings = project.settings().clone();
         s.project = Some(project);
         s.rebuild_rows();
+        // 剛打開：畫面本來就整份畫
+        s.rows_moved = false;
         s
     }
 
@@ -595,11 +599,23 @@ impl Session {
         self.audio.as_ref()
     }
 
+    /// 剛打開專案檔（或自動存檔）時叫一次：音檔寫在使用者沒有用過的主機上（`known` 不認得）時，等使用者自己重新定位
+    /// （[`crate::project::AudioRef::hold_back`]）。不算未存變更。
+    pub fn hold_back_audio(
+        &mut self,
+        project_file: Option<&std::path::Path>,
+        known: impl FnOnce(&str) -> bool,
+    ) {
+        if let Some(a) = self.audio.as_mut() {
+            a.hold_back(project_file, known);
+        }
+    }
+
     /// 開專案時在 `path` 找到了記的音檔：只更新絕對路徑（專案和音檔一起搬了時，下次存檔算出的相對路徑才對）。
     /// 不算未存變更（內容沒變，只是找到的位置）。
     pub fn audio_found(&mut self, path: std::path::PathBuf) {
         if let Some(a) = self.audio.as_mut() {
-            a.absolute = Some(path);
+            a.found(path);
         }
     }
 
@@ -715,6 +731,7 @@ impl Session {
             notes,
             row_opts: RowOptions::default(),
             rows: Vec::new(),
+            rows_moved: false,
             project: None,
             reading: ReadingDisplay::default(),
             recognition_record: None,
@@ -775,9 +792,19 @@ impl Session {
     }
 
     fn rebuild_rows(&mut self) {
+        self.history.settle_tags(&mut self.doc);
         self.sync_stakes();
         self.doc_gen += 1;
-        self.rows = groups::rows(&self.doc, &self.row_opts);
+        // 選取不留在隱藏的軌上（例：在翻譯行改時間 → 隱藏翻譯軌 → 復原）：畫面上沒有標示，接著的「刪除行」會刪掉看不見的那一行
+        if let Some((t, _)) = self.selection.line
+            && self.row_opts.hidden.contains(&t)
+        {
+            self.selection = self.selection_off_track(t);
+        }
+        let rows = groups::rows(&self.doc, &self.row_opts);
+        // 雙行顯示時，一行有了第一個讀音（或拿掉最後一個）會多（少）一列
+        self.rows_moved |= !self.rows.is_empty() && rows != self.rows;
+        self.rows = rows;
     }
 
     pub fn document(&self) -> &Document {
@@ -974,7 +1001,14 @@ impl Session {
 
     /// 目前狀態的變更集（只改了選取時用）。
     pub fn move_selection_noop(&self) -> ChangeSet {
-        self.change_set(Vec::new(), false)
+        ChangeSet {
+            lines: Vec::new(),
+            reordered: false,
+            selection: self.selection,
+            undo: self.history.undo_label().cloned(),
+            redo: self.history.redo_label().cloned(),
+            dirty: self.dirty(),
+        }
     }
 
     /// 這一行在歌詞表上是第幾列（主歌詞或同時歌詞等，不含讀音列）。
@@ -985,14 +1019,15 @@ impl Session {
             .position(|r| r.track == ti && r.line == li && r.kind != RowKind::Reading)
     }
 
-    fn change_set(&self, lines: Vec<Id>, reordered: bool) -> ChangeSet {
+    /// `reordered`：指令自己知道列序變了；列的數量或位置在重排時變了的也算（[`Session::rebuild_rows`]）。
+    fn change_set(&mut self, lines: Vec<Id>, reordered: bool) -> ChangeSet {
+        // 只改了選取的不收：留給改了內容的那一份回報
+        let content = reordered || !lines.is_empty();
+        let moved = content && std::mem::take(&mut self.rows_moved);
         ChangeSet {
             lines,
-            reordered,
-            selection: self.selection,
-            undo: self.history.undo_label().cloned(),
-            redo: self.history.redo_label().cloned(),
-            dirty: self.dirty(),
+            reordered: reordered || moved,
+            ..self.move_selection_noop()
         }
     }
 
@@ -1096,6 +1131,7 @@ impl Session {
             tracks: None,
             settings: None,
             stakes: None,
+            source: None,
             before: self.selection,
             after: self.selection,
         });
@@ -1158,8 +1194,6 @@ impl Session {
             self.singers_by_list = on;
         }
         self.sync_stakes();
-        // 讀入來源的紀錄不在復原步驟裡：照辨識結果的狀態重算（還原、重新套用之後的復原）
-        self.recompute_source();
         self.step_change(info)
     }
 
@@ -1193,7 +1227,6 @@ impl Session {
             self.skipped.push(x);
         }
         self.sync_stakes();
-        self.recompute_source();
         self.step_change(info)
     }
 
@@ -1613,6 +1646,7 @@ impl Session {
             tracks: None,
             settings: None,
             stakes: None,
+            source: None,
             before: sel,
             after: sel,
         });
@@ -1981,6 +2015,43 @@ mod tests {
                 .embedded_audio()
                 .is_none()
         );
+    }
+
+    /// 音檔在另一台主機的共用資料夾：當掉後復原，主機是使用者用過的就照樣是那個音檔；沒有用過的（別人給的自動存檔）
+    /// 不直接去開。
+    #[cfg(windows)]
+    #[test]
+    fn a_recovered_file_keeps_the_audio_its_owner_picked() {
+        let nas = std::path::PathBuf::from(r"\\nas\music\a.wav");
+        let lyrics = std::path::Path::new(r"C:\Downloads\a.lrc");
+        let mut s = open(b"[00:01.00]a\n");
+        s.set_audio(crate::project::AudioRef::bound(
+            nas.clone(),
+            "ab".repeat(32),
+            1_000,
+        ));
+        let auto = s.project_bytes().unwrap();
+        let reopen = |file: &[u8]| {
+            let calls = NoCalls;
+            let host = Host::new(std::iter::empty(), &calls);
+            let settings = Settings::default();
+            Session::from_project(crate::edit::open::open_project(&host, &settings, file).unwrap())
+        };
+        let back = |file: &[u8], used: bool| {
+            let mut s = reopen(file);
+            s.mark_recovered();
+            s.hold_back_audio(Some(lyrics), |h| used && h == "nas");
+            s
+        };
+        let s = back(&auto, true);
+        assert_eq!(s.audio().unwrap().held_back(), None);
+        assert!(s.audio().unwrap().candidates(Some(lyrics)).contains(&nas));
+        let s = back(&auto, false);
+        assert!(s.audio().unwrap().held_back().is_some());
+        // 還沒確認時又當掉一次：還是等使用者
+        let again = s.project_bytes().unwrap();
+        assert!(back(&again, false).audio().unwrap().held_back().is_some());
+        assert_eq!(back(&again, true).audio().unwrap().held_back(), None);
     }
 
     #[test]

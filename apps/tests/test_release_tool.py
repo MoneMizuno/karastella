@@ -4,6 +4,7 @@
 
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -179,6 +180,30 @@ def test_dictionary_is_copied_as_listed_and_counts_as_third_party(tmp_path):
     assert release_tool.is_third_party(out, out / "dictionary" / "ipadic" / "dict.words")
 
 
+@pytest.mark.parametrize("official", [True, False])
+def test_the_manual_and_its_samples_are_the_only_lyrics_and_audio(tmp_path, official):
+    """`manual\\`：三種語言的網頁（名稱照建置）與示範檔；示範檔以外的歌詞、音檔照樣擋下。"""
+    out = tmp_path / "Release"
+    out.mkdir()
+    made = set()
+    names = release_tool.Names(official)
+    assert release_tool.place_manual(out, made, names) == 3
+    assert {p.name for p in (out / "manual").glob("*.html")} == {"zh-TW.html", "en.html", "ja.html"}
+    assert len(list((out / "manual" / "sample").iterdir())) == 6
+    text = (out / "manual" / "en.html").read_text(encoding="utf-8")
+    assert (names.studio in text) and ("Karastella Studio" in text) == official
+    assert release_tool.gate(out, made, official=False)["files"] == 9
+    # 別的地方的歌詞檔、示範檔資料夾裡多出來的檔都不行
+    stray = out / "manual" / "song.lrc"
+    stray.write_text("x", encoding="utf-8")
+    with pytest.raises(release_tool.Fail, match="不得出現"):
+        release_tool.gate(out, made | {stray}, official=False)
+    stray.unlink()
+    (out / "manual" / "sample" / "extra.wav").write_bytes(b"x")
+    with pytest.raises(release_tool.Fail, match="不是這次排進去的"):
+        release_tool.gate(out, made, official=False)
+
+
 def test_a_dictionary_that_does_not_match_its_list_stops_the_release(tmp_path):
     src = tmp_path / "dictionary"
     _dictionary(src, {"ipadic/dict.words": b"words"})
@@ -309,6 +334,79 @@ def test_the_welcome_page_knows_where_the_component_is():
     from karastella_lyrics import welcome
 
     assert f"{welcome.PLUGIN_DIRS['fb2k']}/{welcome.PLUGIN_FILES['fb2k']}" in release_tool.ADAPTERS
+
+
+def fake_pe(path, stamp, extra=b"", repro=False):
+    """只有標頭的執行檔：連結時刻是 `stamp`；`repro`＝除錯目錄寫著那一格是內容的雜湊（/Brepro）。"""
+    head = b"MZ" + b"\0" * 0x3A + (0x40).to_bytes(4, "little")
+    coff = b"PE\0\0" + b"\x64\x86" + (1).to_bytes(2, "little") + int(stamp).to_bytes(4, "little") + bytes(8) + (240).to_bytes(2, "little") + b"\x22\0"
+    optional = bytearray(240)
+    optional[:2] = b"\x0b\x02"
+    optional[112 + 48 : 112 + 56] = (0x1000).to_bytes(4, "little") + (28).to_bytes(4, "little")
+    section = b".rdata\0\0" + (0x200).to_bytes(4, "little") + (0x1000).to_bytes(4, "little") + (0x200).to_bytes(4, "little") + (0x200).to_bytes(4, "little") + bytes(16)
+    data = head + coff + bytes(optional) + section
+    debug = bytes(12) + (16 if repro else 2).to_bytes(4, "little") + bytes(12)
+    path.write_bytes(data + bytes(0x200 - len(data)) + debug + bytes(0x200 - len(debug)) + extra)
+
+
+def test_programs_that_tell_when_they_were_built_stop_the_release(tmp_path):
+    """自己的執行檔（外掛套件裡面的也算）不得帶建置的時刻或提交編號；固定的 0、雜湊當成的時間、第三方的檔不擋。"""
+    import time
+    import zipfile
+
+    now = time.time()
+    fake_pe(tmp_path / "ok.exe", 0)
+    fake_pe(tmp_path / "hashed.dll", now - 600, repro=True)
+    fake_pe(tmp_path / "future.dll", 0xF0000000)
+    third = tmp_path / "runtime" / "python.exe"
+    third.parent.mkdir()
+    fake_pe(third, now, b"49.0.6-0123456789")
+    files = [p for p in tmp_path.rglob("*") if p.is_file()]
+    assert release_tool.check_build_traces(tmp_path, files) == 3
+    # 三天前建的一樣擋：建置資料夾會留著舊的產物
+    for name, age in (("dated.exe", 600), ("older.exe", 3 * 86400)):
+        fake_pe(tmp_path / name, now - age)
+        with pytest.raises(release_tool.Fail, match=f"建置的時刻：{name}"):
+            release_tool.check_build_traces(tmp_path, [*files, tmp_path / name])
+    # 不管是哪一個提交；執行檔裡的字串一個接一個，後面緊接著別的字也認得出來。不到九位十六進位的不算
+    for after in (b"\x00", b"CompiledCode"):
+        fake_pe(tmp_path / "named.exe", 0, b"\x0049.0.6-0a1b2c3d4" + after)
+        with pytest.raises(release_tool.Fail, match="提交編號：named.exe"):
+            release_tool.check_build_traces(tmp_path, [*files, tmp_path / "named.exe"])
+    fake_pe(tmp_path / "plain.exe", 0, b"1.2.3-0a1b2c3d 1.2.3-alpha.1 0.1.0-0a1b2c3")
+    assert release_tool.check_build_traces(tmp_path, [*files, tmp_path / "plain.exe"]) == 4
+    # foobar2000 的外掛是壓縮檔，裡面的程式一樣看
+    pack = tmp_path / "foo.fb2k-component"
+    with zipfile.ZipFile(pack, "w") as z:
+        z.write(tmp_path / "ok.exe", "x64/foo.dll")
+    assert release_tool.check_build_traces(tmp_path, [*files, pack]) == 4
+    with zipfile.ZipFile(pack, "w") as z:
+        z.write(tmp_path / "dated.exe", "x64/foo.dll")
+    with pytest.raises(release_tool.Fail, match="foo.fb2k-component 裡的 x64/foo.dll"):
+        release_tool.check_build_traces(tmp_path, [*files, pack])
+
+
+def test_the_listing_covers_every_file(tmp_path):
+    (tmp_path / "a").mkdir()
+    (tmp_path / "a" / "b.txt").write_bytes(b"abc")
+    assert release_tool.listing(tmp_path) == {"a/b.txt": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}
+
+
+def test_an_update_replaces_every_program_folder():
+    """覆蓋安裝先清掉程式自己的資料夾，舊版留下的檔才不會混進新版。字型照勾選的另外清；settings 是使用者的，不得清。"""
+    script = (ROOT / "release" / "installer" / "karastella.iss").read_text(encoding="utf-8-sig")
+    cleared = set(re.findall(r'^Type: filesandordirs; Name: "\{app\}\\(\w+)"', script, re.M))
+    assert cleared == {"runtime", "app", "i18n", "adapters", "licenses", "manual", "dictionary", "icons"}
+
+
+def test_every_file_gets_the_same_time(tmp_path, monkeypatch):
+    (tmp_path / "a" / "b").mkdir(parents=True)
+    (tmp_path / "a" / "b" / "x.txt").write_text("x", encoding="utf-8")
+    monkeypatch.delenv("SOURCE_DATE_EPOCH", raising=False)
+    assert release_tool.neutral_times(tmp_path) == 315532800
+    assert {p.stat().st_mtime for p in [tmp_path, *tmp_path.rglob("*")]} == {315532800}
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", "1700000000")
+    assert release_tool.neutral_times(tmp_path) == 1700000000
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="只有 Windows 的執行檔有這些資源")
