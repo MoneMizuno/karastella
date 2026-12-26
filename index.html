@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karastella</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<script>
+const want = (navigator.languages || [navigator.language || '']).map(l => l.slice(0, 2).toLowerCase()), have = {"zh": "zh-TW", "ja": "ja", "en": "en"};
+location.replace((have[want.find(l => have[l])] || have.en) + '/' + location.hash);
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:14px;background:#0f1230;color:#fff4d6;font:20px/1.8 system-ui,sans-serif;text-align:center}a{color:inherit}</style>
+</head>
+<body><strong>Karastella</strong><a href="zh-TW/" lang="zh-Hant-TW">繁體中文</a><a href="ja/" lang="ja">日本語</a><a href="en/" lang="en">English</a></body>
+</html>

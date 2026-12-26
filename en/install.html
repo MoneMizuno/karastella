@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation guide — Karastella</title>
+<meta name="description" content="Karastella is free, open-source software for editing word-by-word timed lyrics, converting between lyric formats, and showing lyrics on your desktop while music plays.">
+<link rel="canonical" href="https://karastella.github.io/karastella/en/install.html"><link rel="alternate" hreflang="zh-Hant-TW" href="https://karastella.github.io/karastella/zh-TW/install.html"><link rel="alternate" hreflang="ja" href="https://karastella.github.io/karastella/ja/install.html"><link rel="alternate" hreflang="en" href="https://karastella.github.io/karastella/en/install.html"><link rel="alternate" hreflang="x-default" href="https://karastella.github.io/karastella/">
+<meta property="og:type" content="website"><meta property="og:title" content="Installation guide — Karastella"><meta property="og:description" content="Karastella is free, open-source software for editing word-by-word timed lyrics, converting between lyric formats, and showing lyrics on your desktop while music plays.">
+<meta property="og:url" content="https://karastella.github.io/karastella/en/install.html"><meta property="og:image" content="https://karastella.github.io/karastella/assets/en-ch2-5-done.png">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="paper"><div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  
+  <defs>
+    <linearGradient id="en-install-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1f4a"/>
+      <stop offset="0.65" stop-color="#3a3f8f"/>
+      <stop offset="1" stop-color="#7a5aa8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="url(#en-install-sky)"/>
+  <path d="M32.00,14.00 L36.82,26.37 L50.07,27.13 L39.80,35.53 L43.17,48.37 L32.00,41.20 L20.83,48.37 L24.20,35.53 L13.93,27.13 L27.18,26.37 Z" fill="#f7c948"/>
+  <path d="M30.00,42.48 L20.83,48.37 L24.20,35.53 L13.93,27.13 L27.18,26.37 L30.00,19.13 Z" fill="#ef4f78"/>
+  <path d="M32.00,14.00 L36.82,26.37 L50.07,27.13 L39.80,35.53 L43.17,48.37 L32.00,41.20 L20.83,48.37 L24.20,35.53 L13.93,27.13 L27.18,26.37 Z" fill="none" stroke="#fff4d6" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M15 14.6 L15.952 17.048 L18.4 18 L15.952 18.952 L15 21.4 L14.048 18.952 L11.6 18 L14.048 17.048 Z" fill="#ffffff"/>
+  <path d="M49 12.4 L49.728 14.272 L51.6 15 L49.728 15.728 L49 17.6 L48.272 15.728 L46.4 15 L48.272 14.272 Z" fill="#ffffff"/>
+  <path d="M50 43.8 L50.616 45.384 L52.2 46 L50.616 46.616 L50 48.2 L49.384 46.616 L47.8 46 L49.384 45.384 Z" fill="#ffe7a3"/>
+  <path d="M14 42.2 L14.504 43.496 L15.8 44 L14.504 44.504 L14 45.8 L13.496 44.504 L12.2 44 L13.496 43.496 Z" fill="#ffffff"/>
+</svg>
+<span>Karastella</span></a>
+    <nav aria-label="Main links"><a href="./">Overview</a><a href="./#get">Download</a><a href="manual.html">Manual</a><a href="https://github.com/Karastella/karastella">Source code</a></nav>
+    <nav class="langs" aria-label="Language"><a href="../zh-TW/install.html" lang="zh-Hant-TW" hreflang="zh-Hant-TW">繁體中文</a><a href="../ja/install.html" lang="ja" hreflang="ja">日本語</a><a href="../en/install.html" lang="en" hreflang="en" aria-current=page>English</a></nav>
+  </header>
+  <main class="doc">
+    <h1>Installation guide</h1>
+    <p class="meta">Applies to: 0.1.0 Alpha</p>
+    <h2>System requirements</h2>
+    <div class="table"><table><thead><tr><th>Platform</th><th>Requirement</th></tr></thead><tbody><tr><td data-l="Platform">Windows</td><td data-l="Requirement">Windows 11 (x64); about 600 MB of disk space</td></tr><tr><td data-l="Platform">Android</td><td data-l="Requirement">Android 11 (API 30) or later; ARM64 or ARMv7; about 550 MB of storage; landscape display</td></tr><tr><td data-l="Platform">Player plug-ins</td><td data-l="Requirement">foobar2000 2.x, AIMP 5, Winamp 5.9, VLC 3.0</td></tr></tbody></table></div>
+    <p>No network connection is needed at run time, and there are no runtime libraries to install.</p>
+    <h2>Verifying the files</h2>
+    <p>The release page lists the SHA-256 hash of every file. Before installing, calculate the hash in PowerShell and compare it with the release page:</p>
+    <pre tabindex="0"><code>Get-FileHash .\Karastella-Setup-0.1.0-alpha.26.exe</code></pre>
+    <div class="table"><table class=sums><thead><tr><th>File</th><th>SHA-256</th></tr></thead><tbody><tr><td data-l="File">Karastella-Setup-0.1.0-alpha.26.exe</td><td data-l="SHA-256"><code>9efc1444c8ae55bcd2c153f9df84809d8148cdb34d2e9ca0e77c08cf87e3ccc2</code></td></tr><tr><td data-l="File">Karastella-portable-0.1.0-alpha.26.zip</td><td data-l="SHA-256"><code>d0f80940e400fea4a7bd8c037fae132f2758efcfbe388eaa6281f97d1f5fac46</code></td></tr><tr><td data-l="File">Karastella-source-qt-6.11.2.zip</td><td data-l="SHA-256"><code>9f469b085ffb563a5f0d6335be85868473a9d8cf9aa7bbe45b64ded021567e64</code></td></tr><tr><td data-l="File">Karastella-0.1.0-alpha.26.apk</td><td data-l="SHA-256"><code>fd3fb199be74db9f1411e7866b6ce41c084d2580523ac3e95312c40223ccd964</code></td></tr></tbody></table></div>
+    <h2>Windows</h2>
+    <h3>Installer</h3>
+    <ol><li>Run <code>Karastella-Setup-….exe</code>.</li><li>SmartScreen assesses installers by the reputation of their publisher. If “Windows protected your PC” appears, confirm that the hash matches, then choose “More info” and “Run anyway”.</li><li>Select the components and the player plug-ins. The programs are installed for the current user and need no administrator rights; if a player is in <code>Program Files</code>, installing its plug-in asks for permission.</li></ol>
+    <h3>Portable version</h3>
+    <p>Extract it to a folder you can write to and run it. Settings are stored in <code>settings</code> in the program folder.</p>
+    <h3>Application control policies</h3>
+    <ul><li>Smart App Control: the “Off” and “Evaluation” modes are supported. In “On” mode, Windows only runs programs with an Authenticode signature or an established cloud reputation; that mode is outside the scope of this release.</li><li>Computers managed with AppLocker or App Control for Business: have your administrator allow the programs with a file hash rule.</li></ul>
+    <h2>Android</h2>
+    <ol><li>Download <code>Karastella-….apk</code>.</li><li>When the system asks, allow the browser or file manager you are using to install apps.</li><li>Open the downloaded file and choose “Install”.</li></ol>
+    <p>To install on a TV, copy the file to the device with a USB drive or a file transfer app, then open it with a file manager app (install one first if the TV has none).</p>
+    <p>The file is signed with the key of this project. The SHA-256 of the certificate is <code>8d458f1b785c09430740f148df99f1323a38e6aa79c2a12c92d44b6ad8a635d7</code>; you can check it with <code>apksigner verify --print-certs</code>.</p>
+    <h2>Updating</h2>
+    <div class="table"><table><thead><tr><th>Edition</th><th>Procedure</th></tr></thead><tbody><tr><td data-l="Edition">Windows installer</td><td data-l="Procedure">Run the new installer. The program files are replaced; your settings and working folder are kept.</td></tr><tr><td data-l="Edition">Windows portable version</td><td data-l="Procedure">Extract the new version to a new folder, then copy your existing <code>settings</code> into it.</td></tr><tr><td data-l="Edition">Android</td><td data-l="Procedure">Install the new version over the old one. Settings and edits are kept.</td></tr><tr><td data-l="Edition">Android (switching from a version you built yourself)</td><td data-l="Procedure">The signatures differ, so it cannot be updated directly. Create a backup in “Settings ▸ Backup and Restore”, uninstall that version, install this one, and choose “Restore from Backup” when it first starts.</td></tr></tbody></table></div>
+    <h2>Uninstalling</h2>
+    <p>On Windows, uninstall from “Settings ▸ Apps ▸ Installed apps”; for the portable version, delete the program folder. Your working folder and lyrics files are not deleted. On Android, uninstall from the system’s app settings; the lyrics and settings stored in the app are deleted with it, so create a backup first.</p>
+    <h2>Support status</h2>
+    <div class="table"><table><thead><tr><th>Item</th><th>Status</th></tr></thead><tbody><tr><td data-l="Item">Windows, Android</td><td data-l="Status">Alpha releases available</td></tr><tr><td data-l="Item">macOS, Linux</td><td data-l="Status">In development</td></tr><tr><td data-l="Item">Interface languages</td><td data-l="Status">English, Japanese, Traditional Chinese; Korean (beta)</td></tr></tbody></table></div>
+  </main>
+</div></div>
+<footer><div class="wrap"><p>Licensed under MIT or Apache-2.0</p><a href="https://github.com/Karastella/karastella">Source code</a><a href="manual.html">Manual</a><a href="manual.html#ch-21">Privacy notice</a><a href="https://github.com/Karastella/karastella#license">Third-party licenses</a><a href="https://github.com/Karastella/karastella/blob/master/release/CHANGELOG.md">Changelog</a></div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

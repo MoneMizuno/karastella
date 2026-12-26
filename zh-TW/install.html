@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安裝說明 — Karastella</title>
+<meta name="description" content="Karastella 是免費的開放原始碼軟體，用來編輯逐字歌詞、轉換歌詞格式，並在播放音樂時將歌詞顯示於桌面。">
+<link rel="canonical" href="https://karastella.github.io/karastella/zh-TW/install.html"><link rel="alternate" hreflang="zh-Hant-TW" href="https://karastella.github.io/karastella/zh-TW/install.html"><link rel="alternate" hreflang="ja" href="https://karastella.github.io/karastella/ja/install.html"><link rel="alternate" hreflang="en" href="https://karastella.github.io/karastella/en/install.html"><link rel="alternate" hreflang="x-default" href="https://karastella.github.io/karastella/">
+<meta property="og:type" content="website"><meta property="og:title" content="安裝說明 — Karastella"><meta property="og:description" content="Karastella 是免費的開放原始碼軟體，用來編輯逐字歌詞、轉換歌詞格式，並在播放音樂時將歌詞顯示於桌面。">
+<meta property="og:url" content="https://karastella.github.io/karastella/zh-TW/install.html"><meta property="og:image" content="https://karastella.github.io/karastella/assets/zh-ch2-5-done.png">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="paper"><div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  
+  <defs>
+    <linearGradient id="zh-install-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1f4a"/>
+      <stop offset="0.65" stop-color="#3a3f8f"/>
+      <stop offset="1" stop-color="#7a5aa8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="url(#zh-install-sky)"/>
+  <path d="M32.00,14.00 L36.82,26.37 L50.07,27.13 L39.80,35.53 L43.17,48.37 L32.00,41.20 L20.83,48.37 L24.20,35.53 L13.93,27.13 L27.18,26.37 Z" fill="#f7c948"/>
+  <path d="M30.00,42.48 L20.83,48.37 L24.20,35.53 L13.93,27.13 L27.18,26.37 L30.00,19.13 Z" fill="#ef4f78"/>
+  <path d="M32.00,14.00 L36.82,26.37 L50.07,27.13 L39.80,35.53 L43.17,48.37 L32.00,41.20 L20.83,48.37 L24.20,35.53 L13.93,27.13 L27.18,26.37 Z" fill="none" stroke="#fff4d6" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M15 14.6 L15.952 17.048 L18.4 18 L15.952 18.952 L15 21.4 L14.048 18.952 L11.6 18 L14.048 17.048 Z" fill="#ffffff"/>
+  <path d="M49 12.4 L49.728 14.272 L51.6 15 L49.728 15.728 L49 17.6 L48.272 15.728 L46.4 15 L48.272 14.272 Z" fill="#ffffff"/>
+  <path d="M50 43.8 L50.616 45.384 L52.2 46 L50.616 46.616 L50 48.2 L49.384 46.616 L47.8 46 L49.384 45.384 Z" fill="#ffe7a3"/>
+  <path d="M14 42.2 L14.504 43.496 L15.8 44 L14.504 44.504 L14 45.8 L13.496 44.504 L12.2 44 L13.496 43.496 Z" fill="#ffffff"/>
+</svg>
+<span>Karastella</span></a>
+    <nav aria-label="主要連結"><a href="./">介紹</a><a href="./#get">下載</a><a href="manual.html">使用手冊</a><a href="https://github.com/Karastella/karastella">原始碼</a></nav>
+    <nav class="langs" aria-label="語言"><a href="../zh-TW/install.html" lang="zh-Hant-TW" hreflang="zh-Hant-TW" aria-current=page>繁體中文</a><a href="../ja/install.html" lang="ja" hreflang="ja">日本語</a><a href="../en/install.html" lang="en" hreflang="en">English</a></nav>
+  </header>
+  <main class="doc">
+    <h1>安裝說明</h1>
+    <p class="meta">適用版本：0.1.0 Alpha</p>
+    <h2>系統需求</h2>
+    <div class="table"><table><thead><tr><th>平台</th><th>需求</th></tr></thead><tbody><tr><td data-l="平台">Windows</td><td data-l="需求">Windows 11（x64）；磁碟空間約 600 MB</td></tr><tr><td data-l="平台">Android</td><td data-l="需求">Android 11（API 30）以上；ARM64 或 ARMv7；儲存空間約 550 MB；以橫向顯示</td></tr><tr><td data-l="平台">播放器外掛</td><td data-l="需求">foobar2000 2.x、AIMP 5、Winamp 5.9、VLC 3.0</td></tr></tbody></table></div>
+    <p>執行時不需要網路連線，也不需要另外安裝執行階段程式庫。</p>
+    <h2>驗證檔案</h2>
+    <p>發行頁提供每個檔案的 SHA-256 雜湊值。安裝前請以 PowerShell 計算，並與發行頁比對：</p>
+    <pre tabindex="0"><code>Get-FileHash .\Karastella-Setup-0.1.0-alpha.26.exe</code></pre>
+    <div class="table"><table class=sums><thead><tr><th>檔案</th><th>SHA-256</th></tr></thead><tbody><tr><td data-l="檔案">Karastella-Setup-0.1.0-alpha.26.exe</td><td data-l="SHA-256"><code>9efc1444c8ae55bcd2c153f9df84809d8148cdb34d2e9ca0e77c08cf87e3ccc2</code></td></tr><tr><td data-l="檔案">Karastella-portable-0.1.0-alpha.26.zip</td><td data-l="SHA-256"><code>d0f80940e400fea4a7bd8c037fae132f2758efcfbe388eaa6281f97d1f5fac46</code></td></tr><tr><td data-l="檔案">Karastella-source-qt-6.11.2.zip</td><td data-l="SHA-256"><code>9f469b085ffb563a5f0d6335be85868473a9d8cf9aa7bbe45b64ded021567e64</code></td></tr><tr><td data-l="檔案">Karastella-0.1.0-alpha.26.apk</td><td data-l="SHA-256"><code>fd3fb199be74db9f1411e7866b6ce41c084d2580523ac3e95312c40223ccd964</code></td></tr></tbody></table></div>
+    <h2>Windows</h2>
+    <h3>安裝版</h3>
+    <ol><li>執行 <code>Karastella-Setup-….exe</code>。</li><li>SmartScreen 依發行者信譽評估安裝程式。顯示「Windows 已保護您的電腦」時，確認雜湊值相符後，選擇「其他資訊」與「仍要執行」。</li><li>選擇安裝元件與播放器外掛。安裝範圍為目前的使用者，程式本身不需要系統管理員權限；播放器位於 <code>Program Files</code> 時，安裝外掛會要求權限。</li></ol>
+    <h3>可攜版</h3>
+    <p>解壓縮至具有寫入權限的資料夾後執行。設定存放於程式資料夾的 <code>settings</code>。</p>
+    <h3>應用程式控制原則</h3>
+    <ul><li>智慧型應用程式控制：適用於「關閉」與「評估」模式。「開啟」模式僅執行具有 Authenticode 簽章或雲端信譽的程式，不在本版本的支援範圍。</li><li>由組織以 AppLocker 或 App Control for Business 管理的電腦：請由管理員以檔案雜湊規則允許執行。</li></ul>
+    <h2>Android</h2>
+    <ol><li>下載 <code>Karastella-….apk</code>。</li><li>依系統提示，允許所使用的瀏覽器或檔案管理程式安裝應用程式。</li><li>開啟下載的檔案並選擇「安裝」。</li></ol>
+    <p>安裝於電視時，請以隨身碟或檔案傳輸工具將檔案複製到裝置，再以檔案管理程式開啟（沒有時請先安裝一個）。</p>
+    <p>安裝檔以本專案的金鑰簽署，憑證的 SHA-256 為 <code>8d458f1b785c09430740f148df99f1323a38e6aa79c2a12c92d44b6ad8a635d7</code>，可使用 <code>apksigner verify --print-certs</code> 核對。</p>
+    <h2>更新</h2>
+    <div class="table"><table><thead><tr><th>項目</th><th>程序</th></tr></thead><tbody><tr><td data-l="項目">Windows 安裝版</td><td data-l="程序">執行新版安裝程式。程式檔案會取代，設定與工作目錄保留。</td></tr><tr><td data-l="項目">Windows 可攜版</td><td data-l="程序">解壓縮至新的資料夾，再複製原有的 <code>settings</code>。</td></tr><tr><td data-l="項目">Android</td><td data-l="程序">直接安裝新版，設定與編輯內容保留。</td></tr><tr><td data-l="項目">Android（由自行編譯的版本改用本版本）</td><td data-l="程序">兩者的簽章不同，無法直接更新。請於「設定 ▸ 備份與還原」建立備份，移除後安裝本版本，再於首次啟動時選擇「從備份還原」。</td></tr></tbody></table></div>
+    <h2>移除</h2>
+    <p>Windows 請由「設定 ▸ 應用程式 ▸ 已安裝的應用程式」解除安裝；可攜版刪除程式資料夾即可。工作目錄與歌詞檔案不會刪除。Android 請由系統的應用程式設定移除；儲存於應用程式中的歌詞與設定會一併刪除，移除前請先建立備份。</p>
+    <h2>支援狀態</h2>
+    <div class="table"><table><thead><tr><th>項目</th><th>狀態</th></tr></thead><tbody><tr><td data-l="項目">Windows、Android</td><td data-l="狀態">提供 Alpha 測試版</td></tr><tr><td data-l="項目">macOS、Linux</td><td data-l="狀態">開發中</td></tr><tr><td data-l="項目">介面語言</td><td data-l="狀態">繁體中文、日文、英文；韓文（測試版）</td></tr></tbody></table></div>
+  </main>
+</div></div>
+<footer><div class="wrap"><p>以 MIT 或 Apache-2.0 授權提供</p><a href="https://github.com/Karastella/karastella">原始碼</a><a href="manual.html">使用手冊</a><a href="manual.html#ch-21">隱私說明</a><a href="https://github.com/Karastella/karastella#授權">第三方授權</a><a href="https://github.com/Karastella/karastella/blob/master/release/CHANGELOG.md">變更紀錄</a></div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
