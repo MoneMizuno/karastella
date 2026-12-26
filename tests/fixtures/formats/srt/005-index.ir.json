@@ -1,0 +1,70 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 10,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "srt",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2000,
+          "id": 2,
+          "raw": "00:00:01,000 --> 00:00:02,000\nno index\n\nchorus-1",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "no index\n\nchorus-1"
+            }
+          ]
+        },
+        {
+          "end": 4000,
+          "id": 4,
+          "raw": "00:00:03,000 --> 00:00:04,000\nidentifier\n\n7",
+          "start": 3000,
+          "words": [
+            {
+              "id": 5,
+              "text": "identifier\n\n7"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "id": 6,
+          "raw": "00:00:05,000 --> 00:00:06,000\nindex then blank",
+          "start": 5000,
+          "words": [
+            {
+              "id": 7,
+              "text": "index then blank"
+            }
+          ]
+        },
+        {
+          "end": 8000,
+          "id": 8,
+          "raw": "00:00:07,000 --> 00:00:08,000\nleading zeros",
+          "start": 7000,
+          "words": [
+            {
+              "id": 9,
+              "text": "leading zeros"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

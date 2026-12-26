@@ -1,0 +1,21 @@
+{
+  "ext": "ass",
+  "losses": [
+    {
+      "code": "loss.track",
+      "count": 1,
+      "positions": [
+        {
+          "line": 39,
+          "track": 36
+        }
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "code": "export.ass_no_bom",
+      "severity": "info"
+    }
+  ]
+}

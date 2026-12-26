@@ -1,0 +1,23 @@
+[
+  {
+    "at": {
+      "src_line": 4
+    },
+    "code": "cue.blank_line",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 6
+    },
+    "code": "cue.missing_blank",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 15
+    },
+    "code": "cue.missing_blank",
+    "severity": "info"
+  }
+]

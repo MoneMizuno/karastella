@@ -1,0 +1,145 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 21,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "simple",
+    "newline": "lf",
+    "options": {
+      "recognize.subtitle_layout": "separate",
+      "recognize.translation": "inline"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[00:00.00]歌手：A",
+          "start": 0,
+          "words": [
+            {
+              "id": 3,
+              "text": "歌手：A"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "raw": "[00:00.00]歌手：A",
+          "start": 0,
+          "words": [
+            {
+              "id": 5,
+              "text": "歌手：A"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "raw": "[00:00.50]演唱：B",
+          "start": 500,
+          "words": [
+            {
+              "id": 7,
+              "text": "演唱：B"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "raw": "[00:01.00]海を見る",
+          "start": 1000,
+          "words": [
+            {
+              "id": 9,
+              "text": "海を見る"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "raw": "[00:04.00]山に登る",
+          "start": 4000,
+          "words": [
+            {
+              "id": 13,
+              "text": "山に登る"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "raw": "[00:07.00]空が青い",
+          "start": 7000,
+          "words": [
+            {
+              "id": 17,
+              "text": "空が青い"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    },
+    {
+      "id": 20,
+      "lang": "zh-Hant",
+      "lines": [
+        {
+          "id": 10,
+          "pair": 8,
+          "raw": "[00:01.00]看見大海",
+          "start": 1000,
+          "words": [
+            {
+              "id": 11,
+              "text": "看見大海"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "pair": 12,
+          "raw": "[00:04.00]攀登高山",
+          "start": 4000,
+          "words": [
+            {
+              "id": 15,
+              "text": "攀登高山"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "pair": 16,
+          "raw": "[00:07.00]天空很藍",
+          "start": 7000,
+          "words": [
+            {
+              "id": 19,
+              "text": "天空很藍"
+            }
+          ]
+        }
+      ],
+      "role": "translation"
+    }
+  ]
+}

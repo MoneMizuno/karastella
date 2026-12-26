@@ -1,0 +1,13 @@
+[
+  {
+    "at": {
+      "src_line": 2
+    },
+    "code": "vtt.header_line",
+    "severity": "info"
+  },
+  {
+    "code": "vtt.bad_lang",
+    "severity": "info"
+  }
+]

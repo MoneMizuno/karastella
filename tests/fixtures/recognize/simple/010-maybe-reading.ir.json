@@ -1,0 +1,112 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 15,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "simple",
+    "newline": "lf",
+    "options": {
+      "recognize.subtitle_layout": "separate",
+      "recognize.translation": "inline"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[00:01.00]바다를 본다",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "바다를 본다"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "raw": "[00:04.00]산에 오른다",
+          "start": 4000,
+          "words": [
+            {
+              "id": 7,
+              "text": "산에 오른다"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "raw": "[00:07.00]하늘이 파랗다",
+          "start": 7000,
+          "words": [
+            {
+              "id": 11,
+              "text": "하늘이 파랗다"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    },
+    {
+      "id": 14,
+      "lang": "ja",
+      "lines": [
+        {
+          "id": 4,
+          "pair": 2,
+          "raw": "[00:01.00]パダルル ボンダ",
+          "start": 1000,
+          "words": [
+            {
+              "id": 5,
+              "text": "パダルル ボンダ"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "pair": 6,
+          "raw": "[00:04.00]サネ オルンダ",
+          "start": 4000,
+          "words": [
+            {
+              "id": 9,
+              "text": "サネ オルンダ"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "pair": 10,
+          "raw": "[00:07.00]ハヌリ パラッタ",
+          "start": 7000,
+          "words": [
+            {
+              "id": 13,
+              "text": "ハヌリ パラッタ"
+            }
+          ]
+        }
+      ],
+      "role": "translation"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# 假名對照＋分句同步的翻譯（authoring-conventions §6.4 第 3 點）。
+# 假名行先認成讀音（§6.6 第 2 步）；翻譯行中間的時間都和主行同值 → 不算有逐字時間，進翻譯軌。
+format = "a2"
+recognize = ["split"]
+roundtrip = "lossless"
+# 重新產生也和原檔相同：分句同步的翻譯行，中間的時間照寫（lrc-family §7.5）
+canonical = true
+via = ["spec", "dot"]

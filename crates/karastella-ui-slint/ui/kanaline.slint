@@ -1,0 +1,88 @@
+// Studio 的「歌詞 ▸ 讀音 ▸ 輸入整行假名（雙行）…」（studio-ui §2.2；design/dialogs §7；
+// Qt 版 apps/karastella_studio/readings.py 的 KanaLineDialog）。
+// 試算與說明由 Rust（src/studio_reading.rs）給；這裡只畫、把打的假名與按鈕交回 Rust。
+// 照 Qt 版改——原文行是唯讀的輸入框、預覽是一句「原文（讀音）｜…」、
+// 對不上時那一句寫原因、底下固定寫時間模式不改、影響（幾處沒有讀音、覆寫、丟時間）寫在套用鈕上。
+//
+//   ┌ 輸入整行假名 ──────────────────────────────────────┐
+//   │ 原文行： [（這一行的文字，唯讀） ] │
+//   │ 假名行： [（預先填入目前的假名行） ] │
+//   │ 春（はる）｜の｜雨（あめ） │
+//   │ 不改這一行的假名行時間模式。 │
+//   │ [取消] [套用（1 處沒有讀音；覆寫 2 份讀音）] │
+//   └──────────────────────────────────────────────────┘
+import { LineEdit, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KLabel, KFormLabel, KButton, KBuddy } from "kit.slint";
+
+export struct KanaLineText {
+    title: string,
+    source: string,
+    kana: string,
+    note: string,
+    cancel: string,
+}
+
+export component StudioKanaLineDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <KanaLineText> text;
+    title: root.text.title;
+    preferred-width: 620px;
+    min-width: max(480px, root.body-min-width);
+    // 這一行的文字（唯讀）
+    in property <string> source;
+    in-out property <string> kana;
+    // 每個單位對到的假名，或對不上的原因
+    in property <string> preview;
+    // 套用鈕的字（帶影響）
+    in property <string> apply-text;
+    in property <bool> can-apply;
+    callback edited();
+    callback apply();
+    callback cancel();
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        alignment: start;
+        // 有伸展的子元件時不設 alignment（會讓它停在預設寬）
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KFormLabel { text: root.text.source; }
+            LineEdit {
+                horizontal-stretch: 1;
+                height: Kit.row;
+                text: root.source;
+                read-only: true;
+            }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KBuddy {
+                width: Kit.form-label;
+                text: root.text.kana;
+                buddy-focused: kana-edit.has-focus;
+                jump => { kana-edit.focus(); }
+            }
+            kana-edit := LineEdit {
+                horizontal-stretch: 1;
+                height: Kit.row;
+                text <=> root.kana;
+                edited => { root.edited(); }
+            }
+        }
+        Text { text: root.preview; wrap: word-wrap; }
+        Text { text: root.text.note; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            padding-top: Kit.gap;
+            Rectangle { horizontal-stretch: 1; }
+            KButton { text: root.text.cancel; clicked => { root.cancel(); } }
+            KButton {
+                text: root.apply-text;
+                primary: true;
+                enabled: root.can-apply;
+                clicked => { root.apply(); }
+            }
+        }
+    }
+}

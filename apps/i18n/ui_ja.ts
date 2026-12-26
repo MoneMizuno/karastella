@@ -1,0 +1,13758 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ja_JP" sourcelanguage="zh_TW">
+<context>
+    <name>About</name>
+    <message>
+        <source>版本 {0}（開發版）</source>
+        <translation>バージョン {0}（開発版）</translation>
+    </message>
+    <message>
+        <source>關於 {studio}</source>
+        <translation>{studio} のバージョン情報</translation>
+    </message>
+    <message>
+        <source>動態（逐字）歌詞編輯器。授權：MIT／Apache-2.0。</source>
+        <translation>動的（文字単位）歌詞エディター。ライセンス：MIT／Apache-2.0。</translation>
+    </message>
+    <message>
+        <source>播放器播放時，將逐字歌詞顯示於桌面。授權：MIT／Apache-2.0。</source>
+        <translation>プレーヤーの再生に合わせて、歌詞を文字単位でデスクトップに表示します。ライセンス：MIT／Apache-2.0。</translation>
+    </message>
+    <message>
+        <source>第三方授權(&amp;L)…</source>
+        <translation>サードパーティのライセンス(&amp;L)…</translation>
+    </message>
+    <message>
+        <source>隱私說明(&amp;P)…</source>
+        <translation>プライバシーについて(&amp;P)…</translation>
+    </message>
+    <message>
+        <source>版本 {0}</source>
+        <translation>バージョン {0}</translation>
+    </message>
+    <message>
+        <source>關於 {lyrics}</source>
+        <translation>{lyrics} のバージョン情報</translation>
+    </message>
+    <message>
+        <source>官方建置</source>
+        <translation>公式ビルド</translation>
+    </message>
+    <message>
+        <source>非官方建置：這是從原始碼建置的版本，不是 Karastella 的官方發行版。</source>
+        <translation>非公式ビルド：ソースコードからビルドされたバージョンで、Karastella の公式リリースではありません。</translation>
+    </message>
+</context>
+<context>
+    <name>Align</name>
+    <message>
+        <source>標題</source>
+        <translation>タイトル</translation>
+    </message>
+    <message>
+        <source>演唱者</source>
+        <translation>アーティスト</translation>
+    </message>
+    <message>
+        <source>專輯</source>
+        <translation>アルバム</translation>
+    </message>
+    <message>
+        <source>移到其他群</source>
+        <translation>別のグループへ移動</translation>
+    </message>
+    <message>
+        <source>移到：</source>
+        <translation>移動先：</translation>
+    </message>
+    <message>
+        <source>同曲多版本對齊</source>
+        <translation>同じ曲の別バージョンを揃える</translation>
+    </message>
+    <message>
+        <source>加入檔案…(&amp;F)</source>
+        <translation>ファイルを追加(&amp;F)…</translation>
+    </message>
+    <message>
+        <source>加入資料夾…(&amp;D)</source>
+        <translation>フォルダーを追加(&amp;D)…</translation>
+    </message>
+    <message>
+        <source>含子資料夾(&amp;U)</source>
+        <translation>サブフォルダーを含める(&amp;U)</translation>
+    </message>
+    <message>
+        <source>取消掃描(&amp;X)</source>
+        <translation>スキャンを中止(&amp;X)</translation>
+    </message>
+    <message>
+        <source>取消套用(&amp;X)</source>
+        <translation>適用を中止(&amp;X)</translation>
+    </message>
+    <message>
+        <source>版本對齊</source>
+        <translation>バージョンそろえ</translation>
+    </message>
+    <message>
+        <source>輸出位置(&amp;O)：工作目錄／</source>
+        <translation>出力先(&amp;O)：作業フォルダー／</translation>
+    </message>
+    <message>
+        <source>關閉(&amp;C)</source>
+        <translation>閉じる(&amp;C)</translation>
+    </message>
+    <message>
+        <source>套用(&amp;A)</source>
+        <translation>適用(&amp;A)</translation>
+    </message>
+    <message>
+        <source>複製(&amp;C)</source>
+        <translation>コピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>採用這個值(&amp;U)</source>
+        <translation>この値を使う(&amp;U)</translation>
+    </message>
+    <message numerus="yes">
+        <source>套用（另存 %n 個檔案）(&amp;A)</source>
+        <translation>
+            <numerusform>適用（%n 個のファイルを保存）(&amp;A)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>、</source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>來源（唯讀讀取）：</source>
+        <translation>元ファイル（読み取り専用）：</translation>
+    </message>
+    <message>
+        <source>群與檔案</source>
+        <translation>グループとファイル</translation>
+    </message>
+    <message>
+        <source>加入檔案</source>
+        <translation>ファイルを追加</translation>
+    </message>
+    <message>
+        <source>加入資料夾</source>
+        <translation>フォルダーを追加</translation>
+    </message>
+    <message>
+        <source>已取消掃描。</source>
+        <translation>スキャンを中止しました。</translation>
+    </message>
+    <message>
+        <source>已取消套用：未寫入任何檔案。</source>
+        <translation>適用を中止しました。ファイルは書き込んでいません。</translation>
+    </message>
+    <message>
+        <source>移到其他群…(&amp;M)</source>
+        <translation>別のグループへ移動(&amp;M)…</translation>
+    </message>
+    <message>
+        <source>拆成新群(&amp;N)</source>
+        <translation>新しいグループに分ける(&amp;N)</translation>
+    </message>
+    <message>
+        <source>請先設定工作目錄（「檔案 ▸ 工作目錄 ▸ 變更…」），輸出位置必須位於工作目錄內。</source>
+        <translation>先に作業フォルダーを設定してください（「ファイル ▸ 作業フォルダー ▸ 変更…」）。出力先は作業フォルダー内にする必要があります。</translation>
+    </message>
+    <message>
+        <source>{0} 個檔案、{1} 群。</source>
+        <translation>{0} 個のファイル、{1} グループ。</translation>
+    </message>
+    <message>
+        <source>採用</source>
+        <translation>使う値</translation>
+    </message>
+    <message>
+        <source>未能套用：{0}</source>
+        <translation>適用できませんでした：{0}</translation>
+    </message>
+    <message numerus="yes">
+        <source>已另存 %n 個檔案至「{0}」。</source>
+        <translation>
+            <numerusform>%n 個のファイルを「{0}」に保存しました。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>歌詞檔</source>
+        <translation>歌詞ファイル</translation>
+    </message>
+    <message>
+        <source>無法開啟的 {0} 個：{1}</source>
+        <translation>開けなかったもの {0} 個：{1}</translation>
+    </message>
+    <message>
+        <source>這個版本沒有：會補上</source>
+        <translation>このバージョンにはありません。補います</translation>
+    </message>
+    <message>
+        <source>無法讀取這個資料夾：{0}</source>
+        <translation>このフォルダーを読み取れません：{0}</translation>
+    </message>
+    <message>
+        <source>{0}（{1} 個版本）</source>
+        <translation>{0}（{1} バージョン）</translation>
+    </message>
+    <message>
+        <source>正在列出資料夾…</source>
+        <translation>フォルダーを読み込んでいます…</translation>
+    </message>
+    <message>
+        <source>有 {0} 個子資料夾無法讀取，已略過。</source>
+        <translation>読み取れないサブフォルダーを {0} 個スキップしました。</translation>
+    </message>
+</context>
+<context>
+    <name>AutoReading</name>
+    <message>
+        <source>沒有建議</source>
+        <translation>候補なし</translation>
+    </message>
+    <message>
+        <source>依我的讀音表（取自其他歌曲）</source>
+        <translation>マイ読み表（ほかの曲で覚えたもの）</translation>
+    </message>
+    <message>
+        <source>辭典只有一種讀法</source>
+        <translation>辞書の読みは 1 通りだけ</translation>
+    </message>
+    <message>
+        <source>依我的讀音表（取自本曲）</source>
+        <translation>マイ読み表（この曲で覚えたもの）</translation>
+    </message>
+    <message>
+        <source>自動推測讀音（預覽）</source>
+        <translation>読みの自動推測（プレビュー）</translation>
+    </message>
+    <message>
+        <source>↑↓ 移動&#x3000;Enter 跳至該行&#x3000;Space 切換勾選&#x3000;F2 修改讀音&#x3000;Alt+↓ 候選
+套用後可用 Ctrl+Z 復原</source>
+        <translation>↑↓ 移動&#x3000;Enter その行へ移動&#x3000;Space チェックの切り替え&#x3000;F2 読みを編集&#x3000;Alt+↓ 候補
+適用後は Ctrl+Z で元に戻せます</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>仍要推測(&amp;G)</source>
+        <translation>推測する(&amp;G)</translation>
+    </message>
+    <message>
+        <source>填入讀音</source>
+        <translation>読みを入力</translation>
+    </message>
+    <message>
+        <source>這些行已有讀音；如需補上，請逐行加入。</source>
+        <translation>これらの行にはすでに読みがあります。補う場合は行ごとに追加してください。</translation>
+    </message>
+    <message>
+        <source>跳至該行(&amp;J)</source>
+        <translation>その行へ移動(&amp;J)</translation>
+    </message>
+    <message>
+        <source>全部勾選(&amp;L)</source>
+        <translation>すべてチェック(&amp;L)</translation>
+    </message>
+    <message>
+        <source>僅勾選把握高的(&amp;H)</source>
+        <translation>確度「高」だけチェック(&amp;H)</translation>
+    </message>
+    <message>
+        <source>正在載入辭典…</source>
+        <translation>辞書を読み込んでいます…</translation>
+    </message>
+    <message>
+        <source>自動推測讀音</source>
+        <translation>読みの自動推測</translation>
+    </message>
+    <message>
+        <source>辭典檔已毀損或不完整，請重新安裝 {app}。</source>
+        <translation>辞書ファイルが壊れているか、足りません。{app} を再インストールしてください。</translation>
+    </message>
+    <message>
+        <source>逐字讀音資料已毀損或不完整：讀音將以整個漢字塊標注，不拆分至每個字。</source>
+        <translation>文字ごとの読みのデータが破損しているか不完全です。読みは漢字のまとまりごとに付け、1 文字ずつには分けません。</translation>
+    </message>
+    <message>
+        <source>有 {0} 種讀法</source>
+        <translation>読みが {0} 通り</translation>
+    </message>
+    <message>
+        <source>行</source>
+        <translation>行</translation>
+    </message>
+    <message>
+        <source>漢字塊</source>
+        <translation>漢字のまとまり</translation>
+    </message>
+    <message>
+        <source>來源</source>
+        <translation>出どころ</translation>
+    </message>
+    <message>
+        <source>讀音</source>
+        <translation>読み</translation>
+    </message>
+    <message>
+        <source>（此行已有讀音）</source>
+        <translation>（この行にはすでに読みがあります）</translation>
+    </message>
+    <message>
+        <source>加入…</source>
+        <translation>追加…</translation>
+    </message>
+    <message>
+        <source>套用此列(&amp;P)</source>
+        <translation>この項目を適用(&amp;P)</translation>
+    </message>
+    <message>
+        <source>修改讀音(&amp;E)</source>
+        <translation>読みを編集(&amp;E)</translation>
+    </message>
+    <message>
+        <source>整區勾選(&amp;S)</source>
+        <translation>このグループをすべてチェック(&amp;S)</translation>
+    </message>
+    <message>
+        <source>整區取消(&amp;N)</source>
+        <translation>このグループのチェックをすべて外す(&amp;N)</translation>
+    </message>
+    <message>
+        <source>此曲將不再詢問是否自動推測讀音（仍可從「歌詞 ▸ 讀音」使用）。</source>
+        <translation>この曲では読みの自動推測をたずねません（「歌詞 ▸ 読み」からはいつでも使えます）。</translation>
+    </message>
+    <message>
+        <source>本次不推測讀音（新文件無法記住此選擇，下次開啟時仍會詢問）。</source>
+        <translation>今回は読みを推測しません（新しい文書ではこの選択を記憶できないため、次に開くとまたたずねます）。</translation>
+    </message>
+    <message>
+        <source>打點模式中無法使用自動推測讀音。</source>
+        <translation>タップモード中は読みの自動推測を使えません。</translation>
+    </message>
+    <message>
+        <source>正在載入辭典，請稍候。</source>
+        <translation>辞書を読み込んでいます。しばらくお待ちください。</translation>
+    </message>
+    <message>
+        <source>已取消載入辭典。</source>
+        <translation>辞書の読み込みをキャンセルしました。</translation>
+    </message>
+    <message>
+        <source>已補上 {0} 份讀音。</source>
+        <translation>読みを {0} 件補いました。</translation>
+    </message>
+    <message>
+        <source>把握高（{0}）</source>
+        <translation>確度：高（{0}）</translation>
+    </message>
+    <message>
+        <source>把握中（{0}）——有多種讀法，或依我的讀音表；請確認後再勾選</source>
+        <translation>確度：中（{0}）——読みが複数ある、またはマイ読み表によるもの。確認してからチェックしてください</translation>
+    </message>
+    <message>
+        <source>把握低（{0}）——辭典中沒有，請先填入讀音</source>
+        <translation>確度：低（{0}）——辞書にありません。先に読みを入力してください</translation>
+    </message>
+    <message>
+        <source>略過（{0}）——這些行已有讀音；如需補上，請逐行加入</source>
+        <translation>スキップ（{0}）——すでに読みがある行です。補う場合は行ごとに追加してください</translation>
+    </message>
+    <message>
+        <source>套用（{0} 項）(&amp;A)</source>
+        <translation>適用（{0} 件）(&amp;A)</translation>
+    </message>
+    <message>
+        <source>將補上 {0} 份讀音、略過 {1} 行。勾選的項目將填入讀音；修改過，或從候選中選取第一個以外的讀音，將記錄至「我的讀音表」。補上之後，匯出時 @Ruby 將重新產生，原檔的雙行寫法將不再保持原樣。</source>
+        <translation>読みを {0} 件補い、{1} 行をスキップします。チェックした項目に読みを入れます。編集した読みや、1 番目以外の候補から選んだ読みは「マイ読み表」に記録されます。補ったあとは書き出し時に @Ruby が作り直され、元のファイルの二行表示の書き方はそのままにはなりません。</translation>
+    </message>
+    <message>
+        <source>有 {0} 行在推測時發生錯誤（辭典可能已毀損），未列出。</source>
+        <translation>{0} 行は推測中にエラーが起きたため表示していません（辞書が壊れている可能性があります）。</translation>
+    </message>
+    <message>
+        <source>加入(&amp;D)</source>
+        <translation>追加(&amp;D)</translation>
+    </message>
+    <message>
+        <source>這首歌似乎不是日文，漢字將以日文推測讀音。仍要推測嗎？</source>
+        <translation>この曲は日本語ではないようです。漢字を日本語として読みを推測します。続けますか？</translation>
+    </message>
+    <message>
+        <source>選取的行中沒有需要標注讀音的漢字。</source>
+        <translation>選択した行には読みを付ける漢字がありません。</translation>
+    </message>
+    <message>
+        <source>此曲沒有需要標注讀音的漢字。</source>
+        <translation>この曲には読みを付ける漢字がありません。</translation>
+    </message>
+    <message>
+        <source>{0} 份未套用（該段文字已有讀音，或跨越單位的中間）。</source>
+        <translation>{0} 件は適用できませんでした（その部分にすでに読みがあるか、単位の途中にまたがっています）。</translation>
+    </message>
+    <message>
+        <source>採用第一個建議時，拆分至每個字：{0}</source>
+        <translation>1 番目の候補での 1 字ずつの読み：{0}</translation>
+    </message>
+    <message>
+        <source>這首歌有 {0} 行日文尚未標注讀音。要自動推測嗎？（推測結果經您確認後才會套用）</source>
+        <translation>この曲には読みのない日本語の行が {0} 行あります。読みを自動で推測しますか？（推測結果は確認してから適用します）</translation>
+    </message>
+    <message>
+        <source>讀音已補上，但我的讀音表未能儲存（{0}）。</source>
+        <translation>読みは補いましたが、マイ読み表を保存できませんでした（{0}）。</translation>
+    </message>
+    <message>
+        <source>預覽開啟期間歌詞已變更，未套用；請重新推測。</source>
+        <translation>プレビュー中に歌詞が変更されたため、適用しませんでした。もう一度推測してください。</translation>
+    </message>
+</context>
+<context>
+    <name>AutofillIntro</name>
+    <message>
+        <source>打點時自動補停留字元</source>
+        <translation>タップ時の非発音文字の自動補完</translation>
+    </message>
+    <message>
+        <source>打點時，沒有時間的空格與標點（例如「Hello, world」中的「, 」）會被掃光緩慢掃過，看起來像是字被拉長。啟用自動補完後，{app} 會為這些位置補上一個時間（下一個字前 75 ms），讓前一個字亮到最後，空格與標點只在最後一瞬間掃過。您已標記的時間一律不變更。預設為關閉。</source>
+        <translation>タイムタグのないスペースや記号（例：「Hello, world」の「, 」）は、ワイプがゆっくり通過するため、文字が伸びたように見えます。自動補完をオンにすると、{app} がそこにタイムタグを補います（次の文字の 75 ms 前）。直前の文字は最後まで点灯し、スペースや記号は最後の一瞬だけワイプされます。すでに付けたタイムタグは一切変更しません。初期設定ではオフです。</translation>
+    </message>
+    <message>
+        <source>補上時間時，標點與空格會切成獨立的一格（例如「Hello」「, 」「world」），打點時游標會跳過它們，不需要您蓋章。若要自行決定某個標點的時間，請先不要啟用，依一般的站蓋章。</source>
+        <translation>補完するとき、記号やスペースはそれぞれ独立したマスに分かれます（例：「Hello」「, 」「world」）。タップ中はカーソルがそれらを飛ばすので、タイムタグを付ける必要はありません。記号のタイミングを自分で決めたいときは、オンにせず通常どおりタップしてください。</translation>
+    </message>
+    <message>
+        <source>每蓋一次章即補上剛經過的那一段(&amp;T)</source>
+        <translation>タップするたびに直前の区間を補完(&amp;T)</translation>
+    </message>
+    <message>
+        <source>離開打點模式時列出，勾選後套用(&amp;E)</source>
+        <translation>タップモードの終了時に一覧を表示し、選んで適用(&amp;E)</translation>
+    </message>
+    <message>
+        <source>日後可在「選項 ▸ 時間與補完」變更。</source>
+        <translation>あとで「オプション ▸ タイミングと補完」で変更できます。</translation>
+    </message>
+    <message>
+        <source>不再提醒(&amp;N)</source>
+        <translation>今後は表示しない(&amp;N)</translation>
+    </message>
+    <message>
+        <source>確認（先不開）(&amp;C)</source>
+        <translation>今はオンにしない(&amp;C)</translation>
+    </message>
+    <message>
+        <source>開啟(&amp;O)</source>
+        <translation>オンにする(&amp;O)</translation>
+    </message>
+    <message>
+        <source>套用前：</source>
+        <translation>適用前：</translation>
+    </message>
+    <message>
+        <source>套用後：</source>
+        <translation>適用後：</translation>
+    </message>
+</context>
+<context>
+    <name>Autosave</name>
+    <message>
+        <source>從未儲存</source>
+        <translation>未保存</translation>
+    </message>
+    <message>
+        <source>捨棄自動存檔</source>
+        <translation>自動保存の破棄</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>未命名</source>
+        <translation>無題</translation>
+    </message>
+    <message>
+        <source>找不到專案檔</source>
+        <translation>プロジェクトファイルが見つかりません</translation>
+    </message>
+    <message>
+        <source>捨棄(&amp;D)</source>
+        <translation>破棄(&amp;D)</translation>
+    </message>
+    <message>
+        <source>從清單移除(&amp;R)</source>
+        <translation>一覧から外す(&amp;R)</translation>
+    </message>
+    <message>
+        <source>崩潰後復原</source>
+        <translation>クラッシュからの復元</translation>
+    </message>
+    <message>
+        <source>復原(&amp;R)</source>
+        <translation>復元(&amp;R)</translation>
+    </message>
+    <message>
+        <source>捨棄…(&amp;D)</source>
+        <translation>破棄(&amp;D)…</translation>
+    </message>
+    <message>
+        <source>稍後再決定(&amp;L)</source>
+        <translation>後で決める(&amp;L)</translation>
+    </message>
+    <message>
+        <source>要刪除「{0}」的自動存檔嗎？刪除後將無法復原。</source>
+        <translation>「{0}」の自動保存を削除しますか？削除すると復元できなくなります。</translation>
+    </message>
+    <message>
+        <source>此自動存檔位於先前的工作目錄，{app} 無法將其刪除（只會寫入目前的工作目錄）。要從清單中移除嗎？如不再需要，請自行刪除：
+{0}</source>
+        <translation>この自動保存は以前の作業フォルダーにあるため、{app} では削除できません（書き込むのは現在の作業フォルダーだけです）。一覧から外しますか？不要な場合はご自身で削除してください：
+{0}</translation>
+    </message>
+    <message>
+        <source>上次未正常結束。以下是當時自動儲存的文件，要復原嗎？</source>
+        <translation>前回は正常に終了しませんでした。そのときに自動保存された文書を復元しますか？</translation>
+    </message>
+    <message>
+        <source>以下是先前選擇「稍後再決定」的自動存檔。</source>
+        <translation>以前「後で決める」を選んだ自動保存です。</translation>
+    </message>
+    <message>
+        <source>專案</source>
+        <translation>プロジェクト</translation>
+    </message>
+    <message>
+        <source>自動存檔時間</source>
+        <translation>自動保存の日時</translation>
+    </message>
+    <message>
+        <source>專案檔最後儲存</source>
+        <translation>プロジェクトの最終保存</translation>
+    </message>
+    <message>
+        <source>開啟所在資料夾(&amp;O)</source>
+        <translation>保存先のフォルダーを開く(&amp;O)</translation>
+    </message>
+    <message>
+        <source>無法捨棄</source>
+        <translation>破棄できません</translation>
+    </message>
+    <message>
+        <source>自動存檔失敗：{0}</source>
+        <translation>自動保存に失敗しました：{0}</translation>
+    </message>
+    <message>
+        <source>此份位於先前的工作目錄：可以復原，但 {app} 無法將其刪除（{0}）。</source>
+        <translation>これは以前の作業フォルダーにあります。復元はできますが、{app} では削除できません（{0}）。</translation>
+    </message>
+    <message>
+        <source>原始歌詞檔：{0}（復原後將以未儲存的專案開啟）</source>
+        <translation>元の歌詞ファイル：{0}（復元すると未保存のプロジェクトとして開きます）</translation>
+    </message>
+</context>
+<context>
+    <name>Batch</name>
+    <message>
+        <source>已套用這首記住的設定。</source>
+        <translation>この曲の記憶した設定を適用しました。</translation>
+    </message>
+    <message>
+        <source>批次轉換</source>
+        <translation>一括変換</translation>
+    </message>
+    <message>
+        <source>加入檔案…(&amp;F)</source>
+        <translation>ファイルを追加(&amp;F)…</translation>
+    </message>
+    <message>
+        <source>加入資料夾…(&amp;D)</source>
+        <translation>フォルダーを追加(&amp;D)…</translation>
+    </message>
+    <message>
+        <source>含子資料夾(&amp;U)</source>
+        <translation>サブフォルダーを含める(&amp;U)</translation>
+    </message>
+    <message>
+        <source>輸出格式(&amp;M)：</source>
+        <translation>出力形式(&amp;M)：</translation>
+    </message>
+    <message>
+        <source>依原檔與設定</source>
+        <translation>元ファイルと設定に従う</translation>
+    </message>
+    <message>
+        <source>BOM：依原檔與設定</source>
+        <translation>BOM：元ファイルと設定に従う</translation>
+    </message>
+    <message>
+        <source>加 BOM</source>
+        <translation>BOM を付ける</translation>
+    </message>
+    <message>
+        <source>不加 BOM</source>
+        <translation>BOM を付けない</translation>
+    </message>
+    <message>
+        <source>換行：依原檔與設定</source>
+        <translation>改行コード：元ファイルと設定に従う</translation>
+    </message>
+    <message>
+        <source>編碼(&amp;E)：</source>
+        <translation>文字コード(&amp;E)：</translation>
+    </message>
+    <message>
+        <source>批次輸出</source>
+        <translation>一括出力</translation>
+    </message>
+    <message>
+        <source>輸出位置(&amp;O)：工作目錄／</source>
+        <translation>出力先(&amp;O)：作業フォルダー／</translation>
+    </message>
+    <message>
+        <source>加上編號另存</source>
+        <translation>番号を付けて保存</translation>
+    </message>
+    <message>
+        <source>略過</source>
+        <translation>スキップ</translation>
+    </message>
+    <message>
+        <source>取代</source>
+        <translation>置き換え</translation>
+    </message>
+    <message>
+        <source>檔名相同時(&amp;N)：</source>
+        <translation>同じ名前のとき(&amp;N)：</translation>
+    </message>
+    <message>
+        <source>使用這首記住的設定(&amp;R)（各檔分別套用；預設不勾選，以確保結果可重現）</source>
+        <translation>曲ごとに記憶した設定に従う(&amp;R)（ファイルごと。既定はオフで、結果を再現できます）</translation>
+    </message>
+    <message>
+        <source>關閉(&amp;C)</source>
+        <translation>閉じる(&amp;C)</translation>
+    </message>
+    <message>
+        <source>無需寫入</source>
+        <translation>書き出すものはありません</translation>
+    </message>
+    <message>
+        <source>開始(&amp;T)</source>
+        <translation>開始(&amp;T)</translation>
+    </message>
+    <message>
+        <source>移除(&amp;R)</source>
+        <translation>一覧から削除(&amp;R)</translation>
+    </message>
+    <message>
+        <source>重試(&amp;T)</source>
+        <translation>再試行(&amp;T)</translation>
+    </message>
+    <message>
+        <source>指定編碼…(&amp;E)</source>
+        <translation>文字コードを指定(&amp;E)…</translation>
+    </message>
+    <message>
+        <source>開啟來源所在資料夾(&amp;S)</source>
+        <translation>元ファイルのフォルダーを開く(&amp;S)</translation>
+    </message>
+    <message>
+        <source>開啟輸出所在資料夾(&amp;O)</source>
+        <translation>出力先のフォルダーを開く(&amp;O)</translation>
+    </message>
+    <message>
+        <source>複製結果(&amp;C)</source>
+        <translation>結果をコピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>指定編碼</source>
+        <translation>文字コードの指定</translation>
+    </message>
+    <message>
+        <source>編碼：</source>
+        <translation>文字コード：</translation>
+    </message>
+    <message>
+        <source>批次轉換暫停：打點中，離開打點中才繼續。</source>
+        <translation>一括変換を一時停止中：タップ中です。タップが終わると再開します。</translation>
+    </message>
+    <message>
+        <source>有這首記住的設定（未套用）。</source>
+        <translation>この曲の記憶した設定があります（適用していません）。</translation>
+    </message>
+    <message>
+        <source>來源（唯讀讀取）：</source>
+        <translation>変換元（読み取り専用）：</translation>
+    </message>
+    <message>
+        <source>檔案</source>
+        <translation>ファイル</translation>
+    </message>
+    <message>
+        <source>狀態</source>
+        <translation>状態</translation>
+    </message>
+    <message>
+        <source>說明</source>
+        <translation>詳細</translation>
+    </message>
+    <message>
+        <source>加入檔案</source>
+        <translation>ファイルを追加</translation>
+    </message>
+    <message>
+        <source>加入資料夾</source>
+        <translation>フォルダーを追加</translation>
+    </message>
+    <message>
+        <source>正在偵測…</source>
+        <translation>検出しています…</translation>
+    </message>
+    <message>
+        <source>無法辨識格式</source>
+        <translation>形式を認識できません</translation>
+    </message>
+    <message>
+        <source>成功</source>
+        <translation>成功</translation>
+    </message>
+    <message>
+        <source>成功（有損）</source>
+        <translation>成功（失われる情報あり）</translation>
+    </message>
+    <message>
+        <source>失敗</source>
+        <translation>失敗</translation>
+    </message>
+    <message>
+        <source>未處理</source>
+        <translation>未処理</translation>
+    </message>
+    <message>
+        <source>沒有可轉換的檔案。</source>
+        <translation>変換できるファイルがありません。</translation>
+    </message>
+    <message>
+        <source>請先設定工作目錄（「檔案 ▸ 工作目錄 ▸ 變更…」），輸出位置必須位於工作目錄內。</source>
+        <translation>先に作業フォルダーを設定してください（「ファイル ▸ 作業フォルダー ▸ 変更…」）。出力先は作業フォルダー内にする必要があります。</translation>
+    </message>
+    <message>
+        <source>停止批次轉換</source>
+        <translation>一括変換の停止</translation>
+    </message>
+    <message>
+        <source>要停止嗎？正在轉換的檔案將會捨棄，已完成的檔案會保留。</source>
+        <translation>停止しますか？変換中のファイルは破棄され、変換済みのファイルは残ります。</translation>
+    </message>
+    <message>
+        <source>{0}／{1}&#x3000;目前：{2}</source>
+        <translation>{0}／{1}&#x3000;現在：{2}</translation>
+    </message>
+    <message>
+        <source>批次轉換 </source>
+        <translation>一括変換 </translation>
+    </message>
+    <message>
+        <source>停止時正在轉換：未寫出</source>
+        <translation>停止時に変換中だったため、書き出していません</translation>
+    </message>
+    <message>
+        <source>來源與輸出是同一個檔案：不寫入</source>
+        <translation>変換元と出力先が同じファイルのため中止しました</translation>
+    </message>
+    <message>
+        <source>停止(&amp;T)</source>
+        <translation>停止(&amp;T)</translation>
+    </message>
+    <message>
+        <source>批次轉換仍在執行中。要停止並結束嗎？</source>
+        <translation>一括変換を実行中です。停止して終了しますか？</translation>
+    </message>
+    <message>
+        <source>指定的編碼：{0}</source>
+        <translation>指定した文字コード：{0}</translation>
+    </message>
+    <message>
+        <source>已有同名的檔案：略過</source>
+        <translation>同じ名前のファイルがあるためスキップしました</translation>
+    </message>
+    <message>
+        <source>→ {0}</source>
+        <translation>→ {0}</translation>
+    </message>
+    <message>
+        <source>已停止：已完成 {0} 個、未處理 {1} 個。</source>
+        <translation>停止しました：{0} 件完了、{1} 件未処理。</translation>
+    </message>
+    <message>
+        <source>結果：成功 {0}（其中有損 {1}）、失敗 {2}。</source>
+        <translation>結果：成功 {0} 件（うち情報が失われたもの {1} 件）、失敗 {2} 件。</translation>
+    </message>
+    <message>
+        <source>批次轉換仍在執行中。要停止並關閉嗎？</source>
+        <translation>一括変換を実行中です。停止して閉じますか？</translation>
+    </message>
+    <message>
+        <source>歌詞檔</source>
+        <translation>歌詞ファイル</translation>
+    </message>
+    <message>
+        <source>全部檔案</source>
+        <translation>すべてのファイル</translation>
+    </message>
+    <message>
+        <source>取代檔案</source>
+        <translation>ファイルの置き換え</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>停止(&amp;S)</source>
+        <translation>停止(&amp;S)</translation>
+    </message>
+    <message>
+        <source>取代(&amp;R)</source>
+        <translation>置き換え(&amp;R)</translation>
+    </message>
+    <message>
+        <source>同名，加了編號：{0}</source>
+        <translation>同じ名前のため番号を付けました：{0}</translation>
+    </message>
+    <message>
+        <source>會失去：{0}。</source>
+        <translation>失われる情報：{0}。</translation>
+    </message>
+    <message>
+        <source>無法讀取這個資料夾：{0}</source>
+        <translation>このフォルダーを読み取れません：{0}</translation>
+    </message>
+    <message>
+        <source>編碼信心低（{0}）：可以按右鍵指定編碼</source>
+        <translation>文字コードの判定に自信がありません（{0}）。右クリックで指定できます</translation>
+    </message>
+    <message>
+        <source>輸出位置已有 {0} 個同名的檔案。要取代嗎？</source>
+        <translation>出力先に同じ名前のファイルが {0} 件あります。置き換えますか？</translation>
+    </message>
+    <message>
+        <source>正在列出資料夾…</source>
+        <translation>フォルダーを読み込んでいます…</translation>
+    </message>
+    <message>
+        <source>已停止加入資料夾。</source>
+        <translation>フォルダーの追加を中止しました。</translation>
+    </message>
+    <message>
+        <source>有 {0} 個子資料夾無法讀取，已略過。</source>
+        <translation>読み取れないサブフォルダーを {0} 個スキップしました。</translation>
+    </message>
+</context>
+<context>
+    <name>Calibration</name>
+    <message>
+        <source>延遲可能超過 650 ms，無法準確量測：建議改用有線裝置後重新量測。</source>
+        <translation>遅延が 650 ms を超えている可能性があり、正しく測れません。有線のデバイスに変えて測り直してください。</translation>
+    </message>
+    <message>
+        <source>校正 {0} ms（{1}）、抖動 ±{2} ms（{3} 次）</source>
+        <translation>補正 {0} ms（{1}）、ばらつき ±{2} ms（{3} 回）</translation>
+    </message>
+    <message>
+        <source>抖動偏大，建議重測或改用有線裝置。</source>
+        <translation>ばらつきが大きめです。測り直すか、有線のデバイスを使うことをおすすめします。</translation>
+    </message>
+    <message>
+        <source>有一個「可能超出量測範圍」的跡象（例如節拍停止後仍多按一次），請留意。</source>
+        <translation>「測定範囲を超えている可能性」を示す兆候が 1 つあります（例：拍が止まった後にもう一度押した）。ご注意ください。</translation>
+    </message>
+    <message>
+        <source>延遲校正</source>
+        <translation>遅延補正</translation>
+    </message>
+    <message>
+        <source>按「開始」後，將先播放 4 下預備拍（低音，可跟著按，不計入），再播放 16 下（最後一下為重音）。每一下請在按鍵區按 F 或 J。
+更換耳機或喇叭（尤其是藍牙）後需重新測量；更換鍵盤也可能改變延遲。</source>
+        <translation>「開始」を押すと、まず予備拍を 4 回（低い音。一緒に押しても数えません）、続けて 16 回（最後の 1 回は強め）鳴らします。毎回、キー入力欄で F か J を押してください。
+イヤホンやスピーカー（特に Bluetooth）を変えたら測り直してください。キーボードを変えても遅延が変わることがあります。</translation>
+    </message>
+    <message>
+        <source>系統預設</source>
+        <translation>システムの既定</translation>
+    </message>
+    <message>
+        <source>按鍵區：按「開始」</source>
+        <translation>キー入力欄：「開始」を押してください</translation>
+    </message>
+    <message>
+        <source>開始</source>
+        <translation>開始</translation>
+    </message>
+    <message>
+        <source>套用</source>
+        <translation>適用</translation>
+    </message>
+    <message>
+        <source>重測</source>
+        <translation>測り直す</translation>
+    </message>
+    <message>
+        <source>量測完成</source>
+        <translation>測定が終わりました</translation>
+    </message>
+    <message>
+        <source>{0}（校正 {1} ms）</source>
+        <translation>{0}（補正 {1} ms）</translation>
+    </message>
+    <message>
+        <source>有效次數不足（{0} 次；漏按 {1}、多按 {2}）：請重測。</source>
+        <translation>有効な回数が足りません（{0} 回。押し忘れ {1}、余分 {2}）。測り直してください。</translation>
+    </message>
+    <message>
+        <source>您平均比聲音晚 {0} ms 按下</source>
+        <translation>平均して音より {0} ms 遅く押しています</translation>
+    </message>
+    <message>
+        <source>您平均比聲音早 {0} ms 按下</source>
+        <translation>平均して音より {0} ms 早く押しています</translation>
+    </message>
+    <message>
+        <source>手把的延遲校正</source>
+        <translation>ゲームパッドの遅延補正</translation>
+    </message>
+    <message>
+        <source>按「開始」後，將先播放 4 下預備拍（低音，可跟著按，不計入），再播放 16 下（最後一下為重音）。每一下請按手把的 {0}。
+請先以鍵盤完成此輸出裝置的延遲校正：此處記錄的是手把與鍵盤的差異，日後更換輸出裝置時不需重新測量手把。</source>
+        <translation>「開始」を押すと、最初に予備拍が 4 回（低い音。合わせて押してもかまいませんが、数えません）、続けて 16 回（最後の 1 回はアクセント付き）鳴ります。1 回ごとにゲームパッドの {0} を押してください。
+先にキーボードでこの出力デバイスの遅延補正を済ませてください。ここで記録するのはゲームパッドとキーボードの差なので、出力デバイスを変えてもゲームパッドを測り直す必要はありません。</translation>
+    </message>
+    <message>
+        <source>預備拍 {0}／{1}</source>
+        <translation>予備拍 {0}／{1}</translation>
+    </message>
+    <message>
+        <source>第 {0}／{1} 下</source>
+        <translation>{0}／{1} 回目</translation>
+    </message>
+    <message>
+        <source>此輸出裝置尚未以鍵盤校正，無法計算手把與鍵盤的差異。請先完成「播放 ▸ 延遲校正…」。</source>
+        <translation>この出力デバイスはまだキーボードで補正していないため、ゲームパッドとキーボードの差を計算できません。先に「再生 ▸ 遅延補正…」を済ませてください。</translation>
+    </message>
+    <message>
+        <source>存不進設定：{0}</source>
+        <translation>設定を保存できません：{0}</translation>
+    </message>
+    <message>
+        <source>無法開啟輸出裝置：{0}</source>
+        <translation>出力デバイスを開けません：{0}</translation>
+    </message>
+    <message>
+        <source>手把與鍵盤相差 {0} ms。</source>
+        <translation>ゲームパッドとキーボードの差：{0} ms。</translation>
+    </message>
+</context>
+<context>
+    <name>Clipboard</name>
+    <message>
+        <source>先選一行或一段。</source>
+        <translation>先に行か範囲を選択してください。</translation>
+    </message>
+    <message>
+        <source>⚠ 剪貼簿正由其他程式使用，本次未能複製，請再試一次。</source>
+        <translation>⚠ クリップボードが他のプログラムに使われているため、コピーできませんでした。もう一度押してください。</translation>
+    </message>
+    <message>
+        <source>剪貼簿中沒有可貼上的歌詞。</source>
+        <translation>クリップボードに貼り付けられる歌詞がありません。</translation>
+    </message>
+    <message>
+        <source>已複製 {0} 個單位</source>
+        <translation>{0} 個の単位をコピーしました</translation>
+    </message>
+    <message>
+        <source>已複製 {0} 行</source>
+        <translation>{0} 行をコピーしました</translation>
+    </message>
+    <message>
+        <source>無法辨識剪貼簿的內容，未貼上。</source>
+        <translation>クリップボードの内容を読み取れないため、貼り付けませんでした。</translation>
+    </message>
+    <message>
+        <source>依此文件的全曲偏移換算後，部分時間為負值，未貼上。</source>
+        <translation>この文書の全体オフセットで換算すると負になる時刻があるため、貼り付けませんでした。</translation>
+    </message>
+</context>
+<context>
+    <name>ColorPicker</name>
+    <message>
+        <source>選色</source>
+        <translation>色を選ぶ</translation>
+    </message>
+    <message>
+        <source>顏色(&amp;H)：</source>
+        <translation>色(&amp;H)：</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>確定(&amp;O)</source>
+        <translation>OK(&amp;O)</translation>
+    </message>
+</context>
+<context>
+    <name>Document</name>
+    <message>
+        <source>自動分軌未完成，本次整首未分軌</source>
+        <translation>自動トラック分けが完了しなかったため、今回は曲全体を分けていません</translation>
+    </message>
+    <message>
+        <source>、</source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>開檔時已辨識：{0}。</source>
+        <translation>ファイルを開いたときに認識しました：{0}。</translation>
+    </message>
+    <message>
+        <source>請留意：{0}。</source>
+        <translation>確認してください：{0}。</translation>
+    </message>
+    <message>
+        <source>無法使用此格式所需的擴充外掛：{0}</source>
+        <translation>この形式に必要なプラグインを使用できません：{0}</translation>
+    </message>
+    <message>
+        <source>未儲存的變更</source>
+        <translation>未保存の変更</translation>
+    </message>
+    <message>
+        <source>要先儲存嗎？</source>
+        <translation>先に保存しますか？</translation>
+    </message>
+    <message>
+        <source>儲存(&amp;S)</source>
+        <translation>保存(&amp;S)</translation>
+    </message>
+    <message>
+        <source>不儲存(&amp;N)</source>
+        <translation>保存しない(&amp;N)</translation>
+    </message>
+    <message>
+        <source>不含音訊儲存(&amp;S)</source>
+        <translation>音声なしで保存(&amp;S)</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>直接變更(&amp;K)</source>
+        <translation>保存せずに変更(&amp;K)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n 行分到翻譯軌</source>
+        <translation>
+            <numerusform>翻訳トラックに %n 行</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n 行分到羅馬字軌</source>
+        <translation>
+            <numerusform>ローマ字トラックに %n 行</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n 行變成讀音</source>
+        <translation>
+            <numerusform>読みに %n 行</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n 項其他辨識（資訊行、結尾標記等）</source>
+        <translation>
+            <numerusform>その他 %n 件（情報行、終了マークなど）</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n 行可能是同時歌詞</source>
+        <translation>
+            <numerusform>同時歌詞かもしれない行が %n 行</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n 行無法辨識</source>
+        <translation>
+            <numerusform>認識できない行が %n 行</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n 處可能分軌錯誤</source>
+        <translation>
+            <numerusform>誤って分けたかもしれない箇所が %n 件</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>依這首記住的設定：依指定的角色分軌。</source>
+        <translation>この曲で記憶した設定により、指定した役割でトラックを分けました。</translation>
+    </message>
+    <message>
+        <source>依這首記住的設定：不自動分軌。</source>
+        <translation>この曲で記憶した設定により、自動トラック分けをしていません。</translation>
+    </message>
+    <message>
+        <source>要先儲存至目前的工作目錄嗎？若直接變更，修改內容將會保留，日後儲存至新位置。</source>
+        <translation>先に現在の作業フォルダーに保存しますか？このまま変更しても編集内容は残り、あとで新しい場所に保存できます。</translation>
+    </message>
+    <message>
+        <source>先存到目前位置(&amp;S)</source>
+        <translation>現在の場所に保存(&amp;S)</translation>
+    </message>
+    <message>
+        <source>檢視…</source>
+        <translation>表示…</translation>
+    </message>
+    <message>
+        <source>還原</source>
+        <translation>元に戻す</translation>
+    </message>
+    <message>
+        <source>角色不對？</source>
+        <translation>役割が違う？</translation>
+    </message>
+    <message>
+        <source>指定編碼…</source>
+        <translation>文字コードを指定…</translation>
+    </message>
+    <message>
+        <source>從紀錄中移除</source>
+        <translation>記録から外す</translation>
+    </message>
+    <message>
+        <source>關閉</source>
+        <translation>閉じる</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n 行開頭類似「名字：」（如需視為演唱者，請在「選項 ▸ 慣例」中開啟「辨識演唱者前綴」，再重新開啟檔案）</source>
+        <translation>
+            <numerusform>「名前：」のように始まる行が %n 行（歌手として扱うには、オプション ▸ 表記ルール で「歌手の接頭辞を認識」をオンにして開き直してください）</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>自動推測讀音…</source>
+        <translation>読みを自動で推測…</translation>
+    </message>
+    <message>
+        <source>此曲不使用</source>
+        <translation>この曲では不要</translation>
+    </message>
+    <message>
+        <source>未命名</source>
+        <translation>無題</translation>
+    </message>
+    <message>
+        <source>此專案的內容有結構上的問題（詳細資料請參閱記錄檔），目前僅供檢視，無法儲存。</source>
+        <translation>このプロジェクトの内容には構造上の問題があります（詳細はログファイルにあります）。今は表示のみで、保存はできません。</translation>
+    </message>
+    <message>
+        <source>儲存專案</source>
+        <translation>プロジェクトの保存</translation>
+    </message>
+    <message numerus="yes">
+        <source>這個專案包含較新版本寫入的資料，其中 %n 個欄位位於您修改過的部分，儲存時將會捨棄。要繼續嗎？</source>
+        <translation>
+            <numerusform>このプロジェクトには新しいバージョンで保存されたデータがあり、そのうち %n 個の項目がある箇所を変更したため、今回の保存でその項目は失われます。続けますか？</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>已取消開啟：讀檔期間此文件有新的修改。</source>
+        <translation>開くのを取り消しました：読み込み中にこの文書が変更されました。</translation>
+    </message>
+    <message>
+        <source>這首歌記住的角色無法套用（分組與記住時不同），已改依辨識結果。</source>
+        <translation>この曲で記憶した役割は使えませんでした（グループが記憶したときと違います）。認識の結果のままです。</translation>
+    </message>
+    <message>
+        <source>{0} 有未儲存的變更</source>
+        <translation>{0} には未保存の変更があります</translation>
+    </message>
+    <message>
+        <source>重試(&amp;R)</source>
+        <translation>再試行(&amp;R)</translation>
+    </message>
+    <message>
+        <source>指定編碼…(&amp;E)</source>
+        <translation>文字コードを指定(&amp;E)…</translation>
+    </message>
+    <message>
+        <source>指定格式…(&amp;F)</source>
+        <translation>形式を指定(&amp;F)…</translation>
+    </message>
+    <message>
+        <source>無法復原</source>
+        <translation>復元できません</translation>
+    </message>
+    <message>
+        <source>開啟</source>
+        <translation>開く</translation>
+    </message>
+    <message>
+        <source>無法儲存</source>
+        <translation>保存できません</translation>
+    </message>
+    <message>
+        <source>請先設定工作目錄：專案僅儲存於工作目錄中。</source>
+        <translation>先に作業フォルダーを設定してください。プロジェクトは作業フォルダーにだけ保存されます。</translation>
+    </message>
+    <message>
+        <source>變更工作目錄…(&amp;C)</source>
+        <translation>作業フォルダーを変更…(&amp;C)</translation>
+    </message>
+    <message>
+        <source>另存專案</source>
+        <translation>名前を付けてプロジェクトを保存</translation>
+    </message>
+    <message>
+        <source>無法讀取音檔「{0}」，因此無法嵌入專案。要改存成不含音訊的專案嗎？</source>
+        <translation>音声ファイル「{0}」を読み込めないため、プロジェクトに埋め込めません。音声を含めずに保存しますか？</translation>
+    </message>
+    <message>
+        <source>目前的工作目錄無法使用（{0}），無法儲存。若直接變更，修改內容將會保留，日後儲存至新位置。</source>
+        <translation>現在の作業フォルダーは使用できないため（{0}）、保存できません。このまま変更しても編集内容は残り、あとで新しい場所に保存できます。</translation>
+    </message>
+    <message>
+        <source>依先前為此檔案記住的編碼：{0}。</source>
+        <translation>このファイル用に記憶した文字コードで開きました：{0}。</translation>
+    </message>
+    <message>
+        <source>編碼可能不正確：已依{0}讀取（推測）。</source>
+        <translation>文字コードが違う可能性があります：{0} として読みました（推測）。</translation>
+    </message>
+    <message>
+        <source>嵌入音訊（檔案約增加 {0} MB）(&amp;E)</source>
+        <translation>音声を埋め込む（約 {0} MB 増加）(&amp;E)</translation>
+    </message>
+    <message>
+        <source>已依這首記住的設定還原 {0} 項；{1} 項無法對應，已略過。</source>
+        <translation>この曲で記憶した設定により {0} 件を元に戻しました。{1} 件は対応する項目が見つからないためスキップしました。</translation>
+    </message>
+    <message>
+        <source>已依這首記住的設定還原 {0} 項。</source>
+        <translation>この曲で記憶した設定により {0} 件を元に戻しました。</translation>
+    </message>
+    <message>
+        <source>{0} {1}</source>
+        <translation>{0} {1}</translation>
+    </message>
+    <message>
+        <source>已從自動存檔復原（{0}）。原始歌詞檔：{1}；儲存時將另存為專案。</source>
+        <translation>自動保存から復元しました（{0}）。元の歌詞ファイル：{1}。保存するとプロジェクトとして別名で保存します。</translation>
+    </message>
+    <message>
+        <source>已從自動存檔復原（{0}）。此文件從未儲存，儲存時將另存為專案。</source>
+        <translation>自動保存から復元しました（{0}）。まだ保存したことがないため、保存するとプロジェクトとして別名で保存します。</translation>
+    </message>
+    <message>
+        <source>只能檢視</source>
+        <translation>表示のみ</translation>
+    </message>
+    <message>
+        <source>此專案由較新版本的 {app} 儲存，目前版本僅供檢視，無法儲存。</source>
+        <translation>このプロジェクトは新しいバージョンの {app} で保存されています。このバージョンでは表示のみで、保存はできません。</translation>
+    </message>
+    <message>
+        <source>已儲存：{0}</source>
+        <translation>{0} を保存しました</translation>
+    </message>
+    <message>
+        <source>（原本是連結，儲存後改為一般檔案）</source>
+        <translation>（リンクでしたが、保存後は通常のファイルになりました）</translation>
+    </message>
+    <message>
+        <source>已從自動存檔復原（{0}）。專案檔尚未變更，儲存後才會更新。</source>
+        <translation>自動保存から復元しました（{0}）。プロジェクトファイルはまだ変更していません。保存すると更新されます。</translation>
+    </message>
+    <message>
+        <source>專案與歌詞檔</source>
+        <translation>プロジェクトと歌詞ファイル</translation>
+    </message>
+    <message>
+        <source>{app} 專案</source>
+        <translation>{app} プロジェクト</translation>
+    </message>
+    <message>
+        <source>歌詞檔</source>
+        <translation>歌詞ファイル</translation>
+    </message>
+    <message>
+        <source>所有檔案</source>
+        <translation>すべてのファイル</translation>
+    </message>
+    <message>
+        <source>開啟中：{0}</source>
+        <translation>{0} を開いています…</translation>
+    </message>
+    <message>
+        <source>已開啟：{0}</source>
+        <translation>{0} を開きました</translation>
+    </message>
+    <message>
+        <source>無法開啟檔案</source>
+        <translation>ファイルを開けません</translation>
+    </message>
+    <message>
+        <source>還在開啟上一個檔案，請稍候。</source>
+        <translation>前のファイルを開いている途中です。しばらくお待ちください。</translation>
+    </message>
+    <message>
+        <source>{0}（唯讀）</source>
+        <translation>{0}（読み取り専用）</translation>
+    </message>
+    <message>
+        <source>{0} — {1}</source>
+        <translation>{0} — {1}</translation>
+    </message>
+    <message>
+        <source>格式 {0}</source>
+        <translation>形式 {0}</translation>
+    </message>
+    <message>
+        <source>正在讀取音檔…</source>
+        <translation>音声ファイルを読み込んでいます…</translation>
+    </message>
+    <message>
+        <source>正在儲存專案…</source>
+        <translation>プロジェクトを保存しています…</translation>
+    </message>
+</context>
+<context>
+    <name>Editing</name>
+    <message>
+        <source>設定時間</source>
+        <translation>時刻の入力</translation>
+    </message>
+    <message>
+        <source>時間（例：01:23.456）：</source>
+        <translation>時刻（例：01:23.456）：</translation>
+    </message>
+    <message>
+        <source>先選一個單位或行。</source>
+        <translation>先に単位か行を選択してください。</translation>
+    </message>
+    <message>
+        <source>此處沒有可設定時間的位置。</source>
+        <translation>ここには時刻を設定できる位置がありません。</translation>
+    </message>
+    <message>
+        <source>此位置尚無時間，無法微調。</source>
+        <translation>この位置にはまだ時刻がないため、微調整できません。</translation>
+    </message>
+    <message>
+        <source>扣除全曲偏移後將成為負的時間，未變更。</source>
+        <translation>全体オフセットを除くと負の時刻になるため、変更していません。</translation>
+    </message>
+    <message>
+        <source>時間超出可儲存的範圍，未變更。</source>
+        <translation>保存できる範囲を超える時刻のため、変更していません。</translation>
+    </message>
+    <message>
+        <source>此文件僅供檢視，無法修改。</source>
+        <translation>この文書は表示のみで、変更できません。</translation>
+    </message>
+    <message>
+        <source>時間沒有變。</source>
+        <translation>時刻は変わっていません。</translation>
+    </message>
+    <message>
+        <source>{0}（{1}）</source>
+        <translation>{0}（{1}）</translation>
+    </message>
+    <message>
+        <source>清除時間</source>
+        <translation>タイムタグの削除</translation>
+    </message>
+    <message>
+        <source>微調</source>
+        <translation>微調整</translation>
+    </message>
+    <message>
+        <source>讀音打樁</source>
+        <translation>読みの区切り</translation>
+    </message>
+    <message>
+        <source>蓋章</source>
+        <translation>タイムタグを打つ</translation>
+    </message>
+    <message>
+        <source>合併單位</source>
+        <translation>単位を結合</translation>
+    </message>
+    <message>
+        <source>分割單位</source>
+        <translation>単位を分割</translation>
+    </message>
+    <message>
+        <source>依規則重切</source>
+        <translation>規則で区切り直す</translation>
+    </message>
+    <message>
+        <source>編輯此行文字</source>
+        <translation>この行のテキストを編集</translation>
+    </message>
+    <message>
+        <source>插入行</source>
+        <translation>行を挿入</translation>
+    </message>
+    <message>
+        <source>分割行</source>
+        <translation>行を分割</translation>
+    </message>
+    <message>
+        <source>與下一行合併</source>
+        <translation>次の行と結合</translation>
+    </message>
+    <message>
+        <source>刪除行</source>
+        <translation>行を削除</translation>
+    </message>
+    <message>
+        <source>在錨點間自動均分</source>
+        <translation>アンカー間に均等に割り振る</translation>
+    </message>
+    <message>
+        <source>整段平移</source>
+        <translation>まとめてずらす</translation>
+    </message>
+    <message>
+        <source>比例縮放</source>
+        <translation>比率で伸縮</translation>
+    </message>
+    <message>
+        <source>行頭對齊第一個單位</source>
+        <translation>行頭を最初の単位に揃える</translation>
+    </message>
+    <message>
+        <source>修正零間隔重複標籤</source>
+        <translation>間隔ゼロで重複したタイムタグを修正</translation>
+    </message>
+    <message>
+        <source>修復逆序</source>
+        <translation>逆順のタイムタグを修正</translation>
+    </message>
+    <message>
+        <source>行尾對齊下一行的行頭</source>
+        <translation>行末を次の行の行頭に揃える</translation>
+    </message>
+    <message>
+        <source>停留字元補完</source>
+        <translation>非発音文字のタイムタグ補完</translation>
+    </message>
+    <message>
+        <source>全曲偏移</source>
+        <translation>全体オフセット</translation>
+    </message>
+    <message>
+        <source>貼上</source>
+        <translation>貼り付け</translation>
+    </message>
+    <message>
+        <source>全部取代</source>
+        <translation>すべて置換</translation>
+    </message>
+    <message>
+        <source>取代讀音</source>
+        <translation>読みの置換</translation>
+    </message>
+    <message>
+        <source>套用文字面板的變更</source>
+        <translation>テキストパネルの変更を適用</translation>
+    </message>
+    <message>
+        <source>新增軌</source>
+        <translation>トラックを追加</translation>
+    </message>
+    <message>
+        <source>軌設定</source>
+        <translation>トラックの設定</translation>
+    </message>
+    <message>
+        <source>刪除軌</source>
+        <translation>トラックを削除</translation>
+    </message>
+    <message>
+        <source>配對到行</source>
+        <translation>対応する行を指定</translation>
+    </message>
+    <message>
+        <source>移到軌</source>
+        <translation>別のトラックへ移動</translation>
+    </message>
+    <message>
+        <source>重新對齊到行</source>
+        <translation>行との対応付けをやり直す</translation>
+    </message>
+    <message>
+        <source>翻譯行的時間依主行</source>
+        <translation>翻訳の時間をメイン歌詞に合わせる</translation>
+    </message>
+    <message>
+        <source>特殊貼上（只貼時間）</source>
+        <translation>時間のみ貼り付け</translation>
+    </message>
+    <message>
+        <source>合併 ん 與拉長的母音</source>
+        <translation>ん と伸ばす母音をまとめる</translation>
+    </message>
+    <message>
+        <source>新增配對行</source>
+        <translation>対応する行を追加</translation>
+    </message>
+    <message>
+        <source>輸入整行假名</source>
+        <translation>行全体の読みを入力</translation>
+    </message>
+    <message>
+        <source>輸入ルビ</source>
+        <translation>ルビを入力</translation>
+    </message>
+    <message>
+        <source>從全假名文字檔匯入</source>
+        <translation>かな表記のテキストファイルから読み込む</translation>
+    </message>
+    <message>
+        <source>標註演唱者</source>
+        <translation>歌手を付ける</translation>
+    </message>
+    <message>
+        <source>標註聲部</source>
+        <translation>パートを付ける</translation>
+    </message>
+    <message>
+        <source>強調</source>
+        <translation>強調</translation>
+    </message>
+    <message>
+        <source>結尾標記</source>
+        <translation>終了マーク</translation>
+    </message>
+    <message>
+        <source>資訊行</source>
+        <translation>情報行</translation>
+    </message>
+    <message>
+        <source>新增演唱者</source>
+        <translation>歌手を追加</translation>
+    </message>
+    <message>
+        <source>編輯演唱者</source>
+        <translation>歌手を編集</translation>
+    </message>
+    <message>
+        <source>刪除演唱者</source>
+        <translation>歌手を削除</translation>
+    </message>
+    <message>
+        <source>變更演唱者的順序</source>
+        <translation>歌手の順序の変更</translation>
+    </message>
+    <message>
+        <source>編輯曲目資訊</source>
+        <translation>曲情報を編集</translation>
+    </message>
+    <message>
+        <source>清除舊檔標記</source>
+        <translation>旧ファイルの目印を削除</translation>
+    </message>
+    <message>
+        <source>依慣例辨識目前歌詞</source>
+        <translation>表記ルールで現在の歌詞を認識</translation>
+    </message>
+    <message>
+        <source>指定每組的角色</source>
+        <translation>グループごとの役割を指定</translation>
+    </message>
+    <message>
+        <source>略過辨識的建議</source>
+        <translation>認識の提案をスキップ</translation>
+    </message>
+    <message>
+        <source>假名行時間</source>
+        <translation>かな行のタイミング</translation>
+    </message>
+    <message>
+        <source>清除讀音的時間</source>
+        <translation>読みのタイミングを消去</translation>
+    </message>
+    <message>
+        <source>合併讀音段</source>
+        <translation>読みの区切りを結合</translation>
+    </message>
+    <message>
+        <source>分割讀音段</source>
+        <translation>読みの区切りを分割</translation>
+    </message>
+    <message>
+        <source>套用原始碼</source>
+        <translation>ソースの適用</translation>
+    </message>
+    <message>
+        <source>自動對齊假名</source>
+        <translation>かなを自動で揃える</translation>
+    </message>
+    <message>
+        <source>只用在本專案的設定</source>
+        <translation>プロジェクトだけの設定</translation>
+    </message>
+    <message>
+        <source>{0} → {1}</source>
+        <translation>{0} → {1}</translation>
+    </message>
+    <message>
+        <source>讀音「{0}」：{1}</source>
+        <translation>読み「{0}」：{1}</translation>
+    </message>
+    <message>
+        <source>{0}（{1} 項）</source>
+        <translation>{0}（{1} 件）</translation>
+    </message>
+    <message>
+        <source>{0}（{1} 行）</source>
+        <translation>{0}（{1} 行）</translation>
+    </message>
+    <message>
+        <source>{0} ms</source>
+        <translation>{0} ms</translation>
+    </message>
+    <message>
+        <source>還原開檔時的辨識</source>
+        <translation>ファイルを開いたときの認識を元に戻す</translation>
+    </message>
+    <message>
+        <source>套用辨識結果的還原</source>
+        <translation>認識結果の取り消しを適用</translation>
+    </message>
+    <message>
+        <source>{0}（{1}）{2}</source>
+        <translation>{0}（{1}）{2}</translation>
+    </message>
+    <message>
+        <source>{0}（{1}）→ {2}</source>
+        <translation>{0}（{1}）→ {2}</translation>
+    </message>
+    <message>
+        <source>不是有效的時間：{0}</source>
+        <translation>時刻として読み取れません：{0}</translation>
+    </message>
+    <message>
+        <source>套用時，第一個單位將一併改為此時間。</source>
+        <translation>最初の単位も同じ時刻に変更されます。</translation>
+    </message>
+    <message>
+        <source>套用時，行頭將一併改為此時間。</source>
+        <translation>行頭も同じ時刻に変更されます。</translation>
+    </message>
+    <message>
+        <source>第 {0} 行</source>
+        <translation>{0} 行目</translation>
+    </message>
+    <message>
+        <source>第 {0} 個</source>
+        <translation>の {0} 番目</translation>
+    </message>
+    <message>
+        <source>{0}：{1}</source>
+        <translation>{0}：{1}</translation>
+    </message>
+    <message>
+        <source>自動推測讀音</source>
+        <translation>読みの自動推測</translation>
+    </message>
+</context>
+<context>
+    <name>Encoding</name>
+    <message>
+        <source>Unicode（UTF-8）</source>
+        <translation>Unicode（UTF-8）</translation>
+    </message>
+    <message>
+        <source>Unicode（UTF-16LE）</source>
+        <translation>Unicode（UTF-16LE）</translation>
+    </message>
+    <message>
+        <source>Unicode（UTF-16BE）</source>
+        <translation>Unicode（UTF-16BE）</translation>
+    </message>
+    <message>
+        <source>日文（Shift_JIS）</source>
+        <translation>日本語（Shift_JIS）</translation>
+    </message>
+    <message>
+        <source>日文（EUC-JP）</source>
+        <translation>日本語（EUC-JP）</translation>
+    </message>
+    <message>
+        <source>日文（ISO-2022-JP）</source>
+        <translation>日本語（ISO-2022-JP）</translation>
+    </message>
+    <message>
+        <source>簡體中文（GBK）</source>
+        <translation>簡体字中国語（GBK）</translation>
+    </message>
+    <message>
+        <source>簡體中文（GB18030）</source>
+        <translation>簡体字中国語（GB18030）</translation>
+    </message>
+    <message>
+        <source>繁體中文（Big5）</source>
+        <translation>繁体字中国語（Big5）</translation>
+    </message>
+    <message>
+        <source>韓文（EUC-KR）</source>
+        <translation>韓国語（EUC-KR）</translation>
+    </message>
+    <message>
+        <source>西歐（Windows-1252）</source>
+        <translation>西ヨーロッパ（Windows-1252）</translation>
+    </message>
+    <message>
+        <source>中歐（Windows-1250）</source>
+        <translation>中央ヨーロッパ（Windows-1250）</translation>
+    </message>
+    <message>
+        <source>西里爾（Windows-1251）</source>
+        <translation>キリル（Windows-1251）</translation>
+    </message>
+    <message>
+        <source>希臘（Windows-1253）</source>
+        <translation>ギリシャ語（Windows-1253）</translation>
+    </message>
+    <message>
+        <source>土耳其（Windows-1254）</source>
+        <translation>トルコ語（Windows-1254）</translation>
+    </message>
+    <message>
+        <source>希伯來（Windows-1255）</source>
+        <translation>ヘブライ語（Windows-1255）</translation>
+    </message>
+    <message>
+        <source>阿拉伯（Windows-1256）</source>
+        <translation>アラビア語（Windows-1256）</translation>
+    </message>
+    <message>
+        <source>波羅的海（Windows-1257）</source>
+        <translation>バルト語（Windows-1257）</translation>
+    </message>
+    <message>
+        <source>越南（Windows-1258）</source>
+        <translation>ベトナム語（Windows-1258）</translation>
+    </message>
+    <message>
+        <source>泰文（Windows-874）</source>
+        <translation>タイ語（Windows-874）</translation>
+    </message>
+    <message>
+        <source>確定</source>
+        <translation>確実</translation>
+    </message>
+    <message>
+        <source>很可能</source>
+        <translation>ほぼ確実</translation>
+    </message>
+    <message>
+        <source>可能</source>
+        <translation>おそらく</translation>
+    </message>
+    <message>
+        <source>推測</source>
+        <translation>推測</translation>
+    </message>
+</context>
+<context>
+    <name>Export</name>
+    <message>
+        <source>全曲偏移(&amp;O)：</source>
+        <translation>全体オフセット(&amp;O)：</translation>
+    </message>
+    <message>
+        <source>尚未設定工作目錄。</source>
+        <translation>作業フォルダーがまだありません。</translation>
+    </message>
+    <message>
+        <source>把樁寫成暫存標籤（施工中，99:59.99）(&amp;U)</source>
+        <translation>区切りを仮タグとして書き出す（作業中、99:59.99）(&amp;U)</translation>
+    </message>
+    <message>
+        <source>未命名</source>
+        <translation>無題</translation>
+    </message>
+    <message>
+        <source>無法辨識寫出檔案的格式，此曲記住的設定未隨之轉換。</source>
+        <translation>書き出したファイルの形式を判別できないため、この曲で記憶した設定は引き継いでいません。</translation>
+    </message>
+    <message>
+        <source>尚未設定輸出</source>
+        <translation>出力先が未設定</translation>
+    </message>
+    <message>
+        <source>主要輸出：「匯出」（Ctrl+E）將寫入此處。按一下可變更輸出設定。</source>
+        <translation>メインの出力：「書き出し」（Ctrl+E）はここに書きます。クリックで出力設定を変更</translation>
+    </message>
+    <message>
+        <source>輸出：{0}</source>
+        <translation>出力：{0}</translation>
+    </message>
+    <message>
+        <source>桌面歌詞依音檔的檔名尋找歌詞：此專案尚無音檔，無法判斷。</source>
+        <translation>デスクトップ歌詞は音声ファイルの名前で歌詞を探します。このプロジェクトにはまだ音声がないため判断できません。</translation>
+    </message>
+    <message>
+        <source>桌面歌詞不會在此處找到它：工作目錄僅搜尋最上層。</source>
+        <translation>デスクトップ歌詞はここでは見つけません。作業フォルダーは最上位だけを探します。</translation>
+    </message>
+    <message>
+        <source>桌面歌詞不會找到它：這個副檔名不是桌面歌詞讀的歌詞格式。</source>
+        <translation>デスクトップ歌詞は見つけません。この拡張子はデスクトップ歌詞が読む歌詞形式ではありません。</translation>
+    </message>
+    <message>
+        <source>桌面歌詞將找不到此檔案：主檔名僅符合模糊比對，而模糊比對已關閉。</source>
+        <translation>デスクトップ歌詞は見つけません。ファイル名があいまい一致でしか合わず、あいまい一致がオフです。</translation>
+    </message>
+    <message>
+        <source>桌面歌詞不會找到它：歌詞探索已停用工作目錄。</source>
+        <translation>デスクトップ歌詞は見つけません。歌詞の検索で作業フォルダーがオフになっています。</translation>
+    </message>
+    <message>
+        <source>{0}（{1} 處）</source>
+        <translation>{0}（{1} 箇所）</translation>
+    </message>
+    <message>
+        <source>匯出歌詞</source>
+        <translation>歌詞を書き出す</translation>
+    </message>
+    <message>
+        <source>（不套用）</source>
+        <translation>（使わない）</translation>
+    </message>
+    <message>
+        <source>慣用輸出設定（工具 ▸ 選項 ▸ 輸出）</source>
+        <translation>いつもの出力設定（ツール ▸ オプション ▸ 出力）</translation>
+    </message>
+    <message>
+        <source>儲存為慣用設定…</source>
+        <translation>いつもの設定として保存…</translation>
+    </message>
+    <message>
+        <source>預設組(&amp;L)：</source>
+        <translation>プリセット(&amp;L)：</translation>
+    </message>
+    <message>
+        <source>預設帶入順序：這個專案上次匯出的選擇 ＞ 原檔的寫法 ＞ 慣用輸出設定。變更只會記在這個專案；若要設為慣用，請按「儲存為慣用設定…」。</source>
+        <translation>最初の値：このプロジェクトで前回書き出したときの選択 ＞ 元ファイルの書き方 ＞ いつもの出力設定。変更はこのプロジェクトにだけ記憶されます。いつもの設定にするには「いつもの設定として保存…」を押します。</translation>
+    </message>
+    <message>
+        <source>格式(&amp;F)：</source>
+        <translation>形式(&amp;F)：</translation>
+    </message>
+    <message>
+        <source>瀏覽…(&amp;B)</source>
+        <translation>参照(&amp;B)…</translation>
+    </message>
+    <message>
+        <source>檔案(&amp;I)：</source>
+        <translation>ファイル(&amp;I)：</translation>
+    </message>
+    <message>
+        <source>讀音(&amp;R)：</source>
+        <translation>読み(&amp;R)：</translation>
+    </message>
+    <message>
+        <source>翻譯(&amp;T)：</source>
+        <translation>翻訳(&amp;T)：</translation>
+    </message>
+    <message>
+        <source>要輸出的軌(&amp;K)：</source>
+        <translation>出力するトラック(&amp;K)：</translation>
+    </message>
+    <message>
+        <source>小數位數(&amp;D)：</source>
+        <translation>小数点以下の桁数(&amp;D)：</translation>
+    </message>
+    <message>
+        <source>演唱者前綴(&amp;S)：</source>
+        <translation>歌手の接頭辞(&amp;S)：</translation>
+    </message>
+    <message>
+        <source>編碼(&amp;C)：</source>
+        <translation>文字コード(&amp;C)：</translation>
+    </message>
+    <message>
+        <source>加 BOM(&amp;M)</source>
+        <translation>BOM を付ける(&amp;M)</translation>
+    </message>
+    <message>
+        <source>換行(&amp;N)：</source>
+        <translation>改行(&amp;N)：</translation>
+    </message>
+    <message>
+        <source>行尾結尾標籤後加空格（相容某些外部編輯器）(&amp;G)</source>
+        <translation>行末の終了タグの後に空白を入れる（一部の外部エディター向け）(&amp;G)</translation>
+    </message>
+    <message>
+        <source>保留為偏移標籤</source>
+        <translation>オフセットタグとして残す</translation>
+    </message>
+    <message>
+        <source>保留為偏移標籤（{0}）</source>
+        <translation>オフセットタグとして残す（{0}）</translation>
+    </message>
+    <message>
+        <source>換算至時間</source>
+        <translation>時刻に反映する</translation>
+    </message>
+    <message>
+        <source>沒有時間的單位與讀音的樁將寫成 99:59.99；以 {app} 重新開啟時會辨識為樁。其他播放器會將其視為實際的時間。</source>
+        <translation>タイミングのない単位と読みの区切りを 99:59.99 として書き出します。{app} で開き直すと区切りに戻ります。他のプレーヤーは実際の時間として扱います。</translation>
+    </message>
+    <message>
+        <source>設為主要輸出（「匯出」Ctrl+E 寫入此處）(&amp;A)</source>
+        <translation>メインの出力にする（「書き出し」Ctrl+E はここに書く）(&amp;A)</translation>
+    </message>
+    <message>
+        <source>匯出(&amp;X)</source>
+        <translation>書き出す(&amp;X)</translation>
+    </message>
+    <message>
+        <source>讀音以括號內嵌（讀不回來）(&amp;H)</source>
+        <translation>読みを括弧で埋め込む（読み戻せない）(&amp;H)</translation>
+    </message>
+    <message>
+        <source>讀音輸出的「ルビ」將改寫為括號；SRT 不支援ルビ，固定採用此寫法。</source>
+        <translation>読みの出力の「ルビ」を括弧で書きます。SRT にはルビがないため、常にこの書き方です。</translation>
+    </message>
+    <message>
+        <source>雙行冗餘摺疊(&amp;Z)</source>
+        <translation>二行表示の重複をまとめる(&amp;Z)</translation>
+    </message>
+    <message>
+        <source>雙行冗餘摺疊（同一個 cue 時一律摺疊）(&amp;Z)</source>
+        <translation>二行表示の重複をまとめる（同じ cue では常に）(&amp;Z)</translation>
+    </message>
+    <message>
+        <source>假名行與主行相同的部分不重複寫入（輸出雙行讀音時）。</source>
+        <translation>かな行のうち本文と同じ部分は重ねて書きません（読みを 2 行で出力するとき）。</translation>
+    </message>
+    <message>
+        <source>同時歌詞軌(&amp;J)：</source>
+        <translation>同時歌詞トラック(&amp;J)：</translation>
+    </message>
+    <message>
+        <source>翻譯與假名行(&amp;Q)：</source>
+        <translation>翻訳とかな行(&amp;Q)：</translation>
+    </message>
+    <message>
+        <source>修正播放器無法讀取的寫法（播放器讀到的時間會改變）(&amp;V)</source>
+        <translation>プレーヤーが読めない書き方を修正する（プレーヤーでの時間が変わります）(&amp;V)</translation>
+    </message>
+    <message>
+        <source>強調輸出成粗體(&amp;E)</source>
+        <translation>強調を太字で出力する(&amp;E)</translation>
+    </message>
+    <message>
+        <source>不是每個播放器都認（例：YouTube 不認任何標記）。</source>
+        <translation>すべてのプレーヤーが対応しているわけではありません（例：YouTube はどのタグも解釈しません）。</translation>
+    </message>
+    <message>
+        <source>寫出語言標記</source>
+        <translation>言語タグを書き出す</translation>
+    </message>
+    <message>
+        <source>每個 cue 包語言標記，瀏覽器靠它選字型。</source>
+        <translation>各 cue を言語タグで囲みます。ブラウザーはこれでフォントを選びます。</translation>
+    </message>
+    <message>
+        <source>樣式(&amp;Y)：</source>
+        <translation>スタイル(&amp;Y)：</translation>
+    </message>
+    <message>
+        <source>卡拉 OK 效果(&amp;P)：</source>
+        <translation>カラオケ効果(&amp;P)：</translation>
+    </message>
+    <message>
+        <source>行尾空白(&amp;W)：</source>
+        <translation>行末の空白(&amp;W)：</translation>
+    </message>
+    <message>
+        <source>儲存為慣用設定</source>
+        <translation>いつもの設定として保存</translation>
+    </message>
+    <message>
+        <source>將這次的選擇儲存為慣用輸出設定（工具 ▸ 選項 ▸ 輸出）。之後新開的歌曲，以及沒有上次匯出紀錄的專案，都會以此為起點。</source>
+        <translation>今回の選択をいつもの出力設定（ツール ▸ オプション ▸ 出力）として保存します。これから開く曲や、書き出したことのないプロジェクトはここから始まります。</translation>
+    </message>
+    <message>
+        <source>儲存(&amp;S)</source>
+        <translation>保存(&amp;S)</translation>
+    </message>
+    <message>
+        <source>取代檔案</source>
+        <translation>ファイルの置き換え</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>取代(&amp;R)</source>
+        <translation>置き換え(&amp;R)</translation>
+    </message>
+    <message>
+        <source>此文件尚未匯出。</source>
+        <translation>この文書はまだ書き出したことがありません。</translation>
+    </message>
+    <message>
+        <source>三行式（點毫秒、雙行假名、行內翻譯）</source>
+        <translation>3 行形式（ドット区切りミリ秒、2 行のかな、行内の翻訳）</translation>
+    </message>
+    <message>
+        <source>三行式</source>
+        <translation>3 行形式</translation>
+    </message>
+    <message>
+        <source>輸出：{0}・{1}</source>
+        <translation>出力：{0}・{1}</translation>
+    </message>
+    <message>
+        <source>桌面歌詞會找到它，但工作目錄排在第 {0} 順位：順位較前的來源有舊檔時，將優先使用該檔案。</source>
+        <translation>デスクトップ歌詞は見つけますが、作業フォルダーは {0} 番目です。前の場所に古いファイルがあるとそちらを先に使います。</translation>
+    </message>
+    <message>
+        <source>未經編輯，且沿用原檔的寫法：寫出的內容與原檔完全相同。</source>
+        <translation>編集しておらず元のファイルと同じ書き方なので、元のファイルとまったく同じ内容を書き出します。</translation>
+    </message>
+    <message>
+        <source>已匯出到 {0}</source>
+        <translation>{0} に書き出しました</translation>
+    </message>
+    <message>
+        <source>原本是連結，儲存後改為一般檔案：{0}</source>
+        <translation>リンクでしたが、保存後は通常のファイルになりました: {0}</translation>
+    </message>
+    <message>
+        <source>（會失去：{0}）</source>
+        <translation>（失われる情報：{0}）</translation>
+    </message>
+    <message>
+        <source>{0}…，共 {1} 類</source>
+        <translation>{0}…、全 {1} 種類</translation>
+    </message>
+    <message>
+        <source>勾選</source>
+        <translation>オン</translation>
+    </message>
+    <message>
+        <source>不勾選</source>
+        <translation>オフ</translation>
+    </message>
+    <message>
+        <source>慣用輸出設定已與目前相同，不需儲存。</source>
+        <translation>いつもの出力設定はすでにこのとおりです。保存の必要はありません。</translation>
+    </message>
+    <message>
+        <source>僅儲存此格式使用的項目；其他格式專用的設定不變。已記住上次匯出選擇的專案不受影響。</source>
+        <translation>この形式で使う項目だけを保存し、ほかの形式専用の項目は変えません。前回の書き出しを記憶しているプロジェクトはそのままです。</translation>
+    </message>
+    <message>
+        <source>慣用輸出設定未能儲存。</source>
+        <translation>いつもの出力設定を保存できませんでした。</translation>
+    </message>
+    <message>
+        <source>沒有會失去的資訊。</source>
+        <translation>失われる情報はありません。</translation>
+    </message>
+    <message>
+        <source>請先設定工作目錄（「檔案 ▸ 工作目錄 ▸ 變更…」）：匯出僅會寫入工作目錄。</source>
+        <translation>先に作業フォルダーを設定してください（「ファイル ▸ 作業フォルダー ▸ 変更…」）。書き出しは作業フォルダーにだけ行います。</translation>
+    </message>
+    <message>
+        <source>另存的翻譯檔已經存在：{0}</source>
+        <translation>別ファイルの翻訳がすでに存在します: {0}</translation>
+    </message>
+    <message>
+        <source>桌面歌詞不會找到它：主檔名和音檔（{0}）不同。</source>
+        <translation>デスクトップ歌詞は見つけません。ファイル名が音声ファイル（{0}）と違います。</translation>
+    </message>
+    <message>
+        <source>桌面歌詞播這首（{0}）時會找到它。</source>
+        <translation>デスクトップ歌詞はこの曲（{0}）の再生時に見つけます。</translation>
+    </message>
+    <message>
+        <source>ルビ</source>
+        <translation>ルビ</translation>
+    </message>
+    <message>
+        <source>ルビ（括號內嵌）</source>
+        <translation>ルビ（括弧に入れる）</translation>
+    </message>
+    <message>
+        <source>雙行</source>
+        <translation>二行表示</translation>
+    </message>
+    <message>
+        <source>ルビ＋雙行</source>
+        <translation>ルビ＋二行表示</translation>
+    </message>
+    <message>
+        <source>不輸出</source>
+        <translation>出力しない</translation>
+    </message>
+    <message>
+        <source>雙語行內</source>
+        <translation>対訳を行内に</translation>
+    </message>
+    <message>
+        <source>另存翻譯檔</source>
+        <translation>翻訳を別ファイルに</translation>
+    </message>
+    <message>
+        <source>自動（第一條翻譯軌與羅馬字軌）</source>
+        <translation>自動（最初の翻訳トラックとローマ字トラック）</translation>
+    </message>
+    <message>
+        <source>全部的翻譯與羅馬字軌</source>
+        <translation>すべての翻訳とローマ字トラック</translation>
+    </message>
+    <message>
+        <source>只有「{0}」與羅馬字軌</source>
+        <translation>「{0}」とローマ字トラックのみ</translation>
+    </message>
+    <message>
+        <source>自動</source>
+        <translation>自動</translation>
+    </message>
+    <message>
+        <source>保留原前綴</source>
+        <translation>元の接頭辞を残す</translation>
+    </message>
+    <message>
+        <source>依目前演唱者重建</source>
+        <translation>今の歌手から作り直す</translation>
+    </message>
+    <message>
+        <source>插成獨立的行</source>
+        <translation>独立した行として挿入</translation>
+    </message>
+    <message>
+        <source>同一個 cue</source>
+        <translation>同じ cue</translation>
+    </message>
+    <message>
+        <source>同一個事件</source>
+        <translation>同じイベント</translation>
+    </message>
+    <message>
+        <source>各自一個 cue</source>
+        <translation>それぞれ別の cue</translation>
+    </message>
+    <message>
+        <source>各自一個事件</source>
+        <translation>それぞれ別のイベント</translation>
+    </message>
+    <message>
+        <source>沿用原檔</source>
+        <translation>元のファイルのまま</translation>
+    </message>
+    <message>
+        <source>本工具的樣式組</source>
+        <translation>このアプリのスタイルセット</translation>
+    </message>
+    <message>
+        <source>沿用</source>
+        <translation>元のまま</translation>
+    </message>
+    <message>
+        <source>全部 kf</source>
+        <translation>すべて kf</translation>
+    </message>
+    <message>
+        <source>全部 k</source>
+        <translation>すべて k</translation>
+    </message>
+    <message>
+        <source>全部 ko</source>
+        <translation>すべて ko</translation>
+    </message>
+    <message>
+        <source>保留</source>
+        <translation>残す</translation>
+    </message>
+    <message>
+        <source>去掉</source>
+        <translation>取り除く</translation>
+    </message>
+    <message>
+        <source>加上</source>
+        <translation>付ける</translation>
+    </message>
+    <message>
+        <source>{0} 已經存在，要取代嗎？</source>
+        <translation>{0} は既に存在します。置き換えますか？</translation>
+    </message>
+    <message>
+        <source>逐字時間不會保留</source>
+        <translation>文字ごとの時間は保存されません</translation>
+    </message>
+    <message>
+        <source>以「{0}」匯出時，逐字時間不會寫入檔案（{1} 處）。
+
+需要保留逐字時間時，請按「取消」，再將「格式」改為「A2 LRC」。</source>
+        <translation>「{0}」で書き出すと、文字ごとの時間はファイルに書き込まれません（{1} 箇所）。
+
+文字ごとの時間を残すには、「キャンセル」を押してから「形式」を「A2 LRC」に変更してください。</translation>
+    </message>
+    <message>
+        <source>以「{0}」匯出時，翻譯或羅馬字的逐字時間不會寫入檔案（{1} 行）。
+
+需要保留時，請按「取消」，再將「翻譯」改為「另存翻譯檔」。</source>
+        <translation>「{0}」で書き出すと、翻訳またはローマ字の文字ごとの時間はファイルに書き込まれません（{1} 行）。
+
+残すには、「キャンセル」を押してから「翻訳」を「翻訳を別ファイルに」に変更してください。</translation>
+    </message>
+    <message>
+        <source>仍要匯出(&amp;E)</source>
+        <translation>このまま書き出す(&amp;E)</translation>
+    </message>
+    <message>
+        <source>以「{0}」匯出時，不會保留逐字時間。</source>
+        <translation>「{0}」で書き出すと、文字ごとの時間は保存されません。</translation>
+    </message>
+    <message>
+        <source>現有的檔案：{0}
+本次匯出：現在</source>
+        <translation>既存のファイル：{0}
+今回の書き出し：現在</translation>
+    </message>
+    <message>
+        <source>無法匯出：</source>
+        <translation>書き出せません：</translation>
+    </message>
+    <message>
+        <source>跳至問題位置</source>
+        <translation>問題の場所へ移動</translation>
+    </message>
+    <message>
+        <source>變更工作目錄…</source>
+        <translation>作業フォルダーを変更…</translation>
+    </message>
+    <message>
+        <source>修改這些時間、改用 A2 或點毫秒格式，或將偏移保留為標籤，即可匯出。</source>
+        <translation>これらの時刻を変更する、A2 またはドット＋ミリ秒形式を使う、またはオフセットをタグとして残すと書き出せます。</translation>
+    </message>
+    <message>
+        <source>{0}…（共 {1} 處）</source>
+        <translation>{0}…（全 {1} か所）</translation>
+    </message>
+    <message>
+        <source>會失去：{0}（{1} 處）</source>
+        <translation>失われる：{0}（{1} 箇所）</translation>
+    </message>
+    <message>
+        <source>{0}：{1} → {2}</source>
+        <translation>{0}：{1} → {2}</translation>
+    </message>
+    <message>
+        <source>已儲存為慣用輸出設定（{0} 項）。</source>
+        <translation>いつもの出力設定として保存しました（{0} 項目）。</translation>
+    </message>
+    <message>
+        <source>找不到上次匯出的資料夾：{0}</source>
+        <translation>前回書き出したフォルダーが見つかりません：{0}</translation>
+    </message>
+    <message>
+        <source>將變更的項目：</source>
+        <translation>変更される項目：</translation>
+    </message>
+    <message>
+        <source>上次匯出的檔案之後已被修改：{0}</source>
+        <translation>前回書き出したファイルがその後変更されています：{0}</translation>
+    </message>
+    <message>
+        <source>找不到上次選擇要輸出的翻譯軌。</source>
+        <translation>前回の書き出しで選択した翻訳トラックが見つかりません。</translation>
+    </message>
+</context>
+<context>
+    <name>FileDialog</name>
+    <message>
+        <source>請輸入檔案的完整路徑（此平台的檔案對話框尚未完成）：</source>
+        <translation>ファイルのフルパスを入力してください（この環境ではファイルダイアログがまだ使えません）：</translation>
+    </message>
+    <message>
+        <source>請輸入要儲存的完整路徑（此平台的檔案對話框尚未完成）：</source>
+        <translation>保存先のフルパスを入力してください（この環境ではファイルダイアログがまだ使えません）：</translation>
+    </message>
+    <message>
+        <source>請輸入資料夾的完整路徑（此平台尚未提供資料夾對話框）：</source>
+        <translation>フォルダーのフルパスを入力してください（この環境ではフォルダーダイアログがまだ使えません）：</translation>
+    </message>
+    <message>
+        <source>找不到「{0}」。</source>
+        <translation>「{0}」は見つかりません。</translation>
+    </message>
+    <message>
+        <source>「{0}」已經存在。要取代嗎？</source>
+        <translation>「{0}」は既に存在します。置き換えますか？</translation>
+    </message>
+</context>
+<context>
+    <name>Finding</name>
+    <message>
+        <source>全部</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <source>主歌詞</source>
+        <translation>メイン歌詞</translation>
+    </message>
+    <message>
+        <source>同時歌詞</source>
+        <translation>同時歌詞</translation>
+    </message>
+    <message>
+        <source>讀音</source>
+        <translation>読み</translation>
+    </message>
+    <message>
+        <source>翻譯（含羅馬字）</source>
+        <translation>翻訳（ローマ字を含む）</translation>
+    </message>
+    <message>
+        <source>尋找(&amp;N)：</source>
+        <translation>検索する文字列(&amp;N)：</translation>
+    </message>
+    <message>
+        <source>取代為(&amp;W)：</source>
+        <translation>置換後の文字列(&amp;W)：</translation>
+    </message>
+    <message>
+        <source>範圍(&amp;S)：</source>
+        <translation>範囲(&amp;S)：</translation>
+    </message>
+    <message>
+        <source>區分大小寫(&amp;C)</source>
+        <translation>大文字と小文字を区別(&amp;C)</translation>
+    </message>
+    <message>
+        <source>全半形視為相同(&amp;I)</source>
+        <translation>全角と半角を区別しない(&amp;I)</translation>
+    </message>
+    <message>
+        <source>找下一個(&amp;F)</source>
+        <translation>次を検索(&amp;F)</translation>
+    </message>
+    <message>
+        <source>找上一個(&amp;P)</source>
+        <translation>前を検索(&amp;P)</translation>
+    </message>
+    <message>
+        <source>取代(&amp;R)</source>
+        <translation>置換(&amp;R)</translation>
+    </message>
+    <message>
+        <source>沒有可取代的項目。</source>
+        <translation>置換できる箇所はありません。</translation>
+    </message>
+    <message>
+        <source>取代讀音</source>
+        <translation>読みを置換</translation>
+    </message>
+    <message>
+        <source>全部取代…(&amp;A)</source>
+        <translation>すべて置換(&amp;A)…</translation>
+    </message>
+    <message>
+        <source>關閉</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>移至</source>
+        <translation>指定位置へ移動</translation>
+    </message>
+    <message>
+        <source>時間(&amp;T)</source>
+        <translation>時刻(&amp;T)</translation>
+    </message>
+    <message>
+        <source>行(&amp;L)</source>
+        <translation>行(&amp;L)</translation>
+    </message>
+    <message>
+        <source>例：01:23.456 或 83.5</source>
+        <translation>例：01:23.456 または 83.5</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>移至(&amp;G)</source>
+        <translation>移動(&amp;G)</translation>
+    </message>
+    <message>
+        <source>取代</source>
+        <translation>置換</translation>
+    </message>
+    <message>
+        <source>尋找</source>
+        <translation>検索</translation>
+    </message>
+    <message>
+        <source>{0}（共 {1} 處）</source>
+        <translation>{0}（全 {1} か所）</translation>
+    </message>
+    <message>
+        <source>不是有效的時間（例：01:23.456 或 83.5）。</source>
+        <translation>この時刻を読み取れません（例：01:23.456 または 83.5）。</translation>
+    </message>
+    <message>
+        <source>第 {0} 行</source>
+        <translation>{0} 行目</translation>
+    </message>
+    <message>
+        <source>{0}：讀音</source>
+        <translation>{0}：読み</translation>
+    </message>
+    <message>
+        <source>全部取代（{0} 處）</source>
+        <translation>すべて置換（{0} か所）</translation>
+    </message>
+    <message>
+        <source>找不到「{0}」。</source>
+        <translation>「{0}」は見つかりません。</translation>
+    </message>
+    <message>
+        <source>{0}；已從開頭繞回</source>
+        <translation>{0}、先頭に戻りました</translation>
+    </message>
+    <message>
+        <source>{0}；已從結尾繞回</source>
+        <translation>{0}、末尾に戻りました</translation>
+    </message>
+    <message>
+        <source>取代了 {0} 處（Ctrl+Z 復原）</source>
+        <translation>{0} か所を置換しました（Ctrl+Z で元に戻す）</translation>
+    </message>
+    <message>
+        <source>這條軌沒有第 {0} 行。</source>
+        <translation>このトラックに {0} 行目はありません。</translation>
+    </message>
+</context>
+<context>
+    <name>FontLibrary</name>
+    <message>
+        <source>樣式包</source>
+        <translation>スキン</translation>
+    </message>
+    <message>
+        <source>您的資料夾</source>
+        <translation>自分のフォルダー</translation>
+    </message>
+    <message>
+        <source>額外資料夾</source>
+        <translation>追加フォルダー</translation>
+    </message>
+    <message>
+        <source>程式附的</source>
+        <translation>付属</translation>
+    </message>
+    <message>
+        <source>系統</source>
+        <translation>システム</translation>
+    </message>
+    <message>
+        <source>日文</source>
+        <translation>日本語</translation>
+    </message>
+    <message>
+        <source>繁體中文</source>
+        <translation>繁体字中国語</translation>
+    </message>
+    <message>
+        <source>簡體中文</source>
+        <translation>簡体字中国語</translation>
+    </message>
+    <message>
+        <source>韓文</source>
+        <translation>韓国語</translation>
+    </message>
+    <message>
+        <source>拉丁字母</source>
+        <translation>ラテン文字</translation>
+    </message>
+    <message>
+        <source>已停用</source>
+        <translation>無効</translation>
+    </message>
+    <message>
+        <source>無法讀取（略過）</source>
+        <translation>読み込めません（スキップ）</translation>
+    </message>
+    <message>
+        <source>不支援的格式</source>
+        <translation>対応していない形式</translation>
+    </message>
+    <message>
+        <source>找不到</source>
+        <translation>見つかりません</translation>
+    </message>
+    <message>
+        <source>略過：超過上限</source>
+        <translation>スキップ: 上限を超えています</translation>
+    </message>
+    <message>
+        <source>日</source>
+        <translation>日</translation>
+    </message>
+    <message>
+        <source>中</source>
+        <translation>中</translation>
+    </message>
+    <message>
+        <source>韓</source>
+        <translation>韓</translation>
+    </message>
+    <message>
+        <source>拉丁</source>
+        <translation>ラテン</translation>
+    </message>
+    <message>
+        <source>預覽（目前的掃光配色）</source>
+        <translation>プレビュー（現在のワイプの配色）</translation>
+    </message>
+    <message>
+        <source>字型管理庫</source>
+        <translation>フォントライブラリ</translation>
+    </message>
+    <message>
+        <source>搜尋字型家族…</source>
+        <translation>フォントファミリーを検索…</translation>
+    </message>
+    <message>
+        <source>搜尋字型家族</source>
+        <translation>フォントファミリーを検索</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <source>來源(&amp;C)</source>
+        <translation>ソース(&amp;C)</translation>
+    </message>
+    <message>
+        <source>文字系統(&amp;W)</source>
+        <translation>文字の種類(&amp;W)</translation>
+    </message>
+    <message>
+        <source>只看使用中(&amp;V)</source>
+        <translation>使用中のみ表示(&amp;V)</translation>
+    </message>
+    <message>
+        <source>字型(&amp;F)</source>
+        <translation>フォント(&amp;F)</translation>
+    </message>
+    <message>
+        <source>額外資料夾(&amp;X)</source>
+        <translation>追加フォルダー(&amp;X)</translation>
+    </message>
+    <message>
+        <source>複製字型家族名稱(&amp;C)</source>
+        <translation>フォントファミリー名をコピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>開啟所在資料夾(&amp;L)</source>
+        <translation>フォルダーを開く(&amp;L)</translation>
+    </message>
+    <message>
+        <source>關閉</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>使用中（{0}）</source>
+        <translation>使用中（{0}）</translation>
+    </message>
+    <message>
+        <source>已被「{0}」覆蓋</source>
+        <translation>「{0}」が優先されています</translation>
+    </message>
+    <message>
+        <source>字型家族</source>
+        <translation>フォントファミリー</translation>
+    </message>
+    <message>
+        <source>來源</source>
+        <translation>ソース</translation>
+    </message>
+    <message>
+        <source>字重</source>
+        <translation>太さ</translation>
+    </message>
+    <message>
+        <source>文字系統</source>
+        <translation>文字の種類</translation>
+    </message>
+    <message>
+        <source>狀態</source>
+        <translation>状態</translation>
+    </message>
+    <message>
+        <source>加入字型…(&amp;A)</source>
+        <translation>フォントを追加…(&amp;A)</translation>
+    </message>
+    <message>
+        <source>開啟資料夾(&amp;O)</source>
+        <translation>フォルダーを開く(&amp;O)</translation>
+    </message>
+    <message>
+        <source>停用(&amp;D)</source>
+        <translation>無効にする(&amp;D)</translation>
+    </message>
+    <message>
+        <source>改用這一份(&amp;U)</source>
+        <translation>こちらを使う(&amp;U)</translation>
+    </message>
+    <message>
+        <source>重新掃描(&amp;R)</source>
+        <translation>再スキャン(&amp;R)</translation>
+    </message>
+    <message>
+        <source>使用者字型資料夾：{0}。「加入字型…」會將您選取的檔案複製至此；程式不會修改或刪除資料夾中的檔案。</source>
+        <translation>ユーザーフォントフォルダー: {0}。「フォントを追加…」で選んだファイルをここにコピーします。フォルダー内のファイルを変更・削除することはありません。</translation>
+    </message>
+    <message>
+        <source>啟用(&amp;D)</source>
+        <translation>有効にする(&amp;D)</translation>
+    </message>
+    <message>
+        <source>加入字型</source>
+        <translation>フォントを追加</translation>
+    </message>
+    <message>
+        <source>加入資料夾…(&amp;I)</source>
+        <translation>フォルダーを追加…(&amp;I)</translation>
+    </message>
+    <message>
+        <source>移除(&amp;M)</source>
+        <translation>削除(&amp;M)</translation>
+    </message>
+    <message>
+        <source>上移(&amp;P)</source>
+        <translation>上へ(&amp;P)</translation>
+    </message>
+    <message>
+        <source>下移(&amp;N)</source>
+        <translation>下へ(&amp;N)</translation>
+    </message>
+    <message>
+        <source>加入字型資料夾</source>
+        <translation>フォントフォルダーを追加</translation>
+    </message>
+    <message>
+        <source>略過：超過 {0} MB</source>
+        <translation>スキップ: {0} MB を超えています</translation>
+    </message>
+    <message>
+        <source>掃描中…</source>
+        <translation>スキャン中…</translation>
+    </message>
+    <message>
+        <source>順序較前者優先：同名的字型家族採用順序較前的一份。最多 {0} 個資料夾，唯讀，不會修改。</source>
+        <translation>上にあるものが優先されます。同じ名前のフォントファミリーは、前にあるフォルダーのものを使います。フォルダーは {0} 個まで、読み取りのみで変更しません。</translation>
+    </message>
+    <message>
+        <source>字型檔</source>
+        <translation>フォントファイル</translation>
+    </message>
+    <message>
+        <source>有 {0} 個檔案未加入：{1}</source>
+        <translation>{0} 個のファイルを追加できませんでした: {1}</translation>
+    </message>
+    <message>
+        <source>（找不到）</source>
+        <translation>（見つかりません）</translation>
+    </message>
+    <message>
+        <source>設定未能儲存（{0}）。</source>
+        <translation>設定を保存できませんでした（{0}）。</translation>
+    </message>
+</context>
+<context>
+    <name>Gamepad</name>
+    <message>
+        <source>按下左搖桿</source>
+        <translation>左スティック押し込み</translation>
+    </message>
+    <message>
+        <source>按下右搖桿</source>
+        <translation>右スティック押し込み</translation>
+    </message>
+    <message>
+        <source>Xbox 相容手把</source>
+        <translation>Xbox 互換ゲームパッド</translation>
+    </message>
+    <message>
+        <source>手把按鍵已更新。</source>
+        <translation>ゲームパッドのボタンを更新しました。</translation>
+    </message>
+    <message>
+        <source>手把按鍵</source>
+        <translation>ゲームパッドのボタン</translation>
+    </message>
+    <message>
+        <source>錄製(&amp;E)</source>
+        <translation>記録(&amp;E)</translation>
+    </message>
+    <message>
+        <source>請按手把上要使用的按鍵。使用多個按鍵時，請依序各按一次；停止 2 秒後結束錄製。</source>
+        <translation>ゲームパッドの使いたいボタンを押してください。複数使うときは順に 1 回ずつ押します。2 秒間押さなければ記録を終わります。</translation>
+    </message>
+    <message>
+        <source>打點（左右交替按，適用於快歌）</source>
+        <translation>タップ（速い曲は左右を交互に押す）</translation>
+    </message>
+    <message>
+        <source>復原</source>
+        <translation>元に戻す</translation>
+    </message>
+    <message>
+        <source>播放／暫停</source>
+        <translation>再生／一時停止</translation>
+    </message>
+    <message>
+        <source>上一行</source>
+        <translation>前の行</translation>
+    </message>
+    <message>
+        <source>下一行</source>
+        <translation>次の行</translation>
+    </message>
+    <message>
+        <source>游標往前一站</source>
+        <translation>カーソルを 1 つ前へ</translation>
+    </message>
+    <message>
+        <source>游標往後一站</source>
+        <translation>カーソルを 1 つ後ろへ</translation>
+    </message>
+    <message>
+        <source>倒退</source>
+        <translation>巻き戻し</translation>
+    </message>
+    <message>
+        <source>前進</source>
+        <translation>早送り</translation>
+    </message>
+    <message>
+        <source>循環這一行</source>
+        <translation>この行をループ</translation>
+    </message>
+    <message>
+        <source>切換打點對象</source>
+        <translation>タップ対象を切り替え</translation>
+    </message>
+    <message>
+        <source>降低速度</source>
+        <translation>速度を下げる</translation>
+    </message>
+    <message>
+        <source>提高速度</source>
+        <translation>速度を上げる</translation>
+    </message>
+    <message>
+        <source>結束（按住 1 秒）</source>
+        <translation>終了（1 秒間押し続ける）</translation>
+    </message>
+    <message>
+        <source>十字鍵 {0}</source>
+        <translation>十字キー {0}</translation>
+    </message>
+    <message>
+        <source>左搖桿 {0}</source>
+        <translation>左スティック {0}</translation>
+    </message>
+    <message>
+        <source>右搖桿 {0}</source>
+        <translation>右スティック {0}</translation>
+    </message>
+    <message>
+        <source>手把的按鍵</source>
+        <translation>ゲームパッドのボタン</translation>
+    </message>
+    <message>
+        <source>打點模式與快速打點</source>
+        <translation>タップモードとクイックタップ</translation>
+    </message>
+    <message>
+        <source>未連接手把。連接後才能錄製按鍵。</source>
+        <translation>ゲームパッドが接続されていません。接続するとボタンを記録できます。</translation>
+    </message>
+    <message>
+        <source>已錄製 {0}。若要再加入按鍵，請繼續按。</source>
+        <translation>{0} を記録しました。追加するときは続けて押してください。</translation>
+    </message>
+    <message>
+        <source>{0} 與「{1}」相同</source>
+        <translation>{0} が「{1}」と重複</translation>
+    </message>
+    <message>
+        <source>已連線：{0}。請選取一個項目，按「錄製」，再按手把上的按鍵。</source>
+        <translation>接続中：{0}。項目を選び、「記録」を押してから、ゲームパッドのボタンを押してください。</translation>
+    </message>
+</context>
+<context>
+    <name>Help</name>
+    <message>
+        <source>{0}（實體鍵位）</source>
+        <translation>{0}（物理キー位置）</translation>
+    </message>
+    <message>
+        <source>指令面（歌詞表、時間軸）</source>
+        <translation>コマンド面（歌詞一覧、タイムライン）</translation>
+    </message>
+    <message>
+        <source>打點模式中</source>
+        <translation>タップモード中</translation>
+    </message>
+    <message>
+        <source>文字面板</source>
+        <translation>テキストパネル</translation>
+    </message>
+    <message>
+        <source>全域</source>
+        <translation>全体</translation>
+    </message>
+    <message>
+        <source>Windows 10／11</source>
+        <translation>Windows 10／11</translation>
+    </message>
+    <message>
+        <source>✅ 完整</source>
+        <translation>✅ 完全対応</translation>
+    </message>
+    <message>
+        <source>無框、置頂、不搶焦點、滑鼠穿透</source>
+        <translation>枠なし・最前面・フォーカスを奪わない・クリック透過</translation>
+    </message>
+    <message>
+        <source>Linux X11</source>
+        <translation>Linux X11</translation>
+    </message>
+    <message>
+        <source>同上</source>
+        <translation>同上</translation>
+    </message>
+    <message>
+        <source>macOS 13 以上</source>
+        <translation>macOS 13 以降</translation>
+    </message>
+    <message>
+        <source>✅ 可用</source>
+        <translation>✅ 利用可</translation>
+    </message>
+    <message>
+        <source>疊在其他程式的全螢幕上為盡力支援</source>
+        <translation>ほかのアプリのフルスクリーンへの重ね表示はベストエフォート</translation>
+    </message>
+    <message>
+        <source>Linux Wayland（KDE、Sway 等）</source>
+        <translation>Linux Wayland（KDE、Sway など）</translation>
+    </message>
+    <message>
+        <source>✅ 原生</source>
+        <translation>✅ ネイティブ</translation>
+    </message>
+    <message>
+        <source>layer-shell；只能以螢幕邊與邊距定位</source>
+        <translation>layer-shell。位置は画面の端と余白でのみ指定</translation>
+    </message>
+    <message>
+        <source>Linux Wayland（GNOME）</source>
+        <translation>Linux Wayland（GNOME）</translation>
+    </message>
+    <message>
+        <source>⚠ 相容模式</source>
+        <translation>⚠ 互換モード</translation>
+    </message>
+    <message>
+        <source>桌面歌詞經 XWayland 執行</source>
+        <translation>デスクトップ歌詞は XWayland 経由で動作</translation>
+    </message>
+    <message>
+        <source>Flatpak 版</source>
+        <translation>Flatpak 版</translation>
+    </message>
+    <message>
+        <source>⚠ 部分</source>
+        <translation>⚠ 一部</translation>
+    </message>
+    <message>
+        <source>沙箱內無法使用 layer-shell 時，採用 X11 相容模式</source>
+        <translation>サンドボックスで layer-shell が使えないときは X11 互換モード</translation>
+    </message>
+    <message>
+        <source>複製(&amp;C)</source>
+        <translation>コピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>關閉</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>沒有快捷鍵</source>
+        <translation>ショートカットなし</translation>
+    </message>
+    <message>
+        <source>開檔與工作目錄</source>
+        <translation>ファイルを開くと作業フォルダー</translation>
+    </message>
+    <message>
+        <source>打點</source>
+        <translation>タップ</translation>
+    </message>
+    <message>
+        <source>快速打點（全螢幕）</source>
+        <translation>クイックタップ（全画面）</translation>
+    </message>
+    <message>
+        <source>切分與改字</source>
+        <translation>区切りと文字の修正</translation>
+    </message>
+    <message>
+        <source>讀音與翻譯</source>
+        <translation>読みと翻訳</translation>
+    </message>
+    <message>
+        <source>在「讀音」面板輸入整行假名，將自動對應至各個字；也可以選取文字後使用「輸入ルビ…」。在「翻譯」面板逐行輸入翻譯；新增翻譯、羅馬字或同時歌詞軌，請使用「歌詞 ▸ 軌」。</source>
+        <translation>「読み」パネルに 1 行分のかなを入力すると、各文字に自動で割り当てます。文字を選んで「ルビを入力…」でも入力できます。「翻訳」パネルでは行ごとに翻訳を入力します。翻訳・ローマ字・同時歌詞のトラックは「歌詞 ▸ トラック」で追加します。</translation>
+    </message>
+    <message>
+        <source>匯出</source>
+        <translation>書き出し</translation>
+    </message>
+    <message>
+        <source>{lyrics} 是另一個程式：在您慣用的播放器播放歌曲時，將逐字歌詞疊加顯示於桌面（透明 KTV），或顯示於一般視窗中（視窗樣式）。歌詞依下列順序尋找：工作目錄、與音檔同名的歌詞檔、設定的歌詞資料夾、音檔內嵌的歌詞。外觀、熱鍵與歌詞資料夾可在其系統匣圖示 ▸ 設定中變更；在互動模式下可以拖曳、調整寬度，其他時候滑鼠操作會穿透視窗。</source>
+        <translation>{lyrics} は別のプログラムです。いつものプレーヤーで曲を再生しているあいだ、文字ごとの歌詞を「カラオケ風（透過）」でデスクトップに重ねて、または通常のウィンドウに（ウィンドウ表示）表示します。歌詞は作業フォルダー、音声ファイルと同じ名前の歌詞ファイル、設定した歌詞フォルダー、音声ファイルに埋め込まれた歌詞の順に探します。見た目、ホットキー、歌詞フォルダーは通知領域のアイコン ▸ 設定 にあります。操作モードではドラッグや幅の変更ができ、それ以外のときはマウスが通り抜けます。</translation>
+    </message>
+    <message>
+        <source>樣式包</source>
+        <translation>スキン</translation>
+    </message>
+    <message>
+        <source>樣式包是一個資料夾（skin.toml，可附帶字型），存放於工作目錄的 skins\ 中；內容變更後會自動重新讀取。請在桌面歌詞設定的「樣式包」頁匯入、選用或刪除；您在設定中變更的值會覆蓋樣式包，並可一鍵還原。樣式包不得包含程式或指令碼，僅接受文字與字型。</source>
+        <translation>スキンは作業フォルダーの skins\ に置くフォルダー（skin.toml、フォントも同梱可）で、変更すると自動で読み込み直します。デスクトップ歌詞の設定の「スキン」ページで読み込み、選択、削除ができます。設定で変えた値はスキンより優先され、ひとつの操作で元に戻せます。スキンにはテキストとフォントしか入れられず、プログラムやスクリプトは使えません。</translation>
+    </message>
+    <message>
+        <source>播放器外掛</source>
+        <translation>プレーヤーのプラグイン</translation>
+    </message>
+    <message>
+        <source>快速上手</source>
+        <translation>クイックスタート</translation>
+    </message>
+    <message>
+        <source>完整的快捷鍵在「說明 ▸ 鍵盤快捷鍵一覽」。完整的使用手冊在正式發佈前提供。</source>
+        <translation>すべてのショートカットは「ヘルプ ▸ キーボードショートカット一覧」にあります。完全なマニュアルは正式リリースまでに用意します。</translation>
+    </message>
+    <message>
+        <source>鍵盤快捷鍵一覽…(&amp;K)</source>
+        <translation>キーボードショートカット一覧(&amp;K)…</translation>
+    </message>
+    <message>
+        <source>鍵盤快捷鍵一覽</source>
+        <translation>キーボードショートカット一覧</translation>
+    </message>
+    <message>
+        <source>依作用範圍分組。「指令面」的鍵只在歌詞表或時間軸本身有焦點時作用；打點模式中另有自己的鍵。</source>
+        <translation>有効な範囲ごとに分けています。「コマンド面」のキーは歌詞一覧かタイムライン自体にフォーカスがあるときだけ有効です。タップモード中は専用のキーがあります。</translation>
+    </message>
+    <message>
+        <source>開發用統計</source>
+        <translation>開発用統計</translation>
+    </message>
+    <message>
+        <source>桌面歌詞支援的平台</source>
+        <translation>デスクトップ歌詞の対応プラットフォーム</translation>
+    </message>
+    <message>
+        <source>粗體為您目前的平台。</source>
+        <translation>太字が現在のプラットフォームです。</translation>
+    </message>
+    <message>
+        <source> 或 </source>
+        <translation> または </translation>
+    </message>
+    <message>
+        <source>動作</source>
+        <translation>操作</translation>
+    </message>
+    <message>
+        <source>按鍵</source>
+        <translation>キー</translation>
+    </message>
+    <message>
+        <source>隱私說明</source>
+        <translation>プライバシーについて</translation>
+    </message>
+    <message>
+        <source>歸零(&amp;R)</source>
+        <translation>リセット(&amp;R)</translation>
+    </message>
+    <message>
+        <source>平台</source>
+        <translation>プラットフォーム</translation>
+    </message>
+    <message>
+        <source>桌面歌詞</source>
+        <translation>デスクトップ歌詞</translation>
+    </message>
+    <message>
+        <source>亦可使用 Xbox 相容的遊戲手把打點：按鍵與延遲校正位於「工具 ▸ 選項 ▸ 打點 ▸ 遊戲手把」，請先完成鍵盤的延遲校正，再校正手把。</source>
+        <translation>Xbox 互換のゲームパッドでもタップできます。ボタンの割り当てと遅延補正は「ツール ▸ オプション ▸ タップ ▸ ゲームパッド」にあります。先にキーボードの遅延補正を済ませてから、ゲームパッドを補正してください。</translation>
+    </message>
+    <message>
+        <source>僅測試版會記錄：指令、對話框、打點、警告與錯誤的次數（不記錄歌詞、檔名、路徑）；僅儲存於此電腦，不會對外傳送。回饋時請按「複製」後貼上。</source>
+        <translation>テスト版だけが記録します：コマンド、ダイアログ、タップ、警告とエラーの回数（歌詞、ファイル名、パスは記録しません）。このコンピューターにだけ保存され、外部には送られません。フィードバックのときは「コピー」を押して貼り付けてください。</translation>
+    </message>
+    <message>
+        <source>桌面歌詞需要播放器外掛，才能得知正在播放的歌曲與播放位置。可在安裝程式的「播放器外掛」頁直接安裝（播放器位於 Program Files 時，會出現一次系統管理員確認）。若要手動安裝，外掛位於程式資料夾的 adapters\：foobar2000 請按兩下 .fb2k-component；Winamp 請將 gen_karastella.dll 放入 Plugins\；VLC 3.0 請將 libkarastella_plugin.dll 放入 plugins\control\，以系統管理員身分執行 VLC 資料夾中的 vlc-cache-gen.exe（參數為 VLC 的 plugins 資料夾）以更新外掛清單，再於「工具 ▸ 偏好設定 ▸ 全部 ▸ 介面 ▸ 控制介面」勾選 {app}（尚不支援 VLC 4）；AIMP 請將 aimp_karastella 資料夾放入 Plugins\。放入前請先關閉播放器。</source>
+        <translation>デスクトップ歌詞は、プレーヤーのプラグインから再生中の曲と位置を受け取ります。セットアップの「プレーヤーのプラグイン」ページでそのまま入れられます（Program Files にあるプレーヤーは管理者の確認が 1 回出ます）。自分で入れる場合、プラグインはプログラムフォルダーの adapters\ にあります。foobar2000 は .fb2k-component をダブルクリック、Winamp は gen_karastella.dll を Plugins\ に、VLC 3.0 は libkarastella_plugin.dll を plugins\control\ に置き、VLC のフォルダーにある vlc-cache-gen.exe を管理者として実行してプラグインの一覧を更新してから（引数は VLC の plugins フォルダー）「ツール ▸ 設定 ▸ すべて ▸ インターフェース ▸ コントロールインターフェース」で {app} にチェック（VLC 4 は未対応）、AIMP は aimp_karastella フォルダーを Plugins\ に置きます。先にプレーヤーを閉じてください。</translation>
+    </message>
+    <message>
+        <source>說明</source>
+        <translation>説明</translation>
+    </message>
+    <message>
+        <source>上一個單位／下一個單位</source>
+        <translation>前の単位／次の単位</translation>
+    </message>
+    <message>
+        <source>上一行／下一行</source>
+        <translation>前の行／次の行</translation>
+    </message>
+    <message>
+        <source>延伸選取</source>
+        <translation>選択範囲を広げる</translation>
+    </message>
+    <message>
+        <source>微調 −10 ms／+10 ms</source>
+        <translation>微調整 −10 ms／+10 ms</translation>
+    </message>
+    <message>
+        <source>微調 −1 ms／+1 ms</source>
+        <translation>微調整 −1 ms／+1 ms</translation>
+    </message>
+    <message>
+        <source>右鍵選單</source>
+        <translation>右クリックメニュー</translation>
+    </message>
+    <message>
+        <source>Menu 鍵／Shift+F10</source>
+        <translation>Menu キー／Shift+F10</translation>
+    </message>
+    <message>
+        <source>打點（蓋章）</source>
+        <translation>タイムタグを打つ</translation>
+    </message>
+    <message>
+        <source>邊打點邊切</source>
+        <translation>打ちながら分割</translation>
+    </message>
+    <message>
+        <source>需要專心打點時，請使用「時間標籤 ▸ 快速打點（全螢幕）」（{0}）：畫面僅保留大字的歌詞與打點區，按鈕上標示對應的按鍵；按 Esc 返回編輯器。整行需要重新打點時，請按「這一行重來」：僅清除該行的時間，並可復原。</source>
+        <translation>タップに集中したいときは「タイムタグ ▸ クイックタップ（全画面）」（{0}）を使います。画面には大きな歌詞とタップ領域だけが残り、ボタンには対応するキーが表示されます。Esc でエディターに戻ります。1 行をまるごと打ち直すときは「この行を打ち直す」を押します。その行の時間だけが消去され、元に戻すこともできます。</translation>
+    </message>
+    <message>
+        <source>{0}打點鍵</source>
+        <translation>{0}タップキー</translation>
+    </message>
+    <message>
+        <source>打點對象：行頭／逐字／讀音行／假名／樁</source>
+        <translation>タップ対象：行頭／単位ごと／かな行／すべてのかな／区切り</translation>
+    </message>
+    <message>
+        <source>1～5（實體鍵位）</source>
+        <translation>1～5（物理的なキー位置）</translation>
+    </message>
+    <message>
+        <source>離開打點模式</source>
+        <translation>タップモードを終了</translation>
+    </message>
+    <message>
+        <source>移動打點游標</source>
+        <translation>タップカーソルを移動</translation>
+    </message>
+    <message>
+        <source>←／→（上一站／下一站）；↑／↓（上一行／下一行）；加按 {0} 時作用相同</source>
+        <translation>←／→（前／次の位置）、↑／↓（前の行／次の行）。{0} を押しながらでも同じ</translation>
+    </message>
+    <message>
+        <source>套用文字面板的變更…</source>
+        <translation>テキストパネルの変更を適用…</translation>
+    </message>
+    <message>
+        <source>、</source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>請先設定工作目錄（檔案 ▸ 工作目錄 ▸ 變更…）：存檔、匯出與自動存檔一律只寫入此處，其他位置皆為唯讀。使用「開啟」（{0}）開啟歌詞檔或專案；工作目錄以外的檔案以唯讀方式開啟，儲存時將另存至工作目錄。使用「載入音訊」（{1}）指定音檔。</source>
+        <translation>最初に作業フォルダーを設定します（ファイル ▸ 作業フォルダー ▸ 変更…）。保存・書き出し・自動保存はここにだけ書き込み、ほかの場所は読み取るだけです。「開く」（{0}）で歌詞ファイルやプロジェクトを開きます。作業フォルダー外のファイルは読み取り専用で開き、保存するときは作業フォルダーに別名で保存します。「音声ファイルを読み込む」（{1}）で音声ファイルを組み合わせます。</translation>
+    </message>
+    <message>
+        <source>初次使用時，請先執行「播放 ▸ 延遲校正…」，使時間與您聽到的聲音一致。按「打點模式」（{0}）開始，在聽到的瞬間按打點鍵（{1}）記下時間；按 1 至 5 切換打點對象（行頭、逐字、讀音行、假名、樁），按 Esc 離開。時間記錯時，請使用復原（{2}）。</source>
+        <translation>最初に「再生 ▸ 遅延補正…」を行い、タイミングを実際に聞こえる音に合わせます。「タップモード」（{0}）で開始し、聞こえた瞬間にタップキー（{1}）を押してタイムタグを打ちます。1～5 でタップ対象（行頭・単位ごと・かな行・すべてのかな・区切り）を切り替え、Esc で終了します。打ち間違えたら元に戻す（{2}）を使います。</translation>
+    </message>
+    <message>
+        <source>在歌詞表中選取一個單位，使用「合併單位」（{0}）或「分割單位」調整一個時間標籤涵蓋的字數；按 F2 或 Enter 可就地修改文字，保留的字時間不變。需要大幅修改整首歌詞時，請使用「文字」面板；按「套用」前會先列出受影響的行與時間。</source>
+        <translation>歌詞一覧で単位を選び、「単位を結合」（{0}）や「単位を分割」で 1 つのタイムタグがいくつの文字を受け持つかを調整します。F2 または Enter でその場で文字を直せ、残した文字のタイミングは変わりません。曲全体を大きく直すときは「テキスト」パネルを使います。「適用」の前に影響する行とタイミングを一覧で示します。</translation>
+    </message>
+    <message>
+        <source>使用「匯出副本」（{0}）選擇格式與編碼，寫出前會列出將遺失的資訊。在對話框中勾選「設為主要輸出」後，按「匯出」（{1}）即以相同的設定寫入同一個檔案。專案檔（.kstproj）保存完整的工作狀態；供播放器使用的檔案一律匯出為標準歌詞格式。</source>
+        <translation>「コピーを書き出し」（{0}）で形式と文字コードを選びます。書き出す前に、失われる情報を一覧で示します。ダイアログで「メインの出力にする」をオンにすると、以後は「書き出し」（{1}）で同じ設定のまま同じファイルに書き出せます。プロジェクトファイル（.kstproj）は作業状態をすべて保存します。プレーヤー向けのファイルは、必ず標準の歌詞形式で書き出します。</translation>
+    </message>
+</context>
+<context>
+    <name>Impact</name>
+    <message>
+        <source>只看將捨棄的(&amp;L)</source>
+        <translation>失われる項目のみ表示(&amp;L)</translation>
+    </message>
+    <message>
+        <source>↑↓ 移動&#x3000;Enter 跳至位置&#x3000;Menu 鍵：更多
+套用後可用 Ctrl+Z 復原</source>
+        <translation>↑↓ 移動&#x3000;Enter 位置へ移動&#x3000;Menu キー：その他
+適用後は Ctrl+Z で元に戻せます</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>跳至位置(&amp;J)</source>
+        <translation>位置へ移動(&amp;J)</translation>
+    </message>
+    <message>
+        <source>複製(&amp;C)</source>
+        <translation>コピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>複製清單(&amp;T)</source>
+        <translation>一覧をコピー(&amp;T)</translation>
+    </message>
+    <message>
+        <source>⚠ 將捨棄</source>
+        <translation>⚠ 失われる</translation>
+    </message>
+    <message>
+        <source>修改</source>
+        <translation>変更</translation>
+    </message>
+    <message>
+        <source>◆ 需要選擇</source>
+        <translation>◆ 要選択</translation>
+    </message>
+    <message>
+        <source>略過</source>
+        <translation>スキップ</translation>
+    </message>
+    <message>
+        <source>行</source>
+        <translation>行</translation>
+    </message>
+    <message>
+        <source>位置</source>
+        <translation>位置</translation>
+    </message>
+    <message>
+        <source>改前</source>
+        <translation>変更前</translation>
+    </message>
+    <message>
+        <source>改後</source>
+        <translation>変更後</translation>
+    </message>
+    <message>
+        <source>結果</source>
+        <translation>結果</translation>
+    </message>
+    <message>
+        <source>捨棄項目</source>
+        <translation>失われるもの</translation>
+    </message>
+    <message>
+        <source>您的選擇</source>
+        <translation>選択</translation>
+    </message>
+    <message>
+        <source>全部勾選(&amp;A)</source>
+        <translation>すべてチェック(&amp;A)</translation>
+    </message>
+    <message>
+        <source>全部取消勾選(&amp;N)</source>
+        <translation>すべてのチェックを外す(&amp;N)</translation>
+    </message>
+    <message>
+        <source>{0}（預覽）</source>
+        <translation>{0}（プレビュー）</translation>
+    </message>
+    <message>
+        <source>選值(&amp;V)</source>
+        <translation>値を選ぶ(&amp;V)</translation>
+    </message>
+    <message>
+        <source>套用（將捨棄 {0}）(&amp;A)</source>
+        <translation>適用（{0}が失われます）(&amp;A)</translation>
+    </message>
+    <message>
+        <source>{0} 個時間</source>
+        <translation>{0} 個の時間</translation>
+    </message>
+    <message>
+        <source>{0} 份讀音</source>
+        <translation>{0} 件の読み</translation>
+    </message>
+    <message>
+        <source>、</source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>套用（改 {0} 處）(&amp;A)</source>
+        <translation>適用（{0} か所を変更）(&amp;A)</translation>
+    </message>
+</context>
+<context>
+    <name>Interlude</name>
+    <message>
+        <source>選取裡沒有空白行：間奏只標在有時間、沒有字的行。</source>
+        <translation>選択範囲に空白行がありません。間奏は、時間があって文字のない行にだけ付けられます。</translation>
+    </message>
+    <message>
+        <source>這首記住的設定未能儲存（{0}）。</source>
+        <translation>この曲で記憶した設定を保存できませんでした（{0}）。</translation>
+    </message>
+</context>
+<context>
+    <name>InterludeHint</name>
+    <message>
+        <source>♪</source>
+        <translation>♪</translation>
+    </message>
+    <message>
+        <source>前奏／間奏／尾奏</source>
+        <translation>前奏／間奏／後奏</translation>
+    </message>
+    <message>
+        <source>鼓勵標語（例：請掌聲鼓勵！）</source>
+        <translation>応援メッセージ（例：拍手でどうぞ！）</translation>
+    </message>
+    <message>
+        <source>——歌籟</source>
+        <translation> — Karastella</translation>
+    </message>
+    <message>
+        <source>千言萬語，一字一拍</source>
+        <translation>言葉はひとつずつ、拍に乗せて</translation>
+    </message>
+    <message>
+        <source>翻開歌詞的下一頁</source>
+        <translation>歌詞の次のページへ</translation>
+    </message>
+    <message>
+        <source>一字不漏，準時開唱</source>
+        <translation>一字も逃さず、さあ歌おう</translation>
+    </message>
+    <message>
+        <source>字字有時，句句入耳</source>
+        <translation>一字一句、時を刻む</translation>
+    </message>
+    <message>
+        <source>仿 KTV 標語（例：星光一閃，歌聲接上）</source>
+        <translation>カラオケ風キャッチコピー（例：星がまたたき、歌がつづく）</translation>
+    </message>
+    <message>
+        <source>仿 KTV 標語・不帶名稱（例：字字有時，句句入耳）</source>
+        <translation>カラオケ風キャッチコピー・名前なし（例：一字一句、時を刻む）</translation>
+    </message>
+    <message>
+        <source>自訂文字</source>
+        <translation>カスタムテキスト</translation>
+    </message>
+    <message>
+        <source>不顯示</source>
+        <translation>表示しない</translation>
+    </message>
+    <message>
+        <source>星光一閃，歌聲接上</source>
+        <translation>星がまたたき、歌がつづく</translation>
+    </message>
+    <message>
+        <source>歌聲稍歇，星光正亮</source>
+        <translation>歌はひと休み、星は輝いたまま</translation>
+    </message>
+    <message>
+        <source>下一句，換你發光</source>
+        <translation>次のフレーズで、あなたが輝く</translation>
+    </message>
+    <message>
+        <source>字字如星，句句閃亮</source>
+        <translation>一字一字が、星のように</translation>
+    </message>
+    <message>
+        <source>前奏</source>
+        <translation>前奏</translation>
+    </message>
+    <message>
+        <source>間奏</source>
+        <translation>間奏</translation>
+    </message>
+    <message>
+        <source>尾奏</source>
+        <translation>後奏</translation>
+    </message>
+    <message>
+        <source>準備好了嗎？</source>
+        <translation>準備はいいですか？</translation>
+    </message>
+    <message>
+        <source>請掌聲鼓勵！</source>
+        <translation>拍手でどうぞ！</translation>
+    </message>
+    <message>
+        <source>休息一下，喝口水</source>
+        <translation>ひと休み、お水をどうぞ</translation>
+    </message>
+    <message>
+        <source>大家一起來！</source>
+        <translation>みんなで一緒に！</translation>
+    </message>
+    <message>
+        <source>謝謝收聽！</source>
+        <translation>ご清聴ありがとう！</translation>
+    </message>
+</context>
+<context>
+    <name>KanaEdit</name>
+    <message>
+        <source>依假名編輯（先打樁再蓋）：在假名上切好拍點，再按 4 依全假名打點。</source>
+        <translation>かなで編集（先に区切ってから打つ）：かなの上で拍を区切ってから、4 を押してすべてのかなでタップします。</translation>
+    </message>
+    <message>
+        <source>依假名編輯（邊打樁邊蓋）：Shift＋打點鍵＝切出此站的第一拍再蓋；打點鍵＝依目前的站蓋。</source>
+        <translation>かなで編集（打ちながら区切る）：Shift＋タップキー＝この位置の最初の拍を切り出して打つ；タップキー＝今の位置のまま打つ。</translation>
+    </message>
+    <message>
+        <source>沒有可依假名編輯的歌詞。</source>
+        <translation>かなで編集する歌詞がありません。</translation>
+    </message>
+    <message>
+        <source>有 {0} 行假名與原文不一致（行號旁有警示圖示）。</source>
+        <translation>{0} 行のかなが本文と揃っていません（行番号の横に警告アイコン）。</translation>
+    </message>
+    <message>
+        <source>{0} {1}</source>
+        <translation>{0} {1}</translation>
+    </message>
+</context>
+<context>
+    <name>Licenses</name>
+    <message>
+        <source>授權與第三方聲明</source>
+        <translation>ライセンスとサードパーティ通知</translation>
+    </message>
+    <message>
+        <source>{app} 以 MIT 或 Apache-2.0 授權。Qt for Python（PySide6）依 LGPLv3 使用：程式以資料夾形式發佈，可替換為您自行建置的版本；原始碼的取得方式記載於該項目中。</source>
+        <translation>{app} は MIT または Apache-2.0 でライセンスされています。Qt for Python（PySide6）は LGPLv3 に従って使用しています。プログラムはフォルダー形式で配布されるため、自分でビルドした版に置き換えられます。ソースコードの入手方法はその項目に記載しています。</translation>
+    </message>
+    <message>
+        <source>複製(&amp;C)</source>
+        <translation>コピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>關閉</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>授權清單尚未產生（開發版：請在工作區執行 cargo xtask studio）。</source>
+        <translation>ライセンスの一覧はまだ生成されていません（開発版：作業領域で cargo xtask studio を実行してください）。</translation>
+    </message>
+    <message>
+        <source>本程式（核心、Studio、桌面歌詞）。</source>
+        <translation>このプログラム（コア、Studio、デスクトップ歌詞）。</translation>
+    </message>
+    <message>
+        <source>這個套件沒有附授權檔；授權全文請看它的原始碼庫。</source>
+        <translation>このパッケージにはライセンスファイルが含まれていません。全文はソースリポジトリを参照してください。</translation>
+    </message>
+    <message>
+        <source>授權：{0}</source>
+        <translation>ライセンス：{0}</translation>
+    </message>
+    <message>
+        <source>依 LGPLv3 使用：以資料夾形式發佈，可將此程式庫替換為您自行建置的版本。對應版本的原始碼可從上方的網址取得。</source>
+        <translation>LGPLv3 に従って使用しています。フォルダー形式で配布されるため、このライブラリを自分でビルドした版に置き換えられます。対応するバージョンのソースコードは上の URL から入手できます。</translation>
+    </message>
+    <message>
+        <source>原始碼：{0}</source>
+        <translation>ソースコード：{0}</translation>
+    </message>
+    <message>
+        <source>LGPLv3 與 GPLv3 的全文待附（正式發佈前從官方取得後收錄）。</source>
+        <translation>LGPLv3 と GPLv3 の全文は後日収録します（正式リリース前に公式から入手して収録）。</translation>
+    </message>
+    <message>
+        <source>{0} {1} — {2}</source>
+        <translation>{0} {1} — {2}</translation>
+    </message>
+</context>
+<context>
+    <name>LineOps</name>
+    <message>
+        <source>新增</source>
+        <translation>追加</translation>
+    </message>
+    <message>
+        <source>刪除</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>分割</source>
+        <translation>分割</translation>
+    </message>
+    <message>
+        <source>合併</source>
+        <translation>結合</translation>
+    </message>
+    <message>
+        <source>配對行併進前一行的配對行</source>
+        <translation>対応行を前の行の対応行に結合</translation>
+    </message>
+    <message>
+        <source>改配對到前一行</source>
+        <translation>前の行に対応付け直す</translation>
+    </message>
+    <message>
+        <source>解除配對並保留</source>
+        <translation>対応を解除して残す</translation>
+    </message>
+    <message>
+        <source>貼上單位</source>
+        <translation>単位を貼り付け</translation>
+    </message>
+    <message>
+        <source>新增同時歌詞軌</source>
+        <translation>同時歌詞トラックを追加</translation>
+    </message>
+    <message>
+        <source>新增羅馬字軌</source>
+        <translation>ローマ字トラックを追加</translation>
+    </message>
+    <message>
+        <source>新增翻譯軌</source>
+        <translation>翻訳トラックを追加</translation>
+    </message>
+    <message>
+        <source>配對行沒有貼上（貼在非主軌）</source>
+        <translation>対になる行は貼り付けませんでした（メイントラック以外への貼り付け）</translation>
+    </message>
+    <message>
+        <source>插入行</source>
+        <translation>行を挿入</translation>
+    </message>
+    <message>
+        <source>分割行</source>
+        <translation>行を分割</translation>
+    </message>
+    <message>
+        <source>拆成兩邊各自的讀音：選讀音的分割點(&amp;S)</source>
+        <translation>両側それぞれの読みに分ける：読みの分割位置を選ぶ(&amp;S)</translation>
+    </message>
+    <message>
+        <source>讀音的分割點</source>
+        <translation>読みの分割位置</translation>
+    </message>
+    <message>
+        <source>後段讀音第一個假名的時間：改為假名行時間獨立並保留(&amp;K)</source>
+        <translation>後半の読みの最初のかなの時刻：かな行のタイミングを独立にして残す(&amp;K)</translation>
+    </message>
+    <message>
+        <source>取消此ルビ（連同其時間）(&amp;R)</source>
+        <translation>このルビを取り消す（時刻も含む）(&amp;R)</translation>
+    </message>
+    <message>
+        <source>取消（不分割）</source>
+        <translation>キャンセル（分割しない）</translation>
+    </message>
+    <message>
+        <source>分割(&amp;A)</source>
+        <translation>分割(&amp;A)</translation>
+    </message>
+    <message>
+        <source>在讀音上選一個分割點（前面的留在這一行、後面的到下一行）。</source>
+        <translation>読みの分割位置を 1 か所選択してください（前はこの行、後ろは次の行に入ります）。</translation>
+    </message>
+    <message>
+        <source>移除的ルビ</source>
+        <translation>取り消したルビ</translation>
+    </message>
+    <message>
+        <source>刪除ルビ涵蓋的單位</source>
+        <translation>ルビがかかっている単位を削除</translation>
+    </message>
+    <message>
+        <source>拆開：移除刪除單位對應的讀音，保留其餘；選取讀音的分割點(&amp;S)</source>
+        <translation>分割する：削除する単位の分の読みを外し、残りは残す。読みの分割位置を選ぶ(&amp;S)</translation>
+    </message>
+    <message>
+        <source>取消（不改）</source>
+        <translation>キャンセル（変更しない）</translation>
+    </message>
+    <message>
+        <source>繼續(&amp;A)</source>
+        <translation>続行(&amp;A)</translation>
+    </message>
+    <message>
+        <source>與下一行合併</source>
+        <translation>次の行と結合</translation>
+    </message>
+    <message>
+        <source>刪除行</source>
+        <translation>行を削除</translation>
+    </message>
+    <message>
+        <source>貼上</source>
+        <translation>貼り付け</translation>
+    </message>
+    <message>
+        <source>翻譯、羅馬字軌的行請在「翻譯」面板新增與合併，此處不提供。</source>
+        <translation>翻訳・ローマ字トラックの行は「翻訳」パネルで追加・結合します。ここでは行いません。</translation>
+    </message>
+    <message>
+        <source>請先選取斷開的起始單位（第二個單位起）。</source>
+        <translation>分割を始める単位（2 番目以降）を先に選択してください。</translation>
+    </message>
+    <message>
+        <source>這一條軌沒有下一行可以合併。</source>
+        <translation>このトラックには結合できる次の行がありません。</translation>
+    </message>
+    <message>
+        <source>這一行是該組在此軌上的第一行：新的行沒有配對與時間，插入上方時將歸入上一組。請改用「插入行 ▸ 在下方」。</source>
+        <translation>この行はこのトラックでそのグループの最初の行です。新しい行は対応も時間もないため、上に挿入すると前のグループに移ってしまいます。「行を挿入 ▸ 下に挿入」を使ってください。</translation>
+    </message>
+    <message>
+        <source>原樣行（註解、無法辨識的行）不分割、不合併。</source>
+        <translation>そのままの行（コメントや解釈できない行）は分割・結合しません。</translation>
+    </message>
+    <message>
+        <source>這一行有跨越斷開處的讀音或整行假名，目前版本無法分割或合併。</source>
+        <translation>この行には分割位置をまたぐ読みや行全体のかながあるため、このバージョンでは分割・結合できません。</translation>
+    </message>
+    <message>
+        <source>分割位置位於跨單位的ルビ「{0}」中間。請選擇此ルビ的處理方式。</source>
+        <translation>この行は複数の単位にまたがるルビ「{0}」の途中で分割されます。このルビをどうしますか？</translation>
+    </message>
+    <message>
+        <source>刪除的單位位於跨單位的ルビ「{0}」之下。請選擇此ルビ的處理方式。</source>
+        <translation>削除する単位に、複数の単位にまたがるルビ「{0}」がかかっています。このルビをどうしますか？</translation>
+    </message>
+    <message>
+        <source>此ルビ與其逐字時間將被移除，套用前會列出。</source>
+        <translation>このルビと文字ごとの時刻を取り消します。適用前に一覧表示します。</translation>
+    </message>
+    <message>
+        <source>影響 {0} 行</source>
+        <translation>{0} 行に影響</translation>
+    </message>
+    <message>
+        <source>兩行的演唱者、行標記或假名行時間不同，請選擇保留哪一行的</source>
+        <translation>2 行の歌手、行マーク、かな行のタイミングが異なります。残すほうの行を選択してください</translation>
+    </message>
+    <message>
+        <source>合併到〈{0}〉 #{1}（第 {2} 行所屬的組）</source>
+        <translation>「{0}」の #{1} に結合します（{2} 行目のグループ）</translation>
+    </message>
+    <message>
+        <source>合併到〈{0}〉 #{1}（在第一行之前）</source>
+        <translation>「{0}」の #{1} に結合します（最初の行より前）</translation>
+    </message>
+    <message>
+        <source>後一行的</source>
+        <translation>後の行のもの</translation>
+    </message>
+    <message>
+        <source>前一行的</source>
+        <translation>前の行のもの</translation>
+    </message>
+    <message>
+        <source>請在讀音上選取分割點（之前的部分隨刪除的單位移除，之後的部分保留）。</source>
+        <translation>読みの分割位置を 1 つ選択してください（前の部分は削除する単位と一緒に外し、後ろの部分は残します）。</translation>
+    </message>
+    <message>
+        <source>請在讀音上選取分割點（之前的部分保留，之後的部分隨刪除的單位移除）。</source>
+        <translation>読みの分割位置を 1 つ選択してください（前の部分は残し、後ろの部分は削除する単位と一緒に外します）。</translation>
+    </message>
+</context>
+<context>
+    <name>Links</name>
+    <message>
+        <source>（未建立）</source>
+        <translation>（現在はありません）</translation>
+    </message>
+    <message>
+        <source>{lyrics}（桌面歌詞）</source>
+        <translation>{lyrics}（デスクトップ歌詞）</translation>
+    </message>
+    <message>
+        <source>（已建立）</source>
+        <translation>（現在あります）</translation>
+    </message>
+    <message>
+        <source>登入 Windows 時自動啟動 {0}</source>
+        <translation>Windows にサインインしたときに {0} を起動する</translation>
+    </message>
+    <message>
+        <source>修復捷徑</source>
+        <translation>ショートカットの修復</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>修復(&amp;R)</source>
+        <translation>修復(&amp;R)</translation>
+    </message>
+    <message>
+        <source>請勾選需要的捷徑；取消勾選會刪除既有的捷徑。按「確定」後，將再次列出要執行的動作。僅會建立或刪除 {app} 本身的捷徑。</source>
+        <translation>必要なショートカットにチェックを入れてください。チェックを外すと、既にあるショートカットは削除されます。「OK」を押すと、行う内容をもう一度表示します。作成・削除するのは {app} 自身のショートカットだけです。</translation>
+    </message>
+    <message>
+        <source>開始功能表：{0}</source>
+        <translation>スタート メニュー: {0}</translation>
+    </message>
+    <message>
+        <source>桌面：{0}</source>
+        <translation>デスクトップ: {0}</translation>
+    </message>
+    <message>
+        <source>（指向舊的位置：{0}；按「確定」後將修復）</source>
+        <translation>（古い場所を指しています: {0}。OK で修復します）</translation>
+    </message>
+    <message>
+        <source>（已有同名但不屬於 {app} 的捷徑：{0}；不會變更）</source>
+        <translation>（同じ名前の {app} 以外のショートカットがあります: {0}。変更しません）</translation>
+    </message>
+    <message>
+        <source>建立</source>
+        <translation>作成</translation>
+    </message>
+    <message>
+        <source>刪除</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>要執行下列動作嗎？</source>
+        <translation>次の変更を行いますか？</translation>
+    </message>
+    <message>
+        <source>已依您選取的項目設定捷徑。</source>
+        <translation>ショートカットを選んだとおりに設定しました。</translation>
+    </message>
+    <message>
+        <source>下列項目未能完成：</source>
+        <translation>一部を行えませんでした:</translation>
+    </message>
+    <message>
+        <source>無法讀取捷徑的狀態：{0}</source>
+        <translation>ショートカットの状態を読み取れません: {0}</translation>
+    </message>
+</context>
+<context>
+    <name>Lyrics</name>
+    <message>
+        <source>互動模式：可拖移；按 Esc 或從系統匣結束</source>
+        <translation>操作モード：ドラッグで移動できます。Esc キーかシステムトレイで終了</translation>
+    </message>
+    <message>
+        <source>互動模式：可拖移；按一下歌詞後再按 Esc，或從系統匣結束</source>
+        <translation>操作モード：ドラッグで移動できます。歌詞をクリックしてから Esc キーを押すか、システムトレイで終了</translation>
+    </message>
+    <message>
+        <source>無法讀取歌詞檔</source>
+        <translation>歌詞ファイルを読み込めません</translation>
+    </message>
+    <message>
+        <source>重新載入失敗，保留原本的歌詞：{0}</source>
+        <translation>再読み込みできませんでした。元の歌詞のまま表示します：{0}</translation>
+    </message>
+    <message>
+        <source>記住的螢幕目前未連接，暫時顯示於主螢幕；重新連接後將恢復原來的位置。</source>
+        <translation>記憶したモニターが接続されていないため、メインモニターに表示しています。接続し直すと元の位置に戻ります。</translation>
+    </message>
+    <message>
+        <source>改選歌詞</source>
+        <translation>歌詞を選び直す</translation>
+    </message>
+    <message>
+        <source>此歌曲使用的歌詞：</source>
+        <translation>この曲に使う歌詞：</translation>
+    </message>
+    <message>
+        <source>工作目錄</source>
+        <translation>作業フォルダー</translation>
+    </message>
+    <message>
+        <source>音檔旁</source>
+        <translation>音声ファイルと同じ場所</translation>
+    </message>
+    <message>
+        <source>歌詞資料夾</source>
+        <translation>歌詞フォルダー</translation>
+    </message>
+    <message>
+        <source>內嵌歌詞</source>
+        <translation>埋め込み歌詞</translation>
+    </message>
+    <message>
+        <source>（模糊比對）</source>
+        <translation>（あいまい一致）</translation>
+    </message>
+    <message>
+        <source>需要擴充外掛才能讀取：請至 Studio 的「工具 ▸ 擴充外掛…」設定</source>
+        <translation>読み込みにはプラグインが必要です。Studio の「ツール ▸ プラグイン…」へ</translation>
+    </message>
+    <message>
+        <source>無法辨識歌詞檔的格式</source>
+        <translation>歌詞ファイルの形式を認識できません</translation>
+    </message>
+    <message>
+        <source>歌詞檔超過上限</source>
+        <translation>歌詞ファイルが上限を超えています</translation>
+    </message>
+    <message>
+        <source>工作目錄無法使用：歌詞探索跳過工作目錄，記錄檔暫停。</source>
+        <translation>作業フォルダーを使えません。歌詞の検索では作業フォルダーを飛ばし、ログは一時停止します。</translation>
+    </message>
+    <message>
+        <source>無法寫入設定檔：設定僅在本次執行期間有效。</source>
+        <translation>設定ファイルに書き込めないため、設定は今回の実行中だけ有効です。</translation>
+    </message>
+    <message>
+        <source>介面語言</source>
+        <translation>表示言語</translation>
+    </message>
+    <message>
+        <source>介面語言已變更，重新啟動桌面歌詞後生效。要立即重新啟動嗎？</source>
+        <translation>表示言語が変更されました。デスクトップ歌詞を再起動すると反映されます。今すぐ再起動しますか？</translation>
+    </message>
+    <message>
+        <source>現在重新啟動(&amp;R)</source>
+        <translation>今すぐ再起動(&amp;R)</translation>
+    </message>
+    <message>
+        <source>稍後(&amp;L)</source>
+        <translation>後で(&amp;L)</translation>
+    </message>
+    <message>
+        <source>解析逾時</source>
+        <translation>解析がタイムアウトしました</translation>
+    </message>
+    <message>
+        <source>部分熱鍵無法註冊（已被其他程式佔用或無法使用）。詳細資料請參閱「設定 ▸ 熱鍵」。</source>
+        <translation>登録できなかったホットキーがあります（他のアプリが使用中か、使えないキー）。「設定 ▸ ホットキー」で確認してください。</translation>
+    </message>
+    <message>
+        <source>Studio 已在執行中；此平台尚無法從桌面歌詞將檔案交給 Studio。</source>
+        <translation>Studio は既に起動しています。この環境ではまだデスクトップ歌詞からファイルを渡せません。</translation>
+    </message>
+    <message>
+        <source>無法接收播放器資訊：通道被其他程式佔用。</source>
+        <translation>プレーヤーの情報を受け取れません：通信路が別のプログラムに使われています。</translation>
+    </message>
+    <message>
+        <source>播放器外掛的版本過舊：請更新外掛。</source>
+        <translation>プレーヤー用プラグインが古いため、更新してください。</translation>
+    </message>
+    <message>
+        <source>桌面歌詞的版本過舊：請更新桌面歌詞。</source>
+        <translation>デスクトップ歌詞が古いため、更新してください。</translation>
+    </message>
+    <message>
+        <source>找不到先前指定的歌詞檔，改依預設的搜尋順序尋找。</source>
+        <translation>記憶していた歌詞ファイルが見つかりません。通常の順番で探します。</translation>
+    </message>
+    <message>
+        <source>工作目錄為唯讀。歌詞搜尋不受影響，記錄檔暫停寫入。</source>
+        <translation>作業フォルダーが読み取り専用です。歌詞は通常どおり探しますが、ログは一時停止します。</translation>
+    </message>
+    <message>
+        <source>設定檔已毀損。將以預設值執行，本次的變更不會儲存（毀損的檔案保持原狀）。</source>
+        <translation>設定ファイルが壊れています。既定値で動作し、今回の変更は保存しません（壊れたファイルはそのまま残します）。</translation>
+    </message>
+    <message>
+        <source>無法接收播放器資訊：通道被其他程式佔用</source>
+        <translation>プレーヤーの情報を受け取れません：通信路が別のプログラムに使われています</translation>
+    </message>
+    <message>
+        <source>沒有播放中的播放器</source>
+        <translation>再生中のプレーヤーはありません</translation>
+    </message>
+    <message>
+        <source>暫停</source>
+        <translation>一時停止中</translation>
+    </message>
+    <message>
+        <source>（目前）</source>
+        <translation>（現在）</translation>
+    </message>
+    <message>
+        <source>（無法使用）</source>
+        <translation>（使用できません）</translation>
+    </message>
+    <message>
+        <source>找不到歌詞</source>
+        <translation>歌詞が見つかりません</translation>
+    </message>
+    <message>
+        <source>來源：{0}（已連線；指定）</source>
+        <translation>入力元：{0}（接続中・固定）</translation>
+    </message>
+    <message>
+        <source>來源：{0}（已連線；自動）</source>
+        <translation>入力元：{0}（接続中・自動）</translation>
+    </message>
+    <message>
+        <source>已停止</source>
+        <translation>停止中</translation>
+    </message>
+    <message>
+        <source>找歌詞中…</source>
+        <translation>歌詞を検索中…</translation>
+    </message>
+    <message>
+        <source>無法啟動 Studio（{0}）。</source>
+        <translation>Studio を起動できません（{0}）。</translation>
+    </message>
+    <message>
+        <source>Studio 已在執行中；此平台尚無法從桌面歌詞開啟 Studio 的選項。</source>
+        <translation>Studio はすでに開いています。このプラットフォームではデスクトップ歌詞からオプションを開くことはまだできません。</translation>
+    </message>
+    <message>
+        <source>不再記住這首的微調</source>
+        <translation>この曲の微調整を記憶しないようにしました</translation>
+    </message>
+    <message>
+        <source>時間微調</source>
+        <translation>タイミングの微調整</translation>
+    </message>
+    <message>
+        <source>按下去</source>
+        <translation>ここで押す</translation>
+    </message>
+    <message>
+        <source>對齊…</source>
+        <translation>合わせる…</translation>
+    </message>
+    <message>
+        <source>請在下一句開始演唱的瞬間按「按下去」</source>
+        <translation>次の行を歌い始めた瞬間に「ここで押す」を押してください</translation>
+    </message>
+    <message>
+        <source>沒有播放中的歌詞，未變更</source>
+        <translation>再生中の歌詞がないため、変更しませんでした</translation>
+    </message>
+    <message>
+        <source>附近沒有句子的開頭，未變更（請在句子開始演唱的瞬間按下）</source>
+        <translation>近くに行の始まりがないため、変更しませんでした（行を歌い始めた瞬間に押してください）</translation>
+    </message>
+    <message>
+        <source>微調僅影響歌詞出現的時間（正值＝歌詞延後），不會修改歌詞檔。</source>
+        <translation>微調整は歌詞が表示されるタイミングだけを変えます（正の値＝歌詞を遅らせる）。歌詞ファイルは変更しません。</translation>
+    </message>
+    <message>
+        <source>−／＋ 每次 50 ms，按住可連續調整；小選單提供 ±10 ms 細調。換曲時歸零，除非已選取「記住這首的微調」。</source>
+        <translation>−／＋ は 1 回 50 ms、押し続けると連続で変わります。小さなメニューで ±10 ms の細かい調整もできます。曲が変わるとリセットされます（「この曲の微調整を記憶」を選んだ場合を除く）。</translation>
+    </message>
+    <message>
+        <source>按一下對齊：按「對齊…」後，在下一句開始演唱的瞬間按「按下去」，即依該時刻對齊。也可以在「設定 ▸ 熱鍵」指定「對齊」的熱鍵。</source>
+        <translation>タップで合わせる：「合わせる…」を押し、次の行を歌い始めた瞬間に「ここで押す」を押すと、その瞬間に合わせます。「設定 ▸ ホットキー」で「タップで合わせる」のホットキーも指定できます。</translation>
+    </message>
+    <message>
+        <source>所有歌曲的偏移量都相同時（例：更換藍牙耳機後），請使用「把這個值加到全域偏移」。</source>
+        <translation>すべての曲が同じだけずれるとき（例：Bluetooth イヤホンを替えた）は「この値を全体のオフセットに加える」を使ってください。</translation>
+    </message>
+    <message>
+        <source>微調 {0} ms</source>
+        <translation>微調整 {0} ms</translation>
+    </message>
+    <message>
+        <source>微調 {0} ms（全域 {1} ms）</source>
+        <translation>微調整 {0} ms（全体 {1} ms）</translation>
+    </message>
+    <message>
+        <source>已對齊：微調 {0} ms</source>
+        <translation>合わせました：微調整 {0} ms</translation>
+    </message>
+    <message>
+        <source>已記住：此曲下次播放時微調 {0} ms</source>
+        <translation>記憶しました：次からこの曲は微調整 {0} ms</translation>
+    </message>
+    <message>
+        <source>已加到全域偏移：全域 {0} ms</source>
+        <translation>全体のオフセットに加えました：全体 {0} ms</translation>
+    </message>
+    <message>
+        <source>（請更新外掛）</source>
+        <translation>（プラグインを更新してください）</translation>
+    </message>
+    <message>
+        <source>（請更新桌面歌詞）</source>
+        <translation>（デスクトップ歌詞を更新してください）</translation>
+    </message>
+    <message>
+        <source>請更新外掛</source>
+        <translation>プラグインを更新してください</translation>
+    </message>
+    <message>
+        <source>請更新桌面歌詞</source>
+        <translation>デスクトップ歌詞を更新してください</translation>
+    </message>
+    <message>
+        <source>（沒有曲名）</source>
+        <translation>（曲名なし）</translation>
+    </message>
+    <message>
+        <source>微調 {0:+d} ms</source>
+        <translation>微調整 {0:+d} ms</translation>
+    </message>
+    <message>
+        <source>擴充外掛〈{0}〉連續發生錯誤，本次執行期間暫停使用。您可以到 Studio 的「工具 ▸ 擴充外掛…」停用或重試。</source>
+        <translation>プラグイン「{0}」でエラーが続いたため、今回は使いません。Studio の「ツール ▸ プラグイン…」で無効にするか再試行してください。</translation>
+    </message>
+    <message>
+        <source>此歌曲沒有可比對的檔名，已依演唱者與曲名搜尋歌詞資料夾</source>
+        <translation>この曲には照合できるファイル名がないため、アーティストと曲名で歌詞フォルダーを探しました</translation>
+    </message>
+    <message>
+        <source>此歌曲記住的還原項目中有 {0} 項無法對應，已略過。</source>
+        <translation>この曲で記憶していた復元のうち {0} 件が対応できなかったため、飛ばしました。</translation>
+    </message>
+    <message>
+        <source>已重新載入</source>
+        <translation>再読み込みしました</translation>
+    </message>
+    <message>
+        <source>無法寫入記錄檔：{0}</source>
+        <translation>ログに書き込めません：{0}</translation>
+    </message>
+    <message>
+        <source>歌詞：{0}</source>
+        <translation>歌詞：{0}</translation>
+    </message>
+    <message>
+        <source>歌詞有 {0} 個問題——在編輯器開啟可查看</source>
+        <translation>歌詞に {0} 件の問題があります。エディターで開くと確認できます</translation>
+    </message>
+</context>
+<context>
+    <name>LyricsMenu</name>
+    <message>
+        <source>自動（最近開始播放或換曲的播放器）</source>
+        <translation>自動（最後に再生を始めたか曲を変えたもの）</translation>
+    </message>
+    <message>
+        <source>管理…(&amp;M)</source>
+        <comment>lyrics.skin.manage</comment>
+        <translation>管理…(&amp;M)</translation>
+    </message>
+    <message>
+        <source>顯示桌面歌詞(&amp;V)</source>
+        <comment>lyrics.visible</comment>
+        <translation>デスクトップ歌詞を表示(&amp;V)</translation>
+    </message>
+    <message>
+        <source>互動模式(&amp;I)</source>
+        <comment>lyrics.interactive</comment>
+        <translation>操作モード(&amp;I)</translation>
+    </message>
+    <message>
+        <source>模式(&amp;M)</source>
+        <comment>menu.lyrics.mode</comment>
+        <translation>モード(&amp;M)</translation>
+    </message>
+    <message>
+        <source>顯示翻譯(&amp;T)</source>
+        <comment>lyrics.translation</comment>
+        <translation>翻訳を表示(&amp;T)</translation>
+    </message>
+    <message>
+        <source>讀音顯示(&amp;Y)</source>
+        <comment>menu.lyrics.reading</comment>
+        <translation>読みの表示(&amp;Y)</translation>
+    </message>
+    <message>
+        <source>字級(&amp;Z)</source>
+        <comment>menu.lyrics.fontSize</comment>
+        <translation>文字サイズ(&amp;Z)</translation>
+    </message>
+    <message>
+        <source>樣式包(&amp;K)</source>
+        <comment>menu.lyrics.skin</comment>
+        <translation>スキン(&amp;K)</translation>
+    </message>
+    <message>
+        <source>時間微調(&amp;J)</source>
+        <comment>menu.lyrics.adjust</comment>
+        <translation>タイミングの微調整(&amp;J)</translation>
+    </message>
+    <message>
+        <source>顯示在螢幕(&amp;N)</source>
+        <comment>menu.lyrics.screen</comment>
+        <translation>表示するモニター(&amp;N)</translation>
+    </message>
+    <message>
+        <source>重設寬度(&amp;D)</source>
+        <comment>lyrics.resetWidth</comment>
+        <translation>幅をリセット(&amp;D)</translation>
+    </message>
+    <message>
+        <source>這首的漢字當作(&amp;H)</source>
+        <comment>menu.lyrics.cjk</comment>
+        <translation>この曲の漢字の扱い(&amp;H)</translation>
+    </message>
+    <message>
+        <source>這首的間奏門檻(&amp;G)</source>
+        <comment>menu.lyrics.gap</comment>
+        <translation>この曲の間奏のしきい値(&amp;G)</translation>
+    </message>
+    <message>
+        <source>來源播放器(&amp;P)</source>
+        <comment>menu.lyrics.source</comment>
+        <translation>入力元のプレーヤー(&amp;P)</translation>
+    </message>
+    <message>
+        <source>改選歌詞…(&amp;C)</source>
+        <comment>lyrics.choose</comment>
+        <translation>歌詞を選び直す(&amp;C)…</translation>
+    </message>
+    <message>
+        <source>重新搜尋歌詞(&amp;R)</source>
+        <comment>lyrics.research</comment>
+        <translation>歌詞を再検索(&amp;R)</translation>
+    </message>
+    <message>
+        <source>在編輯器開啟目前歌詞(&amp;E)</source>
+        <comment>lyrics.openInEditor</comment>
+        <translation>現在の歌詞をエディターで開く(&amp;E)</translation>
+    </message>
+    <message>
+        <source>顯示控制面板(&amp;W)</source>
+        <comment>lyrics.panel</comment>
+        <translation>コントロールパネルを表示(&amp;W)</translation>
+    </message>
+    <message>
+        <source>設定…(&amp;S)</source>
+        <comment>lyrics.settings</comment>
+        <translation>設定(&amp;S)…</translation>
+    </message>
+    <message>
+        <source>關於 {lyrics}(&amp;A)</source>
+        <comment>lyrics.about</comment>
+        <translation>{lyrics} のバージョン情報(&amp;A)</translation>
+    </message>
+    <message>
+        <source>結束桌面歌詞(&amp;X)</source>
+        <comment>lyrics.quit</comment>
+        <translation>デスクトップ歌詞を終了(&amp;X)</translation>
+    </message>
+    <message>
+        <source>結束互動模式(&amp;Q)</source>
+        <comment>lyrics.interactive.end</comment>
+        <translation>操作モードを終了(&amp;Q)</translation>
+    </message>
+    <message>
+        <source>記住這首的微調(&amp;S)</source>
+        <comment>lyrics.adjust.remember</comment>
+        <translation>この曲の微調整を記憶(&amp;S)</translation>
+    </message>
+    <message>
+        <source>把這個值加到全域偏移(&amp;G)</source>
+        <comment>lyrics.adjust.toGlobal</comment>
+        <translation>この値を全体のオフセットに加える(&amp;G)</translation>
+    </message>
+    <message>
+        <source>微調的說明…(&amp;H)</source>
+        <comment>lyrics.adjust.help</comment>
+        <translation>微調整の説明…(&amp;H)</translation>
+    </message>
+    <message>
+        <source>透明 KTV(&amp;K)</source>
+        <comment>lyrics.mode.ktv</comment>
+        <translation>カラオケ風（透過）(&amp;K)</translation>
+    </message>
+    <message>
+        <source>視窗樣式(&amp;W)</source>
+        <comment>lyrics.mode.window</comment>
+        <translation>ウィンドウ(&amp;W)</translation>
+    </message>
+    <message>
+        <source>視窗置頂(&amp;T)</source>
+        <comment>lyrics.mode.topmost</comment>
+        <translation>常に手前に表示(&amp;T)</translation>
+    </message>
+    <message>
+        <source>不顯示(&amp;N)</source>
+        <comment>lyrics.reading.none</comment>
+        <translation>表示しない(&amp;N)</translation>
+    </message>
+    <message>
+        <source>ルビ(&amp;R)</source>
+        <comment>lyrics.reading.ruby</comment>
+        <translation>ルビ(&amp;R)</translation>
+    </message>
+    <message>
+        <source>雙行(&amp;D)</source>
+        <comment>lyrics.reading.dual</comment>
+        <translation>二行表示(&amp;D)</translation>
+    </message>
+    <message>
+        <source>放大(&amp;I)</source>
+        <comment>lyrics.fontSize.in</comment>
+        <translation>拡大(&amp;I)</translation>
+    </message>
+    <message>
+        <source>縮小(&amp;O)</source>
+        <comment>lyrics.fontSize.out</comment>
+        <translation>縮小(&amp;O)</translation>
+    </message>
+    <message>
+        <source>重設(&amp;R)</source>
+        <comment>lyrics.fontSize.reset</comment>
+        <translation>リセット(&amp;R)</translation>
+    </message>
+    <message>
+        <source>+100 ms(&amp;1)</source>
+        <comment>lyrics.adjust.plus100</comment>
+        <translation>+100 ms(&amp;1)</translation>
+    </message>
+    <message>
+        <source>−100 ms(&amp;2)</source>
+        <comment>lyrics.adjust.minus100</comment>
+        <translation>−100 ms(&amp;2)</translation>
+    </message>
+    <message>
+        <source>+10 ms(&amp;3)</source>
+        <comment>lyrics.adjust.plus10</comment>
+        <translation>+10 ms(&amp;3)</translation>
+    </message>
+    <message>
+        <source>−10 ms(&amp;4)</source>
+        <comment>lyrics.adjust.minus10</comment>
+        <translation>−10 ms(&amp;4)</translation>
+    </message>
+    <message>
+        <source>歸零(&amp;0)</source>
+        <comment>lyrics.adjust.reset</comment>
+        <translation>リセット(&amp;0)</translation>
+    </message>
+    <message>
+        <source>按一下對齊(&amp;A)</source>
+        <comment>lyrics.adjust.align</comment>
+        <translation>タップで合わせる(&amp;A)</translation>
+    </message>
+    <message>
+        <source>自動(&amp;A)</source>
+        <comment>lyrics.cjk.auto</comment>
+        <translation>自動(&amp;A)</translation>
+    </message>
+    <message>
+        <source>日文(&amp;J)</source>
+        <comment>lyrics.cjk.ja</comment>
+        <translation>日本語(&amp;J)</translation>
+    </message>
+    <message>
+        <source>中文（繁）(&amp;T)</source>
+        <comment>lyrics.cjk.zhHant</comment>
+        <translation>中国語（繁体字）(&amp;T)</translation>
+    </message>
+    <message>
+        <source>中文（簡）(&amp;S)</source>
+        <comment>lyrics.cjk.zhHans</comment>
+        <translation>中国語（簡体字）(&amp;S)</translation>
+    </message>
+    <message>
+        <source>依設定(&amp;D)</source>
+        <comment>lyrics.gap.default</comment>
+        <translation>設定に従う(&amp;D)</translation>
+    </message>
+    <message>
+        <source>3 秒(&amp;3)</source>
+        <comment>lyrics.gap.3</comment>
+        <translation>3 秒(&amp;3)</translation>
+    </message>
+    <message>
+        <source>5 秒(&amp;5)</source>
+        <comment>lyrics.gap.5</comment>
+        <translation>5 秒(&amp;5)</translation>
+    </message>
+    <message>
+        <source>8 秒(&amp;8)</source>
+        <comment>lyrics.gap.8</comment>
+        <translation>8 秒(&amp;8)</translation>
+    </message>
+    <message>
+        <source>10 秒(&amp;0)</source>
+        <comment>lyrics.gap.10</comment>
+        <translation>10 秒(&amp;0)</translation>
+    </message>
+    <message>
+        <source>15 秒(&amp;L)</source>
+        <comment>lyrics.gap.15</comment>
+        <translation>15 秒(&amp;L)</translation>
+    </message>
+    <message>
+        <source>20 秒(&amp;2)</source>
+        <comment>lyrics.gap.20</comment>
+        <translation>20 秒(&amp;2)</translation>
+    </message>
+</context>
+<context>
+    <name>LyricsPanel</name>
+    <message>
+        <source>桌面歌詞</source>
+        <translation>デスクトップ歌詞</translation>
+    </message>
+    <message>
+        <source>字級</source>
+        <translation>文字サイズ</translation>
+    </message>
+    <message>
+        <source>更多(&amp;O) ▾</source>
+        <translation>その他(&amp;O) ▾</translation>
+    </message>
+    <message>
+        <source>重設</source>
+        <translation>リセット</translation>
+    </message>
+    <message>
+        <source>時間微調</source>
+        <translation>タイミングの微調整</translation>
+    </message>
+    <message>
+        <source>歸零</source>
+        <translation>0 に戻す</translation>
+    </message>
+    <message>
+        <source>控制面板已隱藏，桌面歌詞仍在執行中。若要再次顯示，請重新啟動桌面歌詞，或按一下系統匣圖示的「顯示控制面板」。若要結束，請按一下「結束桌面歌詞」。</source>
+        <translation>コントロールパネルを閉じました。デスクトップ歌詞はそのまま動いています。もう一度開くには、デスクトップ歌詞をもう一度起動するか、通知領域の「コントロールパネルを表示」を使います。終了するには「デスクトップ歌詞を終了」を押します。</translation>
+    </message>
+    <message>
+        <source>微調 {0} ms</source>
+        <translation>微調整 {0} ms</translation>
+    </message>
+</context>
+<context>
+    <name>LyricsSettings</name>
+    <message>
+        <source>主歌詞</source>
+        <translation>メイン歌詞</translation>
+    </message>
+    <message>
+        <source>振假名</source>
+        <translation>ふりがな</translation>
+    </message>
+    <message>
+        <source>同時歌詞</source>
+        <translation>同時歌詞</translation>
+    </message>
+    <message>
+        <source>翻譯與羅馬字</source>
+        <translation>翻訳とローマ字</translation>
+    </message>
+    <message>
+        <source>日文</source>
+        <translation>日本語</translation>
+    </message>
+    <message>
+        <source>繁體中文</source>
+        <translation>繁体字中国語</translation>
+    </message>
+    <message>
+        <source>簡體中文</source>
+        <translation>簡体字中国語</translation>
+    </message>
+    <message>
+        <source>韓文</source>
+        <translation>韓国語</translation>
+    </message>
+    <message>
+        <source>拉丁字母</source>
+        <translation>ラテン文字</translation>
+    </message>
+    <message>
+        <source>其他文字</source>
+        <translation>その他の文字</translation>
+    </message>
+    <message>
+        <source>選字型</source>
+        <translation>フォントの選択</translation>
+    </message>
+    <message>
+        <source>篩選(&amp;F)：</source>
+        <translation>絞り込み(&amp;F):</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>確定</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>桌面歌詞設定</source>
+        <translation>デスクトップ歌詞の設定</translation>
+    </message>
+    <message>
+        <source>變更會即時套用到桌面歌詞；按「確定」才會儲存。沒有播放時顯示示範文字。</source>
+        <translation>変更はすぐデスクトップ歌詞に反映されます。保存は「OK」を押したときです。再生していないときはサンプルを表示します。</translation>
+    </message>
+    <message>
+        <source>讀音顯示(&amp;R)：</source>
+        <translation>読みの表示(&amp;R):</translation>
+    </message>
+    <message>
+        <source>顯示翻譯(&amp;T)</source>
+        <translation>翻訳を表示(&amp;T)</translation>
+    </message>
+    <message>
+        <source>名稱是「{0}」的軌</source>
+        <translation>「{0}」という名前のトラック</translation>
+    </message>
+    <message>
+        <source>語言 {0}</source>
+        <translation>言語 {0}</translation>
+    </message>
+    <message>
+        <source>英文</source>
+        <translation>英語</translation>
+    </message>
+    <message>
+        <source>自動（第一條翻譯軌）</source>
+        <translation>自動（最初の翻訳トラック）</translation>
+    </message>
+    <message>
+        <source>翻譯軌：</source>
+        <translation>翻訳トラック：</translation>
+    </message>
+    <message>
+        <source>指定的翻譯軌找不到時(&amp;F)：</source>
+        <translation>指定した翻訳トラックがないとき(&amp;F):</translation>
+    </message>
+    <message>
+        <source>顯示羅馬字(&amp;M)</source>
+        <translation>ローマ字を表示(&amp;M)</translation>
+    </message>
+    <message>
+        <source>顯示同時歌詞(&amp;S)</source>
+        <translation>同時歌詞を表示(&amp;S)</translation>
+    </message>
+    <message>
+        <source>伴唱的字：</source>
+        <translation>コーラスの文字：</translation>
+    </message>
+    <message>
+        <source>淡化</source>
+        <translation>薄く表示</translation>
+    </message>
+    <message>
+        <source>淡化並縮小</source>
+        <translation>薄く小さく表示</translation>
+    </message>
+    <message>
+        <source>不區分</source>
+        <translation>区別しない</translation>
+    </message>
+    <message>
+        <source>強調的字：</source>
+        <translation>強調した文字：</translation>
+    </message>
+    <message>
+        <source>下方加底線</source>
+        <translation>下線を付ける</translation>
+    </message>
+    <message>
+        <source>放大</source>
+        <translation>大きく表示</translation>
+    </message>
+    <message>
+        <source>只影響在 Studio 的「歌詞 ▸ 標註」標示為伴唱或強調的字；沒有標示的字維持原樣。</source>
+        <translation>Studio の「歌詞 ▸ マーク」でコーラスまたは強調に設定した文字にのみ適用されます。その他の文字の表示は変わりません。</translation>
+    </message>
+    <message>
+        <source>前奏倒數(&amp;C)：</source>
+        <translation>前奏のカウントダウン(&amp;C):</translation>
+    </message>
+    <message>
+        <source> 秒以上的間隔</source>
+        <translation> 秒以上の間奏</translation>
+    </message>
+    <message>
+        <source>行前的空白超過這個秒數時，最後 3 秒顯示倒數的點；0＝不顯示。</source>
+        <translation>行の前の空白がこの秒数を超えると、最後の 3 秒にカウントダウンの点を表示します。0 で表示しません。</translation>
+    </message>
+    <message>
+        <source>找不到歌詞時(&amp;N)：</source>
+        <translation>歌詞が見つからないとき(&amp;N):</translation>
+    </message>
+    <message>
+        <source>播放器停止時(&amp;P)：</source>
+        <translation>プレーヤー停止時(&amp;P):</translation>
+    </message>
+    <message>
+        <source>播放器關閉時(&amp;L)：</source>
+        <translation>プレーヤー終了時(&amp;L):</translation>
+    </message>
+    <message>
+        <source>角色(&amp;O)：</source>
+        <translation>役割(&amp;O):</translation>
+    </message>
+    <message>
+        <source>極細</source>
+        <translation>極細</translation>
+    </message>
+    <message>
+        <source>細</source>
+        <translation>細</translation>
+    </message>
+    <message>
+        <source>標準</source>
+        <translation>標準</translation>
+    </message>
+    <message>
+        <source>中等</source>
+        <translation>中</translation>
+    </message>
+    <message>
+        <source>半粗</source>
+        <translation>やや太</translation>
+    </message>
+    <message>
+        <source>粗</source>
+        <translation>太</translation>
+    </message>
+    <message>
+        <source>特粗</source>
+        <translation>極太</translation>
+    </message>
+    <message>
+        <source>顏色(&amp;K)：</source>
+        <translation>色(&amp;K):</translation>
+    </message>
+    <message>
+        <source>外框(&amp;E)</source>
+        <translation>縁取り(&amp;E)</translation>
+    </message>
+    <message>
+        <source>字距(&amp;G)：</source>
+        <translation>字間(&amp;G):</translation>
+    </message>
+    <message>
+        <source>中日漢字無法判定時當作(&amp;J)：</source>
+        <translation>中国語か日本語か判定できない漢字(&amp;J):</translation>
+    </message>
+    <message>
+        <source>互動模式閒置多久回到穿透(&amp;I)：</source>
+        <translation>操作モードを自動で終える時間(&amp;I):</translation>
+    </message>
+    <message>
+        <source>滑鼠穿透(&amp;T)</source>
+        <translation>クリック透過(&amp;T)</translation>
+    </message>
+    <message>
+        <source>僅於透明 KTV 有作用。關閉時可直接以滑鼠拖移桌面歌詞、按右鍵開啟選單，但無法操作歌詞下方的視窗。</source>
+        <translation>「カラオケ風（透過）」のときだけ有効です。オフにすると、歌詞を直接ドラッグしたり右クリックでメニューを開いたりできますが、下のウィンドウは操作できません。</translation>
+    </message>
+    <message>
+        <source> 秒</source>
+        <translation> 秒</translation>
+    </message>
+    <message>
+        <source>全域時間偏移(&amp;O)：</source>
+        <translation>全体のタイミング補正(&amp;O):</translation>
+    </message>
+    <message>
+        <source>正值＝歌詞延後出現，負值＝提早出現；不會修改歌詞檔。只有個別歌曲偏移時，請使用系統匣的「時間微調」（換曲時歸零），或在 Studio 修改歌詞檔。</source>
+        <translation>正の値で歌詞を遅く、負の値で早く表示します。歌詞ファイルは変更しません。この曲だけずれるときは、通知領域の「タイミングの微調整」（曲が変わると 0 に戻ります）か、Studio で歌詞ファイルを直してください。</translation>
+    </message>
+    <message>
+        <source>更換輸出裝置（喇叭、耳機）後聲音較晚時，亦可在此處補償。</source>
+        <translation>出力デバイス（スピーカー、ヘッドホン）を変えて音が遅れるようになったときも、ここで補正できます。</translation>
+    </message>
+    <message>
+        <source>工作目錄</source>
+        <translation>作業フォルダー</translation>
+    </message>
+    <message>
+        <source>音檔旁（同名）</source>
+        <translation>音声ファイルの隣（同じ名前）</translation>
+    </message>
+    <message>
+        <source>歌詞資料夾</source>
+        <translation>歌詞フォルダー</translation>
+    </message>
+    <message>
+        <source>內嵌歌詞</source>
+        <translation>埋め込み歌詞</translation>
+    </message>
+    <message>
+        <source>上移(&amp;U)</source>
+        <translation>上へ(&amp;U)</translation>
+    </message>
+    <message>
+        <source>下移(&amp;D)</source>
+        <translation>下へ(&amp;D)</translation>
+    </message>
+    <message>
+        <source>工作目錄僅搜尋最上層；請在 Studio 變更工作目錄。</source>
+        <translation>作業フォルダーは最上位だけを探します。作業フォルダーは Studio で変更します。</translation>
+    </message>
+    <message>
+        <source>不跟隨捷徑、符號連結與 junction。</source>
+        <translation>ショートカット、シンボリックリンク、ジャンクションはたどりません。</translation>
+    </message>
+    <message>
+        <source>模糊比對檔名(&amp;F)</source>
+        <translation>ファイル名のあいまい一致(&amp;F)</translation>
+    </message>
+    <message>
+        <source>歌詞跟隨的播放器(&amp;S)：</source>
+        <translation>歌詞を合わせるプレーヤー(&amp;S):</translation>
+    </message>
+    <message>
+        <source>讀取桌面環境的播放器資訊（MPRIS）(&amp;D)</source>
+        <translation>デスクトップ環境から再生情報を取得する(MPRIS)(&amp;D)</translation>
+    </message>
+    <message>
+        <source>包含瀏覽器(&amp;B)</source>
+        <translation>ブラウザーを含める(&amp;B)</translation>
+    </message>
+    <message>
+        <source>多數播放器不需安裝外掛即可顯示歌詞。僅讀取曲目與播放位置，不會控制播放器。</source>
+        <translation>ほとんどのプレーヤーは、プラグインなしで歌詞を表示できます。曲と再生位置を読み取るだけで、プレーヤーの操作は行いません。</translation>
+    </message>
+    <message>
+        <source>播放器的時間偏移(&amp;O)：</source>
+        <translation>プレーヤーごとのタイミング補正(&amp;O):</translation>
+    </message>
+    <message>
+        <source>已量測的播放器有內建值；聲音與歌詞不同步時可在此微調，正值＝歌詞延後。</source>
+        <translation>測定済みのプレーヤーには既定値があります。音と歌詞がずれるときはここで微調整します。正の値で歌詞が遅くなります。</translation>
+    </message>
+    <message>
+        <source>找不到完全相同的檔名時，會忽略括號內的註記與語言、版本等後綴再比對一次（大小寫、全形半形與多餘的空白原本就不區分）。</source>
+        <translation>同じ名前のファイルがないとき、括弧内の注記や言語・バージョンなどの接尾辞を無視してもう一度比べます（大文字と小文字、全角と半角、余分な空白はもともと区別しません）。</translation>
+    </message>
+    <message>
+        <source>切換顯示桌面歌詞</source>
+        <translation>デスクトップ歌詞の表示を切り替え</translation>
+    </message>
+    <message>
+        <source>開啟控制面板</source>
+        <translation>コントロールパネルを開く</translation>
+    </message>
+    <message>
+        <source>開啟選單</source>
+        <translation>メニューを開く</translation>
+    </message>
+    <message>
+        <source>進出互動模式</source>
+        <translation>操作モードの切り替え</translation>
+    </message>
+    <message>
+        <source>開啟設定</source>
+        <translation>設定を開く</translation>
+    </message>
+    <message>
+        <source>不做事</source>
+        <translation>何もしない</translation>
+    </message>
+    <message>
+        <source>演唱者名牌</source>
+        <translation>歌手の名札</translation>
+    </message>
+    <message>
+        <source>設為來源(&amp;S)</source>
+        <translation>ソースにする(&amp;S)</translation>
+    </message>
+    <message>
+        <source>改回自動(&amp;A)</source>
+        <translation>自動に戻す(&amp;A)</translation>
+    </message>
+    <message>
+        <source>安裝說明…(&amp;I)</source>
+        <translation>インストール方法…(&amp;I)</translation>
+    </message>
+    <message>
+        <source>開啟外掛檔所在資料夾(&amp;O)</source>
+        <translation>プラグインのあるフォルダーを開く(&amp;O)</translation>
+    </message>
+    <message>
+        <source>複製資訊(&amp;C)</source>
+        <translation>情報をコピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>模式(&amp;D)：</source>
+        <translation>表示モード(&amp;D)：</translation>
+    </message>
+    <message>
+        <source>視窗樣式的背景不透明度(&amp;O)：</source>
+        <translation>ウィンドウ表示の背景の不透明度(&amp;O)：</translation>
+    </message>
+    <message>
+        <source>視窗樣式時置頂(&amp;W)</source>
+        <translation>ウィンドウ表示のとき常に手前に表示(&amp;W)</translation>
+    </message>
+    <message>
+        <source>高對比(&amp;H)：</source>
+        <translation>ハイコントラスト(&amp;H)：</translation>
+    </message>
+    <message>
+        <source>對齊(&amp;A)：</source>
+        <translation>揃え(&amp;A)：</translation>
+    </message>
+    <message>
+        <source>掃光(&amp;E)：</source>
+        <translation>ワイプの動き(&amp;E)：</translation>
+    </message>
+    <message>
+        <source>換句方式(&amp;I)：</source>
+        <translation>行の切り替え(&amp;I)：</translation>
+    </message>
+    <message>
+        <source>顯示行數(&amp;B)：</source>
+        <translation>表示する行数(&amp;B)：</translation>
+    </message>
+    <message>
+        <source> 行</source>
+        <translation> 行</translation>
+    </message>
+    <message>
+        <source>演唱者標示(&amp;U)：</source>
+        <translation>歌手の表示(&amp;U):</translation>
+    </message>
+    <message>
+        <source>只有一位演唱者時也標(&amp;V)</source>
+        <translation>歌手が一人だけでも表示(&amp;V)</translation>
+    </message>
+    <message>
+        <source>多人同唱的名牌(&amp;Z)：</source>
+        <translation>複数で歌うときの名札(&amp;Z):</translation>
+    </message>
+    <message>
+        <source>辨識演唱者前綴(&amp;Y)</source>
+        <translation>歌手の接頭辞を認識(&amp;Y)</translation>
+    </message>
+    <message>
+        <source>將行首的「名字：」辨識為演唱者（與 Studio 的「選項 ▸ 慣例」為同一個開關）；下一首或重新尋找歌詞時生效。顏色：唱最多句的演唱者使用已唱色，其他人依色盤；一起唱的句子使用合唱色。</source>
+        <translation>行頭の「名前：」を歌手として認識します（Studio の オプション ▸ 表記ルール と同じ設定）。次の曲か、歌詞を探し直したときから反映されます。色：いちばん多く歌う人は歌唱済みの色、ほかの人はパレット順、一緒に歌う行は合唱の色になります。</translation>
+    </message>
+    <message>
+        <source>間奏的門檻(&amp;G)：</source>
+        <translation>間奏のしきい値(&amp;G):</translation>
+    </message>
+    <message>
+        <source> 秒以上的空白</source>
+        <translation> 秒以上の空白</translation>
+    </message>
+    <message>
+        <source>兩句之間有空白行，且空白達到此秒數時視為間奏；第一句之前與最後一句之後為前奏與尾奏。若要為個別歌曲另行設定，請使用右鍵選單的「這首的間奏門檻」。</source>
+        <translation>2 つの行の間に空行があり、空白がこの秒数以上のときに間奏とみなします。最初の行の前は前奏、最後の行の後は後奏です。曲ごとの設定は右クリックメニューの「この曲の間奏のしきい値」で。</translation>
+    </message>
+    <message>
+        <source>間奏的提示(&amp;J)：</source>
+        <translation>間奏の表示(&amp;J):</translation>
+    </message>
+    <message>
+        <source>例：{title}，間奏中</source>
+        <translation>例：{title}、間奏中</translation>
+    </message>
+    <message>
+        <source>自訂的提示(&amp;X)：</source>
+        <translation>カスタムの表示(&amp;X):</translation>
+    </message>
+    <message>
+        <source>自訂文字可使用 {title}（曲名）、{artist}（歌手）；提示僅顯示於畫面，不會寫入歌詞檔。</source>
+        <translation>カスタムテキストには {title}（曲名）、{artist}（アーティスト）を使えます。表示は画面上だけで、歌詞ファイルには書き込みません。</translation>
+    </message>
+    <message>
+        <source>空格與標點的掃光(&amp;K)：</source>
+        <translation>スペースと記号のワイプ(&amp;K):</translation>
+    </message>
+    <message>
+        <source>建議在 Studio 編輯時處理（停留字元補完）；此處僅影響顯示，不會修改歌詞檔。</source>
+        <translation>本来は Studio で編集するときに直すのが確実です（非発音文字のタイムタグ補完）。ここでは表示だけが変わり、歌詞ファイルは変更しません。</translation>
+    </message>
+    <message>
+        <source>字級(&amp;Z)：</source>
+        <translation>文字サイズ(&amp;Z):</translation>
+    </message>
+    <message>
+        <source>字重(&amp;W)：</source>
+        <translation>太さ(&amp;W):</translation>
+    </message>
+    <message>
+        <source>陰影(&amp;B)</source>
+        <translation>影(&amp;B)</translation>
+    </message>
+    <message>
+        <source>整體縮放(&amp;L)：</source>
+        <translation>全体の拡大率(&amp;L):</translation>
+    </message>
+    <message>
+        <source>改回樣式包</source>
+        <translation>スキンの値に戻す</translation>
+    </message>
+    <message>
+        <source>重設</source>
+        <translation>リセット</translation>
+    </message>
+    <message>
+        <source>合唱色(&amp;C)：</source>
+        <translation>合唱の色(&amp;C):</translation>
+    </message>
+    <message>
+        <source>指定演唱者的顏色</source>
+        <translation>歌手の色を指定</translation>
+    </message>
+    <message>
+        <source>演唱者的名稱（與歌詞中的寫法相同）：</source>
+        <translation>歌手の名前（歌詞に書かれているとおり）:</translation>
+    </message>
+    <message>
+        <source>樣式包(&amp;K)：</source>
+        <translation>スキン(&amp;K)：</translation>
+    </message>
+    <message>
+        <source>全部改回樣式包(&amp;A)</source>
+        <translation>すべてスキンの値に戻す(&amp;A)</translation>
+    </message>
+    <message>
+        <source>視窗樣式的背景色</source>
+        <translation>ウィンドウの背景色</translation>
+    </message>
+    <message>
+        <source>演唱者的色盤</source>
+        <translation>歌手の色パレット</translation>
+    </message>
+    <message>
+        <source>目前的值</source>
+        <translation>現在の値</translation>
+    </message>
+    <message>
+        <source>欄位</source>
+        <translation>項目</translation>
+    </message>
+    <message>
+        <source>樣式包可設定的欄位（已覆寫的排在前面）(&amp;V)：</source>
+        <translation>スキンで設定できる項目（変更済みを先頭に表示）(&amp;V)：</translation>
+    </message>
+    <message>
+        <source>樣式包僅決定外觀；螢幕、位置、行為、熱鍵與時間偏移屬於您的個人設定，不受樣式包影響。您的樣式包存放在工作目錄的 skins/ 資料夾。</source>
+        <translation>スキンが決めるのは見た目だけです。表示する画面、位置、動作、ホットキー、時間のずれはスキンの影響を受けません。自分のスキンは作業フォルダーの skins/ に置きます。</translation>
+    </message>
+    <message>
+        <source>刪除樣式包</source>
+        <translation>スキンの削除</translation>
+    </message>
+    <message>
+        <source>外框粗細</source>
+        <translation>縁取りの太さ</translation>
+    </message>
+    <message>
+        <source>製作資訊的名牌(&amp;Q)：</source>
+        <translation>クレジットの名札(&amp;Q):</translation>
+    </message>
+    <message>
+        <source>0 px（沒有外框）</source>
+        <translation>0 px（縁取りなし）</translation>
+    </message>
+    <message>
+        <source>讀音大小(&amp;Y)：</source>
+        <translation>読みのサイズ(&amp;Y):</translation>
+    </message>
+    <message>
+        <source>管理字型…(&amp;M)</source>
+        <translation>フォントの管理…(&amp;M)</translation>
+    </message>
+    <message>
+        <source>字型風格(&amp;S)：</source>
+        <translation>フォントのスタイル(&amp;S):</translation>
+    </message>
+    <message>
+        <source>刪除(&amp;D)</source>
+        <translation>削除(&amp;D)</translation>
+    </message>
+    <message>
+        <source>左上</source>
+        <translation>左上</translation>
+    </message>
+    <message>
+        <source>上方置中</source>
+        <translation>上中央</translation>
+    </message>
+    <message>
+        <source>右上</source>
+        <translation>右上</translation>
+    </message>
+    <message>
+        <source>左側置中</source>
+        <translation>左中央</translation>
+    </message>
+    <message>
+        <source>正中間</source>
+        <translation>中央</translation>
+    </message>
+    <message>
+        <source>右側置中</source>
+        <translation>右中央</translation>
+    </message>
+    <message>
+        <source>左下</source>
+        <translation>左下</translation>
+    </message>
+    <message>
+        <source>下方置中</source>
+        <translation>下中央</translation>
+    </message>
+    <message>
+        <source>右下</source>
+        <translation>右下</translation>
+    </message>
+    <message>
+        <source>錨點(&amp;A)：</source>
+        <translation>基準位置(&amp;A):</translation>
+    </message>
+    <message>
+        <source>主螢幕</source>
+        <translation>メインディスプレイ</translation>
+    </message>
+    <message>
+        <source>顯示在哪個螢幕(&amp;S)：</source>
+        <translation>表示するディスプレイ(&amp;S):</translation>
+    </message>
+    <message>
+        <source>依螢幕的名稱與型號記住，不依連接順序；更換連接的螢幕後仍可找回。找不到時使用主螢幕。</source>
+        <translation>ディスプレイの名前と型番で記憶します（順番は使いません）。接続が変わっても見つけられます。見つからないときはメインディスプレイを使います。</translation>
+    </message>
+    <message>
+        <source>回到錨點位置(&amp;B)</source>
+        <translation>基準位置に戻す(&amp;B)</translation>
+    </message>
+    <message>
+        <source>在互動模式拖移過的位置會依螢幕記住，優先於錨點與邊距；「回到錨點位置」會移除此螢幕記住的位置。</source>
+        <translation>操作モードでドラッグした位置はディスプレイごとに記憶され、基準位置と余白より優先します。「基準位置に戻す」でこのディスプレイの記憶した位置を消します。</translation>
+    </message>
+    <message>
+        <source>不自動結束</source>
+        <translation>自動で終えない</translation>
+    </message>
+    <message>
+        <source>互動模式可拖移桌面歌詞；設定秒數時，閒置超過該時間即恢復滑鼠穿透。不自動結束時，請按 Esc 或從選單結束。</source>
+        <translation>操作モードではデスクトップ歌詞をドラッグで移動できます。秒数を設定すると、その間操作がなければクリック透過に戻ります。自動で終えない場合は Esc キーかメニューで終了します。</translation>
+    </message>
+    <message>
+        <source>按一下系統匣圖示(&amp;L)：</source>
+        <translation>通知領域のアイコンをクリック(&amp;L):</translation>
+    </message>
+    <message>
+        <source>連按兩下系統匣圖示(&amp;D)：</source>
+        <translation>通知領域のアイコンをダブルクリック(&amp;D):</translation>
+    </message>
+    <message>
+        <source>按右鍵一律開啟選單。連按兩下設為「不做事」時，按一下會立即反應；設定動作時，按一下需等系統的連按間隔過後才會反應。</source>
+        <translation>右クリックでは常にメニューが開きます。ダブルクリックを「何もしない」にするとクリックですぐに反応し、動作を設定しているときはダブルクリックの間隔が過ぎてから反応します。</translation>
+    </message>
+    <message>
+        <source>顯示桌面歌詞(&amp;V)：</source>
+        <translation>デスクトップ歌詞の表示(&amp;V):</translation>
+    </message>
+    <message>
+        <source>互動模式(&amp;I)：</source>
+        <translation>操作モード(&amp;I):</translation>
+    </message>
+    <message>
+        <source>時間微調 +10 ms(&amp;P)：</source>
+        <translation>タイミングの微調整 +10 ms(&amp;P):</translation>
+    </message>
+    <message>
+        <source>時間微調 −10 ms(&amp;M)：</source>
+        <translation>タイミングの微調整 −10 ms(&amp;M):</translation>
+    </message>
+    <message>
+        <source>時間微調歸零(&amp;R)：</source>
+        <translation>タイミングの微調整をリセット(&amp;R):</translation>
+    </message>
+    <message>
+        <source>按一下對齊(&amp;A)：</source>
+        <translation>タップで合わせる(&amp;A):</translation>
+    </message>
+    <message>
+        <source>叫出桌面歌詞選單(&amp;U)：</source>
+        <translation>デスクトップ歌詞のメニューを表示(&amp;U):</translation>
+    </message>
+    <message>
+        <source>預設不指派。按一下欄位後再按下要使用的組合鍵（至少包含 Ctrl、Alt、Shift 或 Win 其中之一；F1～F24 可單獨使用）；錄製完成即向系統註冊並顯示結果。按 Esc 可取消本次錄製。</source>
+        <translation>既定では割り当てません。欄をクリックして使いたい組み合わせを押してください（Ctrl、Alt、Shift、Win のどれかが必要。F1～F24 は単独でも可）。押すとすぐシステムに登録し、結果を表示します。Esc で今回の記録を取り消します。</translation>
+    </message>
+    <message>
+        <source>「叫出桌面歌詞選單」預設為 Ctrl+Alt+Shift+L：檔案總管異常終止或系統匣圖示消失時，可用它叫出選單或結束桌面歌詞。</source>
+        <translation>「デスクトップ歌詞のメニューを表示」の既定は Ctrl+Alt+Shift+L です。エクスプローラーが止まって通知領域のアイコンが消えたときは、これでメニューを出したりデスクトップ歌詞を終了したりできます。</translation>
+    </message>
+    <message>
+        <source>錄製(&amp;R)</source>
+        <translation>記録(&amp;R)</translation>
+    </message>
+    <message>
+        <source>重設為預設(&amp;D)</source>
+        <translation>既定に戻す(&amp;D)</translation>
+    </message>
+    <message>
+        <source>已註冊</source>
+        <translation>登録済み</translation>
+    </message>
+    <message>
+        <source>沒有指派</source>
+        <translation>未割り当て</translation>
+    </message>
+    <message>
+        <source>被其他程式佔用</source>
+        <translation>他のアプリが使用中</translation>
+    </message>
+    <message>
+        <source>此按鍵無法作為熱鍵</source>
+        <translation>このキーはホットキーにできません</translation>
+    </message>
+    <message>
+        <source>這個平台還不支援全域熱鍵</source>
+        <translation>この環境はまだグローバルホットキーに対応していません</translation>
+    </message>
+    <message>
+        <source>啟用(&amp;E)</source>
+        <translation>有効(&amp;E)</translation>
+    </message>
+    <message>
+        <source>開啟所在資料夾(&amp;O)</source>
+        <translation>フォルダーを開く(&amp;O)</translation>
+    </message>
+    <message>
+        <source>安裝：將 foo_karastella.fb2k-component 拖放至 foobar2000 的「File ▸ Preferences ▸ Components」，按 OK 後重新啟動 foobar2000。</source>
+        <translation>インストール: foobar2000 では foo_karastella.fb2k-component を「File ▸ Preferences ▸ Components」にドラッグし、OK を押して foobar2000 を再起動します。</translation>
+    </message>
+    <message>
+        <source>顯示第一次啟動的說明…(&amp;W)</source>
+        <translation>初回起動時の説明を表示…(&amp;W)</translation>
+    </message>
+    <message>
+        <source>複製(&amp;C)</source>
+        <translation>コピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>開啟記錄檔位置(&amp;L)</source>
+        <translation>ログファイルの場所を開く(&amp;L)</translation>
+    </message>
+    <message>
+        <source>寫記錄檔（桌面歌詞）(&amp;G)</source>
+        <translation>ログを記録（デスクトップ歌詞）(&amp;G)</translation>
+    </message>
+    <message>
+        <source>寫在工作目錄，有大小上限與輪替；和 Studio 的開關各自獨立。按「確定」後生效。</source>
+        <translation>作業フォルダーに書き込みます。サイズの上限とローテーションがあり、Studio の設定とは別です。「OK」を押すと有効になります。</translation>
+    </message>
+    <message>
+        <source>開啟記錄檔位置(&amp;O)</source>
+        <translation>ログファイルの場所を開く(&amp;O)</translation>
+    </message>
+    <message>
+        <source>設定存放位置：</source>
+        <translation>設定の保存場所:</translation>
+    </message>
+    <message>
+        <source>介面語言、工作目錄、外觀和 Studio 共用；介面語言在兩個程式都是重新啟動後生效。</source>
+        <translation>表示言語、作業フォルダー、外観は Studio と共通です。表示言語はそれぞれのプログラムを再起動すると反映されます。</translation>
+    </message>
+    <message>
+        <source>在 Studio 變更…</source>
+        <translation>Studio で変更…</translation>
+    </message>
+    <message>
+        <source>清除會立即生效，按「取消」也不會復原。</source>
+        <translation>消去はすぐに反映され、「キャンセル」でも元に戻りません。</translation>
+    </message>
+    <message>
+        <source>匯入與刪除會立即生效，按「取消」也不會復原。</source>
+        <translation>取り込みと削除はすぐに反映され、「キャンセル」でも元に戻りません。</translation>
+    </message>
+    <message>
+        <source>已清除。</source>
+        <translation>消去しました。</translation>
+    </message>
+    <message>
+        <source>換樣式包</source>
+        <translation>スキンの切り替え</translation>
+    </message>
+    <message>
+        <source>保留我的變更(&amp;K)</source>
+        <translation>変更を残す(&amp;K)</translation>
+    </message>
+    <message>
+        <source>全部改用新樣式包(&amp;U)</source>
+        <translation>すべて新しいスキンの値にする(&amp;U)</translation>
+    </message>
+    <message>
+        <source>匯入樣式包</source>
+        <translation>スキンのインポート</translation>
+    </message>
+    <message>
+        <source>顯示</source>
+        <translation>表示</translation>
+    </message>
+    <message>
+        <source>字型與語系</source>
+        <translation>フォントと言語</translation>
+    </message>
+    <message>
+        <source>樣式包</source>
+        <translation>スキン</translation>
+    </message>
+    <message>
+        <source>位置與螢幕</source>
+        <translation>位置とディスプレイ</translation>
+    </message>
+    <message>
+        <source>行為</source>
+        <translation>動作</translation>
+    </message>
+    <message>
+        <source>時間</source>
+        <translation>タイミング</translation>
+    </message>
+    <message>
+        <source>熱鍵</source>
+        <translation>ホットキー</translation>
+    </message>
+    <message>
+        <source>歌詞探索</source>
+        <translation>歌詞の検索</translation>
+    </message>
+    <message>
+        <source>播放器</source>
+        <translation>プレーヤー</translation>
+    </message>
+    <message>
+        <source>一般</source>
+        <translation>全般</translation>
+    </message>
+    <message>
+        <source>關於</source>
+        <translation>バージョン情報</translation>
+    </message>
+    <message>
+        <source>設定檔無法解析，或由較新的版本寫入：此處僅供檢視，無法儲存。</source>
+        <translation>設定ファイルを読めないか、新しいバージョンで書かれています。表示のみで保存はできません。</translation>
+    </message>
+    <message>
+        <source>設定檔已毀損</source>
+        <translation>設定ファイルの破損</translation>
+    </message>
+    <message>
+        <source>要將毀損的設定檔重新命名並保留，然後以預設值重新建立嗎？</source>
+        <translation>破損した設定ファイルを名前を変えて残し、既定値で作り直しますか？</translation>
+    </message>
+    <message>
+        <source>重新建立(&amp;R)</source>
+        <translation>作り直す(&amp;R)</translation>
+    </message>
+    <message>
+        <source>此歌曲的歌詞未標示演唱者，因此不會顯示名牌與演唱者的顏色（不會以曲目的演唱者推測）。</source>
+        <translation>この歌詞には歌手の指定がないため、名札と歌手の色は表示されません（曲のアーティストから推測はしません）。</translation>
+    </message>
+    <message>
+        <source>陰影的不透明度</source>
+        <translation>影の不透明度</translation>
+    </message>
+    <message>
+        <source>陰影往右移</source>
+        <translation>影を右にずらす量</translation>
+    </message>
+    <message>
+        <source>陰影往下移</source>
+        <translation>影を下にずらす量</translation>
+    </message>
+    <message>
+        <source>未唱(&amp;U)：</source>
+        <translation>未歌唱(&amp;U):</translation>
+    </message>
+    <message>
+        <source>已唱(&amp;D)：</source>
+        <translation>歌唱済み(&amp;D):</translation>
+    </message>
+    <message>
+        <source>字型</source>
+        <translation>フォント</translation>
+    </message>
+    <message>
+        <source>指定演唱者的顏色（未指定者：演唱最多句的使用已唱色，其餘依色盤）：</source>
+        <translation>歌手ごとの色（指定のない人は、いちばん多く歌う人が歌唱済みの色、ほかはパレットの順）:</translation>
+    </message>
+    <message>
+        <source>名字</source>
+        <translation>名前</translation>
+    </message>
+    <message>
+        <source>顏色</source>
+        <translation>色</translation>
+    </message>
+    <message>
+        <source>新增…(&amp;I)</source>
+        <translation>追加(&amp;I)…</translation>
+    </message>
+    <message>
+        <source>變更顏色…(&amp;R)</source>
+        <translation>色を変更(&amp;R)…</translation>
+    </message>
+    <message>
+        <source>移除(&amp;X)</source>
+        <translation>削除(&amp;X)</translation>
+    </message>
+    <message>
+        <source>明體</source>
+        <translation>明朝体</translation>
+    </message>
+    <message>
+        <source>黑體</source>
+        <translation>ゴシック体</translation>
+    </message>
+    <message>
+        <source>系統字型</source>
+        <translation>システムのフォント</translation>
+    </message>
+    <message>
+        <source>自訂（依文字系統分別選擇）</source>
+        <translation>カスタム（文字の種類ごとに選ぶ）</translation>
+    </message>
+    <message>
+        <source>變更字型…(&amp;H)</source>
+        <translation>フォントを変更…(&amp;H)</translation>
+    </message>
+    <message>
+        <source>新增備用字型…(&amp;A)</source>
+        <translation>代替フォントを追加…(&amp;A)</translation>
+    </message>
+    <message>
+        <source>移除(&amp;V)</source>
+        <translation>削除(&amp;V)</translation>
+    </message>
+    <message>
+        <source>上移(&amp;P)</source>
+        <translation>上へ(&amp;P)</translation>
+    </message>
+    <message>
+        <source>下移(&amp;N)</source>
+        <translation>下へ(&amp;N)</translation>
+    </message>
+    <message>
+        <source>重設為預設(&amp;T)</source>
+        <translation>既定に戻す(&amp;T)</translation>
+    </message>
+    <message>
+        <source>樣式包和桌面歌詞共用同一個資料夾：要匯入或刪除，到桌面歌詞設定的「樣式包」頁。</source>
+        <translation>スキンはデスクトップ歌詞と同じフォルダーを使います。インポートや削除は、デスクトップ歌詞の設定の「スキン」ページで行ってください。</translation>
+    </message>
+    <message>
+        <source>邊距(&amp;M)：</source>
+        <translation>余白(&amp;M):</translation>
+    </message>
+    <message>
+        <source>最大寬度(&amp;W)：</source>
+        <translation>最大幅(&amp;W):</translation>
+    </message>
+    <message>
+        <source>行距(&amp;L)：</source>
+        <translation>行間(&amp;L):</translation>
+    </message>
+    <message>
+        <source>清除</source>
+        <translation>クリア</translation>
+    </message>
+    <message>
+        <source>歌詞的搜尋順序（僅搜尋已勾選的項目；順序較前者優先）：</source>
+        <translation>歌詞を探す順番（チェックしたものだけ、上ほど優先）:</translation>
+    </message>
+    <message>
+        <source>歌詞資料夾：</source>
+        <translation>歌詞フォルダー:</translation>
+    </message>
+    <message>
+        <source>資料夾</source>
+        <translation>フォルダー</translation>
+    </message>
+    <message>
+        <source>含子資料夾</source>
+        <translation>サブフォルダーも</translation>
+    </message>
+    <message>
+        <source>含子資料夾(&amp;S)</source>
+        <translation>サブフォルダーも探す(&amp;S)</translation>
+    </message>
+    <message>
+        <source>加入歌詞資料夾</source>
+        <translation>歌詞フォルダーの追加</translation>
+    </message>
+    <message>
+        <source>播放器的連線狀態：</source>
+        <translation>プレーヤーの接続状態：</translation>
+    </message>
+    <message>
+        <source>連線中斷</source>
+        <translation>接続が切れました</translation>
+    </message>
+    <message>
+        <source>未連線</source>
+        <translation>未接続</translation>
+    </message>
+    <message>
+        <source>狀態</source>
+        <translation>状態</translation>
+    </message>
+    <message>
+        <source>播放器版本</source>
+        <translation>プレーヤーのバージョン</translation>
+    </message>
+    <message>
+        <source>外掛版本</source>
+        <translation>プラグインのバージョン</translation>
+    </message>
+    <message>
+        <source>最近的錯誤（外掛送來的，最多 100 筆）：</source>
+        <translation>最近のエラー（プラグインから、最大 100 件）:</translation>
+    </message>
+    <message>
+        <source>代碼</source>
+        <translation>コード</translation>
+    </message>
+    <message>
+        <source>訊息</source>
+        <translation>メッセージ</translation>
+    </message>
+    <message>
+        <source>自動（最近開始播放或換曲的播放器）</source>
+        <translation>自動（最後に再生を始めたか曲を変えたプレーヤー）</translation>
+    </message>
+    <message>
+        <source>（沒有設定檔）</source>
+        <translation>（設定ファイルなし）</translation>
+    </message>
+    <message>
+        <source>清除依音檔記住的選擇…(&amp;A)</source>
+        <translation>曲ごとに記憶した選択を消去…(&amp;A)</translation>
+    </message>
+    <message>
+        <source>清除「這首記住的設定」…(&amp;L)</source>
+        <translation>歌詞ファイルごとの記憶した設定を消去…(&amp;L)</translation>
+    </message>
+    <message>
+        <source>清除記住的紀錄</source>
+        <translation>記憶した内容の消去</translation>
+    </message>
+    <message>
+        <source>名牌式</source>
+        <translation>名札</translation>
+    </message>
+    <message>
+        <source>字幕式</source>
+        <translation>テロップ</translation>
+    </message>
+    <message>
+        <source>名牌＋顏色</source>
+        <translation>名札＋色</translation>
+    </message>
+    <message>
+        <source>只有名牌</source>
+        <translation>名札のみ</translation>
+    </message>
+    <message>
+        <source>只用顏色</source>
+        <translation>色のみ</translation>
+    </message>
+    <message>
+        <source>依原文字</source>
+        <translation>元のテキストのまま</translation>
+    </message>
+    <message>
+        <source>各自一個（上下疊）</source>
+        <translation>一人ずつ（上下に重ねる）</translation>
+    </message>
+    <message>
+        <source>合成一個（合唱色）</source>
+        <translation>一つにまとめる（合唱の色）</translation>
+    </message>
+    <message>
+        <source>小（0.45 倍）</source>
+        <translation>小（0.45 倍）</translation>
+    </message>
+    <message>
+        <source>標準（0.55 倍）</source>
+        <translation>標準（0.55 倍）</translation>
+    </message>
+    <message>
+        <source>大（0.7 倍）</source>
+        <translation>大（0.7 倍）</translation>
+    </message>
+    <message>
+        <source>清除(&amp;C)</source>
+        <translation>消去(&amp;C)</translation>
+    </message>
+    <message>
+        <source>介面語言(&amp;I)：</source>
+        <translation>表示言語(&amp;I):</translation>
+    </message>
+    <message>
+        <source>文字系統 → 字型（缺字時改用下一個，最後為系統預設）：</source>
+        <translation>文字の種類 → フォント（文字がなければ次のフォント、最後はシステムの既定）:</translation>
+    </message>
+    <message>
+        <source>文字系統</source>
+        <translation>文字の種類</translation>
+    </message>
+    <message>
+        <source>沿用樣式包</source>
+        <translation>スキンの値</translation>
+    </message>
+    <message>
+        <source>套用(&amp;Y)</source>
+        <translation>適用(&amp;Y)</translation>
+    </message>
+    <message>
+        <source>匯入…(&amp;I)</source>
+        <translation>インポート…(&amp;I)</translation>
+    </message>
+    <message>
+        <source>刪除…(&amp;D)</source>
+        <translation>削除…(&amp;D)</translation>
+    </message>
+    <message>
+        <source>開啟所在資料夾(&amp;F)</source>
+        <translation>フォルダーを開く(&amp;F)</translation>
+    </message>
+    <message>
+        <source>改回樣式包(&amp;R)</source>
+        <translation>スキンの値に戻す(&amp;R)</translation>
+    </message>
+    <message>
+        <source>（目前）</source>
+        <translation>（使用中）</translation>
+    </message>
+    <message>
+        <source>（無法使用）</source>
+        <translation>（使用できません）</translation>
+    </message>
+    <message>
+        <source>已刪除目前套用的樣式包：改用內建的 KTV 經典。</source>
+        <translation>適用中のスキンを削除したため、内蔵の「KTV クラシック」に切り替えました。</translation>
+    </message>
+    <message>
+        <source>新增…(&amp;A)</source>
+        <translation>追加…(&amp;A)</translation>
+    </message>
+    <message>
+        <source>無法清除：無法寫入設定資料夾。</source>
+        <translation>消去できません: 設定フォルダーに書き込めません。</translation>
+    </message>
+    <message>
+        <source>放進 skins/ 的資料夾名(&amp;N)：</source>
+        <translation>skins/ に置くフォルダー名(&amp;N)：</translation>
+    </message>
+    <message>
+        <source>匯入(&amp;I)</source>
+        <translation>インポート(&amp;I)</translation>
+    </message>
+    <message>
+        <source>取代(&amp;R)</source>
+        <translation>置き換える(&amp;R)</translation>
+    </message>
+    <message>
+        <source>關閉</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>已經有同名的樣式包：可以取代（無法復原），或改一個資料夾名另存。</source>
+        <translation>同じ名前のスキンがあります。置き換える（元に戻せません）か、フォルダー名を変えて別に保存できます。</translation>
+    </message>
+    <message>
+        <source>透明 KTV</source>
+        <translation>カラオケ風（透過）</translation>
+    </message>
+    <message>
+        <source>視窗樣式</source>
+        <translation>ウィンドウ</translation>
+    </message>
+    <message>
+        <source>跟隨系統</source>
+        <translation>システムに合わせる</translation>
+    </message>
+    <message>
+        <source>開</source>
+        <translation>オン</translation>
+    </message>
+    <message>
+        <source>關</source>
+        <translation>オフ</translation>
+    </message>
+    <message>
+        <source>置中</source>
+        <translation>中央</translation>
+    </message>
+    <message>
+        <source>靠左</source>
+        <translation>左</translation>
+    </message>
+    <message>
+        <source>靠右</source>
+        <translation>右</translation>
+    </message>
+    <message>
+        <source>左右交錯（KTV）</source>
+        <translation>左右交互（カラオケ風）</translation>
+    </message>
+    <message>
+        <source>等速</source>
+        <translation>一定の速さ</translation>
+    </message>
+    <message>
+        <source>緩動（每個字慢—快—慢）</source>
+        <translation>緩急をつける（各文字でゆっくり—速く—ゆっくり）</translation>
+    </message>
+    <message>
+        <source>捲動（目前行在最上面）</source>
+        <translation>スクロール（歌っている行が一番上）</translation>
+    </message>
+    <message>
+        <source>固定位置輪替（KTV：唱完的那一格換成下一句）</source>
+        <translation>位置固定で入れ替え（カラオケ風：歌い終えた枠に次の行）</translation>
+    </message>
+    <message>
+        <source>ルビ</source>
+        <translation>ルビ</translation>
+    </message>
+    <message>
+        <source>雙行</source>
+        <translation>二行表示</translation>
+    </message>
+    <message>
+        <source>不顯示</source>
+        <translation>表示しない</translation>
+    </message>
+    <message>
+        <source>用第一條翻譯軌</source>
+        <translation>最初の翻訳トラックを使う</translation>
+    </message>
+    <message>
+        <source>不顯示翻譯</source>
+        <translation>翻訳を表示しない</translation>
+    </message>
+    <message>
+        <source>安全呈現（沒有時間的空格與標點只在最後一瞬掃過）</source>
+        <translation>安全な表示（タイムタグのないスペースと記号は最後の一瞬だけワイプ）</translation>
+    </message>
+    <message>
+        <source>依檔案原樣</source>
+        <translation>ファイルのとおり</translation>
+    </message>
+    <message>
+        <source>顯示曲名</source>
+        <translation>曲名を表示</translation>
+    </message>
+    <message>
+        <source>留空</source>
+        <translation>何も表示しない</translation>
+    </message>
+    <message>
+        <source>閒置（淡色顯示曲名）</source>
+        <translation>待機（曲名を淡く表示）</translation>
+    </message>
+    <message>
+        <source>隱藏</source>
+        <translation>隠す</translation>
+    </message>
+    <message>
+        <source>閒置</source>
+        <translation>待機</translation>
+    </message>
+    <message>
+        <source>已覆寫</source>
+        <translation>変更済み</translation>
+    </message>
+    <message>
+        <source>跟隨主歌詞</source>
+        <translation>メイン歌詞と同じ</translation>
+    </message>
+    <message>
+        <source>（沒有安裝）</source>
+        <translation>（未インストール）</translation>
+    </message>
+    <message>
+        <source>（缺字）</source>
+        <translation>（フォントにない文字あり）</translation>
+    </message>
+    <message>
+        <source>（內建）</source>
+        <translation>（内蔵）</translation>
+    </message>
+    <message>
+        <source>（您的）</source>
+        <translation>（自分のもの）</translation>
+    </message>
+    <message>
+        <source>{0} 個檔案，{1}</source>
+        <translation>{0} 個のファイル、{1}</translation>
+    </message>
+    <message>
+        <source>要刪除樣式包 {0} 嗎？整個資料夾將會刪除，且無法復原。</source>
+        <translation>スキン {0} を削除しますか？フォルダーごと削除され、元に戻せません。</translation>
+    </message>
+    <message>
+        <source>內建 {0} ms</source>
+        <translation>既定 {0} ms</translation>
+    </message>
+    <message>
+        <source>要清除所有音檔記住的選擇（使用的歌詞、漢字當作、間奏門檻、微調）嗎？清除後無法復原。</source>
+        <translation>すべての曲について記憶した選択（使う歌詞ファイル、漢字の扱い、間奏のしきい値、微調整）を消去しますか？元に戻せません。</translation>
+    </message>
+    <message>
+        <source>清除每份歌詞檔記住的設定（Studio 的辨識結果）？無法復原。</source>
+        <translation>歌詞ファイルごとに記憶した設定（Studio の認識結果）を消去しますか？元に戻せません。</translation>
+    </message>
+    <message>
+        <source>您已修改樣式包可設定的欄位（{0} 項）。要保留這些變更嗎？</source>
+        <translation>スキンで設定できる項目を {0} 件変更しています。変更を残しますか？</translation>
+    </message>
+    <message>
+        <source>顯示名稱與內建的樣式包相同：清單中將無法區分，請確認資料夾名稱。</source>
+        <translation>表示名が内蔵のスキンと同じため、一覧で区別できません。フォルダー名を確認してください。</translation>
+    </message>
+    <message>
+        <source>（已覆寫）</source>
+        <translation>（変更済み）</translation>
+    </message>
+    <message>
+        <source>作者：{0}</source>
+        <translation>作者：{0}</translation>
+    </message>
+    <message>
+        <source>附的字型：{0}</source>
+        <translation>付属のフォント：{0}</translation>
+    </message>
+    <message>
+        <source>略過 {0} 項（樣式包無法設定的鍵、值不正確的鍵、系統產生的檔案等）</source>
+        <translation>{0} 件を無視しました（スキンで設定できない項目、値が正しくない項目、システムが作るファイルなど）</translation>
+    </message>
+    <message>
+        <source>是</source>
+        <translation>はい</translation>
+    </message>
+    <message>
+        <source>外掛版本不符：請更新外掛</source>
+        <translation>プラグインのバージョンが合いません: プラグインを更新してください</translation>
+    </message>
+    <message>
+        <source>外掛版本不符：請更新桌面歌詞</source>
+        <translation>プラグインのバージョンが合いません: デスクトップ歌詞を更新してください</translation>
+    </message>
+    <message>
+        <source>已連線（目前的來源）</source>
+        <translation>接続中（現在のソース）</translation>
+    </message>
+    <message>
+        <source>已連線</source>
+        <translation>接続中</translation>
+    </message>
+    <message>
+        <source>系統預設</source>
+        <translation>システムの既定</translation>
+    </message>
+    <message>
+        <source>註冊失敗（{0}）</source>
+        <translation>登録に失敗しました（{0}）</translation>
+    </message>
+    <message>
+        <source>無法儲存：無法寫入設定檔（{0}）。變更僅在本次執行期間有效。</source>
+        <translation>保存できません: 設定ファイルに書き込めません（{0}）。変更はこの実行中だけ有効です。</translation>
+    </message>
+</context>
+<context>
+    <name>LyricsTable</name>
+    <message>
+        <source>主歌詞</source>
+        <translation>メイン歌詞</translation>
+    </message>
+    <message>
+        <source>讀音的時間：</source>
+        <translation>読みのタイミング：</translation>
+    </message>
+    <message>
+        <source>部分對齊：部分假名與原文不一致。</source>
+        <translation>部分的に揃っています：一部のかなが本文と揃っていません。</translation>
+    </message>
+    <message>
+        <source>假名與原文不一致。</source>
+        <translation>かなが本文と揃っていません。</translation>
+    </message>
+    <message>
+        <source>{0}：{1}</source>
+        <translation>{0}：{1}</translation>
+    </message>
+    <message>
+        <source>沒有讀音</source>
+        <translation>読みなし</translation>
+    </message>
+    <message>
+        <source>（另有 {0} 項）</source>
+        <translation>（ほか {0} 件）</translation>
+    </message>
+    <message>
+        <source>打點對象 4（假名）在這一行只蓋整行假名，不寫原文的時間。</source>
+        <translation>タップ対象 4（かな）では、この行は行全体のかなにだけ打ち、本文のタイミングは書き込みません。</translation>
+    </message>
+    <message>
+        <source>修改原文或假名後，請使用右鍵選單的「自動對齊假名」重新對齊。</source>
+        <translation>本文またはかなを直したら、右クリックの「かなを自動で揃える」でもう一度揃えてください。</translation>
+    </message>
+    <message>
+        <source>♪ 間奏</source>
+        <translation>♪ 間奏</translation>
+    </message>
+    <message>
+        <source>不是間奏</source>
+        <translation>間奏ではない</translation>
+    </message>
+    <message>
+        <source>同時歌詞 {0}</source>
+        <translation>同時歌詞 {0}</translation>
+    </message>
+    <message>
+        <source>部分對齊：「{0}」沒有讀音。</source>
+        <translation>部分的に揃っています：「{0}」に読みがありません。</translation>
+    </message>
+    <message>
+        <source>假名與原文不一致（「{0}」）。</source>
+        <translation>かなが本文と揃っていません（「{0}」）。</translation>
+    </message>
+    <message>
+        <source>羅馬字 {0}</source>
+        <translation>ローマ字 {0}</translation>
+    </message>
+    <message>
+        <source>翻譯 {0}</source>
+        <translation>翻訳 {0}</translation>
+    </message>
+    <message>
+        <source>此行讀入時已完成切分，與目前的切分規則不同：打點時依現有的單位停留。</source>
+        <translation>この行は読み込んだ時点で区切られていて、今の区切り規則とは違います：タップは今の単位どおりに止まります。</translation>
+    </message>
+    <message>
+        <source>可按右鍵「依規則重切本行…」依目前的規則重切（將捨棄的時間會先列出）。</source>
+        <translation>右クリックの「この行を規則で区切り直す…」で今の規則どおりに区切り直せます（失われるタイミングは先に一覧表示）。</translation>
+    </message>
+    <message>
+        <source>{0} {1}</source>
+        <translation>{0} {1}</translation>
+    </message>
+    <message>
+        <source>行尾</source>
+        <translation>行末</translation>
+    </message>
+    <message>
+        <source>#</source>
+        <translation>#</translation>
+    </message>
+    <message>
+        <source>行頭</source>
+        <translation>開始時刻</translation>
+    </message>
+    <message>
+        <source>演唱者</source>
+        <translation>歌手</translation>
+    </message>
+    <message>
+        <source>單位</source>
+        <translation>単位</translation>
+    </message>
+    <message>
+        <source>〈{0}〉 #{1}</source>
+        <translation>〈{0}〉 #{1}</translation>
+    </message>
+    <message>
+        <source>、</source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>開啟檔案（Ctrl+O）、貼上歌詞文字（Ctrl+V），或新增專案（Ctrl+N）。</source>
+        <translation>ファイルを開く（Ctrl+O）、歌詞のテキストを貼り付ける（Ctrl+V）、または新しいプロジェクトを作成します（Ctrl+N）。</translation>
+    </message>
+</context>
+<context>
+    <name>LyricsWelcome</name>
+    <message>
+        <source>歡迎使用桌面歌詞</source>
+        <translation>デスクトップ歌詞へようこそ</translation>
+    </message>
+    <message>
+        <source>桌面歌詞需透過播放器外掛取得目前的播放位置。請在您使用的播放器中安裝外掛（本程式不會自動安裝，因為需要寫入播放器的資料夾）：</source>
+        <translation>デスクトップ歌詞は、プレーヤーのプラグインから再生位置を受け取ります。お使いのプレーヤーにプラグインを入れてください（プレーヤーのフォルダーに書き込むため、このアプリは自動ではインストールしません）:</translation>
+    </message>
+    <message>
+        <source>將 foo_karastella.fb2k-component 拖放至 File ▸ Preferences ▸ Components，按 OK 後重新啟動</source>
+        <translation>foo_karastella.fb2k-component を File ▸ Preferences ▸ Components にドラッグし、OK を押して再起動</translation>
+    </message>
+    <message>
+        <source>請先關閉 AIMP，將 aimp_karastella 資料夾放入 AIMP 資料夾的 Plugins\</source>
+        <translation>AIMP を閉じてから、aimp_karastella フォルダーを AIMP フォルダーの Plugins\ に置きます</translation>
+    </message>
+    <message>
+        <source>請先關閉 Winamp，將 gen_karastella.dll 放入 Winamp 資料夾的 Plugins\</source>
+        <translation>Winamp を閉じてから、gen_karastella.dll を Winamp フォルダーの Plugins\ に置きます</translation>
+    </message>
+    <message>
+        <source>VLC 3.0：請先關閉 VLC，將 libkarastella_plugin.dll 放入 plugins\control\，以系統管理員身分執行 VLC 資料夾中的 vlc-cache-gen.exe 更新外掛清單，再於「工具 ▸ 偏好設定 ▸ 全部 ▸ 介面 ▸ 控制介面」勾選 {app}</source>
+        <translation>VLC 3.0：VLC を閉じて libkarastella_plugin.dll を plugins\control\ に置き、VLC のフォルダーにある vlc-cache-gen.exe を管理者として実行してプラグインの一覧を更新してから、「ツール ▸ 設定 ▸ すべて ▸ インターフェース ▸ コントロールインターフェース」で {app} にチェックを入れます</translation>
+    </message>
+    <message>
+        <source>開啟外掛檔所在資料夾(&amp;O)</source>
+        <translation>プラグインのあるフォルダーを開く(&amp;O)</translation>
+    </message>
+    <message>
+        <source>複製路徑(&amp;C)</source>
+        <translation>パスをコピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>無法開啟外掛檔：請先安裝 foobar2000，或改用拖放的方式安裝。</source>
+        <translation>プラグインを開けませんでした。先に foobar2000 をインストールするか、ドラッグしてインストールしてください。</translation>
+    </message>
+    <message>
+        <source>播放器若以系統管理員身分執行，桌面歌詞亦須以相同的身分執行；身分不同時，外掛將拒絕連線。</source>
+        <translation>プレーヤーを管理者として実行している場合は、デスクトップ歌詞も同じ権限で実行してください。権限が異なるとプラグインは接続を拒否します。</translation>
+    </message>
+    <message>
+        <source>將由 foobar2000 進行安裝，請在其視窗中確認。</source>
+        <translation>インストールは foobar2000 が行います。foobar2000 のウィンドウで確認してください。</translation>
+    </message>
+    <message>
+        <source>用 foobar2000 開啟外掛檔(&amp;F)</source>
+        <translation>foobar2000 でプラグインを開く(&amp;F)</translation>
+    </message>
+    <message>
+        <source>操作時，請在系統匣的圖示上按右鍵（Windows 可能將圖示收在工作列右側的「^」中）。透明 KTV 平時不攔截滑鼠；要拖移位置時，請使用系統匣的「互動模式」。</source>
+        <translation>操作は通知領域のアイコンを右クリックします（Windows ではタスクバー右側の「^」の中に隠れていることがあります）。「カラオケ風（透過）」は普段クリックが下に通ります。位置を動かすときは通知領域の「操作モード」を使います。</translation>
+    </message>
+    <message>
+        <source>Windows 10／11：完整支援</source>
+        <translation>Windows 10／11: 完全対応</translation>
+    </message>
+    <message>
+        <source>Linux X11：完整支援</source>
+        <translation>Linux X11: 完全対応</translation>
+    </message>
+    <message>
+        <source>macOS 13 以上：可用（疊在其他程式的全螢幕上為盡力支援）</source>
+        <translation>macOS 13 以降: 利用可（他のアプリの全画面表示の上はできる範囲で）</translation>
+    </message>
+    <message>
+        <source>Linux Wayland（KDE、Sway 等）：原生支援，只能以螢幕邊的錨點＋邊距定位</source>
+        <translation>Linux Wayland（KDE、Sway など）: ネイティブ対応。位置は画面端の基準位置と余白だけで決めます</translation>
+    </message>
+    <message>
+        <source>Linux Wayland（GNOME）：相容模式</source>
+        <translation>Linux Wayland（GNOME）: 互換モード</translation>
+    </message>
+    <message>
+        <source>各平台的支援：</source>
+        <translation>プラットフォームごとの対応:</translation>
+    </message>
+    <message>
+        <source>知道了(&amp;K)</source>
+        <translation>わかりました(&amp;K)</translation>
+    </message>
+    <message>
+        <source>播放器</source>
+        <translation>プレーヤー</translation>
+    </message>
+    <message>
+        <source>這台電腦</source>
+        <translation>このパソコン</translation>
+    </message>
+    <message>
+        <source>安裝方式</source>
+        <translation>インストール方法</translation>
+    </message>
+    <message>
+        <source>已偵測到</source>
+        <translation>検出済み</translation>
+    </message>
+    <message>
+        <source>未偵測到（無法偵測可攜版）</source>
+        <translation>検出されません（ポータブル版は検出できません）</translation>
+    </message>
+    <message>
+        <source>尚未設定工作目錄：歌詞探索將略過工作目錄，記錄檔暫停寫入。請選擇一個資料夾（建議在「文件」中建立 {app} 資料夾，可在選擇資料夾的對話框中建立）。</source>
+        <translation>作業フォルダーがまだありません。歌詞の検索は作業フォルダーを飛ばし、ログも止まります。フォルダーを選択してください（「ドキュメント」の下に {app} フォルダーを、フォルダー選択のダイアログで作るのがおすすめです）。</translation>
+    </message>
+    <message>
+        <source>選擇工作目錄…(&amp;W)</source>
+        <translation>作業フォルダーを選択…(&amp;W)</translation>
+    </message>
+    <message>
+        <source>無法寫入設定資料夾：無法記住「已顯示過」，下次啟動時仍會顯示此說明。</source>
+        <translation>設定フォルダーに書き込めません。表示済みであることを記憶できないため、次回の起動時もこの説明を表示します。</translation>
+    </message>
+    <message>
+        <source>（您目前的平台）</source>
+        <translation>（現在のプラットフォーム）</translation>
+    </message>
+    <message>
+        <source>工作目錄已設定。</source>
+        <translation>作業フォルダーを設定しました。</translation>
+    </message>
+</context>
+<context>
+    <name>Marks</name>
+    <message>
+        <source>自動（未演唱）</source>
+        <translation>自動（担当する行なし）</translation>
+    </message>
+    <message>
+        <source>個人</source>
+        <translation>個人</translation>
+    </message>
+    <message>
+        <source>團體</source>
+        <translation>グループ</translation>
+    </message>
+    <message>
+        <source>全員</source>
+        <translation>全員</translation>
+    </message>
+    <message>
+        <source>名稱(&amp;N)：</source>
+        <translation>名前(&amp;N)：</translation>
+    </message>
+    <message>
+        <source>讀音(&amp;R)：</source>
+        <translation>読み(&amp;R)：</translation>
+    </message>
+    <message>
+        <source>選色…(&amp;P)</source>
+        <translation>色を選ぶ(&amp;P)…</translation>
+    </message>
+    <message>
+        <source>顏色(&amp;C)：</source>
+        <translation>色(&amp;C)：</translation>
+    </message>
+    <message>
+        <source>種類(&amp;K)：</source>
+        <translation>種類(&amp;K)：</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>確定(&amp;O)</source>
+        <translation>OK(&amp;O)</translation>
+    </message>
+    <message>
+        <source>刪除演唱者</source>
+        <translation>歌手を削除</translation>
+    </message>
+    <message>
+        <source>刪除(&amp;D)</source>
+        <translation>削除(&amp;D)</translation>
+    </message>
+    <message>
+        <source>管理演唱者</source>
+        <translation>歌手の管理</translation>
+    </message>
+    <message>
+        <source>新增…(&amp;A)</source>
+        <translation>追加(&amp;A)…</translation>
+    </message>
+    <message>
+        <source>編輯…(&amp;E)</source>
+        <translation>編集(&amp;E)…</translation>
+    </message>
+    <message>
+        <source>刪除…(&amp;D)</source>
+        <translation>削除(&amp;D)…</translation>
+    </message>
+    <message>
+        <source>依此順序決定第一位與自動的顏色（不依演唱的句數）(&amp;O)</source>
+        <translation>この順序で最初の人と自動の色を決める（歌う行数によらない）(&amp;O)</translation>
+    </message>
+    <message>
+        <source>上移(&amp;U)</source>
+        <translation>上へ移動(&amp;U)</translation>
+    </message>
+    <message>
+        <source>下移(&amp;W)</source>
+        <translation>下へ移動(&amp;W)</translation>
+    </message>
+    <message>
+        <source>關閉</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>變更顏色…(&amp;C)</source>
+        <translation>色を変更(&amp;C)…</translation>
+    </message>
+    <message>
+        <source>翻譯、羅馬字軌的行不標演唱者、聲部與行標記。</source>
+        <translation>翻訳・ローマ字トラックの行には歌手・パート・行マークを付けません。</translation>
+    </message>
+    <message>
+        <source>先選一行或一個單位。</source>
+        <translation>先に行か単位を選択してください。</translation>
+    </message>
+    <message>
+        <source>找不到這位演唱者。</source>
+        <translation>この歌手が見つかりません。</translation>
+    </message>
+    <message>
+        <source>演唱者的名稱不得為空白。</source>
+        <translation>歌手の名前を空欄にはできません。</translation>
+    </message>
+    <message>
+        <source>已經有同名的演唱者。</source>
+        <translation>同じ名前の歌手がすでにいます。</translation>
+    </message>
+    <message>
+        <source>顏色要寫成 #RRGGBB。</source>
+        <translation>色は #RRGGBB の形式で入力してください。</translation>
+    </message>
+    <message>
+        <source>無需變更。</source>
+        <translation>変更はありません。</translation>
+    </message>
+    <message>
+        <source>此文件僅供檢視，無法修改。</source>
+        <translation>この文書は表示のみで、変更できません。</translation>
+    </message>
+    <message>
+        <source>桌面歌詞設定</source>
+        <translation>デスクトップ歌詞の設定</translation>
+    </message>
+    <message>
+        <source>自動・已唱色</source>
+        <translation>自動・歌唱済みの色</translation>
+    </message>
+    <message>
+        <source>自動・合唱色</source>
+        <translation>自動・合唱の色</translation>
+    </message>
+    <message>
+        <source>編輯演唱者</source>
+        <translation>歌手を編集</translation>
+    </message>
+    <message>
+        <source>新增演唱者</source>
+        <translation>歌手を追加</translation>
+    </message>
+    <message>
+        <source>名稱</source>
+        <translation>名前</translation>
+    </message>
+    <message>
+        <source>讀音</source>
+        <translation>読み</translation>
+    </message>
+    <message>
+        <source>顏色</source>
+        <translation>色</translation>
+    </message>
+    <message>
+        <source>種類</source>
+        <translation>種類</translation>
+    </message>
+    <message>
+        <source>尚無演唱者：請按「新增…」。</source>
+        <translation>歌手がまだいません。「追加…」を押してください。</translation>
+    </message>
+    <message>
+        <source>「{0}」使用於 {1} 行；刪除後，這些行將不再標示此演唱者。可用 Ctrl+Z 復原。</source>
+        <translation>「{0}」は {1} 行で使われています。削除するとこれらの行からこの歌手が外れます。Ctrl+Z で元に戻せます。</translation>
+    </message>
+    <message>
+        <source>刪除「{0}」（未使用於任何行）。可用 Ctrl+Z 復原。</source>
+        <translation>「{0}」を削除します（使っている行はありません）。Ctrl+Z で元に戻せます。</translation>
+    </message>
+    <message>
+        <source>自動（第 {0} 色）</source>
+        <translation>自動（{0} 色目）</translation>
+    </message>
+    <message>
+        <source>{0}（部分）</source>
+        <translation>{0}（一部）</translation>
+    </message>
+</context>
+<context>
+    <name>Menu</name>
+    <message>
+        <source>檔案(&amp;F)</source>
+        <comment>menu.file</comment>
+        <translation>ファイル(&amp;F)</translation>
+    </message>
+    <message>
+        <source>新增專案(&amp;N)</source>
+        <comment>file.new</comment>
+        <translation>新規プロジェクト(&amp;N)</translation>
+    </message>
+    <message>
+        <source>開啟…(&amp;O)</source>
+        <comment>file.open</comment>
+        <translation>開く(&amp;O)…</translation>
+    </message>
+    <message>
+        <source>最近開啟(&amp;R)</source>
+        <comment>menu.file.recent</comment>
+        <translation>最近使ったファイル(&amp;R)</translation>
+    </message>
+    <message>
+        <source>以指定方式重新開啟(&amp;D)</source>
+        <comment>menu.file.reopenAs</comment>
+        <translation>方法を指定して開き直す(&amp;D)</translation>
+    </message>
+    <message>
+        <source>指定編碼…(&amp;E)</source>
+        <comment>file.reopenAs.encoding</comment>
+        <translation>文字コードを指定(&amp;E)…</translation>
+    </message>
+    <message>
+        <source>指定格式…(&amp;F)</source>
+        <comment>file.reopenAs.format</comment>
+        <translation>形式を指定(&amp;F)…</translation>
+    </message>
+    <message>
+        <source>載入音訊…(&amp;U)</source>
+        <comment>file.loadAudio</comment>
+        <translation>音声ファイルを読み込む(&amp;U)…</translation>
+    </message>
+    <message>
+        <source>重新定位音訊…(&amp;L)</source>
+        <comment>file.relinkAudio</comment>
+        <translation>音声ファイルの場所を再指定(&amp;L)…</translation>
+    </message>
+    <message>
+        <source>工作目錄(&amp;W)</source>
+        <comment>menu.file.workdir</comment>
+        <translation>作業フォルダー(&amp;W)</translation>
+    </message>
+    <message>
+        <source>開啟資料夾(&amp;O)</source>
+        <comment>file.workdir.open</comment>
+        <translation>フォルダーを開く(&amp;O)</translation>
+    </message>
+    <message>
+        <source>變更…(&amp;C)</source>
+        <comment>file.workdir.change</comment>
+        <translation>変更(&amp;C)…</translation>
+    </message>
+    <message>
+        <source>關閉(&amp;C)</source>
+        <comment>file.close</comment>
+        <translation>閉じる(&amp;C)</translation>
+    </message>
+    <message>
+        <source>儲存專案(&amp;S)</source>
+        <comment>file.save</comment>
+        <translation>プロジェクトを保存(&amp;S)</translation>
+    </message>
+    <message>
+        <source>另存專案…(&amp;A)</source>
+        <comment>file.saveAs</comment>
+        <translation>プロジェクトに名前を付けて保存(&amp;A)…</translation>
+    </message>
+    <message>
+        <source>結束(&amp;X)</source>
+        <comment>file.quit</comment>
+        <translation>終了(&amp;X)</translation>
+    </message>
+    <message>
+        <source>編輯(&amp;E)</source>
+        <comment>menu.edit</comment>
+        <translation>編集(&amp;E)</translation>
+    </message>
+    <message>
+        <source>復原(&amp;U)</source>
+        <comment>edit.undo</comment>
+        <translation>元に戻す(&amp;U)</translation>
+    </message>
+    <message>
+        <source>重做(&amp;R)</source>
+        <comment>edit.redo</comment>
+        <translation>やり直し(&amp;R)</translation>
+    </message>
+    <message>
+        <source>剪下(&amp;T)</source>
+        <comment>edit.cut</comment>
+        <translation>切り取り(&amp;T)</translation>
+    </message>
+    <message>
+        <source>複製(&amp;C)</source>
+        <comment>edit.copy</comment>
+        <translation>コピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>貼上(&amp;P)</source>
+        <comment>edit.paste</comment>
+        <translation>貼り付け(&amp;P)</translation>
+    </message>
+    <message>
+        <source>刪除(&amp;L)</source>
+        <comment>edit.delete</comment>
+        <translation>削除(&amp;D)</translation>
+    </message>
+    <message>
+        <source>全選(&amp;A)</source>
+        <comment>edit.selectAll</comment>
+        <translation>すべて選択(&amp;A)</translation>
+    </message>
+    <message>
+        <source>選取整行(&amp;I)</source>
+        <comment>edit.selectLine</comment>
+        <translation>行を選択(&amp;I)</translation>
+    </message>
+    <message>
+        <source>尋找…(&amp;F)</source>
+        <comment>edit.find</comment>
+        <translation>検索(&amp;F)…</translation>
+    </message>
+    <message>
+        <source>找下一個(&amp;N)</source>
+        <comment>edit.findNext</comment>
+        <translation>次を検索(&amp;N)</translation>
+    </message>
+    <message>
+        <source>找上一個(&amp;V)</source>
+        <comment>edit.findPrev</comment>
+        <translation>前を検索(&amp;V)</translation>
+    </message>
+    <message>
+        <source>取代…(&amp;H)</source>
+        <comment>edit.replace</comment>
+        <translation>置換(&amp;H)…</translation>
+    </message>
+    <message>
+        <source>移至…(&amp;G)</source>
+        <comment>edit.goto</comment>
+        <translation>指定位置へ移動(&amp;G)…</translation>
+    </message>
+    <message>
+        <source>檢視(&amp;V)</source>
+        <comment>menu.view</comment>
+        <translation>表示(&amp;V)</translation>
+    </message>
+    <message>
+        <source>面板(&amp;P)</source>
+        <comment>menu.view.panel</comment>
+        <translation>パネル(&amp;P)</translation>
+    </message>
+    <message>
+        <source>時間軸(&amp;T)</source>
+        <comment>view.panel.timeline</comment>
+        <translation>タイムライン(&amp;T)</translation>
+    </message>
+    <message>
+        <source>屬性(&amp;R)</source>
+        <comment>view.panel.properties</comment>
+        <translation>プロパティ(&amp;R)</translation>
+    </message>
+    <message>
+        <source>即時預覽(&amp;V)</source>
+        <comment>view.panel.preview</comment>
+        <translation>ライブプレビュー(&amp;V)</translation>
+    </message>
+    <message>
+        <source>驗證(&amp;D)</source>
+        <comment>view.panel.validation</comment>
+        <translation>検証(&amp;D)</translation>
+    </message>
+    <message>
+        <source>文字(&amp;X)</source>
+        <comment>view.panel.text</comment>
+        <translation>テキスト(&amp;X)</translation>
+    </message>
+    <message>
+        <source>讀音(&amp;Y)</source>
+        <comment>view.panel.reading</comment>
+        <translation>読み(&amp;Y)</translation>
+    </message>
+    <message>
+        <source>翻譯(&amp;N)</source>
+        <comment>view.panel.translation</comment>
+        <translation>翻訳(&amp;N)</translation>
+    </message>
+    <message>
+        <source>打點區(&amp;K)</source>
+        <comment>view.panel.tapPad</comment>
+        <translation>タップ領域(&amp;K)</translation>
+    </message>
+    <message>
+        <source>工作區(&amp;W)</source>
+        <comment>menu.view.workspace</comment>
+        <translation>ワークスペース(&amp;W)</translation>
+    </message>
+    <message>
+        <source>文字整備(&amp;1)</source>
+        <comment>view.workspace.text</comment>
+        <translation>テキスト整理(&amp;1)</translation>
+    </message>
+    <message>
+        <source>打點(&amp;2)</source>
+        <comment>view.workspace.tap</comment>
+        <translation>タップ(&amp;2)</translation>
+    </message>
+    <message>
+        <source>校對(&amp;3)</source>
+        <comment>view.workspace.proof</comment>
+        <translation>校正(&amp;3)</translation>
+    </message>
+    <message>
+        <source>另存目前配置…(&amp;S)</source>
+        <comment>view.workspace.save</comment>
+        <translation>現在のレイアウトを保存(&amp;S)…</translation>
+    </message>
+    <message>
+        <source>管理…(&amp;M)</source>
+        <comment>view.workspace.manage</comment>
+        <translation>管理(&amp;M)…</translation>
+    </message>
+    <message>
+        <source>重設目前工作區(&amp;R)</source>
+        <comment>view.workspace.reset</comment>
+        <translation>現在のワークスペースをリセット(&amp;R)</translation>
+    </message>
+    <message>
+        <source>外觀(&amp;A)</source>
+        <comment>menu.view.appearance</comment>
+        <translation>外観(&amp;A)</translation>
+    </message>
+    <message>
+        <source>跟隨系統(&amp;S)</source>
+        <comment>view.appearance.system</comment>
+        <translation>システムに合わせる(&amp;S)</translation>
+    </message>
+    <message>
+        <source>淺色(&amp;L)</source>
+        <comment>view.appearance.light</comment>
+        <translation>ライト(&amp;L)</translation>
+    </message>
+    <message>
+        <source>深色(&amp;D)</source>
+        <comment>view.appearance.dark</comment>
+        <translation>ダーク(&amp;D)</translation>
+    </message>
+    <message>
+        <source>文字大小(&amp;Z)</source>
+        <comment>menu.view.textSize</comment>
+        <translation>文字サイズ(&amp;Z)</translation>
+    </message>
+    <message>
+        <source>放大(&amp;I)</source>
+        <comment>view.textSize.in</comment>
+        <translation>大きくする(&amp;I)</translation>
+    </message>
+    <message>
+        <source>縮小(&amp;O)</source>
+        <comment>view.textSize.out</comment>
+        <translation>小さくする(&amp;O)</translation>
+    </message>
+    <message>
+        <source>重設(&amp;R)</source>
+        <comment>view.textSize.reset</comment>
+        <translation>標準のサイズに戻す(&amp;R)</translation>
+    </message>
+    <message>
+        <source>讀音顯示(&amp;R)</source>
+        <comment>menu.view.reading</comment>
+        <translation>読みの表示方法(&amp;R)</translation>
+    </message>
+    <message>
+        <source>不顯示(&amp;N)</source>
+        <comment>view.reading.none</comment>
+        <translation>表示しない(&amp;N)</translation>
+    </message>
+    <message>
+        <source>ルビ(&amp;R)</source>
+        <comment>view.reading.ruby</comment>
+        <translation>ルビ(&amp;R)</translation>
+    </message>
+    <message>
+        <source>雙行對照(&amp;D)</source>
+        <comment>view.reading.twoLine</comment>
+        <translation>二行表示(&amp;D)</translation>
+    </message>
+    <message>
+        <source>顯示翻譯軌(&amp;T)</source>
+        <comment>menu.view.translation</comment>
+        <translation>表示する翻訳トラック(&amp;T)</translation>
+    </message>
+    <message>
+        <source>顯示同時歌詞軌(&amp;H)</source>
+        <comment>menu.view.simultaneous</comment>
+        <translation>表示する同時歌詞トラック(&amp;H)</translation>
+    </message>
+    <message>
+        <source>歌詞表欄位(&amp;C)</source>
+        <comment>menu.view.sheetColumns</comment>
+        <translation>歌詞一覧の列(&amp;C)</translation>
+    </message>
+    <message>
+        <source>行頭時間(&amp;T)</source>
+        <comment>view.sheetColumns.lineTime</comment>
+        <translation>開始時刻(&amp;T)</translation>
+    </message>
+    <message>
+        <source>演唱者(&amp;S)</source>
+        <comment>view.sheetColumns.singer</comment>
+        <translation>歌手(&amp;S)</translation>
+    </message>
+    <message>
+        <source>空白可視化(&amp;B)</source>
+        <comment>view.whitespace</comment>
+        <translation>空白文字を表示(&amp;B)</translation>
+    </message>
+    <message>
+        <source>時間軸(&amp;M)</source>
+        <comment>menu.view.timeline</comment>
+        <translation>タイムライン(&amp;M)</translation>
+    </message>
+    <message>
+        <source>放大(&amp;I)</source>
+        <comment>view.timeline.in</comment>
+        <translation>ズームイン(&amp;I)</translation>
+    </message>
+    <message>
+        <source>縮小(&amp;O)</source>
+        <comment>view.timeline.out</comment>
+        <translation>ズームアウト(&amp;O)</translation>
+    </message>
+    <message>
+        <source>整首符合視窗(&amp;F)</source>
+        <comment>view.timeline.fit</comment>
+        <translation>曲全体を表示(&amp;F)</translation>
+    </message>
+    <message>
+        <source>放大至選取範圍(&amp;S)</source>
+        <comment>view.timeline.zoomSelection</comment>
+        <translation>選択範囲にズーム(&amp;S)</translation>
+    </message>
+    <message>
+        <source>顯示軌道(&amp;K)</source>
+        <comment>menu.view.timeline.lanes</comment>
+        <translation>表示するレーン(&amp;K)</translation>
+    </message>
+    <message>
+        <source>讀音(&amp;R)</source>
+        <comment>view.timeline.lanes.reading</comment>
+        <translation>読み(&amp;R)</translation>
+    </message>
+    <message>
+        <source>同時歌詞(&amp;C)</source>
+        <comment>view.timeline.lanes.simultaneous</comment>
+        <translation>同時歌詞(&amp;C)</translation>
+    </message>
+    <message>
+        <source>翻譯(&amp;T)</source>
+        <comment>view.timeline.lanes.translation</comment>
+        <translation>翻訳(&amp;T)</translation>
+    </message>
+    <message>
+        <source>吸附(&amp;N)</source>
+        <comment>menu.view.timeline.snap</comment>
+        <translation>スナップ(&amp;N)</translation>
+    </message>
+    <message>
+        <source>波形零交越(&amp;Z)</source>
+        <comment>view.timeline.snap.zeroCrossing</comment>
+        <translation>ゼロクロスポイント(&amp;Z)</translation>
+    </message>
+    <message>
+        <source>節拍（選配）(&amp;B)</source>
+        <comment>view.timeline.snap.beat</comment>
+        <translation>拍（オプション）(&amp;B)</translation>
+    </message>
+    <message>
+        <source>時間格式(&amp;I)</source>
+        <comment>menu.view.timeFormat</comment>
+        <translation>時刻の表示形式(&amp;I)</translation>
+    </message>
+    <message>
+        <source>mm:ss.mmm(&amp;M)</source>
+        <comment>view.timeFormat.mmss</comment>
+        <translation>mm:ss.mmm(&amp;M)</translation>
+    </message>
+    <message>
+        <source>秒數(&amp;S)</source>
+        <comment>view.timeFormat.seconds</comment>
+        <translation>秒(&amp;S)</translation>
+    </message>
+    <message>
+        <source>即時預覽(&amp;V)</source>
+        <comment>menu.view.preview</comment>
+        <translation>ライブプレビュー(&amp;V)</translation>
+    </message>
+    <message>
+        <source>預覽樣式(&amp;S)</source>
+        <comment>menu.view.preview.style</comment>
+        <translation>表示スタイル(&amp;S)</translation>
+    </message>
+    <message>
+        <source>透明 KTV(&amp;K)</source>
+        <comment>view.preview.style.ktv</comment>
+        <translation>カラオケ風（透過）(&amp;K)</translation>
+    </message>
+    <message>
+        <source>視窗樣式(&amp;W)</source>
+        <comment>view.preview.style.window</comment>
+        <translation>ウィンドウ表示(&amp;W)</translation>
+    </message>
+    <message>
+        <source>顯示翻譯(&amp;T)</source>
+        <comment>view.preview.translation</comment>
+        <translation>翻訳を表示(&amp;T)</translation>
+    </message>
+    <message>
+        <source>字級(&amp;Z)</source>
+        <comment>menu.view.preview.fontSize</comment>
+        <translation>文字サイズ(&amp;Z)</translation>
+    </message>
+    <message>
+        <source>放大(&amp;I)</source>
+        <comment>view.preview.fontSize.in</comment>
+        <translation>大きくする(&amp;I)</translation>
+    </message>
+    <message>
+        <source>縮小(&amp;O)</source>
+        <comment>view.preview.fontSize.out</comment>
+        <translation>小さくする(&amp;O)</translation>
+    </message>
+    <message>
+        <source>重設(&amp;R)</source>
+        <comment>view.preview.fontSize.reset</comment>
+        <translation>標準のサイズに戻す(&amp;R)</translation>
+    </message>
+    <message>
+        <source>預覽設定…(&amp;P)</source>
+        <comment>view.preview.settings</comment>
+        <translation>プレビューの設定(&amp;P)…</translation>
+    </message>
+    <message>
+        <source>狀態列欄位(&amp;S)</source>
+        <comment>menu.view.statusFields</comment>
+        <translation>ステータスバーの項目(&amp;S)</translation>
+    </message>
+    <message>
+        <source>全螢幕(&amp;U)</source>
+        <comment>view.fullScreen</comment>
+        <translation>全画面表示(&amp;U)</translation>
+    </message>
+    <message>
+        <source>歌詞(&amp;L)</source>
+        <comment>menu.lyrics</comment>
+        <translation>歌詞(&amp;L)</translation>
+    </message>
+    <message>
+        <source>編輯此行文字(&amp;E)</source>
+        <comment>lyric.editLine</comment>
+        <translation>行のテキストを編集(&amp;E)</translation>
+    </message>
+    <message>
+        <source>插入行(&amp;I)</source>
+        <comment>menu.lyric.insertLine</comment>
+        <translation>行を挿入(&amp;I)</translation>
+    </message>
+    <message>
+        <source>在上方(&amp;A)</source>
+        <comment>lyric.insertLine.above</comment>
+        <translation>上に挿入(&amp;A)</translation>
+    </message>
+    <message>
+        <source>在下方(&amp;B)</source>
+        <comment>lyric.insertLine.below</comment>
+        <translation>下に挿入(&amp;B)</translation>
+    </message>
+    <message>
+        <source>分割行(&amp;S)</source>
+        <comment>lyric.splitLine</comment>
+        <translation>行を分割(&amp;S)</translation>
+    </message>
+    <message>
+        <source>與下一行合併(&amp;J)</source>
+        <comment>lyric.joinLine</comment>
+        <translation>次の行と結合(&amp;J)</translation>
+    </message>
+    <message>
+        <source>刪除行(&amp;D)</source>
+        <comment>lyric.deleteLine</comment>
+        <translation>行を削除(&amp;D)</translation>
+    </message>
+    <message>
+        <source>配對到行…(&amp;L)</source>
+        <comment>lyric.pairTo</comment>
+        <translation>対応する行を指定(&amp;L)…</translation>
+    </message>
+    <message>
+        <source>移到軌(&amp;O)</source>
+        <comment>menu.lyric.moveToTrack</comment>
+        <translation>別のトラックへ移動(&amp;O)</translation>
+    </message>
+    <message>
+        <source>新的軌…(&amp;N)</source>
+        <comment>lyric.moveToTrack.new</comment>
+        <translation>新しいトラック(&amp;N)…</translation>
+    </message>
+    <message>
+        <source>切分(&amp;G)</source>
+        <comment>menu.lyric.seg</comment>
+        <translation>区切り(&amp;G)</translation>
+    </message>
+    <message>
+        <source>合併單位(&amp;M)</source>
+        <comment>lyric.seg.merge</comment>
+        <translation>単位を結合(&amp;M)</translation>
+    </message>
+    <message>
+        <source>與前一單位合併(&amp;P)</source>
+        <comment>lyric.seg.mergePrev</comment>
+        <translation>前の単位と結合(&amp;P)</translation>
+    </message>
+    <message>
+        <source>分割單位…(&amp;S)</source>
+        <comment>lyric.seg.split</comment>
+        <translation>単位を分割(&amp;S)…</translation>
+    </message>
+    <message>
+        <source>依規則重切本行…(&amp;L)</source>
+        <comment>lyric.seg.resegLine</comment>
+        <translation>この行を規則で区切り直す(&amp;L)…</translation>
+    </message>
+    <message>
+        <source>依規則重切全曲…(&amp;A)</source>
+        <comment>lyric.seg.resegAll</comment>
+        <translation>曲全体を規則で区切り直す(&amp;A)…</translation>
+    </message>
+    <message>
+        <source>切分規則設定…(&amp;R)</source>
+        <comment>lyric.seg.rules</comment>
+        <translation>区切り規則の設定(&amp;R)…</translation>
+    </message>
+    <message>
+        <source>讀音(&amp;R)</source>
+        <comment>menu.lyric.reading</comment>
+        <translation>読み(&amp;R)</translation>
+    </message>
+    <message>
+        <source>輸入ルビ…(&amp;R)</source>
+        <comment>lyric.reading.ruby</comment>
+        <translation>ルビを入力(&amp;R)…</translation>
+    </message>
+    <message>
+        <source>輸入整行假名（雙行）…(&amp;D)</source>
+        <comment>lyric.reading.twoLine</comment>
+        <translation>行全体の読みを入力（二行表示）(&amp;D)…</translation>
+    </message>
+    <message>
+        <source>自動對齊假名(&amp;A)</source>
+        <comment>lyric.reading.autoAlign</comment>
+        <translation>かなを自動で揃える(&amp;A)</translation>
+    </message>
+    <message>
+        <source>ルビ ↔ 雙行轉換(&amp;C)</source>
+        <comment>lyric.reading.toggleDisplay</comment>
+        <translation>ルビ／二行表示の切り替え(&amp;C)</translation>
+    </message>
+    <message>
+        <source>假名行時間：共用主行 ↔ 獨立(&amp;T)</source>
+        <comment>lyric.reading.kanaTiming</comment>
+        <translation>かな行のタイミング：本文と共通／独立(&amp;T)</translation>
+    </message>
+    <message>
+        <source>從全假名文字檔匯入…(&amp;I)</source>
+        <comment>lyric.reading.import</comment>
+        <translation>かな表記のテキストファイルから読み込む(&amp;I)…</translation>
+    </message>
+    <message>
+        <source>軌(&amp;K)</source>
+        <comment>menu.lyric.track</comment>
+        <translation>トラック(&amp;K)</translation>
+    </message>
+    <message>
+        <source>新增翻譯軌…(&amp;A)</source>
+        <comment>lyric.track.addTranslation</comment>
+        <translation>翻訳トラックを追加(&amp;A)…</translation>
+    </message>
+    <message>
+        <source>新增羅馬字軌…(&amp;R)</source>
+        <comment>lyric.track.addRomanization</comment>
+        <translation>ローマ字トラックを追加(&amp;R)…</translation>
+    </message>
+    <message>
+        <source>新增同時歌詞軌…(&amp;C)</source>
+        <comment>lyric.track.addSimultaneous</comment>
+        <translation>同時歌詞トラックを追加(&amp;C)…</translation>
+    </message>
+    <message>
+        <source>軌設定…(&amp;S)</source>
+        <comment>lyric.track.settings</comment>
+        <translation>トラックの設定(&amp;S)…</translation>
+    </message>
+    <message>
+        <source>刪除目前軌…(&amp;D)</source>
+        <comment>lyric.track.delete</comment>
+        <translation>現在のトラックを削除(&amp;D)…</translation>
+    </message>
+    <message>
+        <source>重新對齊到行…(&amp;L)</source>
+        <comment>lyric.track.realign</comment>
+        <translation>行との対応付けをやり直す(&amp;L)…</translation>
+    </message>
+    <message>
+        <source>標註(&amp;N)</source>
+        <comment>menu.lyric.mark</comment>
+        <translation>マーク(&amp;N)</translation>
+    </message>
+    <message>
+        <source>演唱者(&amp;S)</source>
+        <comment>menu.lyric.mark.singer</comment>
+        <translation>歌手(&amp;S)</translation>
+    </message>
+    <message>
+        <source>無(&amp;O)</source>
+        <comment>lyric.mark.singer.none</comment>
+        <translation>なし(&amp;O)</translation>
+    </message>
+    <message>
+        <source>管理演唱者…(&amp;M)</source>
+        <comment>lyric.mark.singer.manage</comment>
+        <translation>歌手の管理(&amp;M)…</translation>
+    </message>
+    <message>
+        <source>聲部(&amp;P)</source>
+        <comment>menu.lyric.mark.part</comment>
+        <translation>パート(&amp;P)</translation>
+    </message>
+    <message>
+        <source>主唱(&amp;L)</source>
+        <comment>lyric.mark.part.lead</comment>
+        <translation>メイン(&amp;L)</translation>
+    </message>
+    <message>
+        <source>伴唱(&amp;B)</source>
+        <comment>lyric.mark.part.backing</comment>
+        <translation>コーラス(&amp;B)</translation>
+    </message>
+    <message>
+        <source>即興(&amp;A)</source>
+        <comment>lyric.mark.part.adlib</comment>
+        <translation>アドリブ(&amp;A)</translation>
+    </message>
+    <message>
+        <source>合唱(&amp;C)</source>
+        <comment>lyric.mark.part.chorus</comment>
+        <translation>全員(&amp;C)</translation>
+    </message>
+    <message>
+        <source>無(&amp;N)</source>
+        <comment>lyric.mark.part.none</comment>
+        <translation>なし(&amp;N)</translation>
+    </message>
+    <message>
+        <source>強調(&amp;E)</source>
+        <comment>lyric.mark.emphasis</comment>
+        <translation>強調(&amp;E)</translation>
+    </message>
+    <message>
+        <source>結尾標記(&amp;F)</source>
+        <comment>lyric.mark.ending</comment>
+        <translation>終了マーク(&amp;F)</translation>
+    </message>
+    <message>
+        <source>資訊行(&amp;I)</source>
+        <comment>lyric.mark.info</comment>
+        <translation>情報行(&amp;I)</translation>
+    </message>
+    <message>
+        <source>套用文字面板的變更…(&amp;X)</source>
+        <comment>lyric.applyText</comment>
+        <translation>テキストパネルの変更を適用(&amp;X)…</translation>
+    </message>
+    <message>
+        <source>捨棄文字面板的變更(&amp;V)</source>
+        <comment>lyric.discardText</comment>
+        <translation>テキストパネルの変更を破棄(&amp;V)</translation>
+    </message>
+    <message>
+        <source>曲目資訊(&amp;M)</source>
+        <comment>menu.lyric.meta</comment>
+        <translation>曲情報(&amp;M)</translation>
+    </message>
+    <message>
+        <source>編輯曲目資訊…(&amp;E)</source>
+        <comment>lyric.meta.edit</comment>
+        <translation>曲情報を編集(&amp;E)…</translation>
+    </message>
+    <message>
+        <source>同步 [ti] 與顯示標題…(&amp;T)</source>
+        <comment>lyric.meta.syncTitle</comment>
+        <translation>[ti] と表示タイトルを同期(&amp;T)…</translation>
+    </message>
+    <message>
+        <source>由資訊區塊補齊 ar／al…(&amp;A)</source>
+        <comment>lyric.meta.fillArtistAlbum</comment>
+        <translation>情報ブロックから ar／al を補完(&amp;A)…</translation>
+    </message>
+    <message>
+        <source>清除舊檔標記…(&amp;K)</source>
+        <comment>lyric.meta.clearLegacy</comment>
+        <translation>旧ファイルの目印を削除(&amp;K)…</translation>
+    </message>
+    <message>
+        <source>播放(&amp;P)</source>
+        <comment>menu.playback</comment>
+        <translation>再生(&amp;P)</translation>
+    </message>
+    <message>
+        <source>速度降一級</source>
+        <comment>play.speed.slower</comment>
+        <translation>速度を一段階下げる</translation>
+    </message>
+    <message>
+        <source>速度升一級</source>
+        <comment>play.speed.faster</comment>
+        <translation>速度を一段階上げる</translation>
+    </message>
+    <message>
+        <source>延伸選取：往左</source>
+        <comment>tag.extend.left</comment>
+        <translation>選択範囲を左へ拡張</translation>
+    </message>
+    <message>
+        <source>延伸選取：往右</source>
+        <comment>tag.extend.right</comment>
+        <translation>選択範囲を右へ拡張</translation>
+    </message>
+    <message>
+        <source>延伸選取：往上一行</source>
+        <comment>tag.extend.up</comment>
+        <translation>選択範囲を上の行へ拡張</translation>
+    </message>
+    <message>
+        <source>延伸選取：往下一行</source>
+        <comment>tag.extend.down</comment>
+        <translation>選択範囲を下の行へ拡張</translation>
+    </message>
+    <message>
+        <source>延伸選取：到行首</source>
+        <comment>tag.extend.home</comment>
+        <translation>選択範囲を行頭まで拡張</translation>
+    </message>
+    <message>
+        <source>延伸選取：到行尾</source>
+        <comment>tag.extend.end</comment>
+        <translation>選択範囲を行末まで拡張</translation>
+    </message>
+    <message>
+        <source>延伸選取：往上一頁</source>
+        <comment>tag.extend.pageUp</comment>
+        <translation>選択範囲を 1 ページ上へ拡張</translation>
+    </message>
+    <message>
+        <source>延伸選取：往下一頁</source>
+        <comment>tag.extend.pageDown</comment>
+        <translation>選択範囲を 1 ページ下へ拡張</translation>
+    </message>
+    <message>
+        <source>延伸選取：到這條軌的開頭</source>
+        <comment>tag.extend.trackStart</comment>
+        <translation>選択範囲をトラックの先頭まで拡張</translation>
+    </message>
+    <message>
+        <source>延伸選取：到這條軌的結尾</source>
+        <comment>tag.extend.trackEnd</comment>
+        <translation>選択範囲をトラックの末尾まで拡張</translation>
+    </message>
+    <message>
+        <source>匯出(&amp;E)</source>
+        <comment>file.quickExport</comment>
+        <translation>書き出し(&amp;E)</translation>
+    </message>
+    <message>
+        <source>匯出副本…(&amp;P)</source>
+        <comment>file.export</comment>
+        <translation>コピーを書き出し(&amp;P)…</translation>
+    </message>
+    <message>
+        <source>輸出設定…(&amp;T)</source>
+        <comment>file.outputSettings</comment>
+        <translation>出力設定(&amp;T)…</translation>
+    </message>
+    <message>
+        <source>複製時間(&amp;M)</source>
+        <comment>edit.copyTimes</comment>
+        <translation>時間をコピー(&amp;M)</translation>
+    </message>
+    <message>
+        <source>特殊貼上（只貼時間）…(&amp;S)</source>
+        <comment>edit.pasteTimes</comment>
+        <translation>時間のみ貼り付け(&amp;S)…</translation>
+    </message>
+    <message>
+        <source>縮放（跟著焦點）(&amp;O)</source>
+        <comment>menu.view.zoom</comment>
+        <translation>ズーム（フォーカスのある領域）(&amp;O)</translation>
+    </message>
+    <message>
+        <source>原始碼模式(&amp;E)</source>
+        <comment>view.sourceMode</comment>
+        <translation>ソースモード(&amp;E)</translation>
+    </message>
+    <message>
+        <source>播放／暫停(&amp;P)</source>
+        <comment>play.toggle</comment>
+        <translation>再生／一時停止(&amp;P)</translation>
+    </message>
+    <message>
+        <source>停止(&amp;S)</source>
+        <comment>play.stop</comment>
+        <translation>停止(&amp;S)</translation>
+    </message>
+    <message>
+        <source>播放選取範圍(&amp;A)</source>
+        <comment>play.selection</comment>
+        <translation>選択範囲を再生(&amp;A)</translation>
+    </message>
+    <message>
+        <source>倒退(&amp;B)</source>
+        <comment>play.back</comment>
+        <translation>少し戻る(&amp;B)</translation>
+    </message>
+    <message>
+        <source>前進(&amp;F)</source>
+        <comment>play.forward</comment>
+        <translation>少し進む(&amp;F)</translation>
+    </message>
+    <message>
+        <source>移至開頭(&amp;H)</source>
+        <comment>play.home</comment>
+        <translation>先頭に戻る(&amp;H)</translation>
+    </message>
+    <message>
+        <source>播放頭移到選取處(&amp;G)</source>
+        <comment>play.toSelection</comment>
+        <translation>再生位置を選択位置へ移動(&amp;G)</translation>
+    </message>
+    <message>
+        <source>速度(&amp;D)</source>
+        <comment>menu.play.speed</comment>
+        <translation>速度(&amp;D)</translation>
+    </message>
+    <message>
+        <source>快速打點（全螢幕）(&amp;V)</source>
+        <comment>tag.quickTap</comment>
+        <translation>クイックタップ（全画面）(&amp;V)</translation>
+    </message>
+    <message>
+        <source>依假名編輯(&amp;R)</source>
+        <comment>menu.tag.kanaEdit</comment>
+        <translation>かなで編集(&amp;R)</translation>
+    </message>
+    <message>
+        <source>第一行(&amp;I)</source>
+        <comment>tag.firstLine</comment>
+        <translation>最初の行(&amp;I)</translation>
+    </message>
+    <message>
+        <source>最後一行(&amp;W)</source>
+        <comment>tag.lastLine</comment>
+        <translation>最後の行(&amp;W)</translation>
+    </message>
+    <message>
+        <source>行尾對齊下一行的行頭…(&amp;B)</source>
+        <comment>tag.fixEndOverlap</comment>
+        <translation>行末を次の行の行頭に揃える(&amp;B)…</translation>
+    </message>
+    <message>
+        <source>修復捷徑…(&amp;L)</source>
+        <comment>tools.repairShortcuts</comment>
+        <translation>ショートカットの修復(&amp;L)…</translation>
+    </message>
+    <message>
+        <source>隱私說明(&amp;V)</source>
+        <comment>help.privacy</comment>
+        <translation>プライバシーについて(&amp;V)</translation>
+    </message>
+    <message>
+        <source>放大(&amp;I)</source>
+        <comment>view.zoom.in</comment>
+        <translation>ズームイン(&amp;I)</translation>
+    </message>
+    <message>
+        <source>縮小(&amp;O)</source>
+        <comment>view.zoom.out</comment>
+        <translation>ズームアウト(&amp;O)</translation>
+    </message>
+    <message>
+        <source>重設(&amp;R)</source>
+        <comment>view.zoom.reset</comment>
+        <translation>リセット(&amp;R)</translation>
+    </message>
+    <message>
+        <source>捲動(&amp;R)</source>
+        <comment>menu.view.timeline.scroll</comment>
+        <translation>スクロール(&amp;R)</translation>
+    </message>
+    <message>
+        <source>跟隨播放頭(&amp;L)</source>
+        <comment>menu.view.timeline.follow</comment>
+        <translation>再生位置に追従(&amp;L)</translation>
+    </message>
+    <message>
+        <source>預覽位置(&amp;L)</source>
+        <comment>menu.view.preview.position</comment>
+        <translation>プレビューの位置(&amp;L)</translation>
+    </message>
+    <message>
+        <source>外觀(&amp;A)</source>
+        <comment>menu.view.preview.look</comment>
+        <translation>外観(&amp;A)</translation>
+    </message>
+    <message>
+        <source>合併 ん 與拉長的母音…(&amp;N)</source>
+        <comment>lyric.seg.kanaMerge</comment>
+        <translation>ん と伸ばす母音をまとめる(&amp;N)…</translation>
+    </message>
+    <message>
+        <source>自動推測讀音…(&amp;G)</source>
+        <comment>lyric.reading.auto</comment>
+        <translation>読みを自動で推測(&amp;G)…</translation>
+    </message>
+    <message>
+        <source>清除讀音的時間…(&amp;E)</source>
+        <comment>lyric.reading.clearTimes</comment>
+        <translation>読みのタイミングを消去(&amp;E)…</translation>
+    </message>
+    <message>
+        <source>我的讀音表…(&amp;M)</source>
+        <comment>lyric.reading.table</comment>
+        <translation>マイ読み表(&amp;M)…</translation>
+    </message>
+    <message>
+        <source>翻譯行的時間依主行…(&amp;F)</source>
+        <comment>lyric.track.followMain</comment>
+        <translation>翻訳の時間をメイン歌詞に合わせる(&amp;F)…</translation>
+    </message>
+    <message>
+        <source>間奏(&amp;T)</source>
+        <comment>menu.lyric.mark.interlude</comment>
+        <translation>間奏(&amp;T)</translation>
+    </message>
+    <message>
+        <source>0.5×(&amp;1)</source>
+        <comment>play.speed.050</comment>
+        <translation>0.5×(&amp;1)</translation>
+    </message>
+    <message>
+        <source>0.75×(&amp;2)</source>
+        <comment>play.speed.075</comment>
+        <translation>0.75×(&amp;2)</translation>
+    </message>
+    <message>
+        <source>1.0×(&amp;3)</source>
+        <comment>play.speed.100</comment>
+        <translation>1.0×(&amp;3)</translation>
+    </message>
+    <message>
+        <source>1.25×(&amp;4)</source>
+        <comment>play.speed.125</comment>
+        <translation>1.25×(&amp;4)</translation>
+    </message>
+    <message>
+        <source>1.5×(&amp;5)</source>
+        <comment>play.speed.150</comment>
+        <translation>1.5×(&amp;5)</translation>
+    </message>
+    <message>
+        <source>自訂…(&amp;C)</source>
+        <comment>play.speed.custom</comment>
+        <translation>任意の速度(&amp;C)…</translation>
+    </message>
+    <message>
+        <source>先打樁再蓋(&amp;S)</source>
+        <comment>tag.kanaEdit.stakeFirst</comment>
+        <translation>先に区切ってから打つ(&amp;S)</translation>
+    </message>
+    <message>
+        <source>邊打樁邊蓋(&amp;T)</source>
+        <comment>tag.kanaEdit.cutWhileTapping</comment>
+        <translation>打ちながら区切る(&amp;T)</translation>
+    </message>
+    <message>
+        <source>單組 +50 ms(&amp;M)</source>
+        <comment>tag.groupShift.plus50</comment>
+        <translation>グループ +50 ms(&amp;M)</translation>
+    </message>
+    <message>
+        <source>單組 −50 ms(&amp;N)</source>
+        <comment>tag.groupShift.minus50</comment>
+        <translation>グループ −50 ms(&amp;N)</translation>
+    </message>
+    <message>
+        <source>指定每組的角色…(&amp;G)</source>
+        <comment>tools.conventions.roles</comment>
+        <translation>グループごとの役割を指定(&amp;G)…</translation>
+    </message>
+    <message>
+        <source>向左捲(&amp;L)</source>
+        <comment>view.timeline.scroll.left</comment>
+        <translation>左へスクロール(&amp;L)</translation>
+    </message>
+    <message>
+        <source>向右捲(&amp;R)</source>
+        <comment>view.timeline.scroll.right</comment>
+        <translation>右へスクロール(&amp;R)</translation>
+    </message>
+    <message>
+        <source>向左一頁(&amp;P)</source>
+        <comment>view.timeline.scroll.pageLeft</comment>
+        <translation>左へ 1 画面(&amp;P)</translation>
+    </message>
+    <message>
+        <source>向右一頁(&amp;N)</source>
+        <comment>view.timeline.scroll.pageRight</comment>
+        <translation>右へ 1 画面(&amp;N)</translation>
+    </message>
+    <message>
+        <source>到開頭(&amp;H)</source>
+        <comment>view.timeline.scroll.start</comment>
+        <translation>先頭へ(&amp;H)</translation>
+    </message>
+    <message>
+        <source>到結尾(&amp;E)</source>
+        <comment>view.timeline.scroll.end</comment>
+        <translation>末尾へ(&amp;E)</translation>
+    </message>
+    <message>
+        <source>翻頁(&amp;P)</source>
+        <comment>view.timeline.follow.page</comment>
+        <translation>ページ送り(&amp;P)</translation>
+    </message>
+    <message>
+        <source>置中(&amp;C)</source>
+        <comment>view.timeline.follow.center</comment>
+        <translation>中央に固定(&amp;C)</translation>
+    </message>
+    <message>
+        <source>不跟隨(&amp;N)</source>
+        <comment>view.timeline.follow.off</comment>
+        <translation>追従しない(&amp;N)</translation>
+    </message>
+    <message>
+        <source>右側(&amp;R)</source>
+        <comment>view.preview.position.right</comment>
+        <translation>右(&amp;R)</translation>
+    </message>
+    <message>
+        <source>上方(&amp;T)</source>
+        <comment>view.preview.position.top</comment>
+        <translation>上(&amp;T)</translation>
+    </message>
+    <message>
+        <source>收起(&amp;H)</source>
+        <comment>view.preview.position.hidden</comment>
+        <translation>隠す(&amp;H)</translation>
+    </message>
+    <message>
+        <source>跟隨桌面歌詞(&amp;F)</source>
+        <comment>view.preview.look.follow</comment>
+        <translation>デスクトップ歌詞に合わせる(&amp;F)</translation>
+    </message>
+    <message>
+        <source>獨立設定(&amp;I)</source>
+        <comment>view.preview.look.custom</comment>
+        <translation>個別に設定(&amp;I)</translation>
+    </message>
+    <message>
+        <source>精簡條（目前這一行與下一行）(&amp;C)</source>
+        <comment>view.preview.look.compact</comment>
+        <translation>コンパクト（現在の行と次の行）(&amp;C)</translation>
+    </message>
+    <message>
+        <source>從桌面歌詞複製外觀(&amp;Y)</source>
+        <comment>view.preview.look.copy</comment>
+        <translation>デスクトップ歌詞の外観をコピー(&amp;Y)</translation>
+    </message>
+    <message>
+        <source>編輯獨立外觀…(&amp;E)</source>
+        <comment>view.preview.look.edit</comment>
+        <translation>個別の外観を編集…(&amp;E)</translation>
+    </message>
+    <message>
+        <source>符合預覽框(&amp;F)</source>
+        <comment>view.preview.size.fit</comment>
+        <translation>プレビュー枠に合わせる(&amp;F)</translation>
+    </message>
+    <message>
+        <source>固定比例(&amp;X)</source>
+        <comment>view.preview.size.fixed</comment>
+        <translation>固定の倍率(&amp;X)</translation>
+    </message>
+    <message>
+        <source>和桌面歌詞同大(&amp;D)</source>
+        <comment>view.preview.size.overlay</comment>
+        <translation>デスクトップ歌詞と同じ大きさ(&amp;D)</translation>
+    </message>
+    <message>
+        <source>依設定(&amp;D)</source>
+        <comment>lyric.mark.interludeGap.default</comment>
+        <translation>設定に従う(&amp;D)</translation>
+    </message>
+    <message>
+        <source>3 秒(&amp;3)</source>
+        <comment>lyric.mark.interludeGap.3</comment>
+        <translation>3 秒(&amp;3)</translation>
+    </message>
+    <message>
+        <source>5 秒(&amp;5)</source>
+        <comment>lyric.mark.interludeGap.5</comment>
+        <translation>5 秒(&amp;5)</translation>
+    </message>
+    <message>
+        <source>8 秒(&amp;8)</source>
+        <comment>lyric.mark.interludeGap.8</comment>
+        <translation>8 秒(&amp;8)</translation>
+    </message>
+    <message>
+        <source>10 秒(&amp;0)</source>
+        <comment>lyric.mark.interludeGap.10</comment>
+        <translation>10 秒(&amp;0)</translation>
+    </message>
+    <message>
+        <source>15 秒(&amp;L)</source>
+        <comment>lyric.mark.interludeGap.15</comment>
+        <translation>15 秒(&amp;L)</translation>
+    </message>
+    <message>
+        <source>20 秒(&amp;2)</source>
+        <comment>lyric.mark.interludeGap.20</comment>
+        <translation>20 秒(&amp;2)</translation>
+    </message>
+    <message>
+        <source>A-B 循環(&amp;L)</source>
+        <comment>menu.play.loop</comment>
+        <translation>A-B ループ(&amp;L)</translation>
+    </message>
+    <message>
+        <source>啟用循環(&amp;E)</source>
+        <comment>play.loop.enable</comment>
+        <translation>ループ再生(&amp;E)</translation>
+    </message>
+    <message>
+        <source>設定 A 點(&amp;A)</source>
+        <comment>play.loop.setA</comment>
+        <translation>A 点を設定(&amp;A)</translation>
+    </message>
+    <message>
+        <source>設定 B 點(&amp;B)</source>
+        <comment>play.loop.setB</comment>
+        <translation>B 点を設定(&amp;B)</translation>
+    </message>
+    <message>
+        <source>循環選取範圍(&amp;S)</source>
+        <comment>play.loop.selection</comment>
+        <translation>選択範囲をループ(&amp;S)</translation>
+    </message>
+    <message>
+        <source>循環目前行(&amp;C)</source>
+        <comment>play.loop.line</comment>
+        <translation>現在の行をループ(&amp;C)</translation>
+    </message>
+    <message>
+        <source>清除循環(&amp;X)</source>
+        <comment>play.loop.clear</comment>
+        <translation>ループを解除(&amp;X)</translation>
+    </message>
+    <message>
+        <source>音量(&amp;V)</source>
+        <comment>menu.play.volume</comment>
+        <translation>音量(&amp;V)</translation>
+    </message>
+    <message>
+        <source>增大(&amp;U)</source>
+        <comment>play.volume.up</comment>
+        <translation>上げる(&amp;U)</translation>
+    </message>
+    <message>
+        <source>減小(&amp;D)</source>
+        <comment>play.volume.down</comment>
+        <translation>下げる(&amp;D)</translation>
+    </message>
+    <message>
+        <source>靜音(&amp;M)</source>
+        <comment>play.volume.mute</comment>
+        <translation>ミュート(&amp;M)</translation>
+    </message>
+    <message>
+        <source>輸出裝置(&amp;O)</source>
+        <comment>menu.play.device</comment>
+        <translation>出力デバイス(&amp;O)</translation>
+    </message>
+    <message>
+        <source>延遲校正…(&amp;K)</source>
+        <comment>play.calibrate</comment>
+        <translation>遅延補正(&amp;K)…</translation>
+    </message>
+    <message>
+        <source>混入點擊音(&amp;M)</source>
+        <comment>play.click</comment>
+        <translation>タイムタグでクリック音を鳴らす(&amp;M)</translation>
+    </message>
+    <message>
+        <source>時間標籤(&amp;T)</source>
+        <comment>menu.timing</comment>
+        <translation>タイムタグ(&amp;T)</translation>
+    </message>
+    <message>
+        <source>打點模式(&amp;M)</source>
+        <comment>tag.tapMode</comment>
+        <translation>タップモード(&amp;M)</translation>
+    </message>
+    <message>
+        <source>打點對象(&amp;G)</source>
+        <comment>menu.tag.target</comment>
+        <translation>タップ対象(&amp;G)</translation>
+    </message>
+    <message>
+        <source>行頭（第 1 段）(&amp;L)</source>
+        <comment>tag.target.line</comment>
+        <translation>行頭（1 回目）(&amp;L)</translation>
+    </message>
+    <message>
+        <source>逐字（第 2 段）(&amp;W)</source>
+        <comment>tag.target.word</comment>
+        <translation>単位ごと（2 回目）(&amp;W)</translation>
+    </message>
+    <message>
+        <source>讀音行（目前行的假名行時間獨立時）(&amp;R)</source>
+        <comment>tag.target.reading</comment>
+        <translation>かな行（タイミングが独立している行のみ）(&amp;R)</translation>
+    </message>
+    <message>
+        <source>打點（蓋章）(&amp;S)</source>
+        <comment>tag.stamp</comment>
+        <translation>タイムタグを打つ(&amp;S)</translation>
+    </message>
+    <message>
+        <source>設為播放頭位置(&amp;H)</source>
+        <comment>tag.setToPlayhead</comment>
+        <translation>再生位置に合わせる(&amp;H)</translation>
+    </message>
+    <message>
+        <source>上一個單位(&amp;P)</source>
+        <comment>tag.prevUnit</comment>
+        <translation>前の単位(&amp;P)</translation>
+    </message>
+    <message>
+        <source>下一個單位(&amp;N)</source>
+        <comment>tag.nextUnit</comment>
+        <translation>次の単位(&amp;N)</translation>
+    </message>
+    <message>
+        <source>上一行(&amp;U)</source>
+        <comment>tag.prevLine</comment>
+        <translation>前の行(&amp;U)</translation>
+    </message>
+    <message>
+        <source>下一行(&amp;D)</source>
+        <comment>tag.nextLine</comment>
+        <translation>次の行(&amp;D)</translation>
+    </message>
+    <message>
+        <source>微調(&amp;J)</source>
+        <comment>menu.tag.nudge</comment>
+        <translation>微調整(&amp;J)</translation>
+    </message>
+    <message>
+        <source>設定時間…(&amp;T)</source>
+        <comment>tag.setTime</comment>
+        <translation>時刻を入力(&amp;T)…</translation>
+    </message>
+    <message>
+        <source>在錨點間自動均分(&amp;E)</source>
+        <comment>tag.distribute</comment>
+        <translation>アンカー間に均等に割り振る(&amp;E)</translation>
+    </message>
+    <message>
+        <source>整段平移…(&amp;O)</source>
+        <comment>tag.shift</comment>
+        <translation>まとめてずらす(&amp;O)…</translation>
+    </message>
+    <message>
+        <source>比例縮放…(&amp;C)</source>
+        <comment>tag.scale</comment>
+        <translation>比率で伸縮(&amp;C)…</translation>
+    </message>
+    <message>
+        <source>清除時間(&amp;X)</source>
+        <comment>tag.clear</comment>
+        <translation>タイムタグを削除(&amp;X)</translation>
+    </message>
+    <message>
+        <source>停留字元補完(&amp;F)</source>
+        <comment>menu.tag.fill</comment>
+        <translation>非発音文字のタイムタグ補完(&amp;F)</translation>
+    </message>
+    <message>
+        <source>套用到選取(&amp;S)</source>
+        <comment>tag.fill.selection</comment>
+        <translation>選択範囲に適用(&amp;S)</translation>
+    </message>
+    <message>
+        <source>套用到全曲…(&amp;A)</source>
+        <comment>tag.fill.all</comment>
+        <translation>曲全体に適用(&amp;A)…</translation>
+    </message>
+    <message>
+        <source>補完設定…(&amp;T)</source>
+        <comment>tag.fill.settings</comment>
+        <translation>補完の設定(&amp;T)…</translation>
+    </message>
+    <message>
+        <source>修正零間隔重複標籤…(&amp;Z)</source>
+        <comment>tag.fixDupZero</comment>
+        <translation>間隔ゼロで重複したタイムタグを修正(&amp;Z)…</translation>
+    </message>
+    <message>
+        <source>修復逆序…(&amp;Q)</source>
+        <comment>tag.fixOrder</comment>
+        <translation>逆順のタイムタグを修正(&amp;Q)…</translation>
+    </message>
+    <message>
+        <source>行頭對齊第一個單位…(&amp;L)</source>
+        <comment>tag.alignLineHead</comment>
+        <translation>行頭を最初の単位に揃える(&amp;L)…</translation>
+    </message>
+    <message>
+        <source>全曲偏移（@Offset）…(&amp;A)</source>
+        <comment>tag.offset</comment>
+        <translation>全体オフセット（@Offset）(&amp;A)…</translation>
+    </message>
+    <message>
+        <source>工具(&amp;O)</source>
+        <comment>menu.tools</comment>
+        <translation>ツール(&amp;O)</translation>
+    </message>
+    <message>
+        <source>打樁模式（先打樁再蓋）(&amp;K)</source>
+        <comment>tag.stakeMode</comment>
+        <translation>区切り打ちモード（先に区切ってから打つ）(&amp;K)</translation>
+    </message>
+    <message>
+        <source>驗證(&amp;V)</source>
+        <comment>menu.tools.validate</comment>
+        <translation>検証(&amp;V)</translation>
+    </message>
+    <message>
+        <source>開發用統計…(&amp;D)</source>
+        <comment>help.devStats</comment>
+        <translation>開発用統計(&amp;D)…</translation>
+    </message>
+    <message>
+        <source>假名（依全假名打點）(&amp;K)</source>
+        <comment>tag.target.kana</comment>
+        <translation>すべてのかな（かなに沿って打つ）(&amp;K)</translation>
+    </message>
+    <message>
+        <source>樁＝打樁模式（先打樁再蓋）(&amp;S)</source>
+        <comment>tag.target.stake</comment>
+        <translation>区切り＝区切り打ちモード（先に区切ってから打つ）(&amp;S)</translation>
+    </message>
+    <message>
+        <source>+50 ms(&amp;1)</source>
+        <comment>tag.nudge.plus50</comment>
+        <translation>+50 ms(&amp;1)</translation>
+    </message>
+    <message>
+        <source>−50 ms(&amp;2)</source>
+        <comment>tag.nudge.minus50</comment>
+        <translation>−50 ms(&amp;2)</translation>
+    </message>
+    <message>
+        <source>+100 ms(&amp;3)</source>
+        <comment>tag.nudge.plus100</comment>
+        <translation>+100 ms(&amp;3)</translation>
+    </message>
+    <message>
+        <source>−100 ms(&amp;4)</source>
+        <comment>tag.nudge.minus100</comment>
+        <translation>−100 ms(&amp;4)</translation>
+    </message>
+    <message>
+        <source>+10 ms(&amp;5)</source>
+        <comment>tag.nudge.plus10</comment>
+        <translation>+10 ms(&amp;5)</translation>
+    </message>
+    <message>
+        <source>−10 ms(&amp;6)</source>
+        <comment>tag.nudge.minus10</comment>
+        <translation>−10 ms(&amp;6)</translation>
+    </message>
+    <message>
+        <source>+1 ms(&amp;7)</source>
+        <comment>tag.nudge.plus1</comment>
+        <translation>+1 ms(&amp;7)</translation>
+    </message>
+    <message>
+        <source>−1 ms(&amp;8)</source>
+        <comment>tag.nudge.minus1</comment>
+        <translation>−1 ms(&amp;8)</translation>
+    </message>
+    <message>
+        <source>單組 +10 ms(&amp;G)</source>
+        <comment>tag.groupShift.plus10</comment>
+        <translation>グループ +10 ms(&amp;G)</translation>
+    </message>
+    <message>
+        <source>單組 −10 ms(&amp;H)</source>
+        <comment>tag.groupShift.minus10</comment>
+        <translation>グループ −10 ms(&amp;H)</translation>
+    </message>
+    <message>
+        <source>單組 +100 ms(&amp;K)</source>
+        <comment>tag.groupShift.plus100</comment>
+        <translation>グループ +100 ms(&amp;K)</translation>
+    </message>
+    <message>
+        <source>單組 −100 ms(&amp;L)</source>
+        <comment>tag.groupShift.minus100</comment>
+        <translation>グループ −100 ms(&amp;L)</translation>
+    </message>
+    <message>
+        <source>立即驗證全曲(&amp;V)</source>
+        <comment>tools.validate.now</comment>
+        <translation>曲全体を今すぐ検証(&amp;V)</translation>
+    </message>
+    <message>
+        <source>跳至目前問題(&amp;G)</source>
+        <comment>tools.validate.goto</comment>
+        <translation>現在の問題へ移動(&amp;G)</translation>
+    </message>
+    <message>
+        <source>下一個問題(&amp;N)</source>
+        <comment>tools.validate.next</comment>
+        <translation>次の問題(&amp;N)</translation>
+    </message>
+    <message>
+        <source>上一個問題(&amp;P)</source>
+        <comment>tools.validate.prev</comment>
+        <translation>前の問題(&amp;P)</translation>
+    </message>
+    <message>
+        <source>此類提醒不再顯示(&amp;D)</source>
+        <comment>tools.validate.dontShow</comment>
+        <translation>この種類の提案を今後表示しない(&amp;D)</translation>
+    </message>
+    <message>
+        <source>略過這一項(&amp;S)</source>
+        <comment>tools.validate.skip</comment>
+        <translation>この項目をスキップ(&amp;S)</translation>
+    </message>
+    <message>
+        <source>篩選(&amp;F)</source>
+        <comment>menu.tools.validate.filter</comment>
+        <translation>フィルター(&amp;F)</translation>
+    </message>
+    <message>
+        <source>自動判斷(&amp;A)</source>
+        <comment>lyric.mark.interlude.auto</comment>
+        <translation>自動判定(&amp;A)</translation>
+    </message>
+    <message>
+        <source>是間奏(&amp;Y)</source>
+        <comment>lyric.mark.interlude.yes</comment>
+        <translation>間奏にする(&amp;Y)</translation>
+    </message>
+    <message>
+        <source>不是間奏(&amp;N)</source>
+        <comment>lyric.mark.interlude.no</comment>
+        <translation>間奏にしない(&amp;N)</translation>
+    </message>
+    <message>
+        <source>這首的間奏門檻(&amp;G)</source>
+        <comment>menu.lyric.mark.interludeGap</comment>
+        <translation>この曲の間奏のしきい値(&amp;G)</translation>
+    </message>
+    <message>
+        <source>錯誤(&amp;E)</source>
+        <comment>tools.validate.filter.error</comment>
+        <translation>エラー(&amp;E)</translation>
+    </message>
+    <message>
+        <source>警告(&amp;W)</source>
+        <comment>tools.validate.filter.warning</comment>
+        <translation>警告(&amp;W)</translation>
+    </message>
+    <message>
+        <source>資訊(&amp;I)</source>
+        <comment>tools.validate.filter.info</comment>
+        <translation>情報(&amp;I)</translation>
+    </message>
+    <message>
+        <source>提醒(&amp;R)</source>
+        <comment>tools.validate.filter.reminder</comment>
+        <translation>提案(&amp;R)</translation>
+    </message>
+    <message>
+        <source>批次轉換…(&amp;B)</source>
+        <comment>tools.batch</comment>
+        <translation>一括変換(&amp;B)…</translation>
+    </message>
+    <message>
+        <source>批次整理曲目資訊…(&amp;N)</source>
+        <comment>tools.batchMeta</comment>
+        <translation>曲情報の一括整理(&amp;N)…</translation>
+    </message>
+    <message>
+        <source>同曲多版本對齊…(&amp;A)</source>
+        <comment>tools.alignVersions</comment>
+        <translation>同じ曲の別バージョンを揃える(&amp;A)…</translation>
+    </message>
+    <message>
+        <source>慣例 Profile(&amp;C)</source>
+        <comment>menu.tools.conventions</comment>
+        <translation>表記ルールのプロファイル(&amp;C)</translation>
+    </message>
+    <message>
+        <source>依慣例辨識目前歌詞…(&amp;R)</source>
+        <comment>tools.conventions.recognize</comment>
+        <translation>表記ルールで現在の歌詞を認識(&amp;R)…</translation>
+    </message>
+    <message>
+        <source>開檔時的辨識結果…(&amp;V)</source>
+        <comment>tools.conventions.openResults</comment>
+        <translation>ファイルを開いたときの認識結果(&amp;V)…</translation>
+    </message>
+    <message>
+        <source>還原開檔時的辨識(&amp;U)</source>
+        <comment>tools.conventions.revert</comment>
+        <translation>ファイルを開いたときの認識を元に戻す(&amp;U)</translation>
+    </message>
+    <message>
+        <source>另存目前設定…(&amp;S)</source>
+        <comment>tools.conventions.save</comment>
+        <translation>現在の設定を保存(&amp;S)…</translation>
+    </message>
+    <message>
+        <source>管理…(&amp;M)</source>
+        <comment>tools.conventions.manage</comment>
+        <translation>管理(&amp;M)…</translation>
+    </message>
+    <message>
+        <source>擴充外掛…(&amp;E)</source>
+        <comment>tools.plugins</comment>
+        <translation>プラグイン(&amp;E)…</translation>
+    </message>
+    <message>
+        <source>啟動桌面歌詞(&amp;D)</source>
+        <comment>tools.launchLyrics</comment>
+        <translation>デスクトップ歌詞を起動(&amp;D)</translation>
+    </message>
+    <message>
+        <source>重設所有提醒(&amp;R)</source>
+        <comment>tools.resetReminders</comment>
+        <translation>非表示にした提案をすべて再表示(&amp;R)</translation>
+    </message>
+    <message>
+        <source>鍵盤快捷鍵…(&amp;K)</source>
+        <comment>tools.shortcuts</comment>
+        <translation>キーボードショートカット(&amp;K)…</translation>
+    </message>
+    <message>
+        <source>選項…(&amp;O)</source>
+        <comment>tools.options</comment>
+        <translation>オプション(&amp;O)…</translation>
+    </message>
+    <message>
+        <source>說明(&amp;H)</source>
+        <comment>menu.help</comment>
+        <translation>ヘルプ(&amp;H)</translation>
+    </message>
+    <message>
+        <source>使用說明(&amp;H)</source>
+        <comment>help.contents</comment>
+        <translation>使い方(&amp;H)</translation>
+    </message>
+    <message>
+        <source>鍵盤快捷鍵一覽(&amp;K)</source>
+        <comment>help.shortcuts</comment>
+        <translation>キーボードショートカット一覧(&amp;K)</translation>
+    </message>
+    <message>
+        <source>桌面歌詞支援的平台(&amp;P)</source>
+        <comment>help.platforms</comment>
+        <translation>デスクトップ歌詞の対応プラットフォーム(&amp;P)</translation>
+    </message>
+    <message>
+        <source>開啟記錄檔位置(&amp;L)</source>
+        <comment>help.logs</comment>
+        <translation>ログファイルの場所を開く(&amp;L)</translation>
+    </message>
+    <message>
+        <source>授權與第三方聲明(&amp;I)</source>
+        <comment>help.licenses</comment>
+        <translation>ライセンスとサードパーティ通知(&amp;I)</translation>
+    </message>
+    <message>
+        <source>關於 Qt(&amp;Q)</source>
+        <comment>help.aboutQt</comment>
+        <translation>Qt について(&amp;Q)</translation>
+    </message>
+    <message>
+        <source>關於 {studio}(&amp;A)</source>
+        <comment>help.about</comment>
+        <translation>{studio} のバージョン情報(&amp;A)</translation>
+    </message>
+    <message>
+        <source>從這裡播放(&amp;P)</source>
+        <comment>context.playHere</comment>
+        <translation>ここから再生(&amp;P)</translation>
+    </message>
+    <message>
+        <source>播放頭移到這裡(&amp;H)</source>
+        <comment>context.playheadHere</comment>
+        <translation>再生位置をここに移動(&amp;H)</translation>
+    </message>
+    <message>
+        <source>在這裡設定 A 點(&amp;A)</source>
+        <comment>context.loopAHere</comment>
+        <translation>ここを A 点に設定(&amp;A)</translation>
+    </message>
+    <message>
+        <source>在這裡設定 B 點(&amp;B)</source>
+        <comment>context.loopBHere</comment>
+        <translation>ここを B 点に設定(&amp;B)</translation>
+    </message>
+</context>
+<context>
+    <name>MetaBatch</name>
+    <message>
+        <source>批次整理</source>
+        <translation>一括整理</translation>
+    </message>
+    <message>
+        <source>沒有需要整理之處</source>
+        <translation>整理するところはありません</translation>
+    </message>
+    <message>
+        <source>{0}：{1} → {2}</source>
+        <translation>{0}：{1} → {2}</translation>
+    </message>
+    <message>
+        <source>批次整理曲目資訊</source>
+        <translation>曲情報の一括整理</translation>
+    </message>
+    <message>
+        <source>選取一個檔案後，此處將列出變更內容。</source>
+        <translation>ファイルを選ぶと、変更される内容をここに表示します。</translation>
+    </message>
+    <message>
+        <source>冒號(&amp;L)：</source>
+        <translation>コロン(&amp;L)：</translation>
+    </message>
+    <message>
+        <source>[ti] 大小寫(&amp;I)：</source>
+        <translation>[ti] の大文字・小文字(&amp;I)：</translation>
+    </message>
+    <message>
+        <source>製作資訊的標籤頭統一（作詞、作曲、編曲、歌）(&amp;H)</source>
+        <translation>クレジットの見出しをそろえる（作詞・作曲・編曲・歌）(&amp;H)</translation>
+    </message>
+    <message>
+        <source>演唱者的分隔符統一(&amp;A)</source>
+        <translation>アーティストの区切り文字をそろえる(&amp;A)</translation>
+    </message>
+    <message numerus="yes">
+        <source>整理了 %n 處</source>
+        <translation>
+            <numerusform>%n か所を整理しました</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>計算中…</source>
+        <translation>計算中…</translation>
+    </message>
+    <message>
+        <source>標題</source>
+        <translation>タイトル</translation>
+    </message>
+    <message>
+        <source>演唱者</source>
+        <translation>アーティスト</translation>
+    </message>
+    <message>
+        <source>製作資訊行</source>
+        <translation>クレジット行</translation>
+    </message>
+    <message>
+        <source>{0}：{1}（將捨棄 {2} 個時間，未變更）</source>
+        <translation>{0}：{1}（タイムタグが {2} 個失われるため変更しません）</translation>
+    </message>
+    <message>
+        <source>全形（：）</source>
+        <translation>全角（：）</translation>
+    </message>
+    <message>
+        <source>半形（ : ）</source>
+        <translation>半角（ : ）</translation>
+    </message>
+    <message>
+        <source>保持原樣</source>
+        <translation>そのまま</translation>
+    </message>
+    <message>
+        <source>依顯示標題</source>
+        <translation>表示タイトルに合わせる</translation>
+    </message>
+    <message>
+        <source>小寫</source>
+        <translation>小文字</translation>
+    </message>
+    <message>
+        <source>字首大寫</source>
+        <translation>単語の先頭を大文字</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n 行將捨棄時間，未變更</source>
+        <translation>
+            <numerusform>%n 行はタイムタグが失われるため変更していません</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>MetaInfo</name>
+    <message>
+        <source>作詞</source>
+        <translation>作詞</translation>
+    </message>
+    <message>
+        <source>作曲</source>
+        <translation>作曲</translation>
+    </message>
+    <message>
+        <source>編曲</source>
+        <translation>編曲</translation>
+    </message>
+    <message>
+        <source>歌手</source>
+        <translation>歌手</translation>
+    </message>
+    <message>
+        <source>出處</source>
+        <translation>タイアップ</translation>
+    </message>
+    <message>
+        <source>其他</source>
+        <translation>その他</translation>
+    </message>
+    <message>
+        <source>編輯曲目資訊</source>
+        <translation>曲情報を編集</translation>
+    </message>
+    <message>
+        <source>標題(&amp;T)：</source>
+        <translation>タイトル(&amp;T)：</translation>
+    </message>
+    <message>
+        <source>顯示標題(&amp;D)：</source>
+        <translation>表示タイトル(&amp;D)：</translation>
+    </message>
+    <message>
+        <source>演唱者（一行一位）(&amp;S)：</source>
+        <translation>アーティスト（1 行に 1 人）(&amp;S)：</translation>
+    </message>
+    <message>
+        <source>專輯(&amp;L)：</source>
+        <translation>アルバム(&amp;L)：</translation>
+    </message>
+    <message>
+        <source>製作資訊(&amp;C)：</source>
+        <translation>クレジット(&amp;C)：</translation>
+    </message>
+    <message>
+        <source>新增一列(&amp;N)</source>
+        <translation>行を追加(&amp;N)</translation>
+    </message>
+    <message>
+        <source>刪除這一列(&amp;R)</source>
+        <translation>この行を削除(&amp;R)</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>套用(&amp;A)</source>
+        <translation>適用(&amp;A)</translation>
+    </message>
+    <message>
+        <source>同步 [ti] 與顯示標題</source>
+        <translation>[ti] と表示タイトルを同期</translation>
+    </message>
+    <message>
+        <source>將 [ti] 改為顯示標題的寫法。若要變更顯示標題的那一行，請直接在歌詞表修改文字（該行有時間）。</source>
+        <translation>[ti] を表示タイトルの表記に合わせます。表示タイトルの行を変えたい場合は、歌詞一覧で直接編集してください（その行には時刻があります）。</translation>
+    </message>
+    <message>
+        <source>由資訊區塊補齊 ar／al</source>
+        <translation>情報ブロックから ar／al を補完</translation>
+    </message>
+    <message>
+        <source>演唱者已依資訊區塊的「歌手」補上；資訊區塊中沒有專輯，未補上。</source>
+        <translation>アーティストを情報ブロックの「歌手」から補完します。アルバムは情報ブロックにないため補完しません。</translation>
+    </message>
+    <message>
+        <source>清除舊檔標記</source>
+        <translation>旧ファイルの目印を削除</translation>
+    </message>
+    <message>
+        <source>在切分記號「{0}」的位置切開單位(&amp;B)</source>
+        <translation>区切りの目印（{0}）の位置で単位を分割する(&amp;B)</translation>
+    </message>
+    <message>
+        <source>已清除舊檔的臨時記號：{0} 行（可用 Ctrl+Z 復原）。</source>
+        <translation>旧ファイルの一時的な目印を {0} 行から削除しました（Ctrl+Z で元に戻せます）。</translation>
+    </message>
+    <message>
+        <source>標題</source>
+        <translation>タイトル</translation>
+    </message>
+    <message>
+        <source>顯示標題</source>
+        <translation>表示タイトル</translation>
+    </message>
+    <message>
+        <source>演唱者</source>
+        <translation>アーティスト</translation>
+    </message>
+    <message>
+        <source>專輯</source>
+        <translation>アルバム</translation>
+    </message>
+    <message>
+        <source>製作資訊</source>
+        <translation>クレジット</translation>
+    </message>
+    <message>
+        <source>沒有舊檔標記。</source>
+        <translation>旧ファイルの目印はありません。</translation>
+    </message>
+    <message>
+        <source>曲目資訊沒有變。</source>
+        <translation>曲情報は変わっていません。</translation>
+    </message>
+    <message>
+        <source>文件已變更，請重新執行。</source>
+        <translation>文書が変更されました。もう一度実行してください。</translation>
+    </message>
+    <message>
+        <source>此文件僅供檢視，無法修改。</source>
+        <translation>この文書は表示のみで、変更できません。</translation>
+    </message>
+    <message>
+        <source>沒有</source>
+        <translation>なし</translation>
+    </message>
+    <message>
+        <source>全曲偏移：</source>
+        <translation>全体オフセット：</translation>
+    </message>
+    <message>
+        <source>角色</source>
+        <translation>役割</translation>
+    </message>
+    <message>
+        <source>標籤</source>
+        <translation>ラベル</translation>
+    </message>
+    <message>
+        <source>值</source>
+        <translation>値</translation>
+    </message>
+    <message>
+        <source>資訊區塊的顯示行：</source>
+        <translation>情報ブロックの表示行：</translation>
+    </message>
+    <message>
+        <source>同一個鍵的重複標籤僅保留第一個（改為新值），其餘刪除。</source>
+        <translation>同じキーの重複タグは最初の 1 つだけ残して新しい値にし、残りは削除します。</translation>
+    </message>
+    <message>
+        <source>顯示行僅更換對應的值，標籤維持原樣，時間隨文字移動。</source>
+        <translation>表示行では対応する値だけを置き換えます。ラベルはそのまま、時間は文字と一緒に残ります。</translation>
+    </message>
+    <message>
+        <source>有 {0} 行顯示行不會更改：同一行寫了多項而變更後的值不同，或該項已刪除。請直接在歌詞表修改。</source>
+        <translation>{0} 行の表示行は変更しません。1 行に複数の項目があり変更後の値が異なるか、項目が削除されています。歌詞一覧で直接編集してください。</translation>
+    </message>
+    <message>
+        <source>{0} 份讀音</source>
+        <translation>読み {0} 件</translation>
+    </message>
+    <message>
+        <source>顯示行</source>
+        <translation>表示行</translation>
+    </message>
+    <message>
+        <source>顯示行（未更改）</source>
+        <translation>表示行（変更なし）</translation>
+    </message>
+    <message>
+        <source>標題與資訊區塊的顯示標題其中一項沒有值，無法同步。</source>
+        <translation>タイトルか情報ブロックの表示タイトルのどちらかが空のため、同期するものがありません。</translation>
+    </message>
+    <message>
+        <source>演唱者已有值，或資訊區塊中沒有「歌手」的製作資訊；資訊區塊中沒有專輯，請使用「編輯曲目資訊…」。</source>
+        <translation>アーティストがすでに入力されているか、情報ブロックに「歌手」のクレジットがありません。アルバムは情報ブロックにないため「曲情報を編集…」を使ってください。</translation>
+    </message>
+    <message>
+        <source>（沒有標成資訊行的行）</source>
+        <translation>（情報行の行はありません）</translation>
+    </message>
+    <message>
+        <source>一併更新顯示行(&amp;I)</source>
+        <translation>表示行も更新(&amp;I)</translation>
+    </message>
+    <message>
+        <source>製作資訊或顯示標題有變更時，一併修改對應的顯示行。時間隨文字移動，套用前將先顯示預覽。</source>
+        <translation>クレジットや表示タイトルを変更したとき、対応する表示行もあわせて変更します。時間は文字と一緒に残り、適用前にプレビューを表示します。</translation>
+    </message>
+    <message>
+        <source>新增(&amp;N)</source>
+        <translation>追加(&amp;N)</translation>
+    </message>
+    <message>
+        <source>刪除(&amp;D)</source>
+        <translation>削除(&amp;D)</translation>
+    </message>
+    <message>
+        <source>上移(&amp;U)</source>
+        <translation>上へ移動(&amp;U)</translation>
+    </message>
+    <message>
+        <source>下移(&amp;W)</source>
+        <translation>下へ移動(&amp;W)</translation>
+    </message>
+    <message>
+        <source>移除舊檔的臨時記號（{0}）；本工具不會寫入任何記號。</source>
+        <translation>旧ファイルの一時的な目印（{0}）を削除します。このツールが目印を書き込むことはありません。</translation>
+    </message>
+    <message>
+        <source>曲目資訊改了 {0} 項。</source>
+        <translation>曲情報を {0} 項目変更しました。</translation>
+    </message>
+    <message>
+        <source>{0} ms（改用「時間標籤 ▸ 全曲偏移…」）</source>
+        <translation>{0} ms（「タイムタグ ▸ 全体オフセット…」で変更）</translation>
+    </message>
+    <message>
+        <source>假名行不再依原樣寫出</source>
+        <translation>かな行を元のまま書き出さない</translation>
+    </message>
+    <message>
+        <source>文字</source>
+        <translation>文字</translation>
+    </message>
+    <message>
+        <source>（刪除）</source>
+        <translation>（削除）</translation>
+    </message>
+    <message>
+        <source>{0} 個時間</source>
+        <translation>時刻 {0} 個</translation>
+    </message>
+    <message>
+        <source>讀音的 {0} 個時間</source>
+        <translation>読みの時刻 {0} 個</translation>
+    </message>
+    <message>
+        <source>新增的標籤 [{0}]</source>
+        <translation>追加するタグ [{0}]</translation>
+    </message>
+    <message>
+        <source>重複的標籤 [{0}]</source>
+        <translation>重複したタグ [{0}]</translation>
+    </message>
+</context>
+<context>
+    <name>MultiSelect</name>
+    <message>
+        <source>這個指令只作用在一段：按 Esc 回到一段再用。</source>
+        <translation>このコマンドは 1 区間でのみ使えます：Esc で 1 区間に戻してから使ってください。</translation>
+    </message>
+    <message>
+        <source>選取 {0} 段，共 {1} 行（{2}；Ctrl＋點選加選或取消一段、Esc 回到一段）</source>
+        <translation>{0} 区間・計 {1} 行を選択（{2}。Ctrl＋クリックで区間を追加・解除、Esc で 1 区間に戻る）</translation>
+    </message>
+    <message>
+        <source>第 {0} 行</source>
+        <translation>{0} 行目</translation>
+    </message>
+    <message>
+        <source>第 {0}～{1} 行</source>
+        <translation>{0}～{1} 行目</translation>
+    </message>
+</context>
+<context>
+    <name>Options</name>
+    <message>
+        <source>自動</source>
+        <translation>自動</translation>
+    </message>
+    <message>
+        <source>是</source>
+        <translation>はい</translation>
+    </message>
+    <message>
+        <source>否</source>
+        <translation>いいえ</translation>
+    </message>
+    <message>
+        <source>一般</source>
+        <translation>全般</translation>
+    </message>
+    <message>
+        <source>外觀</source>
+        <translation>外観</translation>
+    </message>
+    <message>
+        <source>輸出</source>
+        <translation>出力</translation>
+    </message>
+    <message>
+        <source>編輯</source>
+        <translation>編集</translation>
+    </message>
+    <message>
+        <source>打點</source>
+        <translation>タップ</translation>
+    </message>
+    <message>
+        <source>時間與補完</source>
+        <translation>タイミングと補完</translation>
+    </message>
+    <message>
+        <source>提醒</source>
+        <translation>提案</translation>
+    </message>
+    <message>
+        <source>音訊</source>
+        <translation>オーディオ</translation>
+    </message>
+    <message>
+        <source>慣例</source>
+        <translation>表記ルール</translation>
+    </message>
+    <message>
+        <source>曲目資訊</source>
+        <translation>曲情報</translation>
+    </message>
+    <message>
+        <source>歌詞探索</source>
+        <translation>歌詞の検索</translation>
+    </message>
+    <message>
+        <source>外掛</source>
+        <translation>プラグイン</translation>
+    </message>
+    <message>
+        <source>隱私</source>
+        <translation>プライバシー</translation>
+    </message>
+    <message>
+        <source>桌面歌詞</source>
+        <translation>デスクトップ歌詞</translation>
+    </message>
+    <message>
+        <source>選項</source>
+        <translation>オプション</translation>
+    </message>
+    <message>
+        <source>改用預設值，並將毀損的檔案重新命名保留(&amp;B)</source>
+        <translation>既定値に戻し、壊れたファイルは名前を変えて残す(&amp;B)</translation>
+    </message>
+    <message>
+        <source>確定</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>（尚未選取）</source>
+        <translation>（未選択）</translation>
+    </message>
+    <message>
+        <source>變更…(&amp;W)</source>
+        <translation>変更(&amp;W)…</translation>
+    </message>
+    <message>
+        <source>工作目錄：</source>
+        <translation>作業フォルダー：</translation>
+    </message>
+    <message>
+        <source>設定存放位置：</source>
+        <translation>設定の保存場所：</translation>
+    </message>
+    <message>
+        <source>啟動時的工作區(&amp;S)：</source>
+        <translation>起動時のワークスペース(&amp;S)：</translation>
+    </message>
+    <message>
+        <source>新文件的預設格式(&amp;F)：</source>
+        <translation>新しい文書の既定の形式(&amp;F)：</translation>
+    </message>
+    <message>
+        <source>停留字元補完：沒有時間的停留字元</source>
+        <translation>非発音文字の補完：タイムタグのない非発音文字</translation>
+    </message>
+    <message>
+        <source>停留字元補完：第一次進入打點模式時的說明</source>
+        <translation>非発音文字の補完：タップモードに初めて入ったときの説明</translation>
+    </message>
+    <message>
+        <source>全部重設為「詢問」(&amp;R)</source>
+        <translation>すべて「確認する」に戻す(&amp;R)</translation>
+    </message>
+    <message>
+        <source>輸出裝置：</source>
+        <translation>出力デバイス：</translation>
+    </message>
+    <message>
+        <source>重測…(&amp;M)</source>
+        <translation>測り直す(&amp;M)…</translation>
+    </message>
+    <message>
+        <source>刪除(&amp;D)</source>
+        <translation>削除(&amp;D)</translation>
+    </message>
+    <message>
+        <source>目前的慣例 Profile：</source>
+        <translation>現在の表記ルールのプロファイル：</translation>
+    </message>
+    <message>
+        <source>在桌面歌詞設定變更…(&amp;Y)</source>
+        <translation>デスクトップ歌詞の設定で変更…(&amp;Y)</translation>
+    </message>
+    <message>
+        <source>在桌面歌詞設定清除…(&amp;Y)</source>
+        <translation>デスクトップ歌詞の設定で消去…(&amp;Y)</translation>
+    </message>
+    <message>
+        <source>開啟桌面歌詞設定…(&amp;Y)</source>
+        <translation>デスクトップ歌詞の設定を開く…(&amp;Y)</translation>
+    </message>
+    <message>
+        <source>擴充外掛…(&amp;X)</source>
+        <translation>プラグイン(&amp;X)…</translation>
+    </message>
+    <message>
+        <source>{0}：讀取時的預設</source>
+        <translation>{0}: 読み込み時の既定値</translation>
+    </message>
+    <message>
+        <source>{0}：寫出時的預設</source>
+        <translation>{0}: 書き出し時の既定値</translation>
+    </message>
+    <message>
+        <source>（沒有程式設定資料夾）</source>
+        <translation>（設定フォルダーがありません）</translation>
+    </message>
+    <message>
+        <source>{0}（可攜模式）</source>
+        <translation>{0}（ポータブルモード）</translation>
+    </message>
+    <message>
+        <source>系統預設（載入音訊後顯示實際的裝置）</source>
+        <translation>システムの既定（オーディオを読み込むと実際のデバイスを表示）</translation>
+    </message>
+    <message>
+        <source>裝置</source>
+        <translation>デバイス</translation>
+    </message>
+    <message>
+        <source>校正量</source>
+        <translation>補正量</translation>
+    </message>
+    <message>
+        <source>抖動</source>
+        <translation>ばらつき</translation>
+    </message>
+    <message>
+        <source>量測用的鍵盤</source>
+        <translation>測定に使ったキーボード</translation>
+    </message>
+    <message>
+        <source>日期</source>
+        <translation>日付</translation>
+    </message>
+    <message>
+        <source>各裝置的校正值：</source>
+        <translation>デバイスごとの補正値：</translation>
+    </message>
+    <message>
+        <source>複製(&amp;C)</source>
+        <translation>コピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>歌詞探索的順序：{0}</source>
+        <translation>歌詞を探す順序：{0}</translation>
+    </message>
+    <message>
+        <source>（全部關著）</source>
+        <translation>（すべてオフ）</translation>
+    </message>
+    <message>
+        <source>順序</source>
+        <translation>順序</translation>
+    </message>
+    <message>
+        <source>資料夾</source>
+        <translation>フォルダー</translation>
+    </message>
+    <message>
+        <source>名稱</source>
+        <translation>名前</translation>
+    </message>
+    <message>
+        <source>版本</source>
+        <translation>バージョン</translation>
+    </message>
+    <message>
+        <source>狀態</source>
+        <translation>状態</translation>
+    </message>
+    <message>
+        <source>找不到程式設定資料夾：此處的變更不會儲存。</source>
+        <translation>設定フォルダーがないため、ここでの変更は保存されません。</translation>
+    </message>
+    <message>
+        <source>已套用。</source>
+        <translation>適用しました。</translation>
+    </message>
+    <message>
+        <source>介面語言重新啟動 Studio 後生效。</source>
+        <translation>表示言語は Studio を再起動すると切り替わります。</translation>
+    </message>
+    <message>
+        <source>沒有需要重設的提醒。</source>
+        <translation>再表示する提案はありません。</translation>
+    </message>
+    <message>
+        <source>介面語言(&amp;L)：</source>
+        <translation>表示言語(&amp;L)：</translation>
+    </message>
+    <message>
+        <source>寫記錄檔（Studio）(&amp;G)</source>
+        <translation>ログファイルを書く（Studio）(&amp;G)</translation>
+    </message>
+    <message>
+        <source>外觀(&amp;P)：</source>
+        <translation>外観(&amp;P)：</translation>
+    </message>
+    <message>
+        <source>讀音輸出(&amp;R)：</source>
+        <translation>読みの出力(&amp;R)：</translation>
+    </message>
+    <message>
+        <source>字幕格式：讀音以括號內嵌(&amp;K)</source>
+        <translation>字幕形式：読みを括弧で埋め込む(&amp;K)</translation>
+    </message>
+    <message>
+        <source>雙行冗餘摺疊(&amp;D)</source>
+        <translation>二行表示の重複をまとめる(&amp;D)</translation>
+    </message>
+    <message>
+        <source>翻譯輸出(&amp;T)：</source>
+        <translation>翻訳の出力(&amp;T)：</translation>
+    </message>
+    <message>
+        <source>字幕格式的翻譯與假名行(&amp;U)：</source>
+        <translation>字幕形式の翻訳とかな行(&amp;U)：</translation>
+    </message>
+    <message>
+        <source>同時歌詞軌(&amp;M)：</source>
+        <translation>同時歌詞トラック(&amp;M)：</translation>
+    </message>
+    <message>
+        <source>演唱者前綴(&amp;I)：</source>
+        <translation>歌手の接頭辞(&amp;I)：</translation>
+    </message>
+    <message>
+        <source>強調輸出成粗體(&amp;B)</source>
+        <translation>強調を太字で出力(&amp;B)</translation>
+    </message>
+    <message>
+        <source>全曲偏移(&amp;O)：</source>
+        <translation>全体オフセット(&amp;O)：</translation>
+    </message>
+    <message>
+        <source>小數位數(&amp;C)：</source>
+        <translation>小数点以下の桁数(&amp;C)：</translation>
+    </message>
+    <message>
+        <source>點毫秒寫法的位數(&amp;H)：</source>
+        <translation>ドット区切りミリ秒の桁数(&amp;H)：</translation>
+    </message>
+    <message>
+        <source>編碼(&amp;E)：</source>
+        <translation>文字コード(&amp;E)：</translation>
+    </message>
+    <message>
+        <source>BOM(&amp;Y)：</source>
+        <translation>BOM(&amp;Y)：</translation>
+    </message>
+    <message>
+        <source>換行(&amp;N)：</source>
+        <translation>改行コード(&amp;N)：</translation>
+    </message>
+    <message>
+        <source>行尾結尾標籤後加空格(&amp;G)</source>
+        <translation>行末の終了タグの後に空白を入れる(&amp;G)</translation>
+    </message>
+    <message>
+        <source>行尾空白(&amp;W)：</source>
+        <translation>行末の空白(&amp;W)：</translation>
+    </message>
+    <message>
+        <source>寫出語言標記（WebVTT）(&amp;V)</source>
+        <translation>言語タグを書く（WebVTT）(&amp;V)</translation>
+    </message>
+    <message>
+        <source>ASS 樣式(&amp;S)：</source>
+        <translation>ASS のスタイル(&amp;S)：</translation>
+    </message>
+    <message>
+        <source>套用(&amp;A)</source>
+        <translation>適用(&amp;A)</translation>
+    </message>
+    <message>
+        <source>還原這一頁的預設值</source>
+        <translation>このページを初期設定に戻す</translation>
+    </message>
+    <message>
+        <source>全部還原…</source>
+        <translation>すべて初期設定に戻す…</translation>
+    </message>
+    <message>
+        <source>全域設定(&amp;G)</source>
+        <translation>全体の設定(&amp;G)</translation>
+    </message>
+    <message>
+        <source>只用在本專案(&amp;P)</source>
+        <translation>このプロジェクトだけ(&amp;P)</translation>
+    </message>
+    <message>
+        <source>讀音自動推測：開檔時詢問是否推測</source>
+        <translation>読みの自動推測：ファイルを開いたときにたずねる</translation>
+    </message>
+    <message>
+        <source>全部重設(&amp;R)</source>
+        <translation>すべてリセット(&amp;R)</translation>
+    </message>
+    <message>
+        <source>還原(&amp;R)</source>
+        <translation>戻す(&amp;R)</translation>
+    </message>
+    <message>
+        <source>已還原為出廠預設值（尚未儲存：請按「確定」或「套用」）。</source>
+        <translation>初期設定に戻しました（まだ保存していません：「OK」か「適用」を押してください）。</translation>
+    </message>
+    <message>
+        <source>未開啟可編輯的文件：只能變更全域設定。</source>
+        <translation>変更できる文書が開かれていないため、全体の設定だけを変更できます。</translation>
+    </message>
+    <message>
+        <source>本專案</source>
+        <translation>プロジェクト</translation>
+    </message>
+    <message>
+        <source>全域</source>
+        <translation>全体</translation>
+    </message>
+    <message>
+        <source>歌詞表的字型(&amp;F)：</source>
+        <translation>歌詞一覧のフォント(&amp;F):</translation>
+    </message>
+    <message>
+        <source>歌詞表的基準字級(&amp;G)：</source>
+        <translation>歌詞一覧の基準の文字サイズ(&amp;G):</translation>
+    </message>
+    <message>
+        <source>詢問(&amp;A)</source>
+        <translation>確認する(&amp;A)</translation>
+    </message>
+    <message>
+        <source>不再顯示(&amp;N)</source>
+        <translation>今後表示しない(&amp;N)</translation>
+    </message>
+    <message>
+        <source>變更會先顯示在畫面上，按「確定」或「套用」後才會儲存；按「取消」則不會變更。其他頁面與「只用在本專案」的設定不受影響。</source>
+        <translation>まず画面上だけが変わります。「OK」か「適用」で保存し、「キャンセル」で取り消します。ほかのページとこのプロジェクトだけの設定は変わりません。</translation>
+    </message>
+    <message>
+        <source>所有頁面都已是出廠預設值。</source>
+        <translation>すべてのページがすでに初期設定です。</translation>
+    </message>
+    <message>
+        <source>全部還原</source>
+        <translation>すべて初期設定に戻す</translation>
+    </message>
+    <message>
+        <source>將所有頁面還原為出廠預設值。</source>
+        <translation>すべてのページを初期設定に戻します。</translation>
+    </message>
+    <message>
+        <source>自動存檔間隔(&amp;V)：</source>
+        <translation>自動保存の間隔(&amp;V)：</translation>
+    </message>
+    <message>
+        <source>預覽的位置(&amp;R)：</source>
+        <translation>プレビューの位置(&amp;R):</translation>
+    </message>
+    <message>
+        <source>預覽的外觀(&amp;K)：</source>
+        <translation>プレビューの外観(&amp;K):</translation>
+    </message>
+    <message>
+        <source>從桌面歌詞複製外觀(&amp;Y)</source>
+        <translation>デスクトップ歌詞の外観をコピー(&amp;Y)</translation>
+    </message>
+    <message>
+        <source>預覽的大小(&amp;S)：</source>
+        <translation>プレビューの大きさ(&amp;S):</translation>
+    </message>
+    <message>
+        <source>固定比例(&amp;X)：</source>
+        <translation>固定の倍率(&amp;X):</translation>
+    </message>
+    <message>
+        <source>時間軸的滾輪（不加修飾鍵）(&amp;W)：</source>
+        <translation>タイムラインのホイール（修飾キーなし）(&amp;W):</translation>
+    </message>
+    <message>
+        <source>時間軸跟隨播放頭(&amp;F)：</source>
+        <translation>タイムラインの再生位置追従(&amp;F):</translation>
+    </message>
+    <message>
+        <source>亦可直接在畫面上調整：Ctrl＋滾輪縮放游標所在的區域；鍵盤 Ctrl+=／Ctrl+-／Ctrl+0 作用於有焦點的區域。</source>
+        <translation>画面上でも調整できます。Ctrl＋ホイールはポインターのある領域を、キーボードの Ctrl+=／Ctrl+-／Ctrl+0 はフォーカスのある領域をズームします。</translation>
+    </message>
+    <message>
+        <source>此頁為「慣用輸出設定」，即匯出時的起點（此專案上次匯出的選擇與原檔的寫法優先）。它不是程式的出廠預設值；若要恢復出廠值，請按左下角的「還原這一頁的預設值」。</source>
+        <translation>このページは「いつもの出力設定」です：書き出すときの出発点です（このプロジェクトで前回書き出したときの選択と元ファイルの書き方が優先）。プログラムの初期設定ではありません。初期設定に戻すには左下の「このページを初期設定に戻す」を使います。</translation>
+    </message>
+    <message>
+        <source>修正播放器無法讀取的寫法(&amp;P)</source>
+        <translation>プレーヤーが読めない書き方を直す(&amp;P)</translation>
+    </message>
+    <message>
+        <source>ASS 卡拉 OK 效果(&amp;L)：</source>
+        <translation>ASS のカラオケ効果(&amp;L)：</translation>
+    </message>
+    <message>
+        <source>有讀入來源時，匯出預設沿用原檔的寫法；此處為新文件的預設值。</source>
+        <translation>読み込んだ元がある場合、書き出しは既定で元のファイルの書き方を引き継ぎます。ここは新しい文書の既定値です。</translation>
+    </message>
+    <message>
+        <source>歌詞表的密度(&amp;E)：</source>
+        <translation>歌詞一覧の密度(&amp;E):</translation>
+    </message>
+    <message>
+        <source>空白可視化(&amp;W)</source>
+        <translation>空白文字を表示(&amp;W)</translation>
+    </message>
+    <message>
+        <source>停止時在時間軸上拖曳，播放該位置的聲音(&amp;D)</source>
+        <translation>停止中にタイムラインでドラッグすると、その位置の音を鳴らす(&amp;D)</translation>
+    </message>
+    <message>
+        <source>倒退／前進（，．）的步距(&amp;J)：</source>
+        <translation>巻き戻し／早送り（, .）の幅(&amp;J)：</translation>
+    </message>
+    <message>
+        <source>按著 Shift 時(&amp;I)：</source>
+        <translation>Shift を押しながら(&amp;I)：</translation>
+    </message>
+    <message>
+        <source>按著 Ctrl 時(&amp;O)：</source>
+        <translation>Ctrl を押しながら(&amp;O)：</translation>
+    </message>
+    <message>
+        <source>按著 Alt 時(&amp;T)：</source>
+        <translation>Alt を押しながら(&amp;T)：</translation>
+    </message>
+    <message>
+        <source>空白的樣式(&amp;S)：</source>
+        <translation>空白の表示(&amp;S)：</translation>
+    </message>
+    <message>
+        <source>拉丁字分詞(&amp;L)：</source>
+        <translation>ラテン文字の区切り(&amp;L)：</translation>
+    </message>
+    <message>
+        <source>切分規則（只影響之後新切的行）：</source>
+        <translation>区切り規則（これから区切る行だけに反映）：</translation>
+    </message>
+    <message>
+        <source>我的讀音表…(&amp;R)</source>
+        <translation>マイ読み表(&amp;R)…</translation>
+    </message>
+    <message>
+        <source>預捲秒數(&amp;P)：</source>
+        <translation>プリロール(&amp;P)：</translation>
+    </message>
+    <message>
+        <source>逐字打點時行尾多一站(&amp;E)</source>
+        <translation>単位ごとのタップで行末に 1 回多く止まる(&amp;E)</translation>
+    </message>
+    <message>
+        <source>觸控打點鈕(&amp;T)：</source>
+        <translation>タッチ用のタップボタン(&amp;T)：</translation>
+    </message>
+    <message>
+        <source>視窗底部（左右兩塊）</source>
+        <translation>ウィンドウの下部（左右 2 つ）</translation>
+    </message>
+    <message>
+        <source>控制列（一個大按鈕）</source>
+        <translation>コントロールバー（大きなボタン 1 つ）</translation>
+    </message>
+    <message>
+        <source>僅於打點模式開啟時顯示；顯示與否由「檢視 ▸ 面板 ▸ 打點區」切換</source>
+        <translation>タップモードの間だけ表示します。表示の切り替えは「表示 ▸ パネル ▸ タップ領域」で行います</translation>
+    </message>
+    <message>
+        <source>讀音尚未分段時一份一站(&amp;R)</source>
+        <translation>区切っていない読みは 1 つにまとめて打つ(&amp;R)</translation>
+    </message>
+    <message>
+        <source>打點鍵…(&amp;K)</source>
+        <translation>タップキー(&amp;K)…</translation>
+    </message>
+    <message>
+        <source>打點時自動補停留字元(&amp;W)：</source>
+        <translation>タップ時の非発音文字の自動補完(&amp;W):</translation>
+    </message>
+    <message>
+        <source>補完的提前量(&amp;O)：</source>
+        <translation>補完の前倒し量(&amp;O)：</translation>
+    </message>
+    <message>
+        <source>停留字元的時間寫成下一個字的時間往前這麼多</source>
+        <translation>非発音文字の時間を、次の文字の時間からこの分だけ前にします</translation>
+    </message>
+    <message>
+        <source>偵測的間隔(&amp;G)：</source>
+        <translation>検出する間隔(&amp;G)：</translation>
+    </message>
+    <message>
+        <source>前後兩個時間的間隔達到此值，且其間有未標記的停留字元時提醒</source>
+        <translation>前後の時間がこれ以上離れていて、間に時間のない非発音文字があるときだけ知らせます</translation>
+    </message>
+    <message>
+        <source>空白也補(&amp;S)</source>
+        <translation>空白も補完(&amp;S)</translation>
+    </message>
+    <message>
+        <source>僅影響寫入檔案的補完；顯示時一律處理空白</source>
+        <translation>ファイルに書き込む補完だけに効きます。表示では空白を常に処理します</translation>
+    </message>
+    <message>
+        <source>符號也補(&amp;Y)</source>
+        <translation>記号も補完(&amp;Y)</translation>
+    </message>
+    <message>
+        <source>僅影響寫入檔案的補完；顯示時一律處理標點與符號</source>
+        <translation>ファイルに書き込む補完だけに効きます。表示では約物と記号を常に処理します</translation>
+    </message>
+    <message>
+        <source>渲染期安全呈現(&amp;R)</source>
+        <translation>表示時に安全に表示(&amp;R)</translation>
+    </message>
+    <message>
+        <source>停留字元未標記時間時，掃光停在前一個字，最後才通過；不變更檔案。與桌面歌詞共用</source>
+        <translation>非発音文字に時間がないとき、ワイプは直前の文字で待ち、最後に通過します。ファイルは変更しません。デスクトップ歌詞と共通</translation>
+    </message>
+    <message>
+        <source>促音算停留字元(&amp;K)</source>
+        <translation>促音を非発音文字に含める(&amp;K)</translation>
+    </message>
+    <message>
+        <source>寫入補完與顯示均依此項；強制補上促音有時不自然。與桌面歌詞共用</source>
+        <translation>補完と表示の両方に効きます。促音を無理に補うと不自然なことがあります。デスクトップ歌詞と共通</translation>
+    </message>
+    <message>
+        <source>最後一個字的上限(&amp;L)：</source>
+        <translation>最後の単位の上限(&amp;L)：</translation>
+    </message>
+    <message>
+        <source>沒有行尾時間的行，最後一個字最多唱這麼久。與桌面歌詞共用</source>
+        <translation>行末の時間がない行では、最後の単位はこの長さまで歌うものとします。デスクトップ歌詞と共通</translation>
+    </message>
+    <message>
+        <source>辨識資訊行、結尾標記與資訊區塊(&amp;I)</source>
+        <translation>情報行・終了マーク・情報ブロックを認識(&amp;I)</translation>
+    </message>
+    <message>
+        <source>辨識演唱者前綴(&amp;P)</source>
+        <translation>歌手の接頭辞を認識(&amp;P)</translation>
+    </message>
+    <message>
+        <source>自動分軌(&amp;S)</source>
+        <translation>自動トラック分け(&amp;S)</translation>
+    </message>
+    <message>
+        <source>自動分軌時，依位置補判無法辨識的行(&amp;O)</source>
+        <translation>自動トラック分けで、判別できない行を位置で補う(&amp;O)</translation>
+    </message>
+    <message>
+        <source>ASS 的效果疊層(&amp;L)</source>
+        <translation>ASS のエフェクトレイヤー(&amp;L)</translation>
+    </message>
+    <message>
+        <source>開啟歌詞檔時，清除舊檔的臨時記號(&amp;T)</source>
+        <translation>歌詞ファイルを開くときに、旧ファイルの一時的な目印を削除する(&amp;T)</translation>
+    </message>
+    <message>
+        <source>臨時記號是舊歌詞檔中用來標示空格或切分位置的符號（預設為 ◆、■、➡）。清除時會在 ➡ 的位置切開單位；可用 Ctrl+Z 復原。</source>
+        <translation>一時的な目印とは、古い歌詞ファイルで空白や区切りの位置を示すために使われていた記号です（既定では ◆、■、➡）。➡ の位置で単位を分割します。Ctrl+Z で元に戻せます。</translation>
+    </message>
+    <message>
+        <source>辨識選項與桌面歌詞共用，只有全域值。這首記住的設定可在桌面歌詞設定的「一般」頁清除。</source>
+        <translation>認識オプションはデスクトップ歌詞と共通で、全体の値だけです。歌詞ファイルごとに記憶した設定は、デスクトップ歌詞の設定の「全般」ページで消去します。</translation>
+    </message>
+    <message>
+        <source>辨識資訊區塊：開（開關在「慣例」頁）</source>
+        <translation>情報ブロックの認識：オン（「表記ルール」ページで切り替えます）</translation>
+    </message>
+    <message>
+        <source>辨識資訊區塊：關（開關在「慣例」頁）</source>
+        <translation>情報ブロックの認識：オフ（「表記ルール」ページで切り替えます）</translation>
+    </message>
+    <message>
+        <source>前往「慣例」頁(&amp;G)</source>
+        <translation>「表記ルール」ページへ(&amp;G)</translation>
+    </message>
+    <message>
+        <source>下列兩項為「批次整理曲目資訊…」的初始選擇。</source>
+        <translation>下の 2 つは「曲情報の一括整理」を開いたときの初期値です。</translation>
+    </message>
+    <message>
+        <source>冒號(&amp;C)：</source>
+        <translation>コロン(&amp;C)：</translation>
+    </message>
+    <message>
+        <source>[ti] 大小寫(&amp;T)：</source>
+        <translation>[ti] の大文字・小文字(&amp;T)：</translation>
+    </message>
+    <message>
+        <source>拆開演唱者用的分隔符（一行一個）(&amp;S)：</source>
+        <translation>アーティストを分ける区切り文字（1 行に 1 つ）(&amp;S)：</translation>
+    </message>
+    <message>
+        <source>接起來用的分隔符(&amp;J)：</source>
+        <translation>つなぐときの区切り文字(&amp;J)：</translation>
+    </message>
+    <message>
+        <source>{app} 沒有遙測功能，預設離線，不會上傳任何資料（此頁僅供說明，無法變更）。作業系統的檔案對話框會自行記住最近使用的位置。</source>
+        <translation>{app} にはテレメトリーがなく、既定でオフラインで動作し、何もアップロードしません（このページは説明のみで、変更できません）。OS のファイルダイアログは最近の場所を独自に記憶します。</translation>
+    </message>
+    <message>
+        <source>桌面歌詞的設定位於桌面歌詞的設定畫面（變更會即時套用至桌面歌詞與此處的即時預覽）。</source>
+        <translation>デスクトップ歌詞の設定は、デスクトップ歌詞自身の設定画面で変更します（変更はデスクトップ歌詞と、ここのライブプレビューにすぐ反映されます）。</translation>
+    </message>
+    <message>
+        <source>縮放 100% 時的字級；Ctrl＋滾輪與狀態列的比例依此放大縮小</source>
+        <translation>拡大率 100% のときの文字サイズ。Ctrl＋ホイールやステータスバーの拡大率はこれを基準にします</translation>
+    </message>
+    <message>
+        <source>：</source>
+        <translation>：</translation>
+    </message>
+    <message>
+        <source>此設定由較新版本的程式儲存，此處為唯讀。</source>
+        <translation>この設定は新しいバージョンで保存されたため、ここは読み取り専用です。</translation>
+    </message>
+    <message>
+        <source>「{0}」頁已還原為出廠預設值（尚未儲存：請按「確定」或「套用」）。</source>
+        <translation>「{0}」ページを初期設定に戻しました（まだ保存していません：「OK」か「適用」を押してください）。</translation>
+    </message>
+    <message>
+        <source>變更會先顯示在畫面上，按「確定」或「套用」後才會儲存；按「取消」則不會變更。工作目錄、校正值、記住的紀錄等非設定欄位不受影響；「只用在本專案」的設定也不受影響。</source>
+        <translation>まず画面上だけが変わります。「OK」か「適用」で保存し、「キャンセル」で取り消します。作業フォルダー、キャリブレーション、記憶した記録など項目でないものは変わりません。このプロジェクトだけの設定も変わりません。</translation>
+    </message>
+    <message>
+        <source>毀損的設定檔已重新命名並保留：{0}</source>
+        <translation>壊れた設定ファイルは名前を変えて残しました：{0}</translation>
+    </message>
+    <message>
+        <source>設定未能儲存（{0}）。</source>
+        <translation>設定を保存できませんでした（{0}）。</translation>
+    </message>
+    <message>
+        <source>重新啟動後生效（與桌面歌詞共用）</source>
+        <translation>再起動後に反映（デスクトップ歌詞と共通）</translation>
+    </message>
+    <message>
+        <source> 分鐘</source>
+        <translation> 分</translation>
+    </message>
+    <message>
+        <source>寫在工作目錄，有大小上限與輪替</source>
+        <translation>作業フォルダーに書きます。サイズの上限とローテーションがあります</translation>
+    </message>
+    <message>
+        <source>預覽上 Ctrl＋滾輪也能調（會切成固定比例）</source>
+        <translation>プレビュー上で Ctrl＋ホイールでも調整できます（固定の倍率に切り替わります）</translation>
+    </message>
+    <message>
+        <source>Shift＋滾輪左右捲動、Ctrl＋滾輪縮放，不受這一項影響</source>
+        <translation>Shift＋ホイールの左右スクロールと Ctrl＋ホイールのズームは、この設定に関係なく使えます</translation>
+    </message>
+    <message>
+        <source>手動捲動後暫停跟隨，開始播放或 3 秒未捲動後恢復</source>
+        <translation>手動でスクロールすると追従を一時停止し、再生を押すか 3 秒スクロールしないと再開します</translation>
+    </message>
+    <message>
+        <source>SRT 固定開</source>
+        <translation>SRT では常にオン</translation>
+    </message>
+    <message>
+        <source>自動：ASS 帶、其他不帶</source>
+        <translation>自動：ASS は付ける、その他は付けない</translation>
+    </message>
+    <message>
+        <source>僅變更間距，不變更字級；長時間打點時建議選擇精簡，可顯示較多行</source>
+        <translation>余白だけが変わり、文字サイズは変わりません。長時間タイムタグを打つときはコンパクトにすると多くの行が見えます</translation>
+    </message>
+    <message>
+        <source> 秒</source>
+        <translation> 秒</translation>
+    </message>
+    <message>
+        <source>依全假名或讀音行打點時適用；關閉時依切分規則切成一拍一拍</source>
+        <translation>「すべてのかな」「かな行」で打つとき。オフにすると区切り規則で 1 拍ずつに分けます</translation>
+    </message>
+    <message>
+        <source>只補上完全沒有時間的空格與標點；您已標記的時間一律不變更</source>
+        <translation>タイムタグがまったくないスペースと記号だけを補完します。付けたタイムタグは一切変更しません</translation>
+    </message>
+    <message>
+        <source>此專案有 {0} 項僅用於本專案的設定（標示為「本專案」）；變更全域設定不影響這些項目。</source>
+        <translation>このプロジェクトには、このプロジェクトだけの設定が {0} 項目あります（「プロジェクト」と表示）。全体の設定を変えても影響しません。</translation>
+    </message>
+    <message>
+        <source>（沒有設定歌詞資料夾）</source>
+        <translation>（歌詞フォルダーは設定されていません）</translation>
+    </message>
+    <message>
+        <source>（沒有外掛）</source>
+        <translation>（プラグインはありません）</translation>
+    </message>
+    <message>
+        <source>「{0}」頁已是出廠預設值。</source>
+        <translation>「{0}」ページはすでに初期設定です。</translation>
+    </message>
+    <message>
+        <source>將「{0}」頁的 {1} 個項目還原為出廠預設值。</source>
+        <translation>「{0}」ページの {1} 項目を初期設定に戻します。</translation>
+    </message>
+    <message>
+        <source>無法變更（{0}）。</source>
+        <translation>変更できませんでした（{0}）。</translation>
+    </message>
+    <message>
+        <source>無法變更本專案的設定（{0}）。</source>
+        <translation>このプロジェクトの設定を変更できませんでした（{0}）。</translation>
+    </message>
+    <message>
+        <source>已重設 {0} 個提醒。</source>
+        <translation>{0} 件の提案を再表示します。</translation>
+    </message>
+    <message>
+        <source>詢問</source>
+        <translation>確認する</translation>
+    </message>
+    <message>
+        <source>不再顯示</source>
+        <translation>今後表示しない</translation>
+    </message>
+    <message>
+        <source>設定檔已毀損，無法解析；此處僅供檢視：{0}</source>
+        <translation>設定ファイルを読み取れません（壊れています）。ここは読み取り専用です：{0}</translation>
+    </message>
+    <message>
+        <source>、</source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>跟隨系統</source>
+        <translation>システムに合わせる</translation>
+    </message>
+    <message>
+        <source>您在預覽中修改過的讀音，或從候選中選取第一個以外的讀音，會記錄於此；在其他歌曲中會排在候選第一位，預設不勾選。</source>
+        <translation>プレビューで編集した読みや、1 番目以外の候補から選んだ読みがここに記録されます。ほかの曲では候補の 1 番目になり、初期状態ではチェックされません。</translation>
+    </message>
+    <message>
+        <source>讀音自動推測（歌詞 ▸ 讀音 ▸ 自動推測讀音…）：</source>
+        <translation>読みの自動推測（歌詞 ▸ 読み ▸ 読みを自動で推測…）：</translation>
+    </message>
+    <message>
+        <source>辭典：內建（IPADIC 2.7.0）。目前版本僅提供此辭典；日後提供選配辭典時，可在此處選擇。</source>
+        <translation>辞書：内蔵（IPADIC 2.7.0）。このバージョンではこれだけです。追加の辞書が使えるようになったら、ここで選べます。</translation>
+    </message>
+    <message>
+        <source>「我的讀音表」檔案已毀損，已停止學習與修改。可在「我的讀音表…」中清除。</source>
+        <translation>マイ読み表：ファイルが壊れているため、記録も変更もしません（「マイ読み表…」で消去できます）。</translation>
+    </message>
+    <message>
+        <source>我的讀音表：所有歌共用。{0}</source>
+        <translation>マイ読み表：すべての曲で共通です。{0}</translation>
+    </message>
+    <message>
+        <source>我的讀音表：{0} 筆，所有歌共用。{1}</source>
+        <translation>マイ読み表：{0} 件、すべての曲で共通です。{1}</translation>
+    </message>
+    <message>
+        <source>淺色</source>
+        <translation>ライト</translation>
+    </message>
+    <message>
+        <source>深色</source>
+        <translation>ダーク</translation>
+    </message>
+    <message>
+        <source>遊戲手把</source>
+        <translation>ゲームパッド</translation>
+    </message>
+    <message>
+        <source>手把：</source>
+        <translation>ゲームパッド：</translation>
+    </message>
+    <message>
+        <source>手把按鍵…(&amp;Y)</source>
+        <translation>ゲームパッドのボタン(&amp;Y)…</translation>
+    </message>
+    <message>
+        <source>手把的延遲校正：</source>
+        <translation>ゲームパッドの遅延補正：</translation>
+    </message>
+    <message>
+        <source>校正…(&amp;B)</source>
+        <translation>補正(&amp;B)…</translation>
+    </message>
+    <message>
+        <source>手把從按下到程式收到的時間與鍵盤不同，因此分開校正，並依手把的型號記住。</source>
+        <translation>ボタンを押してからプログラムに届くまでの時間がキーボードと違うため、別に補正します。結果はゲームパッドの機種ごとに記憶します。</translation>
+    </message>
+    <message>
+        <source>使用遊戲手把打點（打點模式與快速打點）(&amp;G)</source>
+        <translation>ゲームパッドでタップする（タップモードとクイックタップ）(&amp;G)</translation>
+    </message>
+    <message>
+        <source>未連接</source>
+        <translation>接続されていません</translation>
+    </message>
+    <message>
+        <source>尚未校正</source>
+        <translation>未補正</translation>
+    </message>
+    <message>
+        <source>{0}（已連線）</source>
+        <translation>{0}（接続中）</translation>
+    </message>
+    <message>
+        <source>右側</source>
+        <translation>右</translation>
+    </message>
+    <message>
+        <source>上方（橫跨歌詞表與右欄）</source>
+        <translation>上（歌詞一覧と右側の列にまたがる）</translation>
+    </message>
+    <message>
+        <source>收起</source>
+        <translation>隠す</translation>
+    </message>
+    <message>
+        <source>跟隨桌面歌詞</source>
+        <translation>デスクトップ歌詞に合わせる</translation>
+    </message>
+    <message>
+        <source>獨立設定</source>
+        <translation>個別に設定</translation>
+    </message>
+    <message>
+        <source>精簡條（目前這一行與下一行）</source>
+        <translation>コンパクト（現在の行と次の行）</translation>
+    </message>
+    <message>
+        <source>符合預覽框</source>
+        <translation>プレビュー枠に合わせる</translation>
+    </message>
+    <message>
+        <source>固定比例</source>
+        <translation>固定の倍率</translation>
+    </message>
+    <message>
+        <source>和桌面歌詞同大</source>
+        <translation>デスクトップ歌詞と同じ大きさ</translation>
+    </message>
+    <message>
+        <source>上下捲動</source>
+        <translation>上下にスクロール</translation>
+    </message>
+    <message>
+        <source>左右捲動</source>
+        <translation>左右にスクロール</translation>
+    </message>
+    <message>
+        <source>縮放時間刻度</source>
+        <translation>時間の目盛りをズーム</translation>
+    </message>
+    <message>
+        <source>翻頁</source>
+        <translation>ページ送り</translation>
+    </message>
+    <message>
+        <source>置中</source>
+        <translation>中央に固定</translation>
+    </message>
+    <message>
+        <source>不跟隨</source>
+        <translation>追従しない</translation>
+    </message>
+    <message>
+        <source>ルビ</source>
+        <translation>ルビ</translation>
+    </message>
+    <message>
+        <source>雙行（假名行）</source>
+        <translation>二行表示（かな行）</translation>
+    </message>
+    <message>
+        <source>兩種都寫</source>
+        <translation>両方</translation>
+    </message>
+    <message>
+        <source>不寫</source>
+        <translation>出力しない</translation>
+    </message>
+    <message>
+        <source>寫在同一個檔案</source>
+        <translation>同じファイルに書く</translation>
+    </message>
+    <message>
+        <source>另存為一個檔案</source>
+        <translation>別のファイルに書く</translation>
+    </message>
+    <message>
+        <source>依格式（SRT、WebVTT 為同一個 cue；ASS 各為一個事件）</source>
+        <translation>形式に従う（SRT・WebVTT は同じ cue、ASS は別々のイベント）</translation>
+    </message>
+    <message>
+        <source>同一個 cue</source>
+        <translation>同じ cue</translation>
+    </message>
+    <message>
+        <source>各自獨立</source>
+        <translation>別々</translation>
+    </message>
+    <message>
+        <source>寫入</source>
+        <translation>書く</translation>
+    </message>
+    <message>
+        <source>保持原樣</source>
+        <translation>そのまま</translation>
+    </message>
+    <message>
+        <source>依演唱者重寫</source>
+        <translation>歌手から書き直す</translation>
+    </message>
+    <message>
+        <source>保留為標籤</source>
+        <translation>タグのまま残す</translation>
+    </message>
+    <message>
+        <source>換算至時間</source>
+        <translation>タイミングに反映する</translation>
+    </message>
+    <message>
+        <source>加上</source>
+        <translation>付ける</translation>
+    </message>
+    <message>
+        <source>移除</source>
+        <translation>取り除く</translation>
+    </message>
+    <message>
+        <source>依來源（ASS 來源保留，其他使用本工具的樣式組）</source>
+        <translation>元に従う（ASS から読んだときはそのまま、それ以外はこのアプリのスタイルセット）</translation>
+    </message>
+    <message>
+        <source>保留來源的</source>
+        <translation>元のまま</translation>
+    </message>
+    <message>
+        <source>本工具的樣式組</source>
+        <translation>このアプリのスタイルセット</translation>
+    </message>
+    <message>
+        <source>依來源（ASS 來源保留，其他使用 kf）</source>
+        <translation>元に従う（ASS から読んだときはそのまま、それ以外は kf）</translation>
+    </message>
+    <message>
+        <source>精簡</source>
+        <translation>コンパクト</translation>
+    </message>
+    <message>
+        <source>標準</source>
+        <translation>標準</translation>
+    </message>
+    <message>
+        <source>寬鬆</source>
+        <translation>ゆったり</translation>
+    </message>
+    <message>
+        <source>點</source>
+        <translation>点</translation>
+    </message>
+    <message>
+        <source>方框</source>
+        <translation>枠</translation>
+    </message>
+    <message>
+        <source>底線</source>
+        <translation>下線</translation>
+    </message>
+    <message>
+        <source>不畫</source>
+        <translation>表示しない</translation>
+    </message>
+    <message>
+        <source>以單字為單位</source>
+        <translation>単語ごと</translation>
+    </message>
+    <message>
+        <source>以字母為單位</source>
+        <translation>文字ごと</translation>
+    </message>
+    <message>
+        <source>促音併入前一個字(&amp;K)</source>
+        <translation>促音を前の文字とまとめる(&amp;K)</translation>
+    </message>
+    <message>
+        <source>拗音併入前一個字(&amp;Y)</source>
+        <translation>拗音を前の文字とまとめる(&amp;Y)</translation>
+    </message>
+    <message>
+        <source>小寫母音併入前一個字（外來語）(&amp;V)</source>
+        <translation>小書きの母音を前の文字とまとめる（外来語）(&amp;V)</translation>
+    </message>
+    <message>
+        <source>長音併入前一個字(&amp;N)</source>
+        <translation>長音符を前の文字とまとめる(&amp;N)</translation>
+    </message>
+    <message>
+        <source>撥音（ん）併入前一個字(&amp;M)</source>
+        <translation>撥音（ん）を前の文字とまとめる(&amp;M)</translation>
+    </message>
+    <message>
+        <source>拉長的母音併入前一個字（そう、せい）(&amp;U)</source>
+        <translation>伸ばす母音を前の文字とまとめる（そう、せい）(&amp;U)</translation>
+    </message>
+    <message>
+        <source>雙母音併入前一個字（だい、こい）(&amp;P)</source>
+        <translation>二重母音を前の文字とまとめる（だい、こい）(&amp;P)</translation>
+    </message>
+    <message>
+        <source>諺文以空白分詞(&amp;H)</source>
+        <translation>ハングルを空白で区切る(&amp;H)</translation>
+    </message>
+    <message>
+        <source>關（預設）</source>
+        <translation>オフ（初期設定）</translation>
+    </message>
+    <message>
+        <source>每蓋一次章即補上剛經過的那一段</source>
+        <translation>タップするたびに直前の区間を補完</translation>
+    </message>
+    <message>
+        <source>離開打點模式時列出，勾選後套用</source>
+        <translation>タップモードの終了時に一覧を表示し、選んで適用</translation>
+    </message>
+    <message>
+        <source>全形</source>
+        <translation>全角</translation>
+    </message>
+    <message>
+        <source>半形</source>
+        <translation>半角</translation>
+    </message>
+    <message>
+        <source>依顯示標題</source>
+        <translation>表示タイトルに合わせる</translation>
+    </message>
+    <message>
+        <source>小寫</source>
+        <translation>小文字</translation>
+    </message>
+    <message>
+        <source>字首大寫</source>
+        <translation>単語の先頭を大文字</translation>
+    </message>
+    <message>
+        <source>系統預設</source>
+        <translation>システムの既定</translation>
+    </message>
+    <message>
+        <source>將變更的頁面：{0}</source>
+        <translation>変わるページ：{0}</translation>
+    </message>
+    <message>
+        <source>{0} ms</source>
+        <translation>{0} ms</translation>
+    </message>
+    <message>
+        <source>（無資料）</source>
+        <translation>（データなし）</translation>
+    </message>
+</context>
+<context>
+    <name>Panels</name>
+    <message>
+        <source>無</source>
+        <translation>なし</translation>
+    </message>
+    <message>
+        <source>時間(&amp;M)：</source>
+        <translation>時間(&amp;M)：</translation>
+    </message>
+    <message>
+        <source>結束：</source>
+        <translation>終了：</translation>
+    </message>
+    <message>
+        <source>讀音：</source>
+        <translation>読み：</translation>
+    </message>
+    <message>
+        <source>聲部(&amp;P)：</source>
+        <translation>パート(&amp;P)：</translation>
+    </message>
+    <message>
+        <source>強調(&amp;E)</source>
+        <translation>強調(&amp;E)</translation>
+    </message>
+    <message>
+        <source>演唱者：</source>
+        <translation>歌手：</translation>
+    </message>
+    <message>
+        <source>結尾標記(&amp;D)</source>
+        <translation>終了マーク(&amp;D)</translation>
+    </message>
+    <message>
+        <source>資訊行(&amp;I)</source>
+        <translation>情報行(&amp;I)</translation>
+    </message>
+    <message>
+        <source>行標記：</source>
+        <translation>行のマーク：</translation>
+    </message>
+    <message>
+        <source>配對：</source>
+        <translation>ペア：</translation>
+    </message>
+    <message>
+        <source>屬性</source>
+        <translation>プロパティ</translation>
+    </message>
+    <message>
+        <source>沒有時間</source>
+        <translation>タイムタグなし</translation>
+    </message>
+    <message>
+        <source>原文行：</source>
+        <translation>本文の行：</translation>
+    </message>
+    <message>
+        <source>整行假名(&amp;K)：</source>
+        <translation>かな行(&amp;K)：</translation>
+    </message>
+    <message>
+        <source>套用(&amp;A)</source>
+        <translation>適用(&amp;A)</translation>
+    </message>
+    <message>
+        <source>讀音</source>
+        <translation>読み</translation>
+    </message>
+    <message>
+        <source>主唱</source>
+        <translation>メイン</translation>
+    </message>
+    <message>
+        <source>伴唱</source>
+        <translation>コーラス</translation>
+    </message>
+    <message>
+        <source>即興</source>
+        <translation>アドリブ</translation>
+    </message>
+    <message>
+        <source>合唱</source>
+        <translation>全員</translation>
+    </message>
+    <message>
+        <source>音檔：尚未載入</source>
+        <translation>音声ファイル：未読み込み</translation>
+    </message>
+    <message>
+        <source>（多種）</source>
+        <translation>（複数）</translation>
+    </message>
+    <message>
+        <source>{0}（軌的預設）</source>
+        <translation>{0}（トラックの既定）</translation>
+    </message>
+    <message>
+        <source>先選一行。</source>
+        <translation>先に行を選択してください。</translation>
+    </message>
+    <message>
+        <source>未選取：專案資訊</source>
+        <translation>選択なし：プロジェクトの情報</translation>
+    </message>
+    <message>
+        <source>不配對</source>
+        <translation>ペアなし</translation>
+    </message>
+    <message>
+        <source>音檔：{0}</source>
+        <translation>音声ファイル：{0}</translation>
+    </message>
+    <message>
+        <source>輸出裝置：{0}</source>
+        <translation>出力デバイス：{0}</translation>
+    </message>
+    <message>
+        <source>第 {0} 行的行頭</source>
+        <translation>{0} 行目の行頭</translation>
+    </message>
+    <message>
+        <source>第 {0} 行的假名行</source>
+        <translation>{0} 行目のかな行</translation>
+    </message>
+    <message>
+        <source>第 {0} 行第 {1} 個單位「{2}」</source>
+        <translation>{0} 行目の {1} 番目の単位「{2}」</translation>
+    </message>
+    <message>
+        <source>不是有效的時間：{0}</source>
+        <translation>この時間を読み取れません：{0}</translation>
+    </message>
+    <message>
+        <source>長度：{0}</source>
+        <translation>長さ：{0}</translation>
+    </message>
+    <message>
+        <source>第 {0} 行的行尾</source>
+        <translation>{0} 行目の行末</translation>
+    </message>
+    <message>
+        <source>第 {0} 行（若要變更，請使用「配對到行…」）</source>
+        <translation>{0} 行目（変更は「対応する行を指定…」で）</translation>
+    </message>
+</context>
+<context>
+    <name>Plugins</name>
+    <message>
+        <source>版本不符，拒絕載入</source>
+        <translation>バージョンが合わないため読み込みを拒否</translation>
+    </message>
+    <message>
+        <source>模組不符，拒絕載入</source>
+        <translation>モジュールが要件を満たさないため読み込みを拒否</translation>
+    </message>
+    <message>
+        <source>讀寫</source>
+        <translation>読み書き</translation>
+    </message>
+    <message>
+        <source>、</source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>擴充外掛</source>
+        <translation>プラグイン</translation>
+    </message>
+    <message>
+        <source>重試(&amp;T)</source>
+        <translation>再試行(&amp;T)</translation>
+    </message>
+    <message>
+        <source>開啟所在資料夾(&amp;O)</source>
+        <translation>フォルダーを開く(&amp;O)</translation>
+    </message>
+    <message>
+        <source>搜尋路徑(&amp;P)（排在前面的優先；相對路徑以程式資料夾為基準）：</source>
+        <translation>検索パス(&amp;P)（上にあるほど優先。相対パスはプログラムのフォルダーが基準）：</translation>
+    </message>
+    <message>
+        <source>新增…(&amp;A)</source>
+        <translation>追加(&amp;A)…</translation>
+    </message>
+    <message>
+        <source>移除(&amp;R)</source>
+        <translation>削除(&amp;R)</translation>
+    </message>
+    <message>
+        <source>上移(&amp;U)</source>
+        <translation>上へ(&amp;U)</translation>
+    </message>
+    <message>
+        <source>下移(&amp;D)</source>
+        <translation>下へ(&amp;D)</translation>
+    </message>
+    <message>
+        <source>關閉</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>請選擇完整的資料夾路徑。</source>
+        <translation>完全なフォルダーのパスを選択してください。</translation>
+    </message>
+    <message>
+        <source>這個資料夾已在清單中。</source>
+        <translation>このフォルダーはすでに一覧にあります。</translation>
+    </message>
+    <message>
+        <source>外掛的搜尋路徑不得與工作目錄互相包含，請選擇其他資料夾。</source>
+        <translation>プラグインの検索パスと作業フォルダーは、どちらかがもう一方を含んではいけません。別のフォルダーを選択してください。</translation>
+    </message>
+    <message>
+        <source>描述檔不符，拒絕載入（{0}）</source>
+        <translation>記述ファイルが要件を満たさないため読み込みを拒否（{0}）</translation>
+    </message>
+    <message>
+        <source>重複而略過（使用的是 {0}）</source>
+        <translation>重複のためスキップ（使用中：{0}）</translation>
+    </message>
+    <message>
+        <source>可用（尚未使用）</source>
+        <translation>利用可（まだ使っていない）</translation>
+    </message>
+    <message>
+        <source>已載入</source>
+        <translation>読み込み済み</translation>
+    </message>
+    <message>
+        <source>本次暫停（可重試）</source>
+        <translation>今回は一時停止中（再試行できます）</translation>
+    </message>
+    <message>
+        <source>已停用</source>
+        <translation>無効</translation>
+    </message>
+    <message>
+        <source>唯讀</source>
+        <translation>読み込みのみ</translation>
+    </message>
+    <message>
+        <source>僅寫入</source>
+        <translation>書き出しのみ</translation>
+    </message>
+    <message>
+        <source>外掛(&amp;G)：</source>
+        <translation>プラグイン(&amp;G)：</translation>
+    </message>
+    <message>
+        <source>名稱</source>
+        <translation>名前</translation>
+    </message>
+    <message>
+        <source>格式</source>
+        <translation>形式</translation>
+    </message>
+    <message>
+        <source>版本</source>
+        <translation>バージョン</translation>
+    </message>
+    <message>
+        <source>狀態</source>
+        <translation>状態</translation>
+    </message>
+    <message>
+        <source>所在位置</source>
+        <translation>場所</translation>
+    </message>
+    <message>
+        <source>停用(&amp;S)</source>
+        <translation>無効にする(&amp;S)</translation>
+    </message>
+    <message>
+        <source>啟用(&amp;S)</source>
+        <translation>有効にする(&amp;S)</translation>
+    </message>
+    <message>
+        <source>已變更停用清單，重新啟動 Studio 後生效。</source>
+        <translation>無効にするプラグインを変更しました。Studio を再起動すると反映されます。</translation>
+    </message>
+    <message>
+        <source>複製資訊(&amp;C)</source>
+        <translation>情報をコピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>已變更搜尋路徑，重新啟動 Studio 後生效。</source>
+        <translation>検索パスを変更しました。Studio を再起動すると反映されます。</translation>
+    </message>
+    <message>
+        <source>新增外掛的搜尋路徑</source>
+        <translation>プラグインの検索パスを追加</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>選擇資料夾…(&amp;F)</source>
+        <translation>フォルダーを選択…(&amp;F)</translation>
+    </message>
+    <message>
+        <source>外掛在沒有任何權限的環境中執行，但歌詞內容由外掛轉換，請僅加入您信任的外掛。要繼續嗎？</source>
+        <translation>プラグインは権限のない環境で動きますが、歌詞の内容はプラグインが変換します。信頼できるものだけを追加してください。続けますか？</translation>
+    </message>
+    <message>
+        <source>選擇外掛的搜尋路徑</source>
+        <translation>プラグインの検索パスを選択</translation>
+    </message>
+    <message>
+        <source>選擇這個資料夾</source>
+        <translation>このフォルダーを選択</translation>
+    </message>
+    <message>
+        <source>找不到程式設定資料夾：變更的設定不會保留。</source>
+        <translation>設定フォルダーがないため、変更は記憶されません。</translation>
+    </message>
+    <message>
+        <source>{0}（{1}）</source>
+        <translation>{0}（{1}）</translation>
+    </message>
+    <message>
+        <source>{0}；重新啟動後停用</source>
+        <translation>{0}。再起動後に無効</translation>
+    </message>
+    <message>
+        <source>{0}；重新啟動後啟用</source>
+        <translation>{0}。再起動後に有効</translation>
+    </message>
+    <message>
+        <source>已解除「{0}」的暫停，下次使用時會再試一次。</source>
+        <translation>「{0}」の一時停止を解除しました。次に使うときにもう一度試します。</translation>
+    </message>
+    <message>
+        <source>搜尋路徑最多 {0} 個。</source>
+        <translation>検索パスは {0} 個までです。</translation>
+    </message>
+    <message>
+        <source>設定未能儲存（{0}）。</source>
+        <translation>設定を保存できませんでした（{0}）。</translation>
+    </message>
+</context>
+<context>
+    <name>Preview</name>
+    <message>
+        <source>打點中：預覽隨打點移動，每打一次前進一格</source>
+        <translation>打ち込み中：プレビューは打ち込みに合わせ、1 回打つごとに 1 つ進みます</translation>
+    </message>
+    <message>
+        <source>（沒有歌詞）</source>
+        <translation>（歌詞なし）</translation>
+    </message>
+    <message>
+        <source>即時預覽</source>
+        <translation>ライブプレビュー</translation>
+    </message>
+    <message>
+        <source>即時預覽（使用中）</source>
+        <translation>ライブプレビュー（操作中）</translation>
+    </message>
+    <message>
+        <source>已將桌面歌詞目前的外觀複製到預覽的獨立設定。</source>
+        <translation>デスクトップ歌詞の現在の外観をプレビューの個別設定にコピーしました。</translation>
+    </message>
+    <message>
+        <source>預覽字級 {0}%（「即時預覽 ▸ 字級 ▸ 重設」回到符合預覽框）</source>
+        <translation>プレビューの文字サイズ {0}%（「ライブプレビュー ▸ 文字サイズ ▸ 標準のサイズに戻す」で枠に合わせる設定に戻ります）</translation>
+    </message>
+    <message>
+        <source>即時預覽無法啟動：{0}</source>
+        <translation>ライブプレビューを開始できません：{0}</translation>
+    </message>
+    <message>
+        <source>預覽的設定未能儲存（{0}）。</source>
+        <translation>プレビューの設定を保存できませんでした（{0}）。</translation>
+    </message>
+</context>
+<context>
+    <name>PreviewLook</name>
+    <message>
+        <source>預覽外觀（獨立設定）</source>
+        <translation>プレビューの外観（個別に設定）</translation>
+    </message>
+    <message>
+        <source>這是 Studio 即時預覽專用的外觀，與桌面歌詞分開；變更會即時套用到預覽，按「確定」才會儲存。</source>
+        <translation>Studio のライブプレビュー専用の外観で、デスクトップ歌詞とは別です。変更はすぐプレビューに反映され、「OK」で保存されます。</translation>
+    </message>
+    <message>
+        <source>從桌面歌詞複製外觀(&amp;L)</source>
+        <translation>デスクトップ歌詞の外観をコピー(&amp;L)</translation>
+    </message>
+    <message>
+        <source>預覽的大小（符合預覽框／固定比例／和桌面歌詞同大）在「檢視 ▸ 即時預覽 ▸ 字級」或預覽的右鍵選單調。</source>
+        <translation>プレビューの大きさ（プレビュー枠に合わせる／固定の倍率／デスクトップ歌詞と同じ大きさ）は「表示 ▸ ライブプレビュー ▸ 文字サイズ」またはプレビューの右クリックメニューで変えられます。</translation>
+    </message>
+</context>
+<context>
+    <name>Profiles</name>
+    <message>
+        <source>慣例 Profile 管理</source>
+        <translation>表記ルールのプロファイルの管理</translation>
+    </message>
+    <message>
+        <source>關閉</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>重新命名</source>
+        <translation>名前の変更</translation>
+    </message>
+    <message>
+        <source>名稱：</source>
+        <translation>名前：</translation>
+    </message>
+    <message>
+        <source>另存慣例 Profile</source>
+        <translation>表記ルールのプロファイルを保存</translation>
+    </message>
+    <message>
+        <source>套用(&amp;A)</source>
+        <translation>適用(&amp;A)</translation>
+    </message>
+    <message>
+        <source>重新命名…(&amp;N)</source>
+        <translation>名前を変更(&amp;N)…</translation>
+    </message>
+    <message>
+        <source>刪除(&amp;D)</source>
+        <translation>削除(&amp;D)</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>取代(&amp;R)</source>
+        <translation>置き換え(&amp;R)</translation>
+    </message>
+    <message>
+        <source>匯出…(&amp;E)</source>
+        <translation>エクスポート(&amp;E)…</translation>
+    </message>
+    <message>
+        <source>匯入…(&amp;I)</source>
+        <translation>インポート(&amp;I)…</translation>
+    </message>
+    <message>
+        <source>預設（內建）</source>
+        <translation>既定（組み込み）</translation>
+    </message>
+    <message>
+        <source>刪除 Profile</source>
+        <translation>プロファイルの削除</translation>
+    </message>
+    <message>
+        <source>「default」是內建的 Profile，請使用其他名稱。</source>
+        <translation>「default」は組み込みのプロファイルです。別の名前にしてください。</translation>
+    </message>
+    <message>
+        <source>匯出 Profile</source>
+        <translation>プロファイルをエクスポート</translation>
+    </message>
+    <message>
+        <source>匯入 Profile</source>
+        <translation>プロファイルをインポート</translation>
+    </message>
+    <message>
+        <source>請先設定工作目錄（「檔案 ▸ 工作目錄 ▸ 變更…」）：匯出僅會寫入工作目錄。</source>
+        <translation>先に作業フォルダーを設定してください（「ファイル ▸ 作業フォルダー ▸ 変更…」）。エクスポートは作業フォルダーにだけ書き出します。</translation>
+    </message>
+    <message>
+        <source>此檔案中沒有可用的慣例 Profile。</source>
+        <translation>このファイルには使える表記ルールのプロファイルがありません。</translation>
+    </message>
+    <message>
+        <source>取代 Profile</source>
+        <translation>プロファイルの置き換え</translation>
+    </message>
+    <message>
+        <source>已另存慣例 Profile「{0}」。</source>
+        <translation>表記ルールのプロファイル「{0}」を保存しました。</translation>
+    </message>
+    <message>
+        <source>已套用慣例 Profile「{0}」：下次開檔或依慣例辨識時將依此設定。</source>
+        <translation>表記ルールのプロファイル「{0}」を適用しました。次にファイルを開くときや表記ルールで認識するときに使います。</translation>
+    </message>
+    <message>
+        <source>已改名為「{0}」。</source>
+        <translation>「{0}」に名前を変更しました。</translation>
+    </message>
+    <message>
+        <source>已刪除「{0}」。</source>
+        <translation>「{0}」を削除しました。</translation>
+    </message>
+    <message>
+        <source>已匯出到 {0}</source>
+        <translation>{0} にエクスポートしました</translation>
+    </message>
+    <message>
+        <source>{0}（目前）</source>
+        <translation>{0}（現在）</translation>
+    </message>
+    <message>
+        <source>要刪除「{0}」嗎？</source>
+        <translation>「{0}」を削除しますか？</translation>
+    </message>
+    <message>
+        <source>設定未能儲存（{0}）。</source>
+        <translation>設定を保存できませんでした（{0}）。</translation>
+    </message>
+    <message>
+        <source>名稱過長（最多 {0} 個字）。</source>
+        <translation>名前が長すぎます（最大 {0} 文字）。</translation>
+    </message>
+    <message>
+        <source>Profile 最多 {0} 個，請先刪除不使用的 Profile。</source>
+        <translation>プロファイルは最大 {0} 個です。使わないものを先に削除してください。</translation>
+    </message>
+    <message>
+        <source>慣例 Profile</source>
+        <translation>表記ルールのプロファイル</translation>
+    </message>
+    <message>
+        <source>匯入了 {0} 個 Profile。</source>
+        <translation>{0} 個のプロファイルをインポートしました。</translation>
+    </message>
+    <message>
+        <source>「{0}」已經存在。要取代嗎？</source>
+        <translation>「{0}」は既に存在します。置き換えますか？</translation>
+    </message>
+</context>
+<context>
+    <name>QuickTap</name>
+    <message>
+        <source>歌詞</source>
+        <translation>歌詞</translation>
+    </message>
+    <message>
+        <source>快速打點</source>
+        <translation>クイックタップ</translation>
+    </message>
+    <message>
+        <source>結束</source>
+        <translation>終了</translation>
+    </message>
+    <message>
+        <source>行頭</source>
+        <translation>行頭</translation>
+    </message>
+    <message>
+        <source>逐字</source>
+        <translation>単位ごと</translation>
+    </message>
+    <message>
+        <source>讀音</source>
+        <translation>読み</translation>
+    </message>
+    <message>
+        <source>假名</source>
+        <translation>かな</translation>
+    </message>
+    <message>
+        <source>存檔</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>復原</source>
+        <translation>元に戻す</translation>
+    </message>
+    <message>
+        <source>這一行重來</source>
+        <translation>この行を打ち直す</translation>
+    </message>
+    <message>
+        <source>上一行</source>
+        <translation>前の行</translation>
+    </message>
+    <message>
+        <source>下一行</source>
+        <translation>次の行</translation>
+    </message>
+    <message>
+        <source>循環這一行</source>
+        <translation>この行をループ</translation>
+    </message>
+    <message>
+        <source>校正</source>
+        <translation>補正</translation>
+    </message>
+    <message>
+        <source>重做</source>
+        <translation>やり直し</translation>
+    </message>
+    <message>
+        <source>已清除這一行的時間（可復原）。</source>
+        <translation>この行の時間を消去しました（元に戻せます）。</translation>
+    </message>
+    <message>
+        <source>暫停</source>
+        <translation>一時停止</translation>
+    </message>
+    <message>
+        <source>播放</source>
+        <translation>再生</translation>
+    </message>
+    <message>
+        <source>{0}：尚無時間</source>
+        <translation>{0}：まだ時間がありません</translation>
+    </message>
+    <message>
+        <source>{0}：已有 {1}，再打一次會覆寫</source>
+        <translation>{0}：{1} が付いています。もう一度タップすると上書きします</translation>
+    </message>
+</context>
+<context>
+    <name>Ranges</name>
+    <message>
+        <source>在錨點間自動均分</source>
+        <translation>アンカー間に均等に割り振る</translation>
+    </message>
+    <message>
+        <source>只補沒有時間的(&amp;F)</source>
+        <translation>時間のない単位だけ補う(&amp;F)</translation>
+    </message>
+    <message>
+        <source>範圍內已有 {0} 個已標記的時間</source>
+        <translation>範囲内に打ち込み済みの時間が {0} 個あります</translation>
+    </message>
+    <message>
+        <source>全部重新均分（會覆寫 {0} 個）(&amp;R)</source>
+        <translation>すべて均等割りし直す（{0} 個を上書き）(&amp;R)</translation>
+    </message>
+</context>
+<context>
+    <name>ReadingTable</name>
+    <message>
+        <source>寫法(&amp;S)：</source>
+        <translation>表記(&amp;S)：</translation>
+    </message>
+    <message>
+        <source>讀音(&amp;R)：</source>
+        <translation>読み(&amp;R)：</translation>
+    </message>
+    <message>
+        <source>我的讀音表</source>
+        <translation>マイ読み表</translation>
+    </message>
+    <message>
+        <source>清除…(&amp;C)</source>
+        <translation>クリア(&amp;C)…</translation>
+    </message>
+    <message>
+        <source>搜尋寫法或讀音…</source>
+        <translation>表記または読みを検索…</translation>
+    </message>
+    <message>
+        <source>來源(&amp;H)：</source>
+        <translation>出どころ(&amp;H)：</translation>
+    </message>
+    <message>
+        <source>全部</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <source>此處的變更會立即儲存，與選項的確定／取消無關。您在讀音自動推測的預覽中修改過的讀音，或從候選中選取第一個以外的讀音，會記錄於此，所有歌曲共用；在其他歌曲中會排在候選第一位，預設不勾選，同一首則直接套用。</source>
+        <translation>ここでの変更はすぐに保存され、オプションの OK／キャンセルとは関係ありません。読みの自動推定のプレビューで直した読みや、候補の 1 番目以外から選んだ読みがここに記録され、すべての曲で使われます。ほかの曲では候補の先頭に出ますが最初はチェックされず、同じ曲ではそのまま使われます。</translation>
+    </message>
+    <message>
+        <source>關閉</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>新增讀音</source>
+        <translation>読みを追加</translation>
+    </message>
+    <message>
+        <source>編輯讀音</source>
+        <translation>読みを編集</translation>
+    </message>
+    <message>
+        <source>您修改的</source>
+        <translation>自分で直した</translation>
+    </message>
+    <message>
+        <source>從候選中選取的</source>
+        <translation>候補から選んだ</translation>
+    </message>
+    <message>
+        <source>您新增的</source>
+        <translation>自分で追加</translation>
+    </message>
+    <message>
+        <source>匯入的</source>
+        <translation>インポート</translation>
+    </message>
+    <message>
+        <source>寫法須包含漢字，最多 32 個字，不得包含空白。</source>
+        <translation>表記には漢字が必要です（32 文字まで、空白なし）。</translation>
+    </message>
+    <message>
+        <source>請輸入讀音。</source>
+        <translation>読みを入力してください。</translation>
+    </message>
+    <message>
+        <source>讀音僅可使用假名（平假名、片假名、長音符號）。</source>
+        <translation>読みには仮名（ひらがな・カタカナ・長音符）しか使えません。</translation>
+    </message>
+    <message>
+        <source>讀音與寫法相同，不需記錄。</source>
+        <translation>読みが表記と同じなので、記録する必要はありません。</translation>
+    </message>
+    <message>
+        <source>讀音過長（每個漢字最多 6 個假名）。</source>
+        <translation>読みが長すぎます（漢字 1 字につき仮名 6 文字まで）。</translation>
+    </message>
+    <message>
+        <source>寫法</source>
+        <translation>表記</translation>
+    </message>
+    <message>
+        <source>讀音</source>
+        <translation>読み</translation>
+    </message>
+    <message>
+        <source>來源</source>
+        <translation>出どころ</translation>
+    </message>
+    <message>
+        <source>使用於</source>
+        <translation>使用</translation>
+    </message>
+    <message>
+        <source>上次使用</source>
+        <translation>最終使用</translation>
+    </message>
+    <message>
+        <source>新增…(&amp;N)</source>
+        <translation>追加(&amp;N)…</translation>
+    </message>
+    <message>
+        <source>編輯…(&amp;E)</source>
+        <translation>編集(&amp;E)…</translation>
+    </message>
+    <message>
+        <source>刪除(&amp;D)</source>
+        <translation>削除(&amp;D)</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>匯入(&amp;I)</source>
+        <translation>インポート(&amp;I)</translation>
+    </message>
+    <message>
+        <source>清除(&amp;C)</source>
+        <translation>消去(&amp;C)</translation>
+    </message>
+    <message>
+        <source>匯入…(&amp;I)</source>
+        <translation>インポート(&amp;I)…</translation>
+    </message>
+    <message>
+        <source>匯出…(&amp;X)</source>
+        <translation>エクスポート(&amp;X)…</translation>
+    </message>
+    <message>
+        <source>讀音表檔案已毀損：已視為空白，不會覆寫。按「清除…」會將毀損的檔案重新命名並保留，再從空白重新開始。</source>
+        <translation>読み表のファイルが壊れています。空として扱い、上書きはしません。「クリア…」を押すと、壊れたファイルを別名で残して空から始めます。</translation>
+    </message>
+    <message>
+        <source>這一筆已不在表中（可能已在其他視窗刪除）。</source>
+        <translation>この項目はもう表にありません（別のウィンドウで削除された可能性があります）。</translation>
+    </message>
+    <message>
+        <source>刪除讀音</source>
+        <translation>読みを削除</translation>
+    </message>
+    <message>
+        <source>清除讀音表</source>
+        <translation>読み表をクリア</translation>
+    </message>
+    <message>
+        <source>要清除整份讀音表嗎？毀損的檔案將重新命名並保留。</source>
+        <translation>読み表をすべてクリアしますか？壊れたファイルは別名で残します。</translation>
+    </message>
+    <message>
+        <source>此檔案中沒有可用的讀音（格式為每行「寫法&lt;Tab&gt;讀音」）。</source>
+        <translation>このファイルには使える読みがありません（1 行に「表記&lt;Tab&gt;読み」）。</translation>
+    </message>
+    <message>
+        <source>新增 {0} 筆、已經有 {1} 筆、表滿了略過 {2} 筆。</source>
+        <translation>追加 {0} 件、既存 {1} 件、満杯のためスキップ {2} 件。</translation>
+    </message>
+    <message>
+        <source>匯入讀音</source>
+        <translation>読みをインポート</translation>
+    </message>
+    <message>
+        <source>匯出讀音</source>
+        <translation>読みをエクスポート</translation>
+    </message>
+    <message>
+        <source>請先設定工作目錄（「檔案 ▸ 工作目錄 ▸ 變更…」）：匯出僅會寫入工作目錄。</source>
+        <translation>先に作業フォルダーを設定してください（「ファイル ▸ 作業フォルダー ▸ 変更…」）。エクスポートは作業フォルダーにだけ書き込みます。</translation>
+    </message>
+    <message>
+        <source>此讀音表由較新版本的 {app} 儲存：僅供檢視，無法修改。</source>
+        <translation>この読み表は新しいバージョンの {app} で保存されたため、表示のみで変更はできません。</translation>
+    </message>
+    <message>
+        <source>{0} 筆（上限 {1}）</source>
+        <translation>{0} 件（上限 {1}）</translation>
+    </message>
+    <message>
+        <source>要匯入嗎？</source>
+        <translation>インポートしますか？</translation>
+    </message>
+    <message>
+        <source>已匯入 {0} 筆。</source>
+        <translation>{0} 件をインポートしました。</translation>
+    </message>
+    <message>
+        <source>已匯出到 {0}</source>
+        <translation>{0} にエクスポートしました</translation>
+    </message>
+    <message>
+        <source>我的讀音表滿了（上限 {0} 筆，每個寫法 8 個讀音）。</source>
+        <translation>マイ読み表がいっぱいです（上限 {0} 件、1 表記につき読み 8 件）。</translation>
+    </message>
+    <message>
+        <source>「{0}」讀作「{1}」已在表中。</source>
+        <translation>「{0}」の読み「{1}」はすでに表にあります。</translation>
+    </message>
+    <message>
+        <source>要從我的讀音表刪除「{0}」讀「{1}」嗎？</source>
+        <translation>マイ読み表から「{0}」の読み「{1}」を削除しますか？</translation>
+    </message>
+    <message>
+        <source>已將毀損的讀音表重新命名並保留為 {0}。</source>
+        <translation>壊れた読み表は {0} という名前で残しました。</translation>
+    </message>
+    <message>
+        <source>不合規則、略過的行：{0}</source>
+        <translation>規則に合わずスキップした行：{0}</translation>
+    </message>
+    <message>
+        <source>讀音表（TSV）</source>
+        <translation>読み表（TSV）</translation>
+    </message>
+    <message>
+        <source>{0} 首</source>
+        <translation>{0} 曲</translation>
+    </message>
+</context>
+<context>
+    <name>Readings</name>
+    <message>
+        <source>獨立</source>
+        <translation>独立</translation>
+    </message>
+    <message>
+        <source>共用主行</source>
+        <translation>本文と共通</translation>
+    </message>
+    <message>
+        <source>套用(&amp;A)</source>
+        <translation>適用(&amp;A)</translation>
+    </message>
+    <message>
+        <source>讀音的文字將保留，原文單位的時間不變更。</source>
+        <translation>読みの文字は残し、本文の単位のタイミングは変えません。</translation>
+    </message>
+    <message>
+        <source>｜</source>
+        <translation>｜</translation>
+    </message>
+    <message>
+        <source>套用（{0}）(&amp;A)</source>
+        <translation>適用（{0}）(&amp;A)</translation>
+    </message>
+    <message>
+        <source>輸入整行假名</source>
+        <translation>行全体の読みを入力</translation>
+    </message>
+    <message>
+        <source>假名行(&amp;K)：</source>
+        <translation>かな行(&amp;K)：</translation>
+    </message>
+    <message>
+        <source>不改這一行的假名行時間模式。</source>
+        <translation>この行のかな行のタイミング（共通／独立）は変えません。</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>輸入ルビ</source>
+        <translation>ルビを入力</translation>
+    </message>
+    <message>
+        <source>從第(&amp;F)</source>
+        <translation>範囲(&amp;F)：</translation>
+    </message>
+    <message>
+        <source>字到第(&amp;T)</source>
+        <translation>文字目から(&amp;T)</translation>
+    </message>
+    <message>
+        <source>讀音(&amp;R)：</source>
+        <translation>読み(&amp;R)：</translation>
+    </message>
+    <message>
+        <source>從全假名文字檔匯入</source>
+        <translation>かな表記のテキストファイルから読み込む</translation>
+    </message>
+    <message>
+        <source>改回共用主行將捨棄假名行的行尾，以及從單位第一個字開始的讀音的第一段時間。</source>
+        <translation>本文と共通に戻すと、かな行の行末と、単位の先頭の文字から始まる読みの最初の区間の時刻がなくなります。</translation>
+    </message>
+    <message>
+        <source>部分假名的時間位於無法對應的位置，無法保留。</source>
+        <translation>一部のかなの時刻は対応しない位置にあるため保存できません。</translation>
+    </message>
+    <message>
+        <source>翻譯、羅馬字軌的行不掛讀音。</source>
+        <translation>翻訳・ローマ字トラックの行には読みを付けません。</translation>
+    </message>
+    <message>
+        <source>沒有未對齊的整行假名。</source>
+        <translation>対応が取れないかな行はありません。</translation>
+    </message>
+    <message>
+        <source>輸入的假名與這一行的原文不一致：請檢查是否漏打或多打了字。</source>
+        <translation>入力したかながこの行の本文と対応しません。抜けや余分な文字がないか確認してください。</translation>
+    </message>
+    <message>
+        <source>讀音沒有變。</source>
+        <translation>読みは変わっていません。</translation>
+    </message>
+    <message>
+        <source>選取的行有未對齊的整行假名，假名行時間一律為獨立：請先使用「自動對齊假名」。</source>
+        <translation>選択した行には対応が取れないかな行があるため、かな行のタイミングは常に独立です。先に「かなを自動で揃える」を使ってください。</translation>
+    </message>
+    <message>
+        <source>先選一行。</source>
+        <translation>先に行を選択してください。</translation>
+    </message>
+    <message>
+        <source>文件已變更，請重新執行。</source>
+        <translation>文書が変更されました。もう一度実行してください。</translation>
+    </message>
+    <message>
+        <source>此文件僅供檢視，無法修改。</source>
+        <translation>この文書は表示のみで、変更できません。</translation>
+    </message>
+    <message>
+        <source>ルビ的親文字不得跨行：請選取同一行內的單位。</source>
+        <translation>ルビの親文字は行をまたげません。同じ行の単位を選択してください。</translation>
+    </message>
+    <message>
+        <source>這一行有未對齊的整行假名：請先使用「自動對齊假名」。</source>
+        <translation>この行には対応が取れないかな行があります。先に「かなを自動で揃える」を使ってください。</translation>
+    </message>
+    <message>
+        <source>親文字的範圍或時間的格數不對。</source>
+        <translation>親文字の範囲か時刻の数が正しくありません。</translation>
+    </message>
+    <message>
+        <source>時間扣除全曲偏移後為負值，或超出範圍。</source>
+        <translation>全体オフセットを引くと負になるか、範囲外の時刻です。</translation>
+    </message>
+    <message>
+        <source>；</source>
+        <translation>；</translation>
+    </message>
+    <message>
+        <source>原文行：</source>
+        <translation>本文の行：</translation>
+    </message>
+    <message>
+        <source>親文字：</source>
+        <translation>親文字：</translation>
+    </message>
+    <message>
+        <source>字</source>
+        <translation>文字目まで</translation>
+    </message>
+    <message>
+        <source>開始（空＝併進前一段）</source>
+        <translation>開始（空欄＝前の区間に含める）</translation>
+    </message>
+    <message>
+        <source>讀音留空＝移除此範圍的讀音。</source>
+        <translation>読みを空欄にすると、この範囲の読みを削除します。</translation>
+    </message>
+    <message>
+        <source>讀音有逐字時間</source>
+        <translation>読みに文字ごとのタイミングあり</translation>
+    </message>
+    <message>
+        <source>只有讀音的文字</source>
+        <translation>読みの文字だけ</translation>
+    </message>
+    <message>
+        <source>清除此字讀音的時間</source>
+        <translation>この文字の読みのタイミングを消去</translation>
+    </message>
+    <message>
+        <source>清除讀音的時間</source>
+        <translation>読みのタイミングを消去</translation>
+    </message>
+    <message>
+        <source>對應 {0} 行（覆寫 {1} 份讀音）；{2} 行假名沒有對應的行，不匯入。</source>
+        <translation>{0} 行に対応（読み {1} 件を上書き）。{2} 行のかなはどの行にも対応しないため読み込みません。</translation>
+    </message>
+    <message>
+        <source>{0} 處無讀音</source>
+        <translation>読みなし {0} か所</translation>
+    </message>
+    <message>
+        <source>覆寫 {0} 份讀音</source>
+        <translation>読み {0} 件を上書き</translation>
+    </message>
+    <message>
+        <source>捨棄 {0} 個時間</source>
+        <translation>時刻 {0} 個を失う</translation>
+    </message>
+    <message>
+        <source>、</source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>（單位的開始）</source>
+        <translation>（単位の開始）</translation>
+    </message>
+    <message>
+        <source>文字檔與歌詞檔</source>
+        <translation>テキストファイルと歌詞ファイル</translation>
+    </message>
+    <message>
+        <source>所有檔案</source>
+        <translation>すべてのファイル</translation>
+    </message>
+    <message>
+        <source>假名行時間</source>
+        <translation>かな行のタイミング</translation>
+    </message>
+    <message>
+        <source>未對齊的整行假名</source>
+        <translation>対応が取れないかな行</translation>
+    </message>
+    <message>
+        <source>自動對齊假名</source>
+        <translation>かなを自動で揃える</translation>
+    </message>
+    <message>
+        <source>讀音</source>
+        <translation>読み</translation>
+    </message>
+    <message>
+        <source>覆寫 {0} 份讀音。</source>
+        <translation>読み {0} 件を上書きします。</translation>
+    </message>
+    <message>
+        <source>沒有對應的行</source>
+        <translation>どの行にも対応しない</translation>
+    </message>
+    <message>
+        <source>{0}（{1}）</source>
+        <translation>{0}（{1}）</translation>
+    </message>
+    <message>
+        <source>【{0} ↔ {1}】</source>
+        <translation>【{0} ↔ {1}】</translation>
+    </message>
+    <message>
+        <source>第 {0} 個字的時間無效（例：01:23.450）。</source>
+        <translation>{0} 文字目の時刻を読み取れません（例：01:23.450）。</translation>
+    </message>
+    <message>
+        <source>假名行時間已改為「{0}」。</source>
+        <translation>かな行のタイミングを「{0}」にしました。</translation>
+    </message>
+    <message>
+        <source>清除了 {0} 個讀音的時間。</source>
+        <translation>読みのタイミングを {0} 個消去しました。</translation>
+    </message>
+    <message>
+        <source>已對齊至各單位</source>
+        <translation>各単位に揃えた</translation>
+    </message>
+    <message>
+        <source>仍未對齊</source>
+        <translation>まだ揃っていない</translation>
+    </message>
+    <message>
+        <source>已對齊 {0} 行；{1} 行仍未對齊。</source>
+        <translation>{0} 行を揃えました。{1} 行はまだ揃っていません。</translation>
+    </message>
+    <message>
+        <source>（移除）</source>
+        <translation>（削除）</translation>
+    </message>
+    <message>
+        <source>匯入 {0} 行的讀音。</source>
+        <translation>{0} 行の読みを読み込みました。</translation>
+    </message>
+    <message>
+        <source>有未對齊的整行假名，維持獨立</source>
+        <translation>対応が取れないかな行があるため独立のまま</translation>
+    </message>
+    <message>
+        <source>{0} 個時間</source>
+        <translation>時刻 {0} 個</translation>
+    </message>
+    <message>
+        <source>無法讀取這個檔案：{0}</source>
+        <translation>このファイルを読み込めません：{0}</translation>
+    </message>
+</context>
+<context>
+    <name>Recent</name>
+    <message>
+        <source>已清除最近開啟的清單。</source>
+        <translation>最近開いたファイルの一覧を消去しました。</translation>
+    </message>
+    <message>
+        <source>清除清單(&amp;C)</source>
+        <translation>一覧を消去(&amp;C)</translation>
+    </message>
+    <message>
+        <source>（沒有）</source>
+        <translation>（なし）</translation>
+    </message>
+    <message>
+        <source>最近開啟的清單未能儲存（{0}）。</source>
+        <translation>最近開いたファイルの一覧を保存できませんでした（{0}）。</translation>
+    </message>
+    <message>
+        <source>找不到 {0}，已從清單移除。</source>
+        <translation>{0} が見つからないため、一覧から外しました。</translation>
+    </message>
+</context>
+<context>
+    <name>Recognition</name>
+    <message>
+        <source>原有的讀音改為獨立的時間</source>
+        <translation>もとの読みを独立したタイミングに変更</translation>
+    </message>
+    <message>
+        <source>檔頭標籤的錨點改至此行</source>
+        <translation>ヘッダータグのアンカーをこの行に変更</translation>
+    </message>
+    <message>
+        <source>寫出時無原文可保持原樣</source>
+        <translation>書き出すときにそのまま書ける元の文がない</translation>
+    </message>
+    <message>
+        <source>配對已改至另一行</source>
+        <translation>対応する行を別の行に変更</translation>
+    </message>
+    <message>
+        <source>自動分軌超過上限，本次整首未分軌</source>
+        <translation>自動トラック分けが上限を超えたため、今回は曲全体を分けていません</translation>
+    </message>
+    <message>
+        <source>標記為資訊行</source>
+        <translation>情報行にした</translation>
+    </message>
+    <message>
+        <source>填入顯示標題</source>
+        <translation>表示タイトルに入れた</translation>
+    </message>
+    <message>
+        <source>標成結尾標記</source>
+        <translation>終了マークを付けた</translation>
+    </message>
+    <message>
+        <source>沿用前一行的演唱者</source>
+        <translation>前の行の歌手を引き継いだ</translation>
+    </message>
+    <message>
+        <source>新增演唱者</source>
+        <translation>歌手を追加</translation>
+    </message>
+    <message>
+        <source>前綴的讀音填進演唱者的讀音</source>
+        <translation>接頭辞の読みを歌手の読みに入れた</translation>
+    </message>
+    <message>
+        <source>此文件沒有開檔時的辨識結果（新文件，或專案中未儲存）。</source>
+        <translation>この文書にはファイルを開いたときの認識結果がありません（新しい文書か、プロジェクトに保存されていません）。</translation>
+    </message>
+    <message>
+        <source>效果疊層（ASS）</source>
+        <translation>エフェクトレイヤー（ASS）</translation>
+    </message>
+    <message>
+        <source>分到哪條軌的行</source>
+        <translation>トラックに分けた行</translation>
+    </message>
+    <message>
+        <source>變成讀音的行（有依據 (a) 或 (b)）</source>
+        <translation>読みにした行（根拠 (a) または (b) あり）</translation>
+    </message>
+    <message>
+        <source>變成讀音的行（只靠 (c) 或雙行檔）</source>
+        <translation>読みにした行（(c) または二行表示のファイルのみ）</translation>
+    </message>
+    <message>
+        <source>變成讀音的行（和主行文字相同）</source>
+        <translation>読みにした行（本文と同じ文字）</translation>
+    </message>
+    <message>
+        <source>未對齊的整行假名</source>
+        <translation>対応が取れないかな行</translation>
+    </message>
+    <message>
+        <source>建議改為同時歌詞軌的行</source>
+        <translation>同時歌詞トラックにする候補</translation>
+    </message>
+    <message>
+        <source>無法辨識的</source>
+        <translation>認識できなかった行</translation>
+    </message>
+    <message>
+        <source>未分軌的同時間行組（組過大）</source>
+        <translation>分けなかった同時刻の行のグループ（大きすぎる）</translation>
+    </message>
+    <message>
+        <source>未處理完成</source>
+        <translation>処理しきれなかった</translation>
+    </message>
+    <message>
+        <source>多時間行的重新排列</source>
+        <translation>複数のタイムタグを持つ行の並べ替え</translation>
+    </message>
+    <message>
+        <source>捨棄的時間</source>
+        <translation>失われたタイムタグ</translation>
+    </message>
+    <message>
+        <source>移動行時移除的讀音</source>
+        <translation>行を移したときに外した読み</translation>
+    </message>
+    <message>
+        <source>改為 independent 的行</source>
+        <translation>読みを独立にした行</translation>
+    </message>
+    <message>
+        <source>變更錨點的檔頭標籤</source>
+        <translation>アンカーを変えたヘッダータグ</translation>
+    </message>
+    <message>
+        <source>無原文可保持原樣寫出的假名行</source>
+        <translation>そのまま書ける元の文がないかな行</translation>
+    </message>
+    <message>
+        <source>可能分軌錯誤的提示</source>
+        <translation>分け間違いかもしれない箇所</translation>
+    </message>
+    <message>
+        <source>第一行為中性、整組未分軌的同時間行組</source>
+        <translation>先頭の行が中立のため分けなかった同時刻のグループ</translation>
+    </message>
+    <message>
+        <source>整組皆為中性、未分軌的同時間行組</source>
+        <translation>すべて中立のため分けなかった同時刻のグループ</translation>
+    </message>
+    <message>
+        <source>辨識移動之行的原有配對</source>
+        <translation>移した行のもとの対応</translation>
+    </message>
+    <message>
+        <source>資訊行</source>
+        <translation>情報行</translation>
+    </message>
+    <message>
+        <source>顯示標題</source>
+        <translation>表示タイトル</translation>
+    </message>
+    <message>
+        <source>補上的製作資訊</source>
+        <translation>補ったクレジット</translation>
+    </message>
+    <message>
+        <source>結尾標記</source>
+        <translation>終了マーク</translation>
+    </message>
+    <message>
+        <source>演唱者前綴</source>
+        <translation>歌手の接頭辞</translation>
+    </message>
+    <message>
+        <source>新增的演唱者</source>
+        <translation>追加した歌手</translation>
+    </message>
+    <message>
+        <source>可能主客對調</source>
+        <translation>本文と訳が入れ替わっているかもしれない</translation>
+    </message>
+    <message>
+        <source>可能是讀音</source>
+        <translation>読みかもしれない</translation>
+    </message>
+    <message>
+        <source>專案儲存的辨識結果與目前的辨識設定或程式版本不一致，無法逐項還原。</source>
+        <translation>プロジェクトに保存された認識結果が、現在の認識の設定またはプログラムのバージョンと合わないため、項目ごとに元に戻せません。</translation>
+    </message>
+    <message>
+        <source>依慣例辨識目前歌詞（預覽）</source>
+        <translation>表記ルールで現在の歌詞を認識（プレビュー）</translation>
+    </message>
+    <message>
+        <source>開檔時的辨識結果</source>
+        <translation>ファイルを開いたときの認識結果</translation>
+    </message>
+    <message>
+        <source>勾選的項目即為已還原：勾選＝還原為讀入時的狀態，取消勾選已還原的項目＝依開檔時的結果重新套用。涉及同一行的項目將一併還原。之後已修改的項目無法還原。</source>
+        <translation>チェックが付いている項目は元に戻した状態です。チェックを付けると読み込んだときの状態に戻し、元に戻した項目のチェックを外すと、開いたときの結果をもう一度適用します。同じ行に関わる項目はまとめて元に戻します。その後に編集した項目は元に戻せません。</translation>
+    </message>
+    <message>
+        <source>↑↓ 移動&#x3000;Enter 跳至位置&#x3000;Space 切換勾選&#x3000;Menu 鍵：更多
+套用後可用 Ctrl+Z 復原</source>
+        <translation>↑↓ 移動&#x3000;Enter 位置へ移動&#x3000;Space チェックの切り替え&#x3000;Menu キー：その他
+適用後は Ctrl+Z で元に戻せます</translation>
+    </message>
+    <message>
+        <source>此曲不自動分軌(&amp;N)</source>
+        <translation>この曲は自動トラック分けしない(&amp;N)</translation>
+    </message>
+    <message>
+        <source>勾選時：自動分軌的項目全部還原，並記住此曲之後不執行自動分軌（其他辨識照常）。取消勾選僅表示不再記住。</source>
+        <translation>チェックすると、自動トラック分けの項目をすべて元に戻し、今後この曲では自動トラック分けをしないことを記憶します（ほかの認識はそのまま）。チェックを外すと記憶をやめるだけです。</translation>
+    </message>
+    <message>
+        <source>關閉</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>跳至位置(&amp;J)</source>
+        <translation>位置へ移動(&amp;J)</translation>
+    </message>
+    <message>
+        <source>複製清單(&amp;C)</source>
+        <translation>一覧をコピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>無法對應的項目已從此曲記住的設定中移除。</source>
+        <translation>対応する項目が見つからなかった分を、この曲で記憶した設定から外しました。</translation>
+    </message>
+    <message>
+        <source>併入「{0}」的讀音</source>
+        <translation>「{0}」の読みに統合</translation>
+    </message>
+    <message>
+        <source>放入「{0}」的未對齊整行假名</source>
+        <translation>「{0}」の対応が取れないかな行に入れた</translation>
+    </message>
+    <message>
+        <source>{0} 行同時開始，整組未分軌</source>
+        <translation>{0} 行が同時に始まるため、グループごと分けていません</translation>
+    </message>
+    <message>
+        <source>{0} 行已變更位置</source>
+        <translation>{0} 行の位置を変更</translation>
+    </message>
+    <message>
+        <source>{0} 個時間無法保存</source>
+        <translation>{0} 個のタイムタグを保持できない</translation>
+    </message>
+    <message>
+        <source>移除 {0} 個讀音</source>
+        <translation>{0} 個の読みを外した</translation>
+    </message>
+    <message>
+        <source>{0}：可使用「移到軌」或還原</source>
+        <translation>{0}：「別のトラックへ移動」か元に戻すで直せます</translation>
+    </message>
+    <message>
+        <source>{0} 層改為原樣行</source>
+        <translation>{0} 層をそのままの行に変更</translation>
+    </message>
+    <message>
+        <source>補入製作資訊（{0}）</source>
+        <translation>クレジットに追加（{0}）</translation>
+    </message>
+    <message>
+        <source>移除前綴「{0}」，設為此行的演唱者</source>
+        <translation>接頭辞「{0}」を外し、この行の歌手にした</translation>
+    </message>
+    <message>
+        <source>沒有可還原的辨識（均已還原，或之後已被修改）。</source>
+        <translation>元に戻せる認識はありません（すべて元に戻したか、その後に編集されています）。</translation>
+    </message>
+    <message>
+        <source>文件已變更，請重新執行。</source>
+        <translation>文書が変更されました。もう一度実行してください。</translation>
+    </message>
+    <message>
+        <source>此文件僅供檢視，無法修改。</source>
+        <translation>この文書は表示のみで、変更できません。</translation>
+    </message>
+    <message>
+        <source>勾選的項目將會套用：取消勾選的項目不套用（涉及同一行的項目一併處理）。既有的翻譯、羅馬字軌視為成立的欄。</source>
+        <translation>チェックが付いている項目を適用します。チェックを外した項目は適用しません（同じ行に関わる項目はまとめて扱います）。既存の翻訳トラックとローマ字トラックは成立した列として扱います。</translation>
+    </message>
+    <message>
+        <source>開檔時的辨識未做任何變更（此曲依記住的設定不自動分軌）。</source>
+        <translation>ファイルを開いたときの認識では何も変更していません（この曲は記憶した設定により自動トラック分けをしていません）。</translation>
+    </message>
+    <message>
+        <source>行</source>
+        <translation>行</translation>
+    </message>
+    <message>
+        <source>文字</source>
+        <translation>文字</translation>
+    </message>
+    <message>
+        <source>說明</source>
+        <translation>説明</translation>
+    </message>
+    <message>
+        <source>狀態</source>
+        <translation>状態</translation>
+    </message>
+    <message>
+        <source>之後已被修改，無法還原（復原該次編輯後即可還原）</source>
+        <translation>その後に編集されたため元に戻せません（その編集を元に戻すと使えます）</translation>
+    </message>
+    <message>
+        <source>留在主軌</source>
+        <translation>メイントラックに残す</translation>
+    </message>
+    <message>
+        <source>翻譯</source>
+        <translation>翻訳</translation>
+    </message>
+    <message>
+        <source>羅馬字</source>
+        <translation>ローマ字</translation>
+    </message>
+    <message>
+        <source>同時歌詞</source>
+        <translation>同時歌詞</translation>
+    </message>
+    <message>
+        <source>假名行</source>
+        <translation>かな行</translation>
+    </message>
+    <message>
+        <source>主軌中沒有同時開始的行，不需指定角色。</source>
+        <translation>メイントラックに同時に始まる行がないため、役割を指定する必要はありません。</translation>
+    </message>
+    <message>
+        <source>每一行均留在主軌，無需變更。</source>
+        <translation>すべての行がメイントラックに残るため、変更はありません。</translation>
+    </message>
+    <message>
+        <source>併入「{0}」的讀音（部分對齊，未對上：{1}）</source>
+        <translation>「{0}」の読みに統合（一部だけ対応、未対応：{1}）</translation>
+    </message>
+    <message>
+        <source>套用(&amp;P)</source>
+        <translation>適用(&amp;P)</translation>
+    </message>
+    <message>
+        <source>還原(&amp;R)</source>
+        <translation>元に戻す(&amp;R)</translation>
+    </message>
+    <message>
+        <source>整區勾選(&amp;A)</source>
+        <translation>このグループをすべてチェック(&amp;A)</translation>
+    </message>
+    <message>
+        <source>整區取消(&amp;N)</source>
+        <translation>このグループのチェックをすべて外す(&amp;N)</translation>
+    </message>
+    <message>
+        <source>開檔時的辨識未做任何變更。</source>
+        <translation>ファイルを開いたときの認識では何も変更していません。</translation>
+    </message>
+    <message>
+        <source>已還原 {0} 項、略過 {1} 項（之後已被修改）。</source>
+        <translation>{0} 件を元に戻しました。{1} 件はその後に編集されたためスキップしました。</translation>
+    </message>
+    <message>
+        <source>分到「{0}」</source>
+        <translation>「{0}」へ</translation>
+    </message>
+    <message>
+        <source>{0}（{1}）</source>
+        <translation>{0}（{1}）</translation>
+    </message>
+    <message>
+        <source>這首歌不自動分軌，將一併還原</source>
+        <translation>この曲は自動トラック分けしない：まとめて元に戻す</translation>
+    </message>
+    <message>
+        <source>套用（還原 {0} 項、重新套用 {1} 項）(&amp;A)</source>
+        <translation>適用（{0} 件を元に戻す、{1} 件を再適用）(&amp;A)</translation>
+    </message>
+    <message>
+        <source>收合這一區(&amp;O)</source>
+        <translation>このグループを折りたたむ(&amp;O)</translation>
+    </message>
+    <message>
+        <source>展開這一區(&amp;E)</source>
+        <translation>このグループを展開(&amp;E)</translation>
+    </message>
+    <message>
+        <source>已更新這首記住的設定。</source>
+        <translation>この曲で記憶した設定を更新しました。</translation>
+    </message>
+    <message>
+        <source>還原 {0} 項、重新套用 {1} 項。</source>
+        <translation>{0} 件を元に戻し、{1} 件を再適用しました。</translation>
+    </message>
+    <message>
+        <source>依慣例辨識：套用了 {0} 項。</source>
+        <translation>表記ルールによる認識：{0} 件を適用しました。</translation>
+    </message>
+    <message>
+        <source>已依指定的角色重新分軌：{0} 組、{1} 行。</source>
+        <translation>指定した役割でトラックを分け直しました：{0} グループ、{1} 行。</translation>
+    </message>
+    <message>
+        <source>第 {0} 行的主行已有讀音或假名行，無法再作為假名行；未套用。</source>
+        <translation>{0} 行目の本文にはすでに読みかかな行があるため、かな行にできません。適用しませんでした。</translation>
+    </message>
+    <message>
+        <source>第 {0} 行之前找不到同時開始的主行，無法作為假名行；未套用。</source>
+        <translation>{0} 行目の前に同時に始まる本文の行がないため、かな行にできません。適用しませんでした。</translation>
+    </message>
+    <message>
+        <source>第 {0} 行無法移至選取的軌；未套用。</source>
+        <translation>{0} 行目を選んだトラックへ移動できません。適用しませんでした。</translation>
+    </message>
+    <message>
+        <source>第 {0} 行已不存在；未套用。</source>
+        <translation>{0} 行目はもうありません。適用しませんでした。</translation>
+    </message>
+    <message>
+        <source>套用（{0} 項）(&amp;A)</source>
+        <translation>適用（{0} 件）(&amp;A)</translation>
+    </message>
+    <message>
+        <source>這首記住的設定未能儲存（{0}）。</source>
+        <translation>この曲で記憶した設定を保存できませんでした（{0}）。</translation>
+    </message>
+    <message>
+        <source>依慣例辨識未找到需要變更之處。</source>
+        <translation>表記ルールによる認識では、変更する箇所が見つかりませんでした。</translation>
+    </message>
+    <message>
+        <source>已全部取消勾選，未套用。</source>
+        <translation>すべてのチェックが外れているため、適用しませんでした。</translation>
+    </message>
+    <message>
+        <source>套用</source>
+        <translation>適用</translation>
+    </message>
+    <message>
+        <source>不套用</source>
+        <translation>適用しない</translation>
+    </message>
+    <message>
+        <source>已還原</source>
+        <translation>元に戻した状態</translation>
+    </message>
+    <message>
+        <source>依辨識結果</source>
+        <translation>認識の結果のまま</translation>
+    </message>
+    <message>
+        <source>僅列出</source>
+        <translation>表示のみ</translation>
+    </message>
+    <message>
+        <source>{0}（cue 內的一行）</source>
+        <translation>{0}（キュー内の 1 行）</translation>
+    </message>
+    <message>
+        <source>保留在主軌；可使用「移到軌」</source>
+        <translation>メイントラックに残した（「別のトラックへ移動」で移せます）</translation>
+    </message>
+    <message>
+        <source>無法區分是翻譯、讀音或另一部；保留在主軌</source>
+        <translation>翻訳か読みか別のパートか判別できないため、メイントラックに残した</translation>
+    </message>
+    <message>
+        <source>{0}：新的軌</source>
+        <translation>{0}：新しいトラック</translation>
+    </message>
+    <message>
+        <source>{0}；同組 {1} 項一併處理</source>
+        <translation>{0}・同じグループの {1} 件と一緒</translation>
+    </message>
+    <message>
+        <source>已隨同組還原</source>
+        <translation>同じグループと一緒に元に戻した状態</translation>
+    </message>
+    <message>
+        <source>隨同組還原</source>
+        <translation>同じグループと一緒に元に戻る</translation>
+    </message>
+    <message>
+        <source>{0}：{1}</source>
+        <translation>{0}：{1}</translation>
+    </message>
+    <message>
+        <source>{0}；連帶還原同組 {1} 項</source>
+        <translation>{0}・まとめて元に戻す（同じグループの {1} 件）</translation>
+    </message>
+</context>
+<context>
+    <name>Reopen</name>
+    <message>
+        <source>計算中…</source>
+        <translation>計算中…</translation>
+    </message>
+    <message>
+        <source>重新開啟(&amp;R)</source>
+        <translation>開き直す(&amp;R)</translation>
+    </message>
+    <message>
+        <source>用這個重新開啟(&amp;R)</source>
+        <translation>これで開き直す(&amp;R)</translation>
+    </message>
+    <message>
+        <source>複製(&amp;C)</source>
+        <translation>コピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>指定編碼</source>
+        <translation>文字コードの指定</translation>
+    </message>
+    <message>
+        <source>指定格式</source>
+        <translation>形式の指定</translation>
+    </message>
+    <message>
+        <source>此檔案可能需要擴充外掛，但已安裝的外掛均無法辨識。</source>
+        <translation>このファイルにはプラグインが必要なようですが、インストール済みのプラグインはどれも認識できません。</translation>
+    </message>
+    <message>
+        <source>擴充外掛…(&amp;X)</source>
+        <translation>プラグイン(&amp;X)…</translation>
+    </message>
+    <message>
+        <source>說明</source>
+        <translation>詳細</translation>
+    </message>
+    <message>
+        <source>預覽（前 20 行）：</source>
+        <translation>プレビュー（先頭 20 行）：</translation>
+    </message>
+    <message>
+        <source>格式選項</source>
+        <translation>形式のオプション</translation>
+    </message>
+    <message>
+        <source>記住此檔案使用此編碼(&amp;M)</source>
+        <translation>このファイルにこの文字コードを記憶する(&amp;M)</translation>
+    </message>
+    <message>
+        <source>記住此檔案使用此格式(&amp;M)</source>
+        <translation>このファイルにこの形式を記憶する(&amp;M)</translation>
+    </message>
+    <message>
+        <source>自動偵測：{0}</source>
+        <translation>自動検出：{0}</translation>
+    </message>
+    <message>
+        <source>常用</source>
+        <translation>よく使うもの</translation>
+    </message>
+    <message>
+        <source>其他編碼</source>
+        <translation>その他の文字コード</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n 處無法解碼</source>
+        <translation>
+            <numerusform>%n か所をデコードできません</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>可完整解碼</source>
+        <translation>デコードエラーなし</translation>
+    </message>
+    <message>
+        <source>編碼</source>
+        <translation>文字コード</translation>
+    </message>
+    <message>
+        <source>格式</source>
+        <translation>形式</translation>
+    </message>
+    <message>
+        <source>{0}（{1}）</source>
+        <translation>{0}（{1}）</translation>
+    </message>
+    <message>
+        <source>偵測到 {0}，依 BOM 或格式的規定改用 {1}</source>
+        <translation>{0} を検出しましたが、BOM または形式の規定により {1} を使います</translation>
+    </message>
+    <message>
+        <source>無法讀取這個檔案：{0}</source>
+        <translation>このファイルを読み取れません：{0}</translation>
+    </message>
+    <message>
+        <source>無法記住（{0}）。</source>
+        <translation>記憶できませんでした（{0}）。</translation>
+    </message>
+    <message>
+        <source>分數 {0}</source>
+        <translation>スコア {0}</translation>
+    </message>
+</context>
+<context>
+    <name>Roles</name>
+    <message>
+        <source>原文（留在主軌）</source>
+        <translation>本文（メイントラックに残す）</translation>
+    </message>
+    <message>
+        <source>假名行</source>
+        <translation>かな行</translation>
+    </message>
+    <message>
+        <source>翻譯</source>
+        <translation>翻訳</translation>
+    </message>
+    <message>
+        <source>羅馬字</source>
+        <translation>ローマ字</translation>
+    </message>
+    <message>
+        <source>同時歌詞</source>
+        <translation>同時歌詞</translation>
+    </message>
+    <message>
+        <source>指定每組的角色</source>
+        <translation>グループごとの役割を指定</translation>
+    </message>
+    <message>
+        <source>會先還原開檔時的自動分軌；翻譯、羅馬字、同時歌詞各建一條新的軌。</source>
+        <translation>開いたときの自動トラック分けを先に元に戻します。翻訳、ローマ字、同時歌詞はそれぞれ新しいトラックを 1 本作ります。</translation>
+    </message>
+    <message>
+        <source>套用</source>
+        <translation>適用</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>角色</source>
+        <translation>役割</translation>
+    </message>
+    <message>
+        <source>同時開始的行視為一組（此曲共 {0} 組）。請參照下方前幾組，指定每組第幾行的類別，將套用至整首。</source>
+        <translation>同時に始まる行を 1 グループとします（この曲は {0} グループ）。下の最初のいくつかのグループを見て、各グループの何行目が何かを指定すると、曲全体にまとめて適用します。</translation>
+    </message>
+    <message>
+        <source>第 {0} 組</source>
+        <translation>グループ {0}</translation>
+    </message>
+    <message>
+        <source>第 {0} 行</source>
+        <translation>{0} 行目</translation>
+    </message>
+</context>
+<context>
+    <name>Segmenting</name>
+    <message>
+        <source>分割點</source>
+        <translation>分割位置</translation>
+    </message>
+    <message>
+        <source>分割單位</source>
+        <translation>単位を分割</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>套用(&amp;A)</source>
+        <translation>適用(&amp;A)</translation>
+    </message>
+    <message>
+        <source>切分</source>
+        <translation>区切り</translation>
+    </message>
+    <message>
+        <source>手動調整過的行也重切(&amp;M)</source>
+        <translation>手動で調整した行も区切り直す(&amp;M)</translation>
+    </message>
+    <message>
+        <source>依規則重切全曲</source>
+        <translation>曲全体を規則で区切り直す</translation>
+    </message>
+    <message>
+        <source>依規則重切本行</source>
+        <translation>この行を規則で区切り直す</translation>
+    </message>
+    <message>
+        <source>←／→ 移動&#x3000;Space 切換分割點&#x3000;Enter 套用&#x3000;Esc 取消</source>
+        <translation>←／→ 移動&#x3000;Space 分割位置の切り替え&#x3000;Enter 適用&#x3000;Esc キャンセル</translation>
+    </message>
+    <message>
+        <source>結果：（尚未選取分割點）</source>
+        <translation>結果：（分割位置が未選択）</translation>
+    </message>
+    <message>
+        <source>第 {0} 行第 {1} 個</source>
+        <translation>{0} 行目の {1} 番目</translation>
+    </message>
+    <message>
+        <source>沒有將捨棄的時間</source>
+        <translation>失われる時間はありません</translation>
+    </message>
+    <message>
+        <source>；</source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>整份讀音跨兩段（不切讀音）(&amp;W)</source>
+        <translation>読み全体を両方にまたがらせる（読みを分けない）(&amp;W)</translation>
+    </message>
+    <message>
+        <source>後段讀音第一個假名的時間：改為假名行時間獨立並保留(&amp;K)</source>
+        <translation>後半の読みの最初のかなの時刻：かな行のタイミングを独立にして残す(&amp;K)</translation>
+    </message>
+    <message>
+        <source>合併了讀音段。</source>
+        <translation>読みの区切りを結合しました。</translation>
+    </message>
+    <message>
+        <source>合併 ん 與拉長的母音</source>
+        <translation>ん と伸ばす母音をまとめる</translation>
+    </message>
+    <message>
+        <source>分割讀音段</source>
+        <translation>読みの区切りを分割</translation>
+    </message>
+    <message>
+        <source>讀音的分割點</source>
+        <translation>読みの分割位置</translation>
+    </message>
+    <message>
+        <source>多份讀音跨越分割點：目前版本僅能整份跨兩段。</source>
+        <translation>複数の読みが分割位置をまたいでいます。このバージョンでは読み全体をまたがらせることしかできません。</translation>
+    </message>
+    <message>
+        <source>後段讀音的第一個假名有時間，與主行共用時無處可放：未勾選即捨棄（套用前會列出）。</source>
+        <translation>後半の読みの最初のかなに時刻があり、本文と共通のタイミングでは置き場所がありません。チェックしないと削除されます（適用前に一覧表示）。</translation>
+    </message>
+    <message>
+        <source>已合併讀音段，並移除後段的時間（可按 Ctrl+Z 復原）。</source>
+        <translation>読みの区切りを結合しました。後ろの区切りのタイミングは削除されました（Ctrl+Z で元に戻せます）。</translation>
+    </message>
+    <message>
+        <source>第 {0} 行</source>
+        <translation>{0} 行目</translation>
+    </message>
+    <message>
+        <source>翻譯、羅馬字軌的行不切分（整行一個單位）。</source>
+        <translation>翻訳・ローマ字トラックの行は区切りません（1 行で 1 単位）。</translation>
+    </message>
+    <message>
+        <source>依目前的切分規則，沒有需要變更的行。</source>
+        <translation>現在の区切り規則では変更する行はありません。</translation>
+    </message>
+    <message>
+        <source>文件已變更，請重新執行。</source>
+        <translation>文書が変更されました。もう一度実行してください。</translation>
+    </message>
+    <message>
+        <source>這一行沒有單位。</source>
+        <translation>この行には単位がありません。</translation>
+    </message>
+    <message>
+        <source>沒有可合併的其他單位。</source>
+        <translation>結合できる単位がありません。</translation>
+    </message>
+    <message>
+        <source>只有一個字的單位無法分割。</source>
+        <translation>1 文字だけの単位は分割できません。</translation>
+    </message>
+    <message>
+        <source>切分沒有變更。</source>
+        <translation>区切りは変わりません。</translation>
+    </message>
+    <message>
+        <source>選取的單位跨越多行：合併單位僅限同一行；如需合併行，請使用「與下一行合併」。</source>
+        <translation>選択した単位が複数の行にまたがっています。単位の結合は同じ行の中だけです。行を結合するには「次の行と結合」を使ってください。</translation>
+    </message>
+    <message>
+        <source>範圍前後找不到有時間的錨點，或範圍內均已有時間。</source>
+        <translation>範囲の前後に時間のあるアンカーが見つからないか、範囲内のすべてに時間があります。</translation>
+    </message>
+    <message>
+        <source>同一份讀音中沒有可合併的其他段（尚未分段的讀音原本即為一份）。</source>
+        <translation>同じ読みの中に結合できる区切りがありません（区切られていない読みはもともと一つです）。</translation>
+    </message>
+    <message>
+        <source>分割點不得位於拗音、小寫的假名或組合字元之前。</source>
+        <translation>拗音・小書きの仮名・結合文字の前では分割できません。</translation>
+    </message>
+    <message>
+        <source>［{0} {1}］</source>
+        <translation>［{0} {1}］</translation>
+    </message>
+    <message>
+        <source>分割了讀音段：後段沒有時間，等打點（Ctrl+Z 復原）。</source>
+        <translation>読みの区切りを分割しました。後ろの区切りは時間なし（タップ待ち）です（Ctrl+Z で元に戻せます）。</translation>
+    </message>
+    <message>
+        <source>讀音段：「{0}」（{1}，已有時間 {2}）</source>
+        <translation>読みの区切り：「{0}」（{1}、時間 {2}）</translation>
+    </message>
+    <message>
+        <source>讀音段：「{0}」（{1}）</source>
+        <translation>読みの区切り：「{0}」（{1}）</translation>
+    </message>
+    <message>
+        <source>單位：「{0}」（{1}，已有時間 {2}）</source>
+        <translation>単位：「{0}」（{1}、時間 {2}）</translation>
+    </message>
+    <message>
+        <source>單位：「{0}」（{1}）</source>
+        <translation>単位：「{0}」（{1}）</translation>
+    </message>
+    <message>
+        <source>分割了讀音段（{0} 刀）：後段沒有時間，等打點（每一刀 Ctrl+Z 復原一次）。</source>
+        <translation>読みの区切りを {0} か所で分割しました。後ろの区切りは時間なし（タップ待ち）です（Ctrl+Z 1 回で 1 か所ずつ元に戻せます）。</translation>
+    </message>
+    <message>
+        <source>結果：{0}</source>
+        <translation>結果：{0}</translation>
+    </message>
+    <message>
+        <source>第 {0} 個單位</source>
+        <translation>{0} 番目の単位</translation>
+    </message>
+    <message>
+        <source>合併單位</source>
+        <translation>単位を結合</translation>
+    </message>
+    <message>
+        <source>與前一單位合併</source>
+        <translation>前の単位と結合</translation>
+    </message>
+    <message>
+        <source>沒有需要變更的行（手動調整過的行需勾選上方的選項才會重切）。</source>
+        <translation>変更する行はありません（手動で調整した行は、上のオプションをオンにすると区切り直します）。</translation>
+    </message>
+    <message>
+        <source>影響 {0} 行</source>
+        <translation>{0} 行に影響</translation>
+    </message>
+    <message>
+        <source>讀音「{0}」（時間 {1}）</source>
+        <translation>読み「{0}」（時刻 {1}）</translation>
+    </message>
+    <message>
+        <source>讀音「{0}」</source>
+        <translation>読み「{0}」</translation>
+    </message>
+    <message>
+        <source>{0} 處聲部或強調不同，請選擇保留哪一個</source>
+        <translation>パートまたは強調が異なる箇所が {0} 件あります。残すほうを選択してください</translation>
+    </message>
+    <message>
+        <source>聲部與強調</source>
+        <translation>パートと強調</translation>
+    </message>
+    <message>
+        <source>「{0}」（{1}）</source>
+        <translation>「{0}」（{1}）</translation>
+    </message>
+    <message>
+        <source>強調</source>
+        <translation>強調</translation>
+    </message>
+    <message>
+        <source>無聲部</source>
+        <translation>パートなし</translation>
+    </message>
+    <message>
+        <source>整行假名</source>
+        <translation>行全体のかな</translation>
+    </message>
+    <message>
+        <source>變更 {0} 份讀音</source>
+        <translation>読み {0} 件を変更</translation>
+    </message>
+    <message>
+        <source>讀音也必須選取 {0} 個分割點（目前 {1} 個）。</source>
+        <translation>読みの分割位置も {0} か所選択してください（現在 {1} か所）。</translation>
+    </message>
+    <message>
+        <source>沒有可合併的 ん 或拉長的母音（請參閱選項「編輯」頁的切分規則）。</source>
+        <translation>まとめる ん や伸ばす母音はありません（オプションの「編集」ページの区切り規則を確認してください）。</translation>
+    </message>
+    <message>
+        <source>保留這個時間</source>
+        <translation>この時間を残す</translation>
+    </message>
+    <message>
+        <source>略過 {0} 行（讀音無法套用新的切分）</source>
+        <translation>{0} 行をスキップ（読みを新しい区切りに付け直せません）</translation>
+    </message>
+    <message>
+        <source>、</source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>將捨棄 {0} 個時間</source>
+        <translation>{0} 個の時間が失われます</translation>
+    </message>
+    <message>
+        <source>讀音無法套用新的切分（跨越多個單位的讀音與其他讀音重疊，或讀音的第一個時間無處可放），本次未執行。</source>
+        <translation>読みを新しい区切りに付け直せません（複数の単位にまたがる読みが別の読みと重なる、または読みの最初の時刻を置く場所がない）。今回は実行しません。</translation>
+    </message>
+    <message>
+        <source>{0} 處變更了單位的第一個字（預設保留時間）</source>
+        <translation>単位の先頭の文字を置き換えた箇所が {0} か所（既定で時間を残す）</translation>
+    </message>
+    <message>
+        <source>{0} 份讀音的親文字已變更，將會捨棄</source>
+        <translation>{0} 件の読みは親文字が変わるため失われます</translation>
+    </message>
+    <message>
+        <source>略過 {0} 行手動調整過的</source>
+        <translation>手動で調整した {0} 行はスキップ</translation>
+    </message>
+    <message>
+        <source>結束 {0}</source>
+        <translation>終了 {0}</translation>
+    </message>
+    <message>
+        <source>時間 {0}</source>
+        <translation>時間 {0}</translation>
+    </message>
+</context>
+<context>
+    <name>Settings</name>
+    <message>
+        <source>已將設定從舊的位置複製到新的位置。舊的資料夾仍保留：{0}</source>
+        <translation>設定を以前の場所から新しい場所にコピーしました。以前のフォルダーはそのまま残っています：{0}</translation>
+    </message>
+    <message>
+        <source>無法從舊的位置複製設定（{0}）。目前使用新的設定；舊的資料夾沒有變更：{1}</source>
+        <translation>以前の場所から設定をコピーできませんでした（{0}）。新しい設定を使用しています。以前のフォルダーは変更されていません：{1}</translation>
+    </message>
+    <message>
+        <source>其中 {0} 個項目是連結，未複製。</source>
+        <translation>リンク {0} 件はコピーされませんでした。</translation>
+    </message>
+</context>
+<context>
+    <name>Shortcuts</name>
+    <message>
+        <source>只能指派一組按鍵</source>
+        <translation>割り当てられるのはキーの組み合わせ 1 つだけです</translation>
+    </message>
+    <message>
+        <source>Ctrl+Space 可能與輸入法的切換鍵衝突</source>
+        <translation>Ctrl+Space は入力方式の切り替えキーと衝突するおそれがあります</translation>
+    </message>
+    <message>
+        <source>Alt＋字母保留給選單的助記符</source>
+        <translation>Alt＋英字はメニューのアクセスキー用に予約されています</translation>
+    </message>
+    <message>
+        <source>F10 用來啟動選單列</source>
+        <translation>F10 はメニューバーの起動に使われます</translation>
+    </message>
+    <message>
+        <source>Ctrl+Alt＋方向鍵可能被顯示卡驅動程式用於旋轉螢幕</source>
+        <translation>Ctrl+Alt＋方向キーはグラフィックドライバーの画面回転に使われることがあります</translation>
+    </message>
+    <message>
+        <source>全域</source>
+        <translation>全体</translation>
+    </message>
+    <message>
+        <source>指令面（歌詞表、時間軸）</source>
+        <translation>コマンド面（歌詞一覧、タイムライン）</translation>
+    </message>
+    <message>
+        <source>文字面板</source>
+        <translation>テキストパネル</translation>
+    </message>
+    <message>
+        <source>打點模式中</source>
+        <translation>タップモード中</translation>
+    </message>
+    <message>
+        <source>⌘⌫ 是確認對話框的保留組合</source>
+        <translation>⌘⌫ は確認ダイアログ用に予約されています</translation>
+    </message>
+    <message>
+        <source>⌘M、⌘H 是 macOS 的縮到 Dock、隱藏程式</source>
+        <translation>⌘M、⌘H は macOS の「Dock にしまう」「隠す」です</translation>
+    </message>
+    <message>
+        <source>鍵盤快捷鍵</source>
+        <translation>キーボードショートカット</translation>
+    </message>
+    <message>
+        <source>錄製(&amp;E)</source>
+        <translation>記録(&amp;E)</translation>
+    </message>
+    <message>
+        <source>還原這一項(&amp;U)</source>
+        <translation>この項目を元に戻す(&amp;U)</translation>
+    </message>
+    <message>
+        <source>清除(&amp;L)</source>
+        <translation>クリア(&amp;L)</translation>
+    </message>
+    <message>
+        <source>重設為預設(&amp;R)</source>
+        <translation>既定に戻す(&amp;R)</translation>
+    </message>
+    <message>
+        <source>全部重設(&amp;A)</source>
+        <translation>すべて既定に戻す(&amp;A)</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>確定</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>打點模式中仍使用此鍵</source>
+        <translation>このキーはタップモード中も通常どおり使います</translation>
+    </message>
+    <message>
+        <source>動作</source>
+        <translation>操作</translation>
+    </message>
+    <message>
+        <source>按鍵</source>
+        <translation>キー</translation>
+    </message>
+    <message>
+        <source>衝突</source>
+        <translation>競合</translation>
+    </message>
+    <message>
+        <source>、</source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>請按下打點時要使用的實體鍵…</source>
+        <translation>物理キーを押してください（タップするときに押すキー）…</translation>
+    </message>
+    <message>
+        <source>請按下要指派的按鍵（Esc、Enter、Tab 也會錄製）…</source>
+        <translation>割り当てるキーを押してください（Esc、Enter、Tab も記録されます）…</translation>
+    </message>
+    <message>
+        <source>找不到程式設定資料夾：快捷鍵僅在本次執行期間有效。</source>
+        <translation>設定フォルダーがないため、ショートカットは今回だけ有効です。</translation>
+    </message>
+    <message>
+        <source>快捷鍵已更新。</source>
+        <translation>ショートカットを更新しました。</translation>
+    </message>
+    <message>
+        <source>兩個打點鍵相同</source>
+        <translation>2 つのタップキーが同じです</translation>
+    </message>
+    <message>
+        <source>已錄製 {0}。如有錯誤，請按「還原這一項」。</source>
+        <translation>{0} を記録しました。間違えたときは「この項目を元に戻す」を押してください。</translation>
+    </message>
+    <message>
+        <source>；</source>
+        <translation>；</translation>
+    </message>
+    <message>
+        <source>按鍵有衝突，請先修正，才能按「確定」：{0}</source>
+        <translation>競合があります。直してから「OK」を押してください：{0}</translation>
+    </message>
+    <message>
+        <source>設定中有 {0} 個快捷鍵互相衝突，已還原為預設值。</source>
+        <translation>設定の {0} 個のショートカットが競合していたため、既定に戻しました。</translation>
+    </message>
+    <message>
+        <source>快捷鍵未能儲存（{0}）。</source>
+        <translation>ショートカットを保存できませんでした（{0}）。</translation>
+    </message>
+    <message>
+        <source>{0}：{1}</source>
+        <translation>{0}：{1}</translation>
+    </message>
+    <message>
+        <source>打點鍵 {0}（實體鍵位）</source>
+        <translation>タップキー {0}（物理キー位置）</translation>
+    </message>
+    <message>
+        <source>{0} 與「{1}」重複</source>
+        <translation>{0} が「{1}」と重複</translation>
+    </message>
+</context>
+<context>
+    <name>Skins</name>
+    <message>
+        <source>KTV 經典</source>
+        <translation>KTV クラシック</translation>
+    </message>
+    <message>
+        <source>簡約視窗</source>
+        <translation>シンプルウィンドウ</translation>
+    </message>
+</context>
+<context>
+    <name>SourceMode</name>
+    <message>
+        <source>已套用原始碼的修改（Ctrl+Z 可以一次復原）。</source>
+        <translation>ソースの変更を適用しました（Ctrl+Z で一度に元に戻せます）。</translation>
+    </message>
+    <message>
+        <source>套用原始碼的修改</source>
+        <translation>ソースの変更を適用</translation>
+    </message>
+    <message>
+        <source>繼續編輯(&amp;E)</source>
+        <translation>編集を続ける(&amp;E)</translation>
+    </message>
+    <message>
+        <source>放棄修改(&amp;D)</source>
+        <translation>変更を破棄(&amp;D)</translation>
+    </message>
+    <message>
+        <source>打點模式中無法切換至原始碼；請先離開打點模式（Esc）。</source>
+        <translation>タップモード中はソースに切り替えられません。先にタップモードを終了してください（Esc）。</translation>
+    </message>
+    <message>
+        <source>沒有文件。</source>
+        <translation>文書がありません。</translation>
+    </message>
+    <message>
+        <source>套用(&amp;A)</source>
+        <translation>適用(&amp;A)</translation>
+    </message>
+    <message>
+        <source>尚未載入音訊，無法跳至此時間。</source>
+        <translation>音声ファイルが読み込まれていないため、この時間に移動できません。</translation>
+    </message>
+    <message>
+        <source>文件已變更，請重新切換。</source>
+        <translation>文書が変更されました。もう一度切り替えてください。</translation>
+    </message>
+    <message>
+        <source>行數：{0} → {1}，改了 {2} 行</source>
+        <translation>行数：{0} → {1}、変更 {2} 行</translation>
+    </message>
+    <message>
+        <source>時間標籤：{0} → {1}</source>
+        <translation>タイムタグ：{0} → {1}</translation>
+    </message>
+    <message>
+        <source>播放頭移到 {0}。</source>
+        <translation>再生位置を {0} に移動しました。</translation>
+    </message>
+    <message>
+        <source>原始碼（{0}）：直接改；Ctrl+/ 切回歌詞表時才套用。</source>
+        <translation>ソース（{0}）：直接編集できます。Ctrl+/ で歌詞一覧に戻るときに適用されます。</translation>
+    </message>
+    <message>
+        <source>讀取時：錯誤 {0}、警告 {1}（可在驗證面板檢視）</source>
+        <translation>読み込み時：エラー {0}、警告 {1}（あとで検証パネルで確認できます）</translation>
+    </message>
+    <message>
+        <source>這個格式無法保存的內容（切回時以原始碼為準，將會捨棄）：{0}</source>
+        <translation>この形式で保持できないもの（戻すときはソースが優先され、失われます）：{0}</translation>
+    </message>
+    <message>
+        <source>無法解析之處：錯誤 {0}、警告 {1}、提示 {2}（已標示底色的行）</source>
+        <translation>読めない箇所：エラー {0}、警告 {1}、情報 {2}（背景色の付いた行）</translation>
+    </message>
+    <message>
+        <source>這個格式放不下：{0}</source>
+        <translation>この形式で保持できないもの：{0}</translation>
+    </message>
+    <message>
+        <source>無法寫出原始碼：{0}</source>
+        <translation>ソースを書き出せません：{0}</translation>
+    </message>
+    <message>
+        <source>此原始碼無法讀回（{0}），無法套用。</source>
+        <translation>このソースは読み戻せないため（{0}）、適用できません。</translation>
+    </message>
+    <message>
+        <source>、</source>
+        <translation>、</translation>
+    </message>
+</context>
+<context>
+    <name>Staking</name>
+    <message>
+        <source>離開打樁模式。</source>
+        <translation>区切り打ちモードを終了しました。</translation>
+    </message>
+    <message>
+        <source>先打樁再蓋：← → 移動一個字、Tab 切換原文／讀音、F／J 或 Enter 在游標前打樁（再按一次即移除）、Esc 離開；Ctrl+T 或 1～4 返回打點（游標停在同一個字）。</source>
+        <translation>先に区切ってから打つ：← → で 1 文字移動、Tab で本文／読みを切り替え、F／J または Enter でカーソルの前に区切りを入れる（もう一度押すと外す）、Esc で終了。Ctrl+T または 1～4 でタップに戻ります（カーソルは同じ文字から続きます）。</translation>
+    </message>
+    <message>
+        <source>沒有歌詞可以打樁。</source>
+        <translation>区切りを打つ歌詞がありません。</translation>
+    </message>
+    <message>
+        <source>這一行沒有讀音。</source>
+        <translation>この行には読みがありません。</translation>
+    </message>
+    <message>
+        <source>讀音的第一個字之前不需打樁。</source>
+        <translation>読みの最初の文字の前に区切りは不要です。</translation>
+    </message>
+    <message>
+        <source>行的開頭不需打樁。</source>
+        <translation>行の先頭に区切りは不要です。</translation>
+    </message>
+    <message>
+        <source>讀音打了一根樁（只存在專案檔）。</source>
+        <translation>読みに区切りを打ちました（プロジェクトにのみ保存）。</translation>
+    </message>
+    <message>
+        <source>已移除此樁。</source>
+        <translation>この区切りを外しました。</translation>
+    </message>
+    <message>
+        <source>讀音的這一段切成兩段。</source>
+        <translation>読みのこの区切りを二つに分けました。</translation>
+    </message>
+    <message>
+        <source>已與前一段合併（已移除後一段的時間，可按 Ctrl+Z 復原）。</source>
+        <translation>前の区切りと結合しました（後ろの区切りのタイミングは削除されました。Ctrl+Z で元に戻せます）。</translation>
+    </message>
+    <message>
+        <source>已與前一段合併。</source>
+        <translation>前の区切りと結合しました。</translation>
+    </message>
+    <message>
+        <source>此處無法打樁（{0}）。</source>
+        <translation>ここには区切りを打てません（{0}）。</translation>
+    </message>
+</context>
+<context>
+    <name>StatusBar</name>
+    <message>
+        <source>專案與未存變更</source>
+        <translation>プロジェクトと未保存の変更</translation>
+    </message>
+    <message>
+        <source>工作目錄</source>
+        <translation>作業フォルダー</translation>
+    </message>
+    <message>
+        <source>輸出格式</source>
+        <translation>出力形式</translation>
+    </message>
+    <message>
+        <source>輸出裝置與校正</source>
+        <translation>出力デバイスと補正</translation>
+    </message>
+    <message>
+        <source>診斷計數</source>
+        <translation>診断の件数</translation>
+    </message>
+    <message>
+        <source>打點狀態</source>
+        <translation>タップの状態</translation>
+    </message>
+    <message>
+        <source>縮放比例</source>
+        <translation>拡大率</translation>
+    </message>
+    <message>
+        <source>未命名</source>
+        <translation>無題</translation>
+    </message>
+    <message>
+        <source>設定未能儲存（{0}）。</source>
+        <translation>設定を保存できませんでした（{0}）。</translation>
+    </message>
+</context>
+<context>
+    <name>Studio</name>
+    <message>
+        <source>核心 {0}</source>
+        <translation>コア {0}</translation>
+    </message>
+    <message>
+        <source>介面語言</source>
+        <translation>表示言語</translation>
+    </message>
+    <message>
+        <source>介面語言已變更，重新啟動 Studio 後生效。要立即重新啟動嗎？</source>
+        <translation>表示言語は Studio を再起動すると切り替わります。今すぐ再起動しますか？</translation>
+    </message>
+    <message>
+        <source>現在重新啟動(&amp;R)</source>
+        <translation>今すぐ再起動(&amp;R)</translation>
+    </message>
+    <message>
+        <source>稍後(&amp;L)</source>
+        <translation>後で(&amp;L)</translation>
+    </message>
+    <message>
+        <source>桌面歌詞已在執行中；此平台尚無法從 Studio 將其顯示。</source>
+        <translation>デスクトップ歌詞は既に起動しています。この環境ではまだ Studio から呼び出せません。</translation>
+    </message>
+    <message>
+        <source>工作目錄：未設定</source>
+        <translation>作業フォルダー：未設定</translation>
+    </message>
+    <message>
+        <source>要寫檔的功能（存檔、匯出、自動存檔、記錄檔）先停用；從「檔案 ▸ 工作目錄 ▸ 變更…」設定。</source>
+        <translation>ファイルを書き込む機能（保存、書き出し、自動保存、ログ）は無効になっています。「ファイル ▸ 作業フォルダー ▸ 変更…」で設定してください。</translation>
+    </message>
+    <message>
+        <source>正在啟動桌面歌詞…</source>
+        <translation>デスクトップ歌詞を起動しています…</translation>
+    </message>
+    <message>
+        <source>無法啟動桌面歌詞（{0}）。</source>
+        <translation>デスクトップ歌詞を起動できません（{0}）。</translation>
+    </message>
+    <message>
+        <source>擴充外掛無法使用，僅可開啟內建的格式：{0}</source>
+        <translation>プラグインを使用できないため、内蔵の形式だけを開けます：{0}</translation>
+    </message>
+    <message>
+        <source>工作目錄：{0}</source>
+        <translation>作業フォルダー：{0}</translation>
+    </message>
+    <message>
+        <source>工作目錄：{0}（無法使用）</source>
+        <translation>作業フォルダー：{0}（使用できません）</translation>
+    </message>
+    <message>
+        <source>目前的檔案不在工作目錄裡：以唯讀方式開啟，儲存時將另存至工作目錄。</source>
+        <translation>現在のファイルは作業フォルダーの外にあります。読み取り専用で開いており、保存すると作業フォルダーに保存されます。</translation>
+    </message>
+    <message>
+        <source>工作目錄：{0}／檔案唯讀</source>
+        <translation>作業フォルダー：{0}／ファイルは読み取り専用</translation>
+    </message>
+    <message>
+        <source>沒有可寫入的工作目錄：請先選擇工作目錄，才能匯入內嵌歌詞。</source>
+        <translation>書き込める作業フォルダーがありません。埋め込み歌詞を取り込むには、先に作業フォルダーを選択してください。</translation>
+    </message>
+    <message>
+        <source>這個音檔中沒有可讀取的歌詞。</source>
+        <translation>この音声ファイルには読み取れる歌詞がありません。</translation>
+    </message>
+    <message>
+        <source>找不到音檔：{0}</source>
+        <translation>音声ファイルが見つかりません: {0}</translation>
+    </message>
+    <message>
+        <source>無法變更工作目錄</source>
+        <translation>作業フォルダーを変更できません</translation>
+    </message>
+    <message>
+        <source>找不到程式設定資料夾，無法記住工作目錄。</source>
+        <translation>設定フォルダーが見つからないため、作業フォルダーを記録できません。</translation>
+    </message>
+    <message>
+        <source>無法寫入記錄檔：{0}</source>
+        <translation>ログファイルに書き込めません：{0}</translation>
+    </message>
+    <message>
+        <source>找不到部分翻譯檔（{0}）：這些文字將以原文顯示。</source>
+        <translation>一部の翻訳ファイルが見つかりません（{0}）。該当する箇所は原文のまま表示されます。</translation>
+    </message>
+    <message>
+        <source>無法寫入程式設定資料夾：本次無法偵測當機。</source>
+        <translation>設定フォルダーに書き込めないため、今回はクラッシュを検出できません。</translation>
+    </message>
+    <message>
+        <source>上次未正常結束。</source>
+        <translation>前回は正常に終了しませんでした。</translation>
+    </message>
+    <message>
+        <source>「不檢查原始歌詞檔的合計大小」已自動關閉，專案檔的大小上限恢復正常。</source>
+        <translation>「元の歌詞ファイルの合計サイズを確認しない」は自動的にオフになりました。プロジェクトファイルのサイズ制限は通常に戻りました。</translation>
+    </message>
+</context>
+<context>
+    <name>TapTablet</name>
+    <message>
+        <source>尚未開始播放，此次未蓋章</source>
+        <translation>再生がまだ始まっていないため打刻しませんでした</translation>
+    </message>
+</context>
+<context>
+    <name>Tapping</name>
+    <message>
+        <source>的行頭</source>
+        <translation>の行頭</translation>
+    </message>
+    <message>
+        <source>；連同行頭</source>
+        <translation>（行頭も一緒に変わります）</translation>
+    </message>
+    <message>
+        <source>無法進入打點模式：尚未載入音訊（或音檔遺失、載入失敗）。</source>
+        <translation>タップモードに入れません。音声ファイルが読み込まれていません（見つからない、または読み込みに失敗しました）。</translation>
+    </message>
+    <message>
+        <source>尚未校正此輸出裝置，打點可能有固定偏差（播放 ▸ 延遲校正…）。</source>
+        <translation>この出力デバイスは遅延補正をしていないため、タイムタグが一定量ずれることがあります（再生 ▸ 遅延補正…）。</translation>
+    </message>
+    <message>
+        <source>打點對象</source>
+        <translation>タップ対象</translation>
+    </message>
+    <message>
+        <source>打點對象（{0}）</source>
+        <translation>タップ対象（{0}）</translation>
+    </message>
+    <message>
+        <source>⚠ 比前一個時間早（或同值）。</source>
+        <translation>⚠ 前のタイムタグより早い（または同じ）時刻です。</translation>
+    </message>
+    <message>
+        <source>⚠ 此段讀音早於親文字（或晚於下一個標籤），寫成 @Ruby 時將受限制。</source>
+        <translation>⚠ この読みは親文字より早い（または次のタイムタグより遅い）ため、@Ruby で書き出すと制限されます。</translation>
+    </message>
+    <message>
+        <source>。按一下歌詞表即可繼續打點。</source>
+        <translation>。歌詞一覧をクリックするとタップを再開できます。</translation>
+    </message>
+    <message>
+        <source>；這個單位沒有讀音，只寫原文的開始</source>
+        <translation>；この単位には読みがないため、原文の開始だけを書き込みます</translation>
+    </message>
+    <message>
+        <source>{0}：這個單位沒有讀音，只寫原文的開始。</source>
+        <translation>{0}：この単位には読みがありません。原文の開始だけを書き込みます。</translation>
+    </message>
+    <message>
+        <source>的行尾</source>
+        <translation>の行末</translation>
+    </message>
+    <message>
+        <source>的假名行行尾</source>
+        <translation>のかな行の行末</translation>
+    </message>
+    <message>
+        <source>的假名行</source>
+        <translation>のかな行</translation>
+    </message>
+    <message>
+        <source>將覆寫：{0}（原 {1}）</source>
+        <translation>上書きします：{0}（元は {1}）</translation>
+    </message>
+    <message>
+        <source>；連同第一個單位</source>
+        <translation>（最初の単位も一緒に変わります）</translation>
+    </message>
+    <message>
+        <source>已到最後（按 Ctrl+← 回到最後一站）。</source>
+        <translation>最後まで打ちました（Ctrl+← で最後の位置に戻ります）。</translation>
+    </message>
+    <message>
+        <source>打點中／輸入法已關閉</source>
+        <translation>タップ中／IME オフ</translation>
+    </message>
+    <message>
+        <source>打點</source>
+        <translation>タップ</translation>
+    </message>
+    <message>
+        <source>打點（左手）</source>
+        <translation>タップ（左手）</translation>
+    </message>
+    <message>
+        <source>打點（右手）</source>
+        <translation>タップ（右手）</translation>
+    </message>
+    <message>
+        <source>打點區</source>
+        <translation>タップ領域</translation>
+    </message>
+    <message>
+        <source>收起</source>
+        <translation>折りたたむ</translation>
+    </message>
+    <message>
+        <source>展開</source>
+        <translation>展開</translation>
+    </message>
+    <message>
+        <source>鍵盤 {0}</source>
+        <translation>キー {0}</translation>
+    </message>
+    <message>
+        <source>有 {0} 行假名與原文不一致：這些行只蓋整行假名（行號旁有警示圖示）</source>
+        <translation>{0} 行のかなが本文と揃っていません：これらの行は行全体のかなにだけ打ちます（行番号の横に警告アイコン）</translation>
+    </message>
+    <message>
+        <source>翻譯、羅馬字軌的行不打點。</source>
+        <translation>翻訳・ローマ字トラックの行にはタイムタグを打ちません。</translation>
+    </message>
+    <message>
+        <source>這一行的假名行與主行共用時間，無法打讀音行（僅假名行時間獨立的行可以）。</source>
+        <translation>この行のかな行は本文とタイミングを共有しているため、かな行には打てません（タイミングが独立している行のみ）。</translation>
+    </message>
+    <message>
+        <source>此文件沒有可打點的行。</source>
+        <translation>この文書にはタイムタグを打てる行がありません。</translation>
+    </message>
+    <message>
+        <source>⚠ 扣除全曲偏移後為負值，本次未蓋章。</source>
+        <translation>⚠ 全体オフセットを除くと負の時刻になるため、このタップは記録していません。</translation>
+    </message>
+    <message>
+        <source>打點模式未開啟。</source>
+        <translation>タップモードになっていません。</translation>
+    </message>
+    <message>
+        <source>打點模式：待命（未播放）／按 Space 開始（將預捲）；Shift＋打點鍵＝邊蓋邊切；5 或 Ctrl+Shift+T＝先打樁再蓋</source>
+        <translation>タップモード：待機中（再生していません）／Space で開始（プリロールあり）；Shift＋タップキー＝打ちながら区切る；5 または Ctrl+Shift+T＝先に区切ってから打つ</translation>
+    </message>
+    <message>
+        <source>其他程式</source>
+        <translation>ほかのアプリ</translation>
+    </message>
+    <message>
+        <source>／這一行第 {0}／{1} 站</source>
+        <translation> / この行の位置 {0}／{1}</translation>
+    </message>
+    <message>
+        <source>的讀音「{0}」</source>
+        <translation>の読み「{0}」</translation>
+    </message>
+    <message>
+        <source>（連同第 {0} 個單位）</source>
+        <translation>（{0} 番目の単位も）</translation>
+    </message>
+    <message>
+        <source>打點中（〈{0}〉）／輸入法已關閉</source>
+        <translation>タップ中（〈{0}〉）／IME オフ</translation>
+    </message>
+    <message>
+        <source>⚠ 打點已擱置：焦點在〈{0}〉</source>
+        <translation>⚠ タップを一時停止中：フォーカスは〈{0}〉にあります</translation>
+    </message>
+    <message>
+        <source>打點模式：待命（〈{0}〉；未播放）／按 Space 開始（將預捲）；Shift＋打點鍵＝邊蓋邊切；5 或 Ctrl+Shift+T＝先打樁再蓋</source>
+        <translation>タップモード：待機中（〈{0}〉、再生していません）／Space で開始（プリロールあり）；Shift＋タップキー＝打ちながら区切る；5 または Ctrl+Shift+T＝先に区切ってから打つ</translation>
+    </message>
+</context>
+<context>
+    <name>TextEditing</name>
+    <message>
+        <source>編輯此行文字</source>
+        <translation>この行のテキストを編集</translation>
+    </message>
+</context>
+<context>
+    <name>TextPanel</name>
+    <message>
+        <source>捨棄</source>
+        <translation>破棄</translation>
+    </message>
+    <message>
+        <source>套用…</source>
+        <translation>適用…</translation>
+    </message>
+    <message>
+        <source>文字</source>
+        <translation>テキスト</translation>
+    </message>
+    <message>
+        <source>套用文字面板的變更</source>
+        <translation>テキストパネルの変更を適用</translation>
+    </message>
+    <message>
+        <source>新增</source>
+        <translation>追加</translation>
+    </message>
+    <message>
+        <source>刪除</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <source>修改</source>
+        <translation>変更</translation>
+    </message>
+    <message>
+        <source>同時歌詞的配對行解除配對並保留</source>
+        <translation>同時歌詞のペア行はペアを解除して残す</translation>
+    </message>
+    <message>
+        <source>一併刪除配對行</source>
+        <translation>ペアの行も削除</translation>
+    </message>
+    <message>
+        <source>與歌詞表的文字相同，無需套用。</source>
+        <translation>歌詞一覧のテキストと同じため、適用するものはありません。</translation>
+    </message>
+    <message>
+        <source>僅可將刪除的行配對到新增的行。</source>
+        <translation>削除された行は追加された行にのみ対応付けられます。</translation>
+    </message>
+    <message>
+        <source>文件已變更，請重新執行。</source>
+        <translation>文書が変更されました。もう一度実行してください。</translation>
+    </message>
+    <message>
+        <source>此文件僅供檢視，無法修改。</source>
+        <translation>この文書は表示のみで、変更できません。</translation>
+    </message>
+    <message>
+        <source>⚠ 您輸入之後歌詞表已變更：套用時將依目前的歌詞表比對。</source>
+        <translation>⚠ 入力後に歌詞一覧が変更されました。適用時は現在の歌詞一覧と比較します。</translation>
+    </message>
+    <message>
+        <source>移動過的行視為刪除＋新增：在「您的選擇」欄配對到新的位置，時間即會隨之移動</source>
+        <translation>移動した行は削除＋追加として扱います。「選択」で新しい位置に対応付けると時刻も移ります</translation>
+    </message>
+    <message>
+        <source>有尚未套用的變更（Ctrl+Enter 套用）。</source>
+        <translation>未適用の変更があります（Ctrl+Enter で適用）。</translation>
+    </message>
+    <message>
+        <source>主歌詞的文字，逐行列出；修改後請按「套用…」寫回歌詞表。</source>
+        <translation>メイン歌詞のテキスト（1 行ずつ）。「適用…」を押すと歌詞一覧に反映されます。</translation>
+    </message>
+    <message>
+        <source>新增 {0} 行、刪除 {1} 行、修改 {2} 行</source>
+        <translation>追加 {0} 行、削除 {1} 行、変更 {2} 行</translation>
+    </message>
+    <message>
+        <source>第 {0} 行</source>
+        <translation>{0} 行目</translation>
+    </message>
+    <message>
+        <source>刪除（將捨棄時間）</source>
+        <translation>削除（時刻は失われます）</translation>
+    </message>
+    <message>
+        <source>變更了單位的第一個字</source>
+        <translation>単位の最初の文字を置き換え</translation>
+    </message>
+    <message>
+        <source>原第 {0} 行</source>
+        <translation>元の {0} 行目</translation>
+    </message>
+    <message>
+        <source>配到第 {0} 行「{1}」</source>
+        <translation>{0} 行目「{1}」に対応付け</translation>
+    </message>
+</context>
+<context>
+    <name>Texts</name>
+    <message>
+        <source>「{0}」</source>
+        <translation>「{0}」</translation>
+    </message>
+    <message>
+        <source>{0} 秒</source>
+        <translation>{0} 秒</translation>
+    </message>
+</context>
+<context>
+    <name>Tidy</name>
+    <message>
+        <source>行頭對齊第一個單位</source>
+        <translation>行頭を最初の単位に揃える</translation>
+    </message>
+    <message>
+        <source>修正零間隔重複標籤</source>
+        <translation>間隔ゼロで重複したタイムタグを修正</translation>
+    </message>
+    <message>
+        <source>修復逆序</source>
+        <translation>逆順のタイムタグを修正</translation>
+    </message>
+    <message>
+        <source>停留字元補完（全曲）</source>
+        <translation>非発音文字のタイムタグ補完（全体）</translation>
+    </message>
+    <message>
+        <source>行尾對齊下一行的行頭</source>
+        <translation>行末を次の行の行頭に揃える</translation>
+    </message>
+    <message>
+        <source>全曲偏移（@Offset）</source>
+        <translation>全体オフセット（@Offset）</translation>
+    </message>
+    <message>
+        <source>目前值：</source>
+        <translation>現在の値：</translation>
+    </message>
+    <message>
+        <source> ms</source>
+        <translation> ms</translation>
+    </message>
+    <message>
+        <source>新值（正值＝歌詞延後）(&amp;N)：</source>
+        <translation>新しい値（正の値＝歌詞を遅らせる）(&amp;N)：</translation>
+    </message>
+    <message>
+        <source>僅變更偏移值，不變更任何時間標籤；畫面顯示、輸入與打點的時間一律為套用偏移後的時間（即您聽到的時間）。是否將偏移寫入標籤，為匯出時的選項。設為 0 即移除偏移。</source>
+        <translation>オフセットの値だけを変更し、タイムタグは変更しません。画面に表示・入力・タップする時刻は、すべてオフセット適用後（実際に聞こえる時刻）です。オフセットをタイムタグに書き込むかどうかは書き出し時に選べます。0 にするとオフセットを削除します。</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>套用(&amp;A)</source>
+        <translation>適用(&amp;A)</translation>
+    </message>
+    <message>
+        <source>行頭</source>
+        <translation>行頭</translation>
+    </message>
+    <message>
+        <source>行尾</source>
+        <translation>行末</translation>
+    </message>
+    <message>
+        <source>沒有需要整理之處。</source>
+        <translation>修正が必要な箇所はありません。</translation>
+    </message>
+    <message>
+        <source>偏移超出範圍（±24 小時）。</source>
+        <translation>オフセットが範囲外です（±24 時間）。</translation>
+    </message>
+    <message>
+        <source>先選一行或一段。</source>
+        <translation>先に行か範囲を選択してください。</translation>
+    </message>
+    <message>
+        <source>文件已變更，請重新執行。</source>
+        <translation>文書が変更されました。もう一度実行してください。</translation>
+    </message>
+    <message>
+        <source>此文件僅供檢視，無法修改。</source>
+        <translation>この文書は表示のみで、変更できません。</translation>
+    </message>
+    <message>
+        <source>回推後不晚於前一個標籤：跳過</source>
+        <translation>戻すと前のタイムタグより後になりません：スキップ</translation>
+    </message>
+    <message>
+        <source>前面的修正已經解決</source>
+        <translation>前の修正で解消済み</translation>
+    </message>
+    <message>
+        <source>無法自動修正（缺少前後的時間、前後本身為逆序，或中點將成為零間隔）</source>
+        <translation>自動では修正できません（前後がない、前後自体が逆順、または中点が間隔ゼロになる）</translation>
+    </message>
+    <message>
+        <source>前後間隔過小，無法補上：略過</source>
+        <translation>前後の間隔が狭すぎて補完できません：スキップ</translation>
+    </message>
+    <message>
+        <source>讀音涵蓋此處（目前版本不補）</source>
+        <translation>読みがここに掛かっています（このバージョンでは補完しません）</translation>
+    </message>
+    <message>
+        <source>這個單位有明寫的結束：不動</source>
+        <translation>この単位には明示的な終了時刻があります：変更しません</translation>
+    </message>
+    <message>
+        <source>此行的結束並非明確寫出的行尾（推算或依配對的行）：不變更</source>
+        <translation>この行の終わりは明示された行末ではありません（推定、または対になる行による）：変更しません</translation>
+    </message>
+    <message>
+        <source>套用後可用 Ctrl+Z 復原</source>
+        <translation>適用後は Ctrl+Z で元に戻せます</translation>
+    </message>
+    <message>
+        <source>檔案裡：不寫偏移標籤</source>
+        <translation>ファイル：オフセットタグを書き込みません</translation>
+    </message>
+    <message>
+        <source>讀音</source>
+        <translation>読み</translation>
+    </message>
+    <message>
+        <source>行頭或行尾</source>
+        <translation>行頭または行末</translation>
+    </message>
+    <message>
+        <source>第 {0} 個單位「{1}」</source>
+        <translation>{0} 番目の単位「{1}」</translation>
+    </message>
+    <message>
+        <source>行頭早於第一個單位的可能是刻意的，預設不勾</source>
+        <translation>行頭が最初の単位より早いものは意図的な場合があるため、既定ではオフ</translation>
+    </message>
+    <message>
+        <source>；</source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>{0} ms</source>
+        <translation>{0} ms</translation>
+    </message>
+    <message>
+        <source>此格式沒有偏移標籤：匯出時僅能換算至時間</source>
+        <translation>この形式にはオフセットタグがありません：書き出し時に時刻へ換算するしかありません</translation>
+    </message>
+    <message>
+        <source>第 {0} 個單位後的「{1}」</source>
+        <translation>{0} 番目の単位の後の「{1}」</translation>
+    </message>
+    <message>
+        <source>{0}的讀音</source>
+        <translation>{0}の読み</translation>
+    </message>
+    <message>
+        <source>{0}（連同行頭）</source>
+        <translation>{0}（行頭も）</translation>
+    </message>
+    <message>
+        <source>（沒有）</source>
+        <translation>（なし）</translation>
+    </message>
+    <message>
+        <source>找到 {0} 處</source>
+        <translation>{0} か所が見つかりました</translation>
+    </message>
+    <message>
+        <source>會改 {0} 處</source>
+        <translation>{0} か所を変更</translation>
+    </message>
+    <message>
+        <source>⚠ {0} 個時間套用偏移後是負值</source>
+        <translation>⚠ オフセット適用後に負になる時刻が {0} 個あります</translation>
+    </message>
+    <message>
+        <source>⚠ {0} 個時間套用偏移後超出音檔的長度</source>
+        <translation>⚠ オフセット適用後に音声の長さを超える時刻が {0} 個あります</translation>
+    </message>
+    <message>
+        <source>清除此時間</source>
+        <translation>この時刻を削除</translation>
+    </message>
+    <message>
+        <source>不處理</source>
+        <translation>何もしない</translation>
+    </message>
+    <message>
+        <source>前 {0}／這個 {1}／後 {2}</source>
+        <translation>前 {0}／これ {1}／後 {2}</translation>
+    </message>
+    <message>
+        <source>（沒有時間）</source>
+        <translation>（時刻なし）</translation>
+    </message>
+    <message>
+        <source>{0} 處無法自動處理</source>
+        <translation>{0} か所は自動で処理できません</translation>
+    </message>
+    <message>
+        <source>前一個回推 {0} ms</source>
+        <translation>前のタイムタグを {0} ms 戻します</translation>
+    </message>
+    <message>
+        <source>補在下一個字前 {0} ms；既有的時間一律不動</source>
+        <translation>次の文字の {0} ms 前に補完し、既存の時刻は変更しません</translation>
+    </message>
+    <message>
+        <source>僅變更明確標記的行尾；重疊超過 {0} ms 者可能為刻意安排，預設不勾選</source>
+        <translation>明示された行末だけを変更；{0} ms を超える重なりは意図的な場合があるため、既定ではオフ</translation>
+    </message>
+    <message>
+        <source>⚠ 變更後將新增 {0} 處時間問題</source>
+        <translation>⚠ 変更後に新しい時刻の問題が {0} か所発生します</translation>
+    </message>
+    <message>
+        <source>選取範圍內沒有可補的停留字元（{0} 處間隔過小或無法變更）。</source>
+        <translation>選択範囲に補完できる非発音文字はありません（{0} か所は間隔が狭いか変更できません）。</translation>
+    </message>
+    <message>
+        <source>補了 {0} 處停留字元的時間（Ctrl+Z 復原）</source>
+        <translation>非発音文字のタイムタグを {0} か所補完しました（Ctrl+Z で元に戻す）</translation>
+    </message>
+    <message>
+        <source>檔案裡寫成 {0}</source>
+        <translation>ファイル上の表記：{0}</translation>
+    </message>
+    <message>
+        <source>修改此時間（無法使用）</source>
+        <translation>これを変更（使用不可）</translation>
+    </message>
+    <message>
+        <source>修改前一個時間（無法使用）</source>
+        <translation>前のものを変更（使用不可）</translation>
+    </message>
+    <message>
+        <source>（沒有）；前 {0}／後 {1}</source>
+        <translation>（なし）、前 {0}／後 {1}</translation>
+    </message>
+    <message>
+        <source>套用</source>
+        <translation>適用</translation>
+    </message>
+    <message>
+        <source>{0}（和下一個同值）</source>
+        <translation>{0}（次と同じ値）</translation>
+    </message>
+    <message>
+        <source>修改此時間 → {0}</source>
+        <translation>これを変更 → {0}</translation>
+    </message>
+    <message>
+        <source>修改前一個時間 → {0}</source>
+        <translation>前のものを変更 → {0}</translation>
+    </message>
+    <message>
+        <source>前一個 → {0}</source>
+        <translation>前のもの → {0}</translation>
+    </message>
+    <message>
+        <source>時間 {0}</source>
+        <translation>時刻 {0}</translation>
+    </message>
+</context>
+<context>
+    <name>TimeClip</name>
+    <message>
+        <source>特殊貼上（只貼時間）</source>
+        <translation>時間のみ貼り付け</translation>
+    </message>
+    <message>
+        <source>行頭</source>
+        <translation>行頭</translation>
+    </message>
+    <message>
+        <source>行尾</source>
+        <translation>行末</translation>
+    </message>
+    <message>
+        <source>貼法</source>
+        <translation>貼り付け方</translation>
+    </message>
+    <message>
+        <source>依相同的字(&amp;W)：僅貼上相同的字，不同的字不變更</source>
+        <translation>同じ文字に合わせる(&amp;W)：同じ文字だけに貼り、違う文字はそのまま</translation>
+    </message>
+    <message>
+        <source>依順序(&amp;Q)：不比對文字，逐站對應（行頭、每個字的開始、行尾）</source>
+        <translation>順番に(&amp;Q)：文字を見ずに位置ごとに対応（行頭、各文字の開始、行末）</translation>
+    </message>
+    <message>
+        <source>平移</source>
+        <translation>ずらし方</translation>
+    </message>
+    <message>
+        <source>對齊選取的字原本的時間(&amp;T)</source>
+        <translation>選択した文字の元の時間に合わせる(&amp;T)</translation>
+    </message>
+    <message>
+        <source>每一行對齊目標行原本的行頭(&amp;L)</source>
+        <translation>各行を貼り付け先の元の行頭に合わせる(&amp;L)</translation>
+    </message>
+    <message>
+        <source>平移到播放頭(&amp;P)</source>
+        <translation>再生位置に合わせる(&amp;P)</translation>
+    </message>
+    <message>
+        <source>依原本的時間(&amp;O)</source>
+        <translation>元の時間のまま(&amp;O)</translation>
+    </message>
+    <message>
+        <source>沒有時間的行依上一行</source>
+        <translation>時間のない行は前の行に合わせる</translation>
+    </message>
+    <message>
+        <source>試算…</source>
+        <translation>プレビュー…</translation>
+    </message>
+    <message>
+        <source>依順序貼上(&amp;Q)</source>
+        <translation>順番に貼り付け(&amp;Q)</translation>
+    </message>
+    <message>
+        <source>先選一段（單位或幾行）。</source>
+        <translation>先に範囲（単位または数行）を選択してください。</translation>
+    </message>
+    <message>
+        <source>選到的地方沒有任何時間可以複製。</source>
+        <translation>選択した範囲にコピーできる時間がありません。</translation>
+    </message>
+    <message>
+        <source>尚未複製時間：請先選取一段，再使用「編輯 ▸ 複製時間」（Ctrl+Shift+C）。</source>
+        <translation>まだ時間をコピーしていません：範囲を選んで「編集 ▸ 時間をコピー」（Ctrl+Shift+C）を使ってください。</translation>
+    </message>
+    <message>
+        <source>目標的第一個字沒有時間：請改用「平移到播放頭」，或先為該字打點。</source>
+        <translation>貼り付け先の最初の文字に時間がありません：「再生位置に合わせる」を使うか、先にその文字を打ってください。</translation>
+    </message>
+    <message>
+        <source>平移後會早於 0 或晚於歌曲長度，貼不上。</source>
+        <translation>ずらすと 0 より前、または曲の終わりより後になるため、貼り付けられません。</translation>
+    </message>
+    <message>
+        <source>沒有相同的字可以貼。</source>
+        <translation>一致する文字がないため、貼り付けられません。</translation>
+    </message>
+    <message>
+        <source>複製來的段數和目標選的段數不同。</source>
+        <translation>コピーした区間の数と、貼り付け先で選んだ区間の数が違います。</translation>
+    </message>
+    <message>
+        <source>無法對應任何一個字，或貼上後沒有變化。</source>
+        <translation>一致する文字がないか、貼り付けても変わりません。</translation>
+    </message>
+    <message>
+        <source>文件已變更，請重新執行。</source>
+        <translation>文書が変更されました。もう一度実行してください。</translation>
+    </message>
+    <message>
+        <source>此文件僅供檢視，無法修改。</source>
+        <translation>この文書は表示のみで、変更できません。</translation>
+    </message>
+    <message>
+        <source>已複製 {0} 行、{1} 個單位的時間。</source>
+        <translation>{0} 行・{1} 個の単位の時間をコピーしました。</translation>
+    </message>
+    <message>
+        <source>（沒有載入音訊）</source>
+        <translation>（音声が読み込まれていません）</translation>
+    </message>
+    <message>
+        <source>依相同的字</source>
+        <translation>同じ文字に合わせる</translation>
+    </message>
+    <message>
+        <source>依順序</source>
+        <translation>順番に</translation>
+    </message>
+    <message>
+        <source>對齊選取的字</source>
+        <translation>選択した文字に合わせる</translation>
+    </message>
+    <message>
+        <source>每一行對齊目標行原本的行頭</source>
+        <translation>各行を貼り付け先の元の行頭に合わせる</translation>
+    </message>
+    <message>
+        <source>平移到播放頭</source>
+        <translation>再生位置に合わせる</translation>
+    </message>
+    <message>
+        <source>依原本的時間</source>
+        <translation>元の時間のまま</translation>
+    </message>
+    <message>
+        <source>貼法：{0}&#x3000;平移：{1}（{2}）</source>
+        <translation>貼り付け方：{0}&#x3000;ずらし方：{1}（{2}）</translation>
+    </message>
+    <message>
+        <source>已貼上 {0} 個、未對上 {1} 個（列於右側）；平移後早於 0、晚於歌曲長度或會造成時間逆序的不寫入。</source>
+        <translation>{0} 個を貼り付け、{1} 個は一致なし（右に表示）。ずらすと 0 より前や曲の終わりより後になる、または時間の順序が逆になるものは書き込みません。</translation>
+    </message>
+    <message>
+        <source>「{0}」的開始</source>
+        <translation>「{0}」の開始</translation>
+    </message>
+    <message>
+        <source>（{0} 段，逐段貼到選取的各段）</source>
+        <translation>（{0} 区間。選んだ各区間に順に貼り付けます）</translation>
+    </message>
+    <message>
+        <source>依上一行（此行沒有時間）</source>
+        <translation>前の行に合わせた（この行に時間なし）</translation>
+    </message>
+    <message>
+        <source>；第 {0} 行依上一行</source>
+        <translation>、{0} 行目は前の行に合わせる</translation>
+    </message>
+    <message>
+        <source>略過 {0} 站。</source>
+        <translation>{0} か所を省略しました。</translation>
+    </message>
+    <message>
+        <source>原有的 {0} 個結束或讀音的時間隨開始平移。</source>
+        <translation>既存の終了・読みの時間 {0} 個は、開始に合わせて移動します。</translation>
+    </message>
+    <message>
+        <source>複製的內容為「{0}…」（{1} 行、{2} 個單位），
+目標自{3}起沒有相同的文字。
+
+要改為依順序貼上（不比對文字，逐站對應）嗎？</source>
+        <translation>コピーしたのは「{0}…」（{1} 行・{2} 個の単位）で、
+貼り付け先の{3}以降には同じ文字がありません。
+
+順番に貼り付けますか（文字を見ずに位置ごとに対応）？</translation>
+    </message>
+    <message>
+        <source>{0} ← {1}（Ctrl+Z 復原）</source>
+        <translation>{0} ← {1}（Ctrl+Z で元に戻す）</translation>
+    </message>
+    <message>
+        <source>選取：{0} {1}</source>
+        <translation>選択：{0} {1}</translation>
+    </message>
+    <message>
+        <source>（沒有時間）</source>
+        <translation>（時間なし）</translation>
+    </message>
+    <message>
+        <source>已複製 {0} 個單位的時間；請選取目標的第一個字，再使用「特殊貼上」（Ctrl+Shift+V）。</source>
+        <translation>{0} 個の単位の時間をコピーしました。貼り付け先の最初の文字を選んで「時間のみ貼り付け」（Ctrl+Shift+V）を使ってください。</translation>
+    </message>
+    <message>
+        <source>全部對上</source>
+        <translation>すべて一致</translation>
+    </message>
+    <message>
+        <source>第 {0} 行「{1}…」</source>
+        <translation>{0} 行目「{1}…」</translation>
+    </message>
+    <message>
+        <source>打點貼上：{0} 個時間，從 {1} 起（Ctrl+Z 復原）</source>
+        <translation>タップ貼り付け：{0} 個の時間を {1} から（Ctrl+Z で元に戻す）</translation>
+    </message>
+    <message>
+        <source>略過 {0} 站（早於 0 或會逆序）</source>
+        <translation>{0} か所を省略（0 より前、または順序が逆になるため）</translation>
+    </message>
+    <message>
+        <source>隨開始平移 {0} 個結束或讀音的時間</source>
+        <translation>終了・読みの時間 {0} 個を開始に合わせて移動</translation>
+    </message>
+    <message>
+        <source>貼了 {0} 個</source>
+        <translation>{0} 個貼り付け</translation>
+    </message>
+    <message>
+        <source>未對上：{0}</source>
+        <translation>一致しない：{0}</translation>
+    </message>
+</context>
+<context>
+    <name>Timeline</name>
+    <message>
+        <source>尚未載入音訊（Ctrl+Shift+O）</source>
+        <translation>音声ファイル未読み込み（Ctrl+Shift+O）</translation>
+    </message>
+    <message>
+        <source>時間軸</source>
+        <translation>タイムライン</translation>
+    </message>
+    <message>
+        <source>波形</source>
+        <translation>波形</translation>
+    </message>
+    <message>
+        <source>載入音訊中…</source>
+        <translation>音声ファイルを読み込み中…</translation>
+    </message>
+    <message>
+        <source>時間軸已經放到最大（1 秒佔滿整個寬）。</source>
+        <translation>タイムラインは最大までズームしています（1 秒で全幅）。</translation>
+    </message>
+    <message>
+        <source>時間軸已經縮到整首。</source>
+        <translation>タイムラインはすでに曲全体を表示しています。</translation>
+    </message>
+    <message>
+        <source>縮小（Ctrl＋滾輪往下）</source>
+        <translation>ズームアウト（Ctrl＋ホイールを下へ）</translation>
+    </message>
+    <message>
+        <source>時間刻度（往右放大）</source>
+        <translation>時間の目盛り（右へ動かすとズームイン）</translation>
+    </message>
+    <message>
+        <source>放大（Ctrl＋滾輪往上）</source>
+        <translation>ズームイン（Ctrl＋ホイールを上へ）</translation>
+    </message>
+    <message>
+        <source>整首符合視窗</source>
+        <translation>曲全体を表示</translation>
+    </message>
+    <message>
+        <source>整首</source>
+        <translation>全体</translation>
+    </message>
+    <message>
+        <source>放大至選取範圍</source>
+        <translation>選択範囲にズーム</translation>
+    </message>
+    <message>
+        <source>選取</source>
+        <translation>選択範囲</translation>
+    </message>
+    <message>
+        <source>跟隨播放頭</source>
+        <translation>再生位置に追従</translation>
+    </message>
+    <message>
+        <source>畫面顯示幾秒；可以直接打秒數（例：3.5 或 1:30）</source>
+        <translation>画面に表示する秒数。直接入力できます（例：3.5、1:30）</translation>
+    </message>
+    <message>
+        <source>翻頁</source>
+        <translation>ページ送り</translation>
+    </message>
+    <message>
+        <source>置中</source>
+        <translation>中央に固定</translation>
+    </message>
+    <message>
+        <source>不跟隨</source>
+        <translation>追従しない</translation>
+    </message>
+    <message>
+        <source>讀音</source>
+        <translation>読み</translation>
+    </message>
+    <message>
+        <source>這段時間裡沒有單位。</source>
+        <translation>この時間範囲には単位がありません。</translation>
+    </message>
+    <message>
+        <source>先選一個單位或行。</source>
+        <translation>先に単位か行を選択してください。</translation>
+    </message>
+    <message>
+        <source>選到的行沒有時間。</source>
+        <translation>選択した行にはタイムタグがありません。</translation>
+    </message>
+    <message>
+        <source>重新定位音訊…</source>
+        <translation>音声ファイルの場所を再指定…</translation>
+    </message>
+    <message>
+        <source>{0} 秒</source>
+        <translation>{0} 秒</translation>
+    </message>
+    <message>
+        <source>音檔遺失：{0}</source>
+        <translation>音声ファイルが見つかりません：{0}</translation>
+    </message>
+    <message>
+        <source>音訊載入失敗：{0}</source>
+        <translation>音声ファイルを読み込めませんでした：{0}</translation>
+    </message>
+    <message>
+        <source>音訊載入失敗：{0}（{1}）</source>
+        <translation>音声ファイルを読み込めませんでした：{0}（{1}）</translation>
+    </message>
+    <message>
+        <source>重試</source>
+        <translation>再試行</translation>
+    </message>
+    <message>
+        <source>跟隨：{0}</source>
+        <translation>追従：{0}</translation>
+    </message>
+    <message>
+        <source>顯示 {0}</source>
+        <translation>表示 {0}</translation>
+    </message>
+    <message>
+        <source>波形高度 {0} 倍</source>
+        <translation>波形の高さ {0} 倍</translation>
+    </message>
+    <message>
+        <source>同時歌詞 9 9</source>
+        <translation>同時歌詞 9 9</translation>
+    </message>
+    <message>
+        <source>設定未能儲存（{0}）。</source>
+        <translation>設定を保存できませんでした（{0}）。</translation>
+    </message>
+</context>
+<context>
+    <name>Tracks</name>
+    <message>
+        <source>主歌詞</source>
+        <translation>メイン歌詞</translation>
+    </message>
+    <message>
+        <source>翻譯</source>
+        <translation>翻訳</translation>
+    </message>
+    <message>
+        <source>羅馬字</source>
+        <translation>ローマ字</translation>
+    </message>
+    <message>
+        <source>同時歌詞</source>
+        <translation>同時歌詞</translation>
+    </message>
+    <message>
+        <source>無</source>
+        <translation>なし</translation>
+    </message>
+    <message>
+        <source>主唱</source>
+        <translation>メイン</translation>
+    </message>
+    <message>
+        <source>伴唱</source>
+        <translation>コーラス</translation>
+    </message>
+    <message>
+        <source>即興</source>
+        <translation>アドリブ</translation>
+    </message>
+    <message>
+        <source>合唱</source>
+        <translation>全員</translation>
+    </message>
+    <message>
+        <source>（空白＝依種類自動命名）</source>
+        <translation>（空欄＝種類から自動で命名）</translation>
+    </message>
+    <message>
+        <source>名稱(&amp;N)：</source>
+        <translation>名前(&amp;N)：</translation>
+    </message>
+    <message>
+        <source>例：ja、zh-Hant、en</source>
+        <translation>例：ja、zh-Hant、en</translation>
+    </message>
+    <message>
+        <source>語言(&amp;L)：</source>
+        <translation>言語(&amp;L)：</translation>
+    </message>
+    <message>
+        <source>種類(&amp;K)：</source>
+        <translation>種類(&amp;K)：</translation>
+    </message>
+    <message>
+        <source>拼寫系統(&amp;S)：</source>
+        <translation>表記法(&amp;S)：</translation>
+    </message>
+    <message>
+        <source>預設聲部(&amp;P)：</source>
+        <translation>既定のパート(&amp;P)：</translation>
+    </message>
+    <message>
+        <source>排序（第幾條）(&amp;O)：</source>
+        <translation>並び順（何番目）(&amp;O)：</translation>
+    </message>
+    <message>
+        <source>預設聲部：此軌上未標示聲部的單位，在 Studio 的聲部顯示、桌面歌詞與匯出 ASS 時視為此聲部。</source>
+        <translation>既定のパート：このトラックでパートが付いていない単位は、Studio のパート表示、デスクトップ歌詞、ASS の書き出しでこのパートとして扱います。</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>新增並移過去(&amp;A)</source>
+        <translation>追加して移動(&amp;A)</translation>
+    </message>
+    <message>
+        <source>刪除目前軌</source>
+        <translation>現在のトラックを削除</translation>
+    </message>
+    <message>
+        <source>配對到行</source>
+        <translation>対応する行を指定</translation>
+    </message>
+    <message>
+        <source>不配對</source>
+        <translation>対応付けない</translation>
+    </message>
+    <message>
+        <source>配對到主歌詞(&amp;T)：</source>
+        <translation>対応するメインの行(&amp;T)：</translation>
+    </message>
+    <message>
+        <source>套用(&amp;A)</source>
+        <translation>適用(&amp;A)</translation>
+    </message>
+    <message>
+        <source>軌設定</source>
+        <translation>トラックの設定</translation>
+    </message>
+    <message>
+        <source>翻譯、羅馬字軌不掛讀音；只有羅馬字軌有拼寫系統。</source>
+        <translation>翻訳・ローマ字トラックには読みを付けません。表記法があるのはローマ字トラックだけです。</translation>
+    </message>
+    <message>
+        <source>新的軌</source>
+        <translation>新しいトラック</translation>
+    </message>
+    <message>
+        <source>移到軌</source>
+        <translation>別のトラックへ移動</translation>
+    </message>
+    <message>
+        <source>重新對齊到行</source>
+        <translation>行との対応付けをやり直す</translation>
+    </message>
+    <message>
+        <source>沒有配對：不改</source>
+        <translation>対応なし：変更しない</translation>
+    </message>
+    <message>
+        <source>配對的主行沒有行頭：不改</source>
+        <translation>対応するメインの行に開始時刻がない：変更しない</translation>
+    </message>
+    <message>
+        <source>翻譯行的時間依主行</source>
+        <translation>翻訳の時間をメイン歌詞に合わせる</translation>
+    </message>
+    <message>
+        <source>每一行的行頭與行尾將改為配對的主歌詞行的時間；行內的單位若有獨立的時間，將一併平移，間隔不變。沒有配對的行不變更。</source>
+        <translation>各行の開始と終わりを、対応するメイン歌詞の行に合わせます。行内の単位に独自の時間があれば一緒にずらし、間隔は保ちます。対応のない行は変更しません。</translation>
+    </message>
+    <message>
+        <source>主歌詞軌無法刪除，亦無法變更種類。</source>
+        <translation>メイン歌詞トラックは削除も種類の変更もできません。</translation>
+    </message>
+    <message>
+        <source>先選一行翻譯、羅馬字或同時歌詞的行（只選一行）。</source>
+        <translation>翻訳・ローマ字・同時歌詞の行を 1 行だけ選択してください。</translation>
+    </message>
+    <message>
+        <source>找不到指定的主歌詞行。</source>
+        <translation>そのメインの行が見つかりません。</translation>
+    </message>
+    <message>
+        <source>語言請以語言標籤表示，例如 ja、zh-Hant、en。</source>
+        <translation>言語は ja、zh-Hant、en のような言語タグで入力してください。</translation>
+    </message>
+    <message>
+        <source>設定沒有變。</source>
+        <translation>設定は変わっていません。</translation>
+    </message>
+    <message>
+        <source>先選一行。</source>
+        <translation>先に行を選択してください。</translation>
+    </message>
+    <message>
+        <source>文件已變更，請重新執行。</source>
+        <translation>文書が変更されました。もう一度実行してください。</translation>
+    </message>
+    <message>
+        <source>此文件僅供檢視，無法修改。</source>
+        <translation>この文書は表示のみで、変更できません。</translation>
+    </message>
+    <message>
+        <source>選取的行已在這條軌上。</source>
+        <translation>選択した行はすでにこのトラックにあります。</translation>
+    </message>
+    <message>
+        <source>原樣行無法移至其他軌。</source>
+        <translation>そのままの行は別のトラックへ移動できません。</translation>
+    </message>
+    <message>
+        <source>「重新對齊到行」僅適用於翻譯、羅馬字或同時歌詞軌，不適用於主歌詞軌。</source>
+        <translation>行との対応付けのやり直しは翻訳・ローマ字・同時歌詞トラックで使います。メイン歌詞トラックでは使いません。</translation>
+    </message>
+    <message>
+        <source>配對均已對齊，無需變更。</source>
+        <translation>対応付けはすでに揃っています。変更はありません。</translation>
+    </message>
+    <message>
+        <source>「翻譯行的時間依主行」僅適用於翻譯或羅馬字軌。</source>
+        <translation>「翻訳の時間をメイン歌詞に合わせる」は翻訳またはローマ字のトラックで使います。</translation>
+    </message>
+    <message>
+        <source>這條軌的行均已依照主行，無需變更。</source>
+        <translation>このトラックの行はすでにメイン歌詞に合っています。変更はありません。</translation>
+    </message>
+    <message>
+        <source>新增軌</source>
+        <translation>トラックを追加</translation>
+    </message>
+    <message>
+        <source>新增(&amp;A)</source>
+        <translation>追加(&amp;A)</translation>
+    </message>
+    <message>
+        <source>刪除(&amp;D)</source>
+        <translation>削除(&amp;D)</translation>
+    </message>
+    <message>
+        <source>（沒有這種軌）</source>
+        <translation>（該当するトラックはありません）</translation>
+    </message>
+    <message>
+        <source>{0} #{1}</source>
+        <translation>{0} #{1}</translation>
+    </message>
+    <message>
+        <source>翻譯、羅馬字軌不含讀音，移入的讀音將被移除</source>
+        <translation>翻訳・ローマ字トラックには読みを付けないため、移動する行の読みは削除されます</translation>
+    </message>
+    <message>
+        <source>移出主軌的行，其配對行無法重新配對：請選擇解除配對或刪除配對行</source>
+        <translation>メインから移動する行に対応していた行を付け替えられません：対応付けの解除か削除を選択してください</translation>
+    </message>
+    <message>
+        <source>同時歌詞軌僅重新配對有時間的行，時間不變；取消勾選的列保留原配對，其餘依時間重疊重新計算。</source>
+        <translation>同時歌詞トラックでは時刻のある行だけ対応付けをやり直し、時刻は変えません。チェックを外した行は元の対応のまま残し、ほかの行は時間の重なりで計算し直します。</translation>
+    </message>
+    <message>
+        <source>刪除「{0}」：{1} 行，其中 {2} 行有獨立的時間。可用 Ctrl+Z 復原。</source>
+        <translation>「{0}」を削除：{1} 行（うち {2} 行は自分の時刻あり）。Ctrl+Z で元に戻せます。</translation>
+    </message>
+    <message>
+        <source>此軌中原本配對到這一行主歌詞的 #{0} 將改為不配對。</source>
+        <translation>このトラックでこのメインの行に対応していた #{0} は対応なしになります。</translation>
+    </message>
+    <message>
+        <source>讀音</source>
+        <translation>読み</translation>
+    </message>
+    <message>
+        <source>（移除）</source>
+        <translation>（削除）</translation>
+    </message>
+    <message>
+        <source>拼寫系統</source>
+        <translation>表記法</translation>
+    </message>
+    <message>
+        <source>將 {0} 行移至「{1}」</source>
+        <translation>{0} 行を「{1}」へ移動</translation>
+    </message>
+    <message>
+        <source>先依時間（開始相同的主歌詞行）、再依行序重新配對；時間不變，僅沿用主行時間的行在配對變更時，開始時間隨之平移至新配對的行。取消勾選的列保留原配對。</source>
+        <translation>まず時刻（開始が同じメイン歌詞の行）、次に行の順で対応し直します。タイミングは変えません。ただし、メイン行の時刻をそのまま写した行の対応先が変わったときは、開始を新しい対応先の行に合わせて移動します。チェックを外した行はもとの対応のままです。</translation>
+    </message>
+    <message>
+        <source>{0} ～ {1}</source>
+        <translation>{0}～{1}</translation>
+    </message>
+    <message>
+        <source>依主行</source>
+        <translation>メインの行に合わせる</translation>
+    </message>
+    <message>
+        <source>刪除（含 {0} 個時間）(&amp;D)</source>
+        <translation>削除（時刻 {0} 個を含む）(&amp;D)</translation>
+    </message>
+    <message>
+        <source>第 {0} 行：{1}</source>
+        <translation>{0} 行目：{1}</translation>
+    </message>
+    <message>
+        <source>略過 {0} 行原樣行（原樣行無法移至其他軌）。</source>
+        <translation>そのままの行 {0} 行はスキップしました（別のトラックへ移動できません）。</translation>
+    </message>
+    <message>
+        <source>（刪除）</source>
+        <translation>（削除）</translation>
+    </message>
+    <message>
+        <source>第 {0} 行</source>
+        <translation>{0} 行目</translation>
+    </message>
+    <message>
+        <source>{0}（開始 {1}）</source>
+        <translation>{0}（開始 {1}）</translation>
+    </message>
+    <message>
+        <source>重新配對並平移開始</source>
+        <translation>対応し直して開始を移動</translation>
+    </message>
+    <message>
+        <source>重新配對</source>
+        <translation>対応付けをやり直す</translation>
+    </message>
+    <message>
+        <source>{0} 行、{1} 份讀音</source>
+        <translation>{0} 行、読み {1} 件</translation>
+    </message>
+    <message>
+        <source>配對行：{0}</source>
+        <translation>対応する行：{0}</translation>
+    </message>
+    <message>
+        <source>配對到第 {0} 行</source>
+        <translation>{0} 行目に対応</translation>
+    </message>
+    <message>
+        <source>解除配對（保留該行）</source>
+        <translation>対応付けを解除（行は残す）</translation>
+    </message>
+    <message>
+        <source>刪除這一行</source>
+        <translation>この行を削除</translation>
+    </message>
+    <message>
+        <source>{0} 個逐字時間</source>
+        <translation>文字ごとの時刻 {0} 個</translation>
+    </message>
+    <message>
+        <source>{0} 份讀音</source>
+        <translation>読み {0} 件</translation>
+    </message>
+    <message>
+        <source>{0} 個時間</source>
+        <translation>時刻 {0} 個</translation>
+    </message>
+</context>
+<context>
+    <name>Transform</name>
+    <message>
+        <source>範圍</source>
+        <translation>範囲</translation>
+    </message>
+    <message>
+        <source>會動哪些時間</source>
+        <translation>動かす時間</translation>
+    </message>
+    <message>
+        <source>單位(&amp;U)</source>
+        <translation>単位(&amp;U)</translation>
+    </message>
+    <message>
+        <source>行頭(&amp;H)</source>
+        <translation>行頭(&amp;H)</translation>
+    </message>
+    <message>
+        <source>行尾(&amp;E)</source>
+        <translation>行末(&amp;E)</translation>
+    </message>
+    <message>
+        <source>讀音的逐字時間(&amp;K)</source>
+        <translation>読みの文字ごとの時間(&amp;K)</translation>
+    </message>
+    <message>
+        <source>翻譯軌(&amp;T)</source>
+        <translation>翻訳トラック(&amp;T)</translation>
+    </message>
+    <message>
+        <source>羅馬字軌(&amp;O)</source>
+        <translation>ローマ字トラック(&amp;O)</translation>
+    </message>
+    <message>
+        <source>同時歌詞軌(&amp;I)</source>
+        <translation>同時歌詞トラック(&amp;I)</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>範圍內沒有需要變更的時間。</source>
+        <translation>範囲内に動かす時間がありません。</translation>
+    </message>
+    <message>
+        <source>部分時間將成為負值（扣除全曲偏移後），無法套用。</source>
+        <translation>負の値になる時間があるため（全体オフセットを除いた値）、適用できません。</translation>
+    </message>
+    <message>
+        <source>部分時間將超出音檔的長度，無法套用。</source>
+        <translation>音声ファイルの長さを超える時間があるため、適用できません。</translation>
+    </message>
+    <message>
+        <source>比例要大於 0；縮放到目標結束時間時，範圍裡要有兩個以上不同的時間，而且目標要晚於最早的時間。</source>
+        <translation>比率は 0 より大きくしてください。目標の終了時間に合わせる場合は、範囲内に異なる時間が 2 つ以上あり、目標が最も早い時間より後である必要があります。</translation>
+    </message>
+    <message>
+        <source>先選一行或一段。</source>
+        <translation>先に行か範囲を選択してください。</translation>
+    </message>
+    <message>
+        <source>文件已變更，請重新執行。</source>
+        <translation>文書が変更されました。もう一度実行してください。</translation>
+    </message>
+    <message>
+        <source>此文件僅供檢視，無法修改。</source>
+        <translation>この文書は表示のみで、変更できません。</translation>
+    </message>
+    <message>
+        <source>比例縮放</source>
+        <translation>比率で伸縮</translation>
+    </message>
+    <message>
+        <source>整段平移</source>
+        <translation>まとめてずらす</translation>
+    </message>
+    <message>
+        <source>第 {0} 行，{1} 個單位</source>
+        <translation>{0} 行目、{1} 単位</translation>
+    </message>
+    <message>
+        <source>第 {0}～{1} 行，共 {2} 行、{3} 個單位</source>
+        <translation>{0}～{1} 行目（{2} 行、{3} 単位）</translation>
+    </message>
+    <message>
+        <source>共 {0} 行、{1} 個單位</source>
+        <translation>{0} 行、{1} 単位</translation>
+    </message>
+    <message>
+        <source>{0}的結尾</source>
+        <translation>{0}の終わり</translation>
+    </message>
+    <message>
+        <source>假名行的行尾</source>
+        <translation>読みの行の行末</translation>
+    </message>
+    <message>
+        <source>只列出前 {0} 個時間。</source>
+        <translation>最初の {0} 個の時刻だけを表示しています。</translation>
+    </message>
+    <message>
+        <source>每一段各以該段最早的時間為固定點縮放；未選取的行不變更。</source>
+        <translation>各区間をそれぞれ最も早い時間を基準に伸縮します。選んでいない行は動きません。</translation>
+    </message>
+    <message>
+        <source>每一段平移相同的量；未選取的行不變更。</source>
+        <translation>各区間を同じだけずらします。選んでいない行は動きません。</translation>
+    </message>
+    <message>
+        <source>比例(&amp;R)</source>
+        <translation>比率(&amp;R)</translation>
+    </message>
+    <message>
+        <source>目標結束時間(&amp;N)</source>
+        <translation>目標の終了時間(&amp;N)</translation>
+    </message>
+    <message>
+        <source>例：01:23.456</source>
+        <translation>例：01:23.456</translation>
+    </message>
+    <message>
+        <source>固定點：範圍裡最早的時間（不動）。</source>
+        <translation>固定点：範囲内で最も早い時間（動きません）。</translation>
+    </message>
+    <message>
+        <source> ms</source>
+        <translation> ms</translation>
+    </message>
+    <message>
+        <source>位移（正值＝延後）(&amp;D)：</source>
+        <translation>移動量（正の値＝遅らせる）(&amp;D)：</translation>
+    </message>
+    <message>
+        <source>套用後可用 Ctrl+Z 復原</source>
+        <translation>適用後は Ctrl+Z で元に戻せます</translation>
+    </message>
+    <message>
+        <source>縮放(&amp;A)</source>
+        <translation>伸縮(&amp;A)</translation>
+    </message>
+    <message>
+        <source>平移(&amp;A)</source>
+        <translation>ずらす(&amp;A)</translation>
+    </message>
+    <message>
+        <source>目標結束時間無效（例：01:23.456）。</source>
+        <translation>目標の終了時間を読み取れません（例：01:23.456）。</translation>
+    </message>
+    <message>
+        <source>位移為 0：無需變更。</source>
+        <translation>移動量が 0 のため、変更はありません。</translation>
+    </message>
+    <message>
+        <source>單組平移 {0} ms：{1} 個時間</source>
+        <translation>グループを {0} ms ずらす：{1} 個の時間</translation>
+    </message>
+    <message>
+        <source>選取(&amp;S)</source>
+        <translation>選択範囲(&amp;S)</translation>
+    </message>
+    <message>
+        <source>本行(&amp;L)</source>
+        <translation>この行(&amp;L)</translation>
+    </message>
+    <message>
+        <source>全曲(&amp;W)</source>
+        <translation>全曲(&amp;W)</translation>
+    </message>
+    <message>
+        <source>未載入音訊：不檢查是否超出曲長。</source>
+        <translation>音声がないため、曲の長さを超えるかは確認しません。</translation>
+    </message>
+    <message>
+        <source>動到 {0} 行、{1} 個時間；最早 {2} → {3}，最晚 {4} → {5}</source>
+        <translation>{0} 行・{1} 個の時間を変更。最も早い時間 {2} → {3}、最も遅い時間 {4} → {5}</translation>
+    </message>
+    <message>
+        <source>（有 {0} 處逆序或零間隔，請檢查）</source>
+        <translation>（逆順または間隔ゼロが {0} 箇所あります。確認してください）</translation>
+    </message>
+    <message>
+        <source>⚠ 變更後將新增 {0} 處逆序或零間隔（第 {1} 行…）；仍可套用，驗證面板將列出這些項目。</source>
+        <translation>⚠ 変更後に逆順またはゼロ間隔が新たに {0} か所（{1} 行目…）発生します。そのまま適用でき、検証パネルに表示されます。</translation>
+    </message>
+    <message>
+        <source>選取的 {0} 段——{1}（共 {2} 行）</source>
+        <translation>選択した {0} 区間——{1}（計 {2} 行）</translation>
+    </message>
+    <message>
+        <source>、</source>
+        <translation>、</translation>
+    </message>
+</context>
+<context>
+    <name>TranslationPanel</name>
+    <message>
+        <source>軌(&amp;K)：</source>
+        <translation>トラック(&amp;K)：</translation>
+    </message>
+    <message>
+        <source>翻譯</source>
+        <translation>翻訳</translation>
+    </message>
+    <message>
+        <source>行</source>
+        <translation>行</translation>
+    </message>
+    <message>
+        <source>主歌詞</source>
+        <translation>メイン歌詞</translation>
+    </message>
+    <message>
+        <source>這條軌</source>
+        <translation>このトラック</translation>
+    </message>
+    <message>
+        <source>打點模式中無法編輯翻譯面板。</source>
+        <translation>タップモード中は翻訳パネルを編集できません。</translation>
+    </message>
+    <message>
+        <source>尚無翻譯、羅馬字或同時歌詞軌：請從「歌詞 ▸ 軌」選單新增。</source>
+        <translation>翻訳・ローマ字・同時歌詞のトラックがまだありません。「歌詞 ▸ トラック」メニューから追加してください。</translation>
+    </message>
+    <message>
+        <source>未配對</source>
+        <translation>対応なし</translation>
+    </message>
+</context>
+<context>
+    <name>Transport</name>
+    <message>
+        <source>{0}×</source>
+        <translation>{0}×</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>傳輸控制列</source>
+        <translation>再生コントロール</translation>
+    </message>
+    <message>
+        <source>開頭</source>
+        <translation>先頭</translation>
+    </message>
+    <message>
+        <source>−{0} 秒</source>
+        <translation>−{0} 秒</translation>
+    </message>
+    <message>
+        <source>播放／暫停</source>
+        <translation>再生／一時停止</translation>
+    </message>
+    <message>
+        <source>停止</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <source>+{0} 秒</source>
+        <translation>+{0} 秒</translation>
+    </message>
+    <message>
+        <source>A-B 循環</source>
+        <translation>A-B ループ</translation>
+    </message>
+    <message>
+        <source>速度（{0} 降一級、{1} 升一級）</source>
+        <translation>速度（{0} で一段階下げ、{1} で一段階上げ）</translation>
+    </message>
+    <message>
+        <source>音量</source>
+        <translation>音量</translation>
+    </message>
+    <message>
+        <source>載入音訊</source>
+        <translation>音声ファイルを読み込む</translation>
+    </message>
+    <message>
+        <source>無法載入音訊</source>
+        <translation>音声ファイルを読み込めません</translation>
+    </message>
+    <message>
+        <source>音訊載入失敗：{0}</source>
+        <translation>音声ファイルを読み込めませんでした：{0}</translation>
+    </message>
+    <message>
+        <source>可能是重新編碼（時間可能相差數十毫秒），或是不同版本（可能完全無法對應）。</source>
+        <translation>再エンコードしたもの（タイミングが数十ミリ秒ずれることがあります）か、別バージョン（まったく合わないことがあります）の可能性があります。</translation>
+    </message>
+    <message>
+        <source>長度不同：時間可能不一致。</source>
+        <translation>長さが違うため、タイミングが合わない可能性があります。</translation>
+    </message>
+    <message>
+        <source>音檔不同</source>
+        <translation>別の音声ファイルです</translation>
+    </message>
+    <message>
+        <source>仍要綁定（時間可能不一致）</source>
+        <translation>このまま使う（タイミングが合わない可能性あり）</translation>
+    </message>
+    <message>
+        <source>自訂速度</source>
+        <translation>任意の速度</translation>
+    </message>
+    <message>
+        <source>載入中…</source>
+        <translation>読み込み中…</translation>
+    </message>
+    <message>
+        <source>A-B 循環（先設定 A 點（{0}）與 B 點（{1}））</source>
+        <translation>A-B ループ（先に A 点（{0}）と B 点（{1}）を設定）</translation>
+    </message>
+    <message>
+        <source>還在載入上一個音檔，請稍候。</source>
+        <translation>前の音声ファイルをまだ読み込んでいます。しばらくお待ちください。</translation>
+    </message>
+    <message numerus="yes">
+        <source>音檔中有 %n 個毀損的片段已略過，該處將以靜音播放。</source>
+        <translation>
+            <numerusform>音声ファイルの壊れた部分 %n 箇所を飛ばしました。その部分は無音になります。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>已取消載入音訊。</source>
+        <translation>音声ファイルの読み込みをキャンセルしました。</translation>
+    </message>
+    <message numerus="yes">
+        <source>另有 %n 行</source>
+        <translation>
+            <numerusform>ほか %n 行</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>選取處沒有時間。</source>
+        <translation>選択位置にはタイムタグがありません。</translation>
+    </message>
+    <message>
+        <source>B 點要在 A 點之後。</source>
+        <translation>B 点は A 点より後にしてください。</translation>
+    </message>
+    <message>
+        <source>先設定 A 點（{0}）與 B 點（{1}）。</source>
+        <translation>先に A 点（{0}）と B 点（{1}）を設定してください。</translation>
+    </message>
+    <message>
+        <source>這一行沒有可循環的長度。</source>
+        <translation>この行にはループできる長さがありません。</translation>
+    </message>
+    <message>
+        <source>選取範圍沒有可循環的長度。</source>
+        <translation>選択範囲にループできる長さがありません。</translation>
+    </message>
+    <message>
+        <source>系統預設</source>
+        <translation>システムの既定</translation>
+    </message>
+    <message>
+        <source>--:--.--- / --:--.---</source>
+        <translation>--:--.--- / --:--.---</translation>
+    </message>
+    <message>
+        <source>重新定位音訊：{0}</source>
+        <translation>音声ファイルの場所を再指定：{0}</translation>
+    </message>
+    <message>
+        <source>載入音訊：{0}</source>
+        <translation>音声ファイルを読み込み中：{0}</translation>
+    </message>
+    <message>
+        <source>音訊還在載入中。</source>
+        <translation>音声ファイルを読み込んでいるところです。</translation>
+    </message>
+    <message>
+        <source>速度（{0}～{1}）：</source>
+        <translation>速度（{0}～{1}）：</translation>
+    </message>
+    <message>
+        <source>速度 {0}</source>
+        <translation>速度 {0}</translation>
+    </message>
+    <message>
+        <source>A 點：{0}</source>
+        <translation>A 点：{0}</translation>
+    </message>
+    <message>
+        <source>A-B 循環：{0}～{1}</source>
+        <translation>A-B ループ：{0}～{1}</translation>
+    </message>
+    <message>
+        <source>循環目前行：{0}～{1}</source>
+        <translation>現在の行をループ：{0}～{1}</translation>
+    </message>
+    <message>
+        <source>播放選取範圍：{0}～{1}</source>
+        <translation>選択範囲を再生：{0}～{1}</translation>
+    </message>
+    <message>
+        <source>循環選取範圍：{0}～{1}</source>
+        <translation>選択範囲をループ：{0}～{1}</translation>
+    </message>
+    <message>
+        <source>{0}（{1}）</source>
+        <translation>{0}（{1}）</translation>
+    </message>
+    <message>
+        <source>{0}（無法播放）</source>
+        <translation>{0}（再生できません）</translation>
+    </message>
+    <message>
+        <source>尚未載入音訊（Ctrl+Shift+O）</source>
+        <translation>音声ファイル未読み込み（Ctrl+Shift+O）</translation>
+    </message>
+    <message>
+        <source>先選一行或一段。</source>
+        <translation>先に行か範囲を選択してください。</translation>
+    </message>
+    <message>
+        <source>選取範圍的開頭尚無時間，無法播放。</source>
+        <translation>選択範囲の先頭にまだ時刻がないため、再生できません。</translation>
+    </message>
+    <message>
+        <source>{0}（未校正）</source>
+        <translation>{0}（遅延補正なし）</translation>
+    </message>
+    <message>
+        <source>{0} / {1}</source>
+        <translation>{0} / {1}</translation>
+    </message>
+    <message>
+        <source>音訊檔</source>
+        <translation>音声ファイル</translation>
+    </message>
+    <message>
+        <source>所有檔案</source>
+        <translation>すべてのファイル</translation>
+    </message>
+    <message>
+        <source>{0}：{1}</source>
+        <translation>{0}：{1}</translation>
+    </message>
+    <message>
+        <source>音檔遺失：請使用「檔案 ▸ 重新定位音訊…」重新指定。</source>
+        <translation>音声ファイルが見つかりません。「ファイル ▸ 音声ファイルの場所を再指定…」で指定し直してください。</translation>
+    </message>
+    <message>
+        <source>{0}（系統預設）</source>
+        <translation>{0}（システムの既定）</translation>
+    </message>
+    <message>
+        <source>、</source>
+        <translation>、</translation>
+    </message>
+    <message>
+        <source>音檔遺失：{0}</source>
+        <translation>音声ファイルが見つかりません：{0}</translation>
+    </message>
+    <message>
+        <source>已載入音訊：{0}（{1}，{2} kHz）</source>
+        <translation>音声を読み込みました：{0}（{1}、{2} kHz）</translation>
+    </message>
+    <message>
+        <source>超出新曲長的時間：</source>
+        <translation>新しい長さを超えるタイムタグ：</translation>
+    </message>
+    <message>
+        <source>無法開啟輸出裝置，因此無法播放。</source>
+        <translation>出力デバイスを開けないため、再生できません。</translation>
+    </message>
+    <message>
+        <source>尚未載入音訊：用「檔案 ▸ 載入音訊…」（Ctrl+Shift+O）。</source>
+        <translation>音声ファイルが読み込まれていません。「ファイル ▸ 音声ファイルを読み込む…」（Ctrl+Shift+O）で読み込んでください。</translation>
+    </message>
+    <message>
+        <source>已到曲尾。</source>
+        <translation>曲の最後まで再生しました。</translation>
+    </message>
+    <message>
+        <source>音檔未載入：{0}</source>
+        <translation>音声ファイル未読み込み：{0}</translation>
+    </message>
+    <message>
+        <source>沒有綁定：{0} 和專案記的音檔不同。</source>
+        <translation>{0} はプロジェクトの音声ファイルと違うため、使いませんでした。</translation>
+    </message>
+    <message>
+        <source>先選一行。</source>
+        <translation>先に行を選択してください。</translation>
+    </message>
+    <message>
+        <source>此列位於第一行之前，沒有可循環的行。</source>
+        <translation>この行は最初の行より前に属しているため、ループする行がありません。</translation>
+    </message>
+    <message>
+        <source>這一行的行頭尚無時間，無法循環。</source>
+        <translation>この行の行頭にはまだタイムタグがないため、ループできません。</translation>
+    </message>
+</context>
+<context>
+    <name>Validation</name>
+    <message>
+        <source>錯誤</source>
+        <translation>エラー</translation>
+    </message>
+    <message>
+        <source>警告</source>
+        <translation>警告</translation>
+    </message>
+    <message>
+        <source>資訊</source>
+        <translation>情報</translation>
+    </message>
+    <message>
+        <source>提醒</source>
+        <translation>提案</translation>
+    </message>
+    <message>
+        <source>原檔第 {0} 行</source>
+        <translation>元ファイルの {0} 行目</translation>
+    </message>
+    <message>
+        <source>驗證</source>
+        <translation>検証</translation>
+    </message>
+    <message>
+        <source>開啟驗證面板</source>
+        <translation>検証パネルを開く</translation>
+    </message>
+    <message>
+        <source>這一類提醒不再顯示（「工具 ▸ 重設所有提醒」可以改回）。</source>
+        <translation>この種類の提案は今後表示しません（「ツール ▸ 非表示にした提案をすべて再表示」で戻せます）。</translation>
+    </message>
+    <message>
+        <source>複製(&amp;C)</source>
+        <translation>コピー(&amp;C)</translation>
+    </message>
+    <message>
+        <source>檔頭標籤第 {0} 個</source>
+        <translation>ヘッダータグの {0} 番目</translation>
+    </message>
+    <message>
+        <source>〈{0}〉</source>
+        <translation>〈{0}〉</translation>
+    </message>
+    <message>
+        <source>原檔第 {0} 行第 {1} 字</source>
+        <translation>元ファイルの {0} 行目 {1} 文字目</translation>
+    </message>
+    <message>
+        <source>嚴重度</source>
+        <translation>重大度</translation>
+    </message>
+    <message>
+        <source>位置</source>
+        <translation>位置</translation>
+    </message>
+    <message>
+        <source>訊息</source>
+        <translation>メッセージ</translation>
+    </message>
+    <message>
+        <source>沒有問題</source>
+        <translation>問題はありません</translation>
+    </message>
+    <message>
+        <source>篩選後沒有項目</source>
+        <translation>フィルターに一致する項目はありません</translation>
+    </message>
+    <message>
+        <source>此位置目前不在歌詞表上，無法跳至。</source>
+        <translation>この位置は現在の歌詞一覧にないため、移動できません。</translation>
+    </message>
+    <message>
+        <source>找不到程式設定資料夾：無法記住。</source>
+        <translation>設定フォルダーがないため、記憶できません。</translation>
+    </message>
+    <message>
+        <source>快速修正(&amp;Q)</source>
+        <translation>クイック修正(&amp;Q)</translation>
+    </message>
+    <message>
+        <source>第 {0} 行</source>
+        <translation>{0} 行目</translation>
+    </message>
+    <message>
+        <source>〈{0}〉 #{1}</source>
+        <translation>〈{0}〉 #{1}</translation>
+    </message>
+    <message>
+        <source>第 {0} 個</source>
+        <translation>の {0} 番目</translation>
+    </message>
+    <message>
+        <source>的讀音</source>
+        <translation>の読み</translation>
+    </message>
+    <message>
+        <source>錯 {0}／警 {1}</source>
+        <translation>エラー {0}／警告 {1}</translation>
+    </message>
+    <message>
+        <source>清除此字讀音的時間(&amp;R)</source>
+        <translation>この文字の読みのタイミングを消去(&amp;R)</translation>
+    </message>
+    <message>
+        <source>設定未能儲存（{0}）。</source>
+        <translation>設定を保存できませんでした（{0}）。</translation>
+    </message>
+    <message>
+        <source>的第 {0} 份讀音</source>
+        <translation>の {0} 番目の読み</translation>
+    </message>
+    <message>
+        <source>第 {0} 段</source>
+        <translation>の区間 {0}</translation>
+    </message>
+</context>
+<context>
+    <name>ViewPrefs</name>
+    <message>
+        <source>目前區域的縮放比例。按一下可恢復為 100%（可用 Ctrl＋滾輪、Ctrl+=／Ctrl+- 調整）。</source>
+        <translation>この領域の拡大率。クリックで 100% に戻ります（Ctrl＋ホイール、Ctrl+=／Ctrl+- で調整）</translation>
+    </message>
+    <message>
+        <source>歌詞表</source>
+        <translation>歌詞一覧</translation>
+    </message>
+    <message>
+        <source>文字面板</source>
+        <translation>テキストパネル</translation>
+    </message>
+    <message>
+        <source>翻譯面板</source>
+        <translation>翻訳パネル</translation>
+    </message>
+    <message>
+        <source>表 {0}%</source>
+        <translation>表 {0}%</translation>
+    </message>
+    <message>
+        <source>文字 {0}%</source>
+        <translation>テキスト {0}%</translation>
+    </message>
+    <message>
+        <source>翻譯 {0}%</source>
+        <translation>翻訳 {0}%</translation>
+    </message>
+    <message>
+        <source>{0} {1}%</source>
+        <translation>{0} {1}%</translation>
+    </message>
+    <message>
+        <source>{0}已經是 {1}%。</source>
+        <translation>{0}はすでに {1}% です。</translation>
+    </message>
+    <message>
+        <source>設定未能儲存（{0}）。</source>
+        <translation>設定を保存できませんでした（{0}）。</translation>
+    </message>
+</context>
+<context>
+    <name>Workdir</name>
+    <message>
+        <source>無法寫入這個資料夾（唯讀或沒有權限）。</source>
+        <translation>このフォルダーには書き込めません（読み取り専用か、権限がありません）。</translation>
+    </message>
+    <message>
+        <source>尚未設定工作目錄。</source>
+        <translation>作業フォルダーがまだ設定されていません。</translation>
+    </message>
+    <message>
+        <source>這個資料夾不存在（例如外接磁碟已移除）。</source>
+        <translation>このフォルダーは存在しません（外付けドライブが取り外された場合など）。</translation>
+    </message>
+    <message>
+        <source>這不是資料夾。</source>
+        <translation>これはフォルダーではありません。</translation>
+    </message>
+    <message>
+        <source>無法使用程式設定資料夾，也無法使用包含它或位於其中的資料夾。</source>
+        <translation>設定フォルダーと、それを含むフォルダーやその中のフォルダーは使えません。</translation>
+    </message>
+    <message>
+        <source>無法使用程式所在的資料夾，也無法使用包含它或位於其中的資料夾。</source>
+        <translation>プログラムのフォルダーと、それを含むフォルダーやその中のフォルダーは使えません。</translation>
+    </message>
+    <message>
+        <source>工作目錄不得與擴充外掛的搜尋路徑互相包含。</source>
+        <translation>プラグインの検索パスを含むフォルダーや、その中のフォルダーは使えません。</translation>
+    </message>
+    <message>
+        <source>這是磁碟根目錄、家目錄或系統資料夾。</source>
+        <translation>ドライブのルート、ホームフォルダー、またはシステムフォルダーです。</translation>
+    </message>
+    <message>
+        <source>無法使用這個資料夾。</source>
+        <translation>このフォルダーは使えません。</translation>
+    </message>
+    <message>
+        <source>選擇工作目錄</source>
+        <translation>作業フォルダーの選択</translation>
+    </message>
+    <message>
+        <source>選擇這個資料夾</source>
+        <translation>このフォルダーを選択</translation>
+    </message>
+    <message>
+        <source>確認工作目錄</source>
+        <translation>作業フォルダーの確認</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>變更(&amp;C)</source>
+        <translation>変更(&amp;C)</translation>
+    </message>
+    <message>
+        <source>變更工作目錄</source>
+        <translation>作業フォルダーの変更</translation>
+    </message>
+    <message>
+        <source>目前：{0}</source>
+        <translation>現在：{0}</translation>
+    </message>
+    <message>
+        <source>新的：{0}</source>
+        <translation>変更後：{0}</translation>
+    </message>
+    <message>
+        <source>・目前的專案不在新位置時改為唯讀，儲存時另存至新位置；已設定的主要輸出將失效。</source>
+        <translation>・現在のプロジェクトが新しい場所にない場合は読み取り専用になり、保存時に新しい場所へ名前を付けて保存します。設定済みの「メインの出力」は無効になります。</translation>
+    </message>
+    <message>
+        <source>・桌面歌詞將一併改用新的位置；在新位置找不到目前的樣式包時，改用內建的預設樣式。</source>
+        <translation>・デスクトップ歌詞も新しい場所を使います。現在のスキンが新しい場所にないときは、内蔵の既定に切り替わります。</translation>
+    </message>
+    <message>
+        <source>・之後的歌詞、專案、匯出、自動存檔與記錄檔都寫入新的位置；舊位置的檔案留在原處，不會搬移。</source>
+        <translation>・今後の歌詞、プロジェクト、書き出したファイル、自動保存、ログは新しい場所に書き込まれます。元の場所のファイルはそのまま残り、移動しません。</translation>
+    </message>
+    <message>
+        <source>「{0}」是磁碟根目錄、家目錄或系統資料夾。歌詞、專案與匯出的檔案都將寫入此處，範圍過大。確定要使用嗎？</source>
+        <translation>「{0}」はドライブのルート、ホームフォルダー、またはシステムフォルダーです。歌詞、プロジェクト、書き出したファイルがこのフォルダー内のどこにでも書き込まれることになります。このフォルダーを使いますか？</translation>
+    </message>
+    <message>
+        <source>無法使用這個資料夾</source>
+        <translation>このフォルダーは使えません</translation>
+    </message>
+    <message>
+        <source>無法儲存設定：工作目錄未變更。（{0}）</source>
+        <translation>設定を保存できないため、作業フォルダーは変更されていません。（{0}）</translation>
+    </message>
+    <message>
+        <source>{app} 只會將您的檔案（歌詞、專案、匯出、自動存檔、記錄檔）寫入工作目錄，其他位置一律唯讀。</source>
+        <translation>{app} はファイル（歌詞、プロジェクト、書き出したファイル、自動保存、ログ）を作業フォルダーにだけ書き込みます。ほかの場所は読み取るだけです。</translation>
+    </message>
+    <message>
+        <source>建議在文件資料夾中建立「{app}」資料夾。若選擇「稍後」，存檔與匯出等需要寫入檔案的功能將暫時停用；日後可從「檔案 ▸ 工作目錄 ▸ 變更…」設定。</source>
+        <translation>ドキュメントフォルダーに「{app}」フォルダーを作ることをおすすめします。「後で」を選ぶと、保存や書き出しなどファイルを書き込む機能は無効になります。あとで「ファイル ▸ 作業フォルダー ▸ 変更…」から設定できます。</translation>
+    </message>
+    <message>
+        <source>選擇…(&amp;C)</source>
+        <translation>選択(&amp;C)…</translation>
+    </message>
+    <message>
+        <source>稍後(&amp;L)</source>
+        <translation>後で(&amp;L)</translation>
+    </message>
+</context>
+<context>
+    <name>Workspaces</name>
+    <message>
+        <source>文字整備</source>
+        <translation>テキスト整理</translation>
+    </message>
+    <message>
+        <source>打點</source>
+        <translation>タップ</translation>
+    </message>
+    <message>
+        <source>校對</source>
+        <translation>校正</translation>
+    </message>
+    <message>
+        <source>管理工作區</source>
+        <translation>ワークスペースの管理</translation>
+    </message>
+    <message>
+        <source>重新命名…(&amp;R)</source>
+        <translation>名前を変更(&amp;R)…</translation>
+    </message>
+    <message>
+        <source>刪除(&amp;D)</source>
+        <translation>削除(&amp;D)</translation>
+    </message>
+    <message>
+        <source>設為啟動時的工作區(&amp;S)</source>
+        <translation>起動時のワークスペースにする(&amp;S)</translation>
+    </message>
+    <message>
+        <source>關閉</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>重新命名工作區</source>
+        <translation>ワークスペースの名前を変更</translation>
+    </message>
+    <message>
+        <source>名稱：</source>
+        <translation>名前：</translation>
+    </message>
+    <message>
+        <source>另存目前配置</source>
+        <translation>現在のレイアウトを保存</translation>
+    </message>
+    <message>
+        <source>{0}（內建）</source>
+        <translation>{0}（組み込み）</translation>
+    </message>
+    <message>
+        <source>{0}&#x3000;★ 啟動時</source>
+        <translation>{0}&#x3000;★ 起動時</translation>
+    </message>
+    <message>
+        <source>工作區未能儲存（{0}）。</source>
+        <translation>ワークスペースを保存できませんでした（{0}）。</translation>
+    </message>
+    <message>
+        <source>工作區：{0}</source>
+        <translation>ワークスペース：{0}</translation>
+    </message>
+    <message>
+        <source>名稱過長（最多 {0} 個字）。</source>
+        <translation>名前が長すぎます（{0} 文字まで）。</translation>
+    </message>
+    <message>
+        <source>「{0}」是內建工作區的名稱，請使用其他名稱。</source>
+        <translation>「{0}」は組み込みのワークスペースの名前です。別の名前にしてください。</translation>
+    </message>
+    <message>
+        <source>已另存工作區「{0}」。</source>
+        <translation>ワークスペース「{0}」を保存しました。</translation>
+    </message>
+    <message>
+        <source>取代工作區</source>
+        <translation>ワークスペースの置き換え</translation>
+    </message>
+    <message>
+        <source>工作區「{0}」已經存在，要取代嗎？</source>
+        <translation>ワークスペース「{0}」は既に存在します。置き換えますか？</translation>
+    </message>
+    <message>
+        <source>取代(&amp;R)</source>
+        <translation>置き換え(&amp;R)</translation>
+    </message>
+    <message>
+        <source>無法改為「{0}」（名稱空白、過長、與其他工作區同名，或為內建名稱）。</source>
+        <translation>「{0}」には変更できません（空、長すぎる、ほかのワークスペースと同じ名前、または組み込みの名前です）。</translation>
+    </message>
+    <message>
+        <source>無法還原工作區「{0}」（版本不同或資料已毀損），已改用內建的「打點」。</source>
+        <translation>ワークスペース「{0}」を復元できないため（バージョン違いかデータの破損）、組み込みの「タップ」を使います。</translation>
+    </message>
+</context>
+</TS>

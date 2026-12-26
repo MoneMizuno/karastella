@@ -1,0 +1,180 @@
+// Studio Rust 版的「分割單位」（tap-flow §5.2；Qt 版 apps/karastella_studio/segmenting.py 的 SplitDialog）。狀態與規則在 Rust
+// （src/studio_split.rs）；這裡只畫。
+//   ┌ 分割單位 ─────────────────────────────────────────┐
+//   │ 單位：「ありがとう」（第 3 行第 2 個，已有時間 00:12.80）  │
+//   │ ┌───────────────────────────────────────────┐ │
+//   │ │ あ ┆ り │ が ┆ と ┆ う                         │ │  ← 字之間是分割點：細線＝沒選、粗線＝選了；游標加框
+//   │ └───────────────────────────────────────────┘ │
+//   │ 結果：［あり 00:12.80］［がとう —］                  │
+//   │ ☑ 整份讀音跨兩段（不切讀音）     （單位有讀音而且分割點跨過它時）│
+//   │ （讀音的分割條、後段假名的時間留著、說明）              │
+//   │ 左右鍵移動　空白鍵切換分割點　Enter 套用　Esc 取消      │
+//   │                                  [取消]  [套用]      │
+//   └──────────────────────────────────────────────┘
+import { CheckBox, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KButton, KCheck } from "kit.slint";
+
+export struct SplitGap {
+    chosen: bool,
+    caret: bool,
+}
+
+// 一條分割條：字與字之間是可以點的分割點
+export component SplitStrip inherits Rectangle {
+    in property <[string]> pieces;
+    in property <[SplitGap]> gaps;
+    in property <bool> focused;
+    callback gap-clicked(int);
+    height: 52px;
+    border-width: 1px;
+    border-color: root.focused ? Palette.accent-background : Palette.border;
+    border-radius: 4px;
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        alignment: start;
+        for p[i] in root.pieces: HorizontalLayout {
+            Text {
+                text: p;
+                font-size: 22px;
+                vertical-alignment: center;
+            }
+            if i < root.gaps.length: Rectangle {
+                width: 20px;
+                Rectangle {
+                    x: (parent.width - self.width) / 2;
+                    y: 8px;
+                    width: root.gaps[i].chosen ? 3px : 1px;
+                    height: parent.height - 16px;
+                    background: root.gaps[i].chosen ? Palette.accent-background : Palette.border;
+                }
+                if root.gaps[i].caret && root.focused: Rectangle {
+                    x: 1px;
+                    y: 4px;
+                    width: parent.width - 2px;
+                    height: parent.height - 8px;
+                    border-width: 1px;
+                    border-color: Palette.accent-background;
+                    border-radius: 3px;
+                }
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.gap-clicked(i); }
+                }
+            }
+        }
+    }
+}
+
+export component StudioSplitDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    in property <string> info;
+    in property <[string]> pieces;
+    in property <[SplitGap]> gaps;
+    in property <string> result;
+    in property <bool> has-reading;
+    in property <string> whole-text;
+    in-out property <bool> whole;
+    in property <bool> whole-enabled;
+    in property <bool> reading-shown;
+    // 鍵盤現在作用在讀音那一列（Tab 切換）
+    in property <bool> on-reading;
+    in property <[string]> rpieces;
+    in property <[SplitGap]> rgaps;
+    in property <string> keep-text;
+    in-out property <bool> keep;
+    in property <bool> keep-shown;
+    in property <string> note;
+    in property <string> hint;
+    in property <string> apply-text;
+    in property <string> cancel-text;
+    in property <bool> can-apply;
+    // 分割條的鍵（左右鍵、空白鍵、Enter、Esc）：交給 Rust
+    callback key(string) -> bool;
+    callback gap(int);
+    callback rgap(int);
+    callback whole-toggled(bool);
+    callback keep-toggled(bool);
+    callback apply();
+    callback cancel();
+    public function focus-strip() {
+        keys.focus();
+    }
+    preferred-width: 560px;
+    min-width: max(420px, root.body-min-width);
+    keys := FocusScope {
+        key-pressed(e) => {
+            if (root.key(e.text)) {
+                return accept;
+            }
+            return reject;
+        }
+        VerticalLayout {
+            alignment: start;
+            padding: 16px;
+            spacing: Kit.gap;
+            Text {
+                text: root.info;
+                wrap: word-wrap;
+            }
+            SplitStrip {
+                pieces: root.pieces;
+                gaps: root.gaps;
+                focused: keys.has-focus && !root.on-reading;
+                gap-clicked(i) => {
+                    keys.focus();
+                    root.gap(i);
+                }
+            }
+            Text {
+                text: root.result;
+                wrap: word-wrap;
+            }
+            if root.has-reading: KCheck {
+                text: root.whole-text;
+                enabled: root.whole-enabled;
+                checked <=> root.whole;
+                toggled => { root.whole-toggled(self.checked); }
+            }
+            if root.reading-shown: SplitStrip {
+                pieces: root.rpieces;
+                gaps: root.rgaps;
+                focused: keys.has-focus && root.on-reading;
+                gap-clicked(i) => {
+                    keys.focus();
+                    root.rgap(i);
+                }
+            }
+            if root.keep-shown: KCheck {
+                text: root.keep-text;
+                checked <=> root.keep;
+                toggled => { root.keep-toggled(self.checked); }
+            }
+            if root.note != "": Text {
+                text: root.note;
+                wrap: word-wrap;
+            }
+            Text {
+                text: root.hint;
+                color: Palette.alternate-foreground;
+                font-size: 12px;
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: Kit.gap;
+                KButton {
+                    text: root.cancel-text;
+                    clicked => { root.cancel(); }
+                }
+                KButton {
+                    text: root.apply-text;
+                    primary: true;
+                    enabled: root.can-apply;
+                    clicked => { root.apply(); }
+                }
+            }
+        }
+    }
+}

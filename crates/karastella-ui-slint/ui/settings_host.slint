@@ -1,0 +1,318 @@
+// Android 新版的設定頁（tablet-adaptation §2.1）：就是 PC 的設定畫面（SettingsBody），
+// 嵌在主畫面裡、蓋滿整個畫面。Android 只能有一個視窗（Slint 的 Android 後端只有一個視窗，另開 SettingsWindow
+// 會把主畫面換掉、關了回不來），所以不另開視窗，屬性與回呼經 global SettingsHost 轉接；
+// Rust 端 src/settings_host.rs 把它包成和 SettingsWindow 同名的方法，src/settings_ui.rs 照舊驅動。
+import { Palette, ScrollView } from "std-widgets.slint";
+import { Kit, KStack } from "kit.slint";
+import { SettingsBody, SettingsText, SRow, SMenus, DpRing, DpNav } from "settings.slint";
+
+export global SettingsHost {
+    // 開著沒有（SettingsWindow 的 show／hide）
+    in-out property <bool> shown;
+    in property <SettingsText> text;
+    in property <[StandardListViewItem]> pages;
+    in-out property <int> page;
+    in property <[SRow]> rows;
+    in-out property <int> confirm: -1;
+    in-out property <int> font-field: -1;
+    in-out property <int> font-k: -1;
+    in-out property <int> font-n: 0;
+    in-out property <bool> font-mine;
+    in property <[StandardListViewItem]> font-choices;
+    callback page-changed(int);
+    callback enum-changed(int, int);
+    callback bool-changed(int, bool);
+    callback int-changed(int, int);
+    callback text-changed(int, string);
+    callback reset-field(int);
+    callback role-changed(int);
+    callback toggle-open(int);
+    callback hotkey-pressed(int, string, bool, bool, bool, bool);
+    callback hotkey-cleared(int);
+    callback folder-add(int);
+    callback folder-recursive(int, int, bool);
+    callback folder-remove(int, int);
+    callback folder-moved(int, int, int);
+    callback folder-open(int, int);
+    callback singer-add(int, string);
+    callback singer-color(int, int, string);
+    callback singer-remove(int, int);
+    callback order-toggled(int, int, bool);
+    callback order-moved(int, int, int);
+    callback clear-records(int);
+    callback override-reset(int, int);
+    callback row-menu(int, int) -> SMenus;
+    callback row-command(int, int, string);
+    callback skin-import(int);
+    callback font-added(int, string);
+    callback font-removed(int, int);
+    callback font-changed(int, int, string);
+    callback font-moved(int, int, int);
+    callback font-reset(int);
+    callback font-filter(string);
+    callback font-manage();
+    callback ok();
+    callback cancel();
+    // 遙控器與方向鍵（src/settings_dpad.rs）。框在哪裡：第幾個欄位（-1＝分類清單、-2＝確定、-3＝取消）、欄位裡的哪一站；
+    // dp-first＝這一頁的第一站（捲到最上面，前面的說明看得到）；dp-edit＝數字編輯中；dp-text-seq 加一＝那一格的文字框拿焦點
+    in property <int> dp-idx: -1;
+    in property <int> dp-sub;
+    in property <bool> dp-first;
+    in property <bool> dp-edit;
+    in-out property <int> dp-text-seq;
+    // 加一＝框換到了別的一站，捲過去
+    in-out property <int> dp-jump;
+    // 正在文字框裡打字
+    in property <bool> dp-typing;
+    // 文字框裡按了確定：收下（之後的返回不再還原）
+    callback dp-typed();
+    // 換了分類（手指點的也算）：不再編輯舊的那一格
+    callback dp-paged();
+    // 開始編輯一格（記下草稿）、編輯中按了返回（放回去）
+    callback edit-begin(int, int);
+    callback edit-undo();
+    // 打完字、收下了：照存下的值重畫（色塊、狀態跟著換；不合格的字不留在框裡）
+    callback edit-done();
+    // 選單卡（下拉的選項、清單一列的指令）：checks 0＝沒有勾選框、1＝沒勾、2＝勾著（空的＝都沒有）
+    in property <bool> dp-card-open;
+    in property <string> dp-card-title;
+    in-out property <[string]> dp-card;
+    in property <[int]> dp-card-checks;
+    in property <int> dp-card-cur;
+    // 回傳：0＝不處理、1＝吃掉（焦點在頁面）、2＝吃掉（焦點回分類清單）、3＝吃掉（焦點不動：文字框或蓋上來的視窗自己拿）
+    callback dp-key(string, bool) -> int;
+    callback dp-reset();
+    // 上面有沒有別的視窗（例：字型管理庫）：有的話不可以把焦點拿回來，鍵會送到底下這一頁
+    callback covered() -> bool;
+    // 加一＝上面的視窗關掉了，焦點拿回來
+    in-out property <int> refocus;
+    callback dp-card-picked(int);
+    // 畫面不夠寬：同一列的好幾個欄位各排一列（標籤不擠成直排）
+    callback compact-changed(bool);
+}
+
+// 蓋滿主畫面的設定頁（內容讓開系統列：inset-*）。系統的「返回」與 Esc＝取消（和 PC 關掉設定視窗一樣；PV-327）
+export component SettingsPage inherits Rectangle {
+    in property <length> inset-top;
+    in property <length> inset-bottom;
+    in property <length> inset-left;
+    in property <length> inset-right;
+    background: Palette.background;
+    // 蓋在播放器上面：點不到後面
+    TouchArea { }
+    keys := FocusScope {
+        x: root.inset-left;
+        y: root.inset-top;
+        width: root.width - root.inset-left - root.inset-right;
+        height: root.height - root.inset-top - root.inset-bottom;
+        init => {
+            SettingsHost.dp-reset();
+            SettingsHost.compact-changed(root.compact);
+            b.focus();
+        }
+        function dpad(text: string, repeat: bool) -> bool {
+            let r = SettingsHost.dp-key(text, repeat);
+            if (r == 1) {
+                self.focus();
+            } else if (r == 2) {
+                b.focus();
+            }
+            return r != 0;
+        }
+        // 打完字往上、往下：離開文字框（要在文字框之前攔：單行的會自己吃掉，當成移到頭尾）
+        capture-key-pressed(e) => {
+            if (KStack.catch-undo(e)) {
+                return accept;
+            }
+            if (SettingsHost.dp-typing && (e.text == Key.UpArrow || e.text == Key.DownArrow)) {
+                return keys.dpad(e.text, e.repeat) ? accept : reject;
+            }
+            if (SettingsHost.dp-typing && e.text == Key.Return) {
+                // 叫出文字框的那一下還按著：連發的不算
+                if (e.repeat) {
+                    return accept;
+                }
+                // 文字框自己還要看到這個鍵（加入演唱者的名字）
+                SettingsHost.dp-typed();
+                return reject;
+            }
+            return reject;
+        }
+        function take-back() {
+            if (!SettingsHost.covered()) {
+                if (SettingsHost.dp-idx == -1) { b.focus(); } else { self.focus(); }
+            }
+        }
+        property <int> page: SettingsHost.page;
+        changed page => { SettingsHost.dp-paged(); }
+        property <int> jump: SettingsHost.dp-jump;
+        changed jump => { DpNav.jump = true; }
+        property <int> refocus: SettingsHost.refocus;
+        changed refocus => { self.take-back(); }
+        // 確認出現、收掉時，原本有焦點的按鈕不見了：焦點拿回來，返回與 Esc 才有反應
+        property <int> asking: SettingsHost.confirm;
+        changed asking => { self.focus(); }
+        key-pressed(e) => {
+            // 方向鍵與確定；編輯中、選單卡開著時，返回只收掉它
+            if (keys.dpad(e.text, e.repeat)) {
+                return accept;
+            }
+            if (e.text == Key.Back || e.text == Key.Escape) {
+                // 「清除…」的確認開著時先收掉它，不放棄整頁的修改（同電腦版）
+                if (!e.repeat) {
+                    if (SettingsHost.confirm >= 0) { SettingsHost.confirm = -1; } else { SettingsHost.cancel(); }
+                }
+                return accept;
+            }
+            return reject;
+        }
+        b := SettingsBody {
+            dpad: true;
+            dp-idx: SettingsHost.dp-idx;
+            dp-sub: SettingsHost.dp-sub;
+            dp-first: SettingsHost.dp-first;
+            dp-edit: SettingsHost.dp-edit;
+            dp-text-seq: SettingsHost.dp-text-seq;
+            // 改了值、整頁重建：焦點不留在被換掉的欄位上
+            keep-focus => { keys.take-back(); }
+            width: 100%;
+            height: 100%;
+            text: SettingsHost.text;
+            pages: SettingsHost.pages;
+            page <=> SettingsHost.page;
+            rows: SettingsHost.rows;
+            confirm <=> SettingsHost.confirm;
+            font-field <=> SettingsHost.font-field;
+            font-k <=> SettingsHost.font-k;
+            font-n <=> SettingsHost.font-n;
+            font-mine <=> SettingsHost.font-mine;
+            font-choices: SettingsHost.font-choices;
+            page-changed(a0) => { SettingsHost.page-changed(a0); }
+            enum-changed(a0, a1) => { SettingsHost.enum-changed(a0, a1); }
+            bool-changed(a0, a1) => { SettingsHost.bool-changed(a0, a1); }
+            int-changed(a0, a1) => { SettingsHost.int-changed(a0, a1); }
+            text-changed(a0, a1) => { SettingsHost.text-changed(a0, a1); }
+            reset-field(a0) => { SettingsHost.reset-field(a0); }
+            role-changed(a0) => { SettingsHost.role-changed(a0); }
+            toggle-open(a0) => { SettingsHost.toggle-open(a0); }
+            hotkey-pressed(a0, a1, a2, a3, a4, a5) => { SettingsHost.hotkey-pressed(a0, a1, a2, a3, a4, a5); }
+            hotkey-cleared(a0) => { SettingsHost.hotkey-cleared(a0); }
+            folder-add(a0) => { SettingsHost.folder-add(a0); }
+            folder-recursive(a0, a1, a2) => { SettingsHost.folder-recursive(a0, a1, a2); }
+            folder-remove(a0, a1) => { SettingsHost.folder-remove(a0, a1); }
+            folder-moved(a0, a1, a2) => { SettingsHost.folder-moved(a0, a1, a2); }
+            folder-open(a0, a1) => { SettingsHost.folder-open(a0, a1); }
+            singer-add(a0, a1) => { SettingsHost.singer-add(a0, a1); }
+            singer-color(a0, a1, a2) => { SettingsHost.singer-color(a0, a1, a2); }
+            singer-remove(a0, a1) => { SettingsHost.singer-remove(a0, a1); }
+            order-toggled(a0, a1, a2) => { SettingsHost.order-toggled(a0, a1, a2); }
+            order-moved(a0, a1, a2) => { SettingsHost.order-moved(a0, a1, a2); }
+            clear-records(a0) => { SettingsHost.clear-records(a0); }
+            override-reset(a0, a1) => { SettingsHost.override-reset(a0, a1); }
+            row-menu(a0, a1) => { SettingsHost.row-menu(a0, a1) }
+            row-command(a0, a1, a2) => { SettingsHost.row-command(a0, a1, a2); }
+            skin-import(a0) => { SettingsHost.skin-import(a0); }
+            font-added(a0, a1) => { SettingsHost.font-added(a0, a1); }
+            font-removed(a0, a1) => { SettingsHost.font-removed(a0, a1); }
+            font-changed(a0, a1, a2) => { SettingsHost.font-changed(a0, a1, a2); }
+            font-moved(a0, a1, a2) => { SettingsHost.font-moved(a0, a1, a2); }
+            font-reset(a0) => { SettingsHost.font-reset(a0); }
+            font-filter(a0) => { SettingsHost.font-filter(a0); }
+            font-manage => { SettingsHost.font-manage(); }
+            ok => { SettingsHost.ok(); }
+            cancel => { SettingsHost.cancel(); }
+        }
+    }
+    // 列能不能並排：字型頁一列有大小、字重、狀態三樣，1000 以下（電視留邊後 864、平板直放約 820）放不下
+    property <bool> compact: self.width - self.inset-left - self.inset-right < 1000px;
+    changed compact => { SettingsHost.compact-changed(self.compact); }
+    // 選單卡：外觀同播放器的選單卡；選項多時在卡裡捲
+    if SettingsHost.dp-card-open: Rectangle {
+        background: #00000060;
+        TouchArea { clicked => { SettingsHost.dp-card-picked(-1); } }
+        card := Rectangle {
+            property <length> list-h: SettingsHost.dp-card.length * Kit.row;
+            width: min(parent.width - 2 * Kit.gap, 420px);
+            height: min(parent.height - 2 * (root.inset-top + 2 * Kit.gap), Kit.row + self.list-h + 14px);
+            background: Palette.background;
+            border-width: 1px;
+            border-color: Palette.border;
+            border-radius: 8px;
+            drop-shadow-blur: 12px;
+            drop-shadow-color: #00000050;
+            TouchArea { }
+            Text {
+                x: Kit.gap * 1.5;
+                y: 6px;
+                width: parent.width - 2 * self.x;
+                height: Kit.row;
+                text: SettingsHost.dp-card-title;
+                font-size: Kit.text * 0.85;
+                color: Palette.foreground.with-alpha(0.6);
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            csv := ScrollView {
+                x: 6px;
+                y: Kit.row + 6px;
+                width: parent.width - 12px;
+                height: parent.height - self.y - 6px;
+                horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                content-width: self.visible-width;
+                content-height: card.list-h;
+                // 打開時目前的那一項就在畫面裡（之後由 follow 跟著走）
+                content-y: -clamp((self.cur + 0.5) * Kit.row - self.height / 2, 0px, max(0px, card.list-h - self.height));
+                property <int> cur: SettingsHost.dp-card-cur;
+                function follow() {
+                    let top = self.cur * Kit.row;
+                    if (top < -self.content-y) {
+                        self.content-y = -top;
+                    } else if (top + Kit.row > self.visible-height - self.content-y) {
+                        self.content-y = self.visible-height - top - Kit.row;
+                    }
+                }
+                changed cur => { self.follow(); }
+                changed visible-height => { self.follow(); }
+                for it[i] in SettingsHost.dp-card: Rectangle {
+                    y: i * Kit.row;
+                    width: csv.visible-width;
+                    height: Kit.row;
+                    border-radius: 6px;
+                    background: pick.pressed ? Palette.control-background : transparent;
+                    property <int> check: SettingsHost.dp-card-checks.length > i ? SettingsHost.dp-card-checks[i] : 0;
+                    // 勾選框用畫的
+                    if self.check > 0: Rectangle {
+                        x: 10px;
+                        y: (parent.height - 18px) / 2;
+                        width: 18px;
+                        height: 18px;
+                        border-radius: 3px;
+                        border-width: 1px;
+                        border-color: Palette.foreground.with-alpha(0.7);
+                        background: parent.check == 2 ? Palette.accent-background : transparent;
+                        if parent.check == 2: Path {
+                            x: 3px;
+                            y: 4px;
+                            width: 12px;
+                            height: 9px;
+                            commands: "M 0 4 L 4 8 L 12 0";
+                            stroke: Palette.accent-foreground;
+                            stroke-width: 2px;
+                        }
+                    }
+                    Text {
+                        x: parent.check > 0 ? 38px : 12px;
+                        width: parent.width - self.x - 12px;
+                        height: 100%;
+                        text: it;
+                        font-size: Kit.text;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    DpRing { here: SettingsHost.dp-card-cur == i; }
+                    pick := TouchArea { clicked => { SettingsHost.dp-card-picked(i); } }
+                }
+            }
+        }
+    }
+}

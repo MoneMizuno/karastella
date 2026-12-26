@@ -1,0 +1,18 @@
+format = "simple"
+recognize = ["split"]
+roundtrip = "lossless"
+canonical = true
+via = ["a2", "spec", "dot"]
+[[write]]
+id = "fold"
+to = "simple"
+dual_fold = true
+[[write]]
+id = "sep"
+to = "simple"
+translation = "separate"
+[[write]]
+id = "none"
+to = "simple"
+translation = "none"
+reading = "none"

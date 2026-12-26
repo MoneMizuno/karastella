@@ -1,0 +1,624 @@
+// 編輯器觸控操作的藍圖樣稿（docs/design/tablet-adaptation.md §2、§4）：只畫版面與假資料，不接任何邏輯。
+//   BpStampStudio：觸控打點鈕的兩種擺法——plan 1＝傳輸列右側一顆大按鈕、plan 2＝狀態列上面左右兩塊打點區；
+//                  橫放、直放、電腦版同一份（touch、portrait）。
+//   BpStampStates：打點鈕與打點區的四種狀態。
+//   BpTouchSelect：歌詞表用手指選一段範圍（三步）。
+//   BpTouchTimeline：時間軸的手勢（三種）。
+import { Palette } from "std-widgets.slint";
+
+// 0＝還沒蓋、1＝蓋過、2＝打點游標、3＝選取的範圍、4＝範圍的起點
+export struct BsUnit { ruby: string, text: string, time: string, state: int }
+export struct BsLine { no: string, head: string, units: [BsUnit] }
+
+global BsData {
+    out property <[BsLine]> lines: [
+        { no: "1", head: "00:00.500", units: [
+            { ruby: "あさ", text: "朝", time: "00:00.500", state: 1 }, { ruby: "", text: "の", time: "00:00.800", state: 1 },
+            { ruby: "ひかり", text: "光", time: "00:01.000", state: 1 }, { ruby: "", text: "が", time: "00:01.400", state: 1 },
+            { ruby: "まど", text: "窓", time: "00:01.600", state: 1 }, { ruby: "", text: "に", time: "00:01.900", state: 1 } ] },
+        { no: "2", head: "00:03.000", units: [
+            { ruby: "しず", text: "静", time: "00:03.000", state: 1 }, { ruby: "", text: "か", time: "—", state: 2 },
+            { ruby: "", text: "な", time: "—", state: 0 }, { ruby: "へや", text: "部屋", time: "—", state: 0 },
+            { ruby: "", text: "で", time: "—", state: 0 } ] },
+        { no: "3", head: "—", units: [
+            { ruby: "しろ", text: "白", time: "—", state: 0 }, { ruby: "", text: "い", time: "—", state: 0 },
+            { ruby: "かみ", text: "紙", time: "—", state: 0 }, { ruby: "", text: "に", time: "—", state: 0 },
+            { ruby: "せん", text: "線", time: "—", state: 0 } ] },
+        { no: "4", head: "—", units: [
+            { ruby: "あした", text: "明日", time: "—", state: 0 }, { ruby: "", text: "の", time: "—", state: 0 },
+            { ruby: "よてい", text: "予定", time: "—", state: 0 }, { ruby: "", text: "を", time: "—", state: 0 } ] },
+        { no: "5", head: "—", units: [
+            { ruby: "まど", text: "窓", time: "—", state: 0 }, { ruby: "", text: "を", time: "—", state: 0 },
+            { ruby: "あ", text: "開", time: "—", state: 0 }, { ruby: "", text: "けて", time: "—", state: 0 } ] },
+        { no: "6", head: "—", units: [
+            { ruby: "かぜ", text: "風", time: "—", state: 0 }, { ruby: "", text: "を", time: "—", state: 0 },
+            { ruby: "ま", text: "待", time: "—", state: 0 }, { ruby: "", text: "つ", time: "—", state: 0 } ] },
+        { no: "7", head: "—", units: [
+            { ruby: "つくえ", text: "机", time: "—", state: 0 }, { ruby: "", text: "の", time: "—", state: 0 },
+            { ruby: "うえ", text: "上", time: "—", state: 0 } ] },
+        { no: "8", head: "—", units: [
+            { ruby: "あお", text: "青", time: "—", state: 0 }, { ruby: "", text: "い", time: "—", state: 0 },
+            { ruby: "ふえ", text: "笛", time: "—", state: 0 } ] },
+    ];
+    // 歌詞表選範圍的三步：平常、選了起點、選好了
+    out property <[BsLine]> plain: [
+        { no: "1", head: "", units: [{ ruby: "あさ", text: "朝", time: "00:00.500", state: 1 }, { ruby: "", text: "の", time: "00:00.900", state: 1 }, { ruby: "ひかり", text: "光", time: "00:01.300", state: 1 }, { ruby: "", text: "が", time: "00:01.700", state: 1 }, { ruby: "まど", text: "窓", time: "00:02.100", state: 1 }] },
+        { no: "2", head: "", units: [{ ruby: "しず", text: "静", time: "00:03.500", state: 1 }, { ruby: "", text: "か", time: "00:03.900", state: 1 }, { ruby: "", text: "な", time: "00:04.300", state: 1 }, { ruby: "へや", text: "部屋", time: "00:04.700", state: 1 }, { ruby: "", text: "で", time: "00:05.100", state: 1 }] },
+        { no: "3", head: "", units: [{ ruby: "しろ", text: "白", time: "00:06.500", state: 1 }, { ruby: "", text: "い", time: "00:06.900", state: 1 }, { ruby: "かみ", text: "紙", time: "00:07.300", state: 1 }, { ruby: "", text: "に", time: "00:07.700", state: 1 }, { ruby: "せん", text: "線", time: "00:08.100", state: 1 }] },
+        { no: "4", head: "", units: [{ ruby: "あした", text: "明日", time: "00:09.500", state: 1 }, { ruby: "", text: "の", time: "00:09.900", state: 1 }, { ruby: "よてい", text: "予定", time: "00:10.300", state: 1 }, { ruby: "", text: "を", time: "00:10.700", state: 1 }] },
+        { no: "5", head: "", units: [{ ruby: "まど", text: "窓", time: "00:12.500", state: 1 }, { ruby: "", text: "を", time: "00:12.900", state: 1 }, { ruby: "あ", text: "開", time: "00:13.300", state: 1 }, { ruby: "", text: "けて", time: "00:13.700", state: 1 }] },
+        { no: "6", head: "", units: [{ ruby: "かぜ", text: "風", time: "00:15.500", state: 1 }, { ruby: "", text: "を", time: "00:15.900", state: 1 }, { ruby: "ま", text: "待", time: "00:16.300", state: 1 }, { ruby: "", text: "つ", time: "00:16.700", state: 1 }] },
+        { no: "7", head: "", units: [{ ruby: "つくえ", text: "机", time: "00:18.500", state: 1 }, { ruby: "", text: "の", time: "00:18.900", state: 1 }, { ruby: "うえ", text: "上", time: "00:19.300", state: 1 }] },
+        { no: "8", head: "", units: [{ ruby: "あお", text: "青", time: "00:21.500", state: 1 }, { ruby: "", text: "い", time: "00:21.900", state: 1 }, { ruby: "ふえ", text: "笛", time: "00:22.300", state: 1 }] },
+    ];
+    out property <[BsLine]> started: [
+        { no: "1", head: "", units: [{ ruby: "あさ", text: "朝", time: "00:00.500", state: 1 }, { ruby: "", text: "の", time: "00:00.900", state: 1 }, { ruby: "ひかり", text: "光", time: "00:01.300", state: 1 }, { ruby: "", text: "が", time: "00:01.700", state: 1 }, { ruby: "まど", text: "窓", time: "00:02.100", state: 1 }] },
+        { no: "2", head: "", units: [{ ruby: "しず", text: "静", time: "00:03.500", state: 1 }, { ruby: "", text: "か", time: "00:03.900", state: 4 }, { ruby: "", text: "な", time: "00:04.300", state: 1 }, { ruby: "へや", text: "部屋", time: "00:04.700", state: 1 }, { ruby: "", text: "で", time: "00:05.100", state: 1 }] },
+        { no: "3", head: "", units: [{ ruby: "しろ", text: "白", time: "00:06.500", state: 1 }, { ruby: "", text: "い", time: "00:06.900", state: 1 }, { ruby: "かみ", text: "紙", time: "00:07.300", state: 1 }, { ruby: "", text: "に", time: "00:07.700", state: 1 }, { ruby: "せん", text: "線", time: "00:08.100", state: 1 }] },
+        { no: "4", head: "", units: [{ ruby: "あした", text: "明日", time: "00:09.500", state: 1 }, { ruby: "", text: "の", time: "00:09.900", state: 1 }, { ruby: "よてい", text: "予定", time: "00:10.300", state: 1 }, { ruby: "", text: "を", time: "00:10.700", state: 1 }] },
+        { no: "5", head: "", units: [{ ruby: "まど", text: "窓", time: "00:12.500", state: 1 }, { ruby: "", text: "を", time: "00:12.900", state: 1 }, { ruby: "あ", text: "開", time: "00:13.300", state: 1 }, { ruby: "", text: "けて", time: "00:13.700", state: 1 }] },
+        { no: "6", head: "", units: [{ ruby: "かぜ", text: "風", time: "00:15.500", state: 1 }, { ruby: "", text: "を", time: "00:15.900", state: 1 }, { ruby: "ま", text: "待", time: "00:16.300", state: 1 }, { ruby: "", text: "つ", time: "00:16.700", state: 1 }] },
+        { no: "7", head: "", units: [{ ruby: "つくえ", text: "机", time: "00:18.500", state: 1 }, { ruby: "", text: "の", time: "00:18.900", state: 1 }, { ruby: "うえ", text: "上", time: "00:19.300", state: 1 }] },
+        { no: "8", head: "", units: [{ ruby: "あお", text: "青", time: "00:21.500", state: 1 }, { ruby: "", text: "い", time: "00:21.900", state: 1 }, { ruby: "ふえ", text: "笛", time: "00:22.300", state: 1 }] },
+    ];
+    out property <[BsLine]> selected: [
+        { no: "1", head: "", units: [{ ruby: "あさ", text: "朝", time: "00:00.500", state: 1 }, { ruby: "", text: "の", time: "00:00.900", state: 1 }, { ruby: "ひかり", text: "光", time: "00:01.300", state: 1 }, { ruby: "", text: "が", time: "00:01.700", state: 1 }, { ruby: "まど", text: "窓", time: "00:02.100", state: 1 }] },
+        { no: "2", head: "", units: [{ ruby: "しず", text: "静", time: "00:03.500", state: 1 }, { ruby: "", text: "か", time: "00:03.900", state: 3 }, { ruby: "", text: "な", time: "00:04.300", state: 3 }, { ruby: "へや", text: "部屋", time: "00:04.700", state: 3 }, { ruby: "", text: "で", time: "00:05.100", state: 3 }] },
+        { no: "3", head: "", units: [{ ruby: "しろ", text: "白", time: "00:06.500", state: 3 }, { ruby: "", text: "い", time: "00:06.900", state: 3 }, { ruby: "かみ", text: "紙", time: "00:07.300", state: 3 }, { ruby: "", text: "に", time: "00:07.700", state: 1 }, { ruby: "せん", text: "線", time: "00:08.100", state: 1 }] },
+        { no: "4", head: "", units: [{ ruby: "あした", text: "明日", time: "00:09.500", state: 1 }, { ruby: "", text: "の", time: "00:09.900", state: 1 }, { ruby: "よてい", text: "予定", time: "00:10.300", state: 1 }, { ruby: "", text: "を", time: "00:10.700", state: 1 }] },
+        { no: "5", head: "", units: [{ ruby: "まど", text: "窓", time: "00:12.500", state: 1 }, { ruby: "", text: "を", time: "00:12.900", state: 1 }, { ruby: "あ", text: "開", time: "00:13.300", state: 1 }, { ruby: "", text: "けて", time: "00:13.700", state: 1 }] },
+        { no: "6", head: "", units: [{ ruby: "かぜ", text: "風", time: "00:15.500", state: 1 }, { ruby: "", text: "を", time: "00:15.900", state: 1 }, { ruby: "ま", text: "待", time: "00:16.300", state: 1 }, { ruby: "", text: "つ", time: "00:16.700", state: 1 }] },
+        { no: "7", head: "", units: [{ ruby: "つくえ", text: "机", time: "00:18.500", state: 1 }, { ruby: "", text: "の", time: "00:18.900", state: 1 }, { ruby: "うえ", text: "上", time: "00:19.300", state: 1 }] },
+        { no: "8", head: "", units: [{ ruby: "あお", text: "青", time: "00:21.500", state: 1 }, { ruby: "", text: "い", time: "00:21.900", state: 1 }, { ruby: "ふえ", text: "笛", time: "00:22.300", state: 1 }] },
+    ];
+    // 手指示意的顏色
+    out property <color> finger: #ff8a00;
+    // 時間軸的方塊：x、寬（像素）
+    out property <[{x: length, w: length, text: string}]> blocks: [
+        { x: 60px, w: 44px, text: "朝" }, { x: 106px, w: 30px, text: "の" }, { x: 138px, w: 58px, text: "光" }, { x: 198px, w: 30px, text: "が" },
+        { x: 230px, w: 44px, text: "窓" }, { x: 276px, w: 40px, text: "に" }, { x: 430px, w: 46px, text: "静" }, { x: 478px, w: 32px, text: "か" },
+        { x: 512px, w: 32px, text: "な" }, { x: 546px, w: 58px, text: "部屋" }, { x: 606px, w: 44px, text: "で" }, { x: 760px, w: 46px, text: "白" },
+        { x: 808px, w: 32px, text: "い" }, { x: 842px, w: 46px, text: "紙" }, { x: 890px, w: 32px, text: "に" }, { x: 924px, w: 50px, text: "線" },
+    ];
+}
+
+// 小圖示（向量；16×16 格子）
+component BsIcon inherits Rectangle {
+    in property <string> name;
+    in property <brush> tint: Palette.foreground;
+    in property <length> size: 18px;
+    Path {
+        width: root.size;
+        height: root.size;
+        viewbox-width: 16;
+        viewbox-height: 16;
+        commands: root.name == "play" ? "M 4 2 L 14 8 L 4 14 Z"
+            : root.name == "stop" ? "M 3 3 L 13 3 L 13 13 L 3 13 Z"
+            : root.name == "home" ? "M 2 2 L 4.5 2 L 4.5 14 L 2 14 Z M 14 2 L 5.5 8 L 14 14 Z"
+            : root.name == "rew" ? "M 8 2 L 1 8 L 8 14 Z M 15 2 L 8 8 L 15 14 Z"
+            : root.name == "fwd" ? "M 1 2 L 8 8 L 1 14 Z M 8 2 L 15 8 L 8 14 Z"
+            : root.name == "dot" ? "M 8 3 A 5 5 0 1 1 7.99 3 Z"
+            : root.name == "more" ? "M 8 1 A 1.7 1.7 0 1 1 7.99 1 Z M 8 6.3 A 1.7 1.7 0 1 1 7.99 6.3 Z M 8 11.6 A 1.7 1.7 0 1 1 7.99 11.6 Z"
+            : root.name == "speaker" ? "M 1 6 L 4 6 L 8 2 L 8 14 L 4 10 L 1 10 Z"
+            : root.name == "pin" ? "M 8 15 L 3 7 A 5 5 0 1 1 13 7 Z"
+            : "";
+        fill: root.tint;
+    }
+}
+
+component BsButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary;
+    in property <length> font: 14px;
+    width: bt.preferred-width + 28px;
+    height: 40px;
+    border-radius: 4px;
+    border-width: root.primary ? 0px : 1px;
+    border-color: Palette.border;
+    background: root.primary ? Palette.accent-background : Palette.control-background;
+    bt := Text { text: root.text; font-size: root.font; color: root.primary ? Palette.accent-foreground : Palette.foreground; horizontal-alignment: center; vertical-alignment: center; }
+}
+
+// 往下的箭頭
+component BsDown inherits Path {
+    width: 10px;
+    height: 6px;
+    viewbox-width: 10;
+    viewbox-height: 6;
+    commands: "M 1 1 L 5 5 L 9 1";
+    stroke: Palette.foreground;
+    stroke-width: 1.5px;
+}
+
+// 打點鈕（擺法甲）：state 0＝可以打、1＝按下（整塊亮）、2＝不能打（沒有音訊、沒有下一站）
+component BsStamp inherits Rectangle {
+    in property <int> state;
+    in property <string> hint;
+    border-radius: 8px;
+    border-width: root.state == 1 ? 3px : 0px;
+    border-color: Palette.foreground;
+    background: root.state == 1 ? Palette.accent-background.brighter(0.5) : Palette.accent-background;
+    opacity: root.state == 2 ? 0.35 : 1;
+    VerticalLayout {
+        alignment: center;
+        Text { text: root.height > 45px || root.hint == "" ? "打點" : "打點　" + root.hint; font-size: root.height > 45px ? 20px : 14px; font-weight: 700; color: Palette.accent-foreground; horizontal-alignment: center; }
+        if root.hint != "" && root.height > 45px: Text { text: root.hint; font-size: 11px; color: Palette.accent-foreground; opacity: 0.85; horizontal-alignment: center; }
+    }
+}
+
+// 打點區（擺法乙）的一塊：和快速打點同一個樣子
+component BsPad inherits Rectangle {
+    in property <string> text;
+    in property <string> hint;
+    in property <int> state;
+    border-radius: 16px;
+    border-width: 2px;
+    border-color: root.state == 1 ? Palette.accent-background : Palette.border;
+    background: root.state == 1 ? Palette.accent-background.with-alpha(0.45) : Palette.control-background;
+    opacity: root.state == 2 ? 0.45 : 1;
+    VerticalLayout {
+        alignment: center;
+        spacing: 4px;
+        Text { text: root.text; font-size: 20px; horizontal-alignment: center; }
+        if root.hint != "": Text { text: root.hint; font-size: 13px; opacity: 0.6; horizontal-alignment: center; }
+    }
+}
+
+component BsCell inherits Rectangle {
+    in property <BsUnit> u;
+    in property <length> cell: 66px;
+    width: root.cell;
+    border-radius: 3px;
+    border-width: root.u.state == 2 || root.u.state == 4 ? 3px : 1px;
+    border-color: root.u.state >= 2 ? Palette.accent-background : Palette.border;
+    background: root.u.state == 3 || root.u.state == 4 ? Palette.accent-background.with-alpha(0.45) : root.u.state == 2 ? Palette.accent-background.with-alpha(0.2) : Palette.control-background;
+    VerticalLayout {
+        alignment: center;
+        Text { text: root.u.ruby; height: 13px; font-size: 10px; horizontal-alignment: center; opacity: 0.8; }
+        Text { text: root.u.text; font-size: 16px; horizontal-alignment: center; }
+        Text { text: root.u.time; font-size: 10px; horizontal-alignment: center; opacity: 0.75; }
+    }
+}
+
+component BsRow inherits Rectangle {
+    in property <BsLine> line;
+    in property <bool> current;
+    in property <length> cell: 66px;
+    in property <bool> narrow;
+    height: 62px;
+    background: root.current ? Palette.accent-background.with-alpha(0.14) : transparent;
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        spacing: 4px;
+        alignment: start;
+        Text { width: 32px; text: root.line.no; font-size: 14px; vertical-alignment: center; }
+        Text { width: root.narrow ? 0px : 96px; visible: !root.narrow; text: root.line.head; font-size: 13px; vertical-alignment: center; }
+        for u in root.line.units: BsCell { u: u; cell: root.cell; }
+    }
+    Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; opacity: 0.5; }
+}
+
+component BsTable inherits Rectangle {
+    in property <bool> narrow;
+    in property <length> cell: 66px;
+    clip: true;
+    // 放不下的列切掉（實際的表可以捲），不要把下面的時間軸與打點區擠出畫面
+    min-height: 120px;
+    preferred-height: 120px;
+    VerticalLayout {
+        alignment: start;
+        Rectangle {
+            height: 30px;
+            background: Palette.alternate-background;
+            Text { x: 12px; text: "#"; height: parent.height; vertical-alignment: center; font-size: 12px; }
+            if !root.narrow: Text { x: 48px; text: "行頭"; height: parent.height; vertical-alignment: center; font-size: 12px; }
+            Text { x: root.narrow ? 48px : 152px; text: "單位"; height: parent.height; vertical-alignment: center; font-size: 12px; }
+            Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+        }
+        for l[i] in BsData.lines: BsRow { line: l; current: i == 1; narrow: root.narrow; cell: root.cell; }
+    }
+}
+
+component BsTimeline inherits Rectangle {
+    // 時間軸：尺規、波形、主歌詞；offset＝往左捲了多少；scale＝放大倍率；from／to＝選到第幾個方塊
+    in property <length> offset;
+    in property <float> k: 1;
+    in property <int> from: -1;
+    in property <int> to: -1;
+    in property <int> cursor: -1;
+    in property <length> playhead: 456px;
+    clip: true;
+    background: Palette.background;
+    Rectangle {
+        x: 80px;
+        width: parent.width - 80px;
+        clip: true;
+        for i in 40: Rectangle {
+            x: i * 110px * root.k - root.offset;
+            y: 0;
+            width: 110px * root.k;
+            height: 24px;
+            Rectangle { x: 0; y: 10px; width: 1px; height: 14px; background: Palette.foreground; opacity: 0.5; }
+            Text { x: 4px; y: 0; text: "00:" + (i < 10 ? "0" : "") + i; font-size: 10px; opacity: 0.7; }
+        }
+        for i in 345: Rectangle {
+            property <float> env: Math.abs(Math.sin(i * 13deg)) * 0.6 + Math.abs(Math.sin(i * 47deg)) * 0.4;
+            property <length> at: i * 4px + root.offset;
+            property <bool> sung: (self.at > 60px * root.k && self.at < 316px * root.k) || (self.at > 430px * root.k && self.at < 650px * root.k) || (self.at > 760px * root.k && self.at < 974px * root.k);
+            x: i * 4px;
+            height: (self.sung ? 8px + 40px * self.env : 5px);
+            y: 24px + (52px - self.height) / 2;
+            width: 3px;
+            background: Palette.foreground;
+            opacity: 0.35;
+        }
+        Rectangle { y: 76px; height: 1px; background: Palette.border; }
+        for b[i] in BsData.blocks: Rectangle {
+            property <bool> sel: i >= root.from && i <= root.to;
+            x: b.x * root.k - root.offset;
+            y: 82px;
+            width: b.w * root.k;
+            height: 32px;
+            border-radius: 3px;
+            border-width: self.sel || i == root.cursor ? 2px : 1px;
+            border-color: self.sel || i == root.cursor ? Palette.accent-background : Palette.border;
+            background: self.sel ? Palette.accent-background.with-alpha(0.45) : Palette.control-background;
+            Text { x: 6px; text: b.text; height: parent.height; vertical-alignment: center; font-size: 14px; }
+        }
+        if root.playhead >= 0px: Rectangle { x: root.playhead; y: 0; width: 2px; height: parent.height; background: #e04040; }
+    }
+    Rectangle {
+        x: 0;
+        width: 80px;
+        background: Palette.alternate-background;
+        Text { x: 10px; y: 24px; height: 52px; text: "波形"; vertical-alignment: center; font-size: 12px; }
+        Text { x: 10px; y: 82px; height: 32px; text: "主歌詞"; vertical-alignment: center; font-size: 12px; }
+        Rectangle { x: parent.width - 1px; width: 1px; background: Palette.border; }
+    }
+}
+
+// 右欄：預覽＋屬性
+component BsSide inherits Rectangle {
+    in property <bool> wide;
+    property <length> pv: root.wide ? root.width * 0.5 : root.width;
+    clip: true;
+    Rectangle {
+        x: 0;
+        y: 0;
+        width: root.pv;
+        height: 30px;
+        background: Palette.alternate-background;
+        Text { x: 12px; text: "即時預覽"; height: parent.height; vertical-alignment: center; font-size: 12px; }
+    }
+    Rectangle {
+        x: 0;
+        y: 30px;
+        width: root.pv;
+        height: root.wide ? root.height - 30px : 170px;
+        background: #101418;
+        VerticalLayout {
+            alignment: center;
+            spacing: 6px;
+            HorizontalLayout {
+                alignment: center;
+                Text { text: "静"; font-size: 32px; font-weight: 700; color: #4aa8ff; }
+                Text { text: "かな部屋で"; font-size: 32px; font-weight: 700; color: #ffffff; }
+            }
+            Text { text: "白い紙に線"; font-size: 24px; font-weight: 700; color: #c0c0c0; horizontal-alignment: center; }
+        }
+    }
+    Rectangle {
+        x: root.wide ? root.pv : 0px;
+        y: root.wide ? 0px : 200px;
+        width: root.wide ? root.width - root.pv : root.width;
+        height: root.height - self.y;
+        VerticalLayout {
+            alignment: start;
+            Rectangle {
+                height: 34px;
+                background: Palette.alternate-background;
+                HorizontalLayout {
+                    padding-left: 12px;
+                    spacing: 20px;
+                    alignment: start;
+                    for t[i] in ["屬性", "讀音", "翻譯", "驗證"]: Text { text: t; font-size: 13px; vertical-alignment: center; font-weight: i == 0 ? 700 : 400; opacity: i == 0 ? 1 : 0.75; }
+                }
+            }
+            VerticalLayout {
+                padding: 12px;
+                spacing: 8px;
+                Text { text: "第 2 行第 2 個單位「か」"; font-size: 13px; }
+                for p in ["開始：", "結束：", "讀音："]: HorizontalLayout {
+                    height: 40px;
+                    Text { width: 72px; text: p; font-size: 13px; vertical-alignment: center; }
+                    Rectangle {
+                        border-width: 1px;
+                        border-radius: 4px;
+                        border-color: Palette.border;
+                        background: Palette.control-background;
+                        Text { x: 10px; text: "—"; height: parent.height; vertical-alignment: center; font-size: 13px; }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component BpStampStudio inherits Window {
+    in property <length> w: 1280px;
+    in property <length> h: 800px;
+    // 1＝甲（傳輸列右側的大按鈕）、2＝乙（狀態列上面的兩塊打點區）
+    in property <int> plan: 1;
+    in property <bool> touch: true;
+    in property <bool> portrait;
+    width: root.w;
+    height: root.h;
+    background: Palette.background;
+    property <length> bar: root.plan == 1 && root.touch ? 68px : 48px;
+    property <length> ib: root.touch ? 44px : 34px;
+    VerticalLayout {
+        Rectangle {
+            height: 34px;
+            background: Palette.alternate-background;
+            HorizontalLayout {
+                padding-left: 12px;
+                spacing: 22px;
+                alignment: start;
+                for t in ["檔案", "編輯", "檢視", "歌詞", "播放", "時間標籤", "工具", "說明"]: Text { text: t; font-size: 14px; vertical-alignment: center; }
+            }
+        }
+        // 傳輸列
+        Rectangle {
+            height: root.bar;
+            HorizontalLayout {
+                padding-left: 6px;
+                padding-right: 10px;
+                spacing: root.portrait ? 4px : 6px;
+                HorizontalLayout {
+                    spacing: 0px;
+                    for g in (root.portrait ? ["home", "play"] : ["home", "rew", "play", "stop", "fwd"]): BsIcon { width: root.ib; name: g; }
+                }
+                Text { text: root.portrait ? "00:03.120" : "00:03.120 / 04:24.441"; font-size: 15px; vertical-alignment: center; }
+                if !root.portrait: Rectangle {
+                    width: 64px;
+                    Text { x: 8px; text: "1.0×"; font-size: 13px; }
+                    BsDown { x: 46px; }
+                }
+                Rectangle { width: 1px; Rectangle { height: 26px; background: Palette.border; } }
+                // 打點模式的開關（開著：外框＋紅點，字小；和打點鈕分得開）
+                Rectangle {
+                    width: tm.preferred-width + 42px;
+                    Rectangle {
+                        height: root.touch ? 40px : 30px;
+                        border-radius: 4px;
+                        border-width: 2px;
+                        border-color: Palette.accent-background;
+                        BsIcon { x: 10px; width: 12px; size: 11px; name: "dot"; tint: #e04040; }
+                        tm := Text { x: 28px; text: "打點模式"; font-size: 13px; height: parent.height; vertical-alignment: center; }
+                    }
+                }
+                Rectangle {
+                    width: seg.preferred-width;
+                    seg := HorizontalLayout {
+                        height: root.touch ? 40px : 30px;
+                        for t[i] in ["行頭", "逐字", "讀音行", "假名"]: Rectangle {
+                            width: st.preferred-width + (root.portrait ? 16px : 24px);
+                            border-width: 1px;
+                            border-color: Palette.border;
+                            background: i == 1 ? Palette.accent-background : Palette.control-background;
+                            st := Text { text: t; font-size: 13px; color: i == 1 ? Palette.accent-foreground : Palette.foreground; horizontal-alignment: center; vertical-alignment: center; }
+                        }
+                    }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                if !root.portrait && (root.plan == 2 || !root.touch): Text { text: "樣本曲 A.flac"; font-size: 13px; vertical-alignment: center; }
+                if !root.portrait: BsIcon { width: 30px; name: "speaker"; }
+                if !root.portrait: Rectangle {
+                    width: 90px;
+                    Rectangle { height: 4px; border-radius: 2px; background: Palette.accent-background; }
+                    Rectangle { x: parent.width - 14px; width: 14px; height: 14px; border-radius: 7px; background: Palette.accent-background; }
+                }
+                if root.portrait: BsIcon { width: root.ib; name: "more"; }
+                if root.plan == 1: Rectangle {
+                    width: root.touch ? (root.portrait ? 150px : 184px) : 120px;
+                    BsStamp { width: parent.width; height: root.touch ? 56px : 36px; hint: root.touch ? "" : "F／J"; }
+                }
+            }
+            Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+        }
+        // 歌詞表＋右欄
+        HorizontalLayout {
+            vertical-stretch: 1;
+            BsTable { horizontal-stretch: 1; }
+            if !root.portrait: Rectangle { width: 1px; background: Palette.border; }
+            if !root.portrait: BsSide { width: root.touch ? 370px : 380px; }
+        }
+        Rectangle { height: 1px; background: Palette.border; }
+        BsTimeline { height: 122px; cursor: 7; }
+        if root.portrait: Rectangle { height: 1px; background: Palette.border; }
+        if root.portrait: BsSide { height: 250px; wide: true; }
+        // 乙：打點區（可以收起）
+        if root.plan == 2: Rectangle {
+            height: root.touch ? (root.portrait ? 236px : 176px) : 126px;
+            background: Palette.alternate-background;
+            Rectangle { y: 0; height: 1px; background: Palette.border; }
+            Text { x: 24px; y: 0; height: 32px; vertical-alignment: center; text: "打點區"; font-size: 12px; opacity: 0.75; }
+            Text { x: parent.width - self.preferred-width - 42px; y: 0; height: 32px; vertical-alignment: center; text: "收起"; font-size: 13px; }
+            BsDown { x: parent.width - 34px; y: 13px; }
+            HorizontalLayout {
+                y: 32px;
+                height: parent.height - 44px;
+                padding-left: 24px;
+                padding-right: 24px;
+                spacing: 24px;
+                BsPad { text: "打點（左手）"; hint: root.touch ? "" : "鍵盤 F"; }
+                BsPad { text: "打點（右手）"; hint: root.touch ? "" : "鍵盤 J"; }
+            }
+        }
+        Rectangle {
+            height: 28px;
+            background: Palette.alternate-background;
+            Rectangle { y: 0; height: 1px; background: Palette.border; }
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 18px;
+                Text { text: "打點中：下一站是第 2 行「か」"; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                if !root.portrait: Text { text: "樣本曲 A.lrc ●"; font-size: 12px; vertical-alignment: center; }
+                Text { text: "藍牙喇叭（校正 −42 ms）"; font-size: 12px; vertical-alignment: center; }
+                Text { text: "錯 0／警 2"; font-size: 12px; vertical-alignment: center; }
+            }
+        }
+    }
+}
+
+export component BpStampStates inherits Window {
+    width: 1280px;
+    height: 460px;
+    background: Palette.background;
+    VerticalLayout {
+        padding: 24px;
+        spacing: 14px;
+        Text { text: "打點鈕的四種狀態（甲、乙同一套規則）"; font-size: 20px; font-weight: 700; }
+        HorizontalLayout {
+            spacing: 24px;
+            for s[i] in ["打點模式沒開", "可以打", "按下的瞬間（整塊亮，已經蓋章）", "不能打（沒有音訊、已經到最後一站）"]: VerticalLayout {
+                spacing: 12px;
+                width: 290px;
+                Text { text: s; font-size: 14px; height: 40px; wrap: word-wrap; vertical-alignment: bottom; }
+                Rectangle {
+                    height: 56px;
+                    if i > 0: BsStamp { x: 0; width: 184px; height: 56px; state: i - 1; }
+                    if i == 0: Text { x: 0; width: parent.width; text: "甲：不顯示，傳輸列照平常的高度"; font-size: 13px; opacity: 0.7; vertical-alignment: center; wrap: word-wrap; }
+                }
+                Rectangle {
+                    height: 130px;
+                    if i > 0: BsPad { text: "打點（左手）"; state: i - 1; }
+                    if i == 0: Text { x: 0; width: parent.width; text: "乙：整條打點區不顯示"; font-size: 13px; opacity: 0.7; vertical-alignment: center; }
+                }
+            }
+        }
+        Text { text: "按住不放只蓋一次；手指放開時不會再蓋。按打點鈕不會擱置打點，歌詞表的游標照樣往下一站走。"; font-size: 14px; wrap: word-wrap; }
+    }
+}
+
+// 手指的示意：一個半透明的圓，左右箭頭可以有可以沒有
+component BsFinger inherits Rectangle {
+    in property <bool> left;
+    in property <bool> right;
+    width: 150px;
+    height: 48px;
+    Rectangle { width: 44px; height: 44px; border-radius: 22px; background: BsData.finger.with-alpha(0.45); border-width: 2px; border-color: BsData.finger; }
+    if root.right: Path { x: 100px; width: 46px; height: 24px; viewbox-width: 46; viewbox-height: 24; commands: "M 2 12 L 42 12 M 32 3 L 42 12 L 32 21"; stroke: BsData.finger; stroke-width: 4px; }
+    if root.left: Path { x: 4px; width: 46px; height: 24px; viewbox-width: 46; viewbox-height: 24; commands: "M 44 12 L 4 12 M 14 3 L 4 12 L 14 21"; stroke: BsData.finger; stroke-width: 4px; }
+}
+
+component BsStep inherits VerticalLayout {
+    in property <string> title;
+    in property <string> detail;
+    spacing: 6px;
+    Text { text: root.title; font-size: 17px; font-weight: 700; }
+    Text { text: root.detail; font-size: 13px; opacity: 0.8; wrap: word-wrap; height: 56px; vertical-alignment: top; }
+}
+
+export component BpTouchSelect inherits Window {
+    width: 1280px;
+    height: 800px;
+    background: Palette.background;
+    HorizontalLayout {
+        padding: 20px;
+        spacing: 20px;
+        for step[s] in [
+            { t: "① 長按起點，選「從這裡開始選」", d: "和現在的右鍵選單是同一份，最上面多一項。用滑鼠時照舊拖曳或按住 Shift 點，不需要這一項。" },
+            { t: "② 點另一端", d: "起點有粗框。表格照樣可以捲動，捲到要的地方再點。往前、往後選都可以。" },
+            { t: "③ 選好了", d: "下方寫選了多少，可以再加一段，或取消。之後的指令（平移、複製、刪除…）照平常用。" },
+        ]: VerticalLayout {
+            width: 400px;
+            spacing: 10px;
+            BsStep { title: step.t; detail: step.d; }
+            Rectangle {
+                vertical-stretch: 1;
+                border-width: 1px;
+                border-color: Palette.border;
+                clip: true;
+                VerticalLayout {
+                    alignment: start;
+                    for l in (s == 0 ? BsData.plain : s == 1 ? BsData.started : BsData.selected): BsRow { line: l; narrow: true; cell: 60px; }
+                }
+                if s == 0: Rectangle { x: 124px; y: 71px; width: 44px; height: 44px; border-radius: 22px; background: BsData.finger.with-alpha(0.45); border-width: 2px; border-color: BsData.finger; }
+                if s == 0: Rectangle {
+                    x: 130px;
+                    y: 130px;
+                    width: 236px;
+                    height: 7 * 44px + 8px;
+                    border-radius: 6px;
+                    border-width: 1px;
+                    border-color: Palette.border;
+                    background: Palette.background;
+                    drop-shadow-blur: 12px;
+                    drop-shadow-color: #00000050;
+                    VerticalLayout {
+                        padding: 4px;
+                        for m[i] in ["從這裡開始選", "編輯此行文字", "切分", "讀音", "剪下", "複製", "貼上"]: Rectangle {
+                            height: 44px;
+                            background: i == 0 ? Palette.accent-background.with-alpha(0.25) : transparent;
+                            Text { x: 14px; text: m; font-size: 15px; height: parent.height; vertical-alignment: center; font-weight: i == 0 ? 700 : 400; }
+                            if i == 0: Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+                        }
+                    }
+                }
+                if s == 1: Rectangle { x: 188px; y: 133px; width: 44px; height: 44px; border-radius: 22px; background: BsData.finger.with-alpha(0.45); border-width: 2px; border-color: BsData.finger; }
+                if s > 0: Rectangle {
+                    y: parent.height - 64px;
+                    height: 64px;
+                    background: Palette.alternate-background;
+                    Rectangle { y: 0; height: 1px; background: Palette.border; }
+                    HorizontalLayout {
+                        padding: 12px;
+                        spacing: 8px;
+                        Text { text: s == 1 ? "起點：第 2 行「か」。請點要選到哪裡" : "已選 7 個單位"; font-size: 14px; vertical-alignment: center; horizontal-stretch: 1; wrap: word-wrap; }
+                        if s == 2: BsButton { text: "再加一段"; }
+                        BsButton { text: "取消"; }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component BpTouchTimeline inherits Window {
+    width: 1280px;
+    height: 800px;
+    background: Palette.background;
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+        BsStep { title: "① 在波形、尺規或空白處，單指左右滑＝捲動時間軸"; detail: "手指往左，後面的內容跟著過來（和捲動網頁一樣）。點一下照舊把播放頭移到那裡。"; }
+        Rectangle {
+            height: 136px;
+            border-width: 1px;
+            border-color: Palette.border;
+            BsTimeline { x: 1px; y: 1px; width: parent.width - 2px; height: 134px; offset: 90px; playhead: 366px; }
+            BsFinger { x: 740px; y: 26px; left: true; }
+        }
+        BsStep { title: "② 在歌詞方塊上，單指左右滑＝選一段範圍"; detail: "從手指按下的那個方塊開始選，滑到畫面邊緣會自動往下捲。點一下方塊照舊選那一個。"; }
+        Rectangle {
+            height: 136px;
+            border-width: 1px;
+            border-color: Palette.border;
+            BsTimeline { x: 1px; y: 1px; width: parent.width - 2px; height: 134px; from: 6; to: 10; }
+            BsFinger { x: 640px; y: 76px; right: true; }
+        }
+        BsStep { title: "③ 兩指張開或捏合＝放大或縮小（和現在一樣）"; detail: "以兩指中間為準。兩指一起左右移動也可以捲動。拖曳方塊的邊緣改時間，也和現在一樣。"; }
+        Rectangle {
+            height: 136px;
+            border-width: 1px;
+            border-color: Palette.border;
+            BsTimeline { x: 1px; y: 1px; width: parent.width - 2px; height: 134px; k: 1.7; offset: 600px; playhead: 176px; }
+            BsFinger { x: 420px; y: 40px; left: true; }
+            BsFinger { x: 600px; y: 40px; right: true; }
+        }
+    }
+}

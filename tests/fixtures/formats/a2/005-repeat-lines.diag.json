@@ -1,0 +1,12 @@
+[
+  {
+    "args": {
+      "copies": 2
+    },
+    "at": {
+      "src_line": 6
+    },
+    "code": "line.repeat_with_word_times",
+    "severity": "warning"
+  }
+]

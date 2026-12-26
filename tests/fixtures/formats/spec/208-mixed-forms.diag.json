@@ -1,0 +1,27 @@
+[
+  {
+    "args": {
+      "form": "seconds_only"
+    },
+    "at": {
+      "line": 2,
+      "src_col": 23,
+      "src_line": 2
+    },
+    "code": "time.nonstandard_tag",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "form": "dot_form"
+    },
+    "at": {
+      "line": 5,
+      "src_col": 12,
+      "src_line": 3,
+      "word": 7
+    },
+    "code": "time.nonstandard_tag",
+    "severity": "info"
+  }
+]

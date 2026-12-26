@@ -1,0 +1,202 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "credits": [
+      {
+        "role": "lyrics",
+        "value": "陳大文"
+      },
+      {
+        "role": "music",
+        "value": "김하나"
+      },
+      {
+        "role": "arrange",
+        "value": "Lee Min"
+      },
+      {
+        "label": "監製",
+        "role": "other",
+        "value": "甲野 / 乙川"
+      },
+      {
+        "role": "source",
+        "value": "TVアニメ『合成の窓』オープニングテーマ"
+      }
+    ],
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:合成の窓]",
+        "value": "合成の窓"
+      }
+    ],
+    "title": "合成の窓",
+    "title_display": "合成の窓"
+  },
+  "next_id": 24,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "simple",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "marks": {
+            "info": true
+          },
+          "raw": "[00:00.00]合成の窓",
+          "start": 0,
+          "words": [
+            {
+              "id": 3,
+              "text": "合成の窓"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "marks": {
+            "info": true
+          },
+          "raw": "[00:01.00]填詞：陳大文",
+          "start": 1000,
+          "words": [
+            {
+              "id": 5,
+              "text": "填詞：陳大文"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "marks": {
+            "info": true
+          },
+          "raw": "[00:02.00]작곡: 김하나",
+          "start": 2000,
+          "words": [
+            {
+              "id": 7,
+              "text": "작곡: 김하나"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "marks": {
+            "info": true
+          },
+          "raw": "[00:03.00]Arranged by Lee Min",
+          "start": 3000,
+          "words": [
+            {
+              "id": 9,
+              "text": "Arranged by Lee Min"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "marks": {
+            "info": true
+          },
+          "raw": "[00:04.00]監製 : 甲野 / 乙川",
+          "start": 4000,
+          "words": [
+            {
+              "id": 11,
+              "text": "監製 : 甲野 / 乙川"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "marks": {
+            "info": true
+          },
+          "raw": "[00:05.00]ユイ(CV:春野サキ)、ミオ(CV:星川リコ)",
+          "start": 5000,
+          "words": [
+            {
+              "id": 13,
+              "text": "ユイ(CV:春野サキ)、ミオ(CV:星川リコ)"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "marks": {
+            "info": true
+          },
+          "raw": "[00:06.00]TVアニメ『合成の窓』オープニングテーマ",
+          "start": 6000,
+          "words": [
+            {
+              "id": 15,
+              "text": "TVアニメ『合成の窓』オープニングテーマ"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "raw": "[00:07.00]朝の光が差す",
+          "start": 7000,
+          "words": [
+            {
+              "id": 17,
+              "text": "朝の光が差す"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "raw": "[00:08.00]Guitar: 鳴らして",
+          "start": 8000,
+          "words": [
+            {
+              "id": 19,
+              "text": "Guitar: 鳴らして"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "raw": "[00:09.00]夜の月が照る",
+          "start": 9000,
+          "words": [
+            {
+              "id": 21,
+              "text": "夜の月が照る"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "marks": {
+            "info": true
+          },
+          "raw": "[00:10.00]曲 : 乙川 / 詞 : 甲野",
+          "start": 10000,
+          "words": [
+            {
+              "id": 23,
+              "text": "曲 : 乙川 / 詞 : 甲野"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

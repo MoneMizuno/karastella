@@ -1,0 +1,2 @@
+# 020 sniffer：規則 2（簽章前面有空白行）→ 0.7，讀的時候給 vtt.bad_signature
+format = "vtt"

@@ -1,0 +1,63 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 7,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": false,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2000,
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>漢字<00:01.50>かな<00:02.00>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "start": 1000,
+              "text": "漢字"
+            },
+            {
+              "id": 4,
+              "start": 1500,
+              "text": "かな"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "raw": "[00:03.00]明日の天気",
+          "start": 3000,
+          "words": [
+            {
+              "id": 6,
+              "text": "明日の天気"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "at": {
+      "line": 8,
+      "src_col": 1,
+      "src_line": 5
+    },
+    "code": "time.malformed_tag",
+    "severity": "error"
+  }
+]

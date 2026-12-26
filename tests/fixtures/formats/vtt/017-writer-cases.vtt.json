@@ -1,0 +1,75 @@
+{
+  "ext": "vtt",
+  "losses": [
+    {
+      "code": "loss.reading_time",
+      "count": 1,
+      "positions": [
+        {
+          "line": 16,
+          "track": 1,
+          "word": 17
+        }
+      ]
+    },
+    {
+      "code": "loss.singer",
+      "count": 1,
+      "positions": [
+        {
+          "line": 25,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.track",
+      "count": 1,
+      "positions": [
+        {
+          "line": 35,
+          "track": 37
+        }
+      ]
+    },
+    {
+      "code": "loss.unit_boundary",
+      "count": 1,
+      "positions": [
+        {
+          "line": 7,
+          "track": 1,
+          "word": 9
+        }
+      ]
+    },
+    {
+      "code": "loss.word_end",
+      "count": 2,
+      "positions": [
+        {
+          "line": 7,
+          "track": 1,
+          "word": 8
+        },
+        {
+          "line": 10,
+          "track": 1,
+          "word": 11
+        }
+      ]
+    },
+    {
+      "code": "loss.word_time",
+      "count": 1,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 6
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

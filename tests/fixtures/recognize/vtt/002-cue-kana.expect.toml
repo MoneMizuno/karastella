@@ -1,0 +1,11 @@
+format = "vtt"
+recognize = ["split"]
+# 「兩者」：辨識後讀音多了「見」，<ruby> 全部重寫，不再逐位元組相同
+roundtrip = "lossy"
+# 不是規範樣本：同一個 cue 的假名行寫不出 shared 的錨點（webvtt §6.3；列 loss.reading_time），
+# 重新產生之後讀回來的讀音段沒有開始、時間模式變成 independent——這是格式寫不出，不是辨識的問題
+canonical = false
+[[write]]
+id = "sep"
+to = "vtt"
+layout = "separate"

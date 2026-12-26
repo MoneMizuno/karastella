@@ -1,0 +1,214 @@
+// Studio Rust 版的「檔案 ▸ 以指定方式重新開啟 ▸ 指定編碼…／指定格式…」（design/dialogs §3；右鍵 D16；Qt 版 reopen.py）。
+// 清單、預覽、能不能按由 Rust（src/studio_reopen.rs）給；這裡只畫。
+//
+// ┌ 指定編碼 ───────────────────────────────────┐
+// │ （開檔時認不出格式的原因；看起來要擴充外掛時多一句＋[擴充外掛…(X)]）│
+// │ ┌ 編碼 ─────────────────── 說明 ───────────┐ │
+// │ │ 自動偵測：日文（Shift_JIS）——很可能                     │ │
+// │ │ 常用                                                    │ │  ← 群組列粗體
+// │ │   Unicode（UTF-8）          換掉 3 處                   │ │
+// │ │ ▸ 其他編碼                                              │ │  ← 按了展開／收合
+// │ └──────────────────────────────────┘ │
+// │ 預覽（前 20 行）：                                          │
+// │ ┌──────────────────────────────────┐ │
+// │ │ [00:01.00]…                                             │ │  ← 不換行、唯讀
+// │ └──────────────────────────────────┘ │
+// │ ☑ 記住這個檔用這個編碼(M)                                    │
+// │                       [複製(C)] [重新開啟(R)] [取消]          │
+// └──────────────────────────────────────┘
+// 和 Qt 版不同（簡化，PV-370）：清單的右鍵選單（用這個重新開啟、複製）改成「複製」按鈕；雙擊或 Enter＝重新開啟。
+import { ScrollView, TextEdit, CheckBox, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KButton, KEmpty, KCheck, KPress, Mn } from "kit.slint";
+import { ExportExtra, ExtraRow } from "export.slint";
+
+export struct ReopenRow { name: string, note: string, group: bool, expander: int, child: bool, selected: bool }
+
+export component StudioReopenDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 640px;
+    preferred-height: 560px;
+    min-width: max(440px, root.body-min-width);
+    min-height: max(400px, root.body-min-height);
+    in property <string> reason;
+    in property <bool> plugin-required;
+    in property <string> plugin-note;
+    in property <string> plugins-text;
+    in property <[string]> headers;
+    in property <[ReopenRow]> rows;
+    in-out property <bool> other-open;
+    in property <string> preview-label;
+    in property <string> preview;
+    in property <string> remember-text;
+    in-out property <bool> remember;
+    in property <bool> can-remember;
+    in property <string> status;
+    in property <string> ok-text;
+    in property <string> copy-text;
+    in property <string> cancel-text;
+    in property <bool> can-ok;
+    // 選到的外掛格式的讀選項（extension-and-abi §2.2；空的＝沒有）
+    in property <string> options-title;
+    in property <[ExportExtra]> options;
+    callback option-set(string, int);
+    callback row-clicked(int);
+    callback row-activated(int);
+    callback toggle-other();
+    callback step(int);
+    callback ok();
+    callback copy();
+    callback cancel();
+    callback plugins();
+    property <length> row-h: 22px;
+    property <length> name-w: 340px;
+
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.cancel();
+                return accept;
+            }
+            if (e.text == Key.Return && root.can-ok) {
+                root.ok();
+                return accept;
+            }
+            if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) {
+                row-menu.show({ x: sv.absolute-position.x + 24px, y: sv.absolute-position.y + 2 * root.row-h });
+                return accept;
+            }
+            if (e.text == Key.DownArrow) {
+                root.step(1);
+                return accept;
+            }
+            if (e.text == Key.UpArrow) {
+                root.step(-1);
+                return accept;
+            }
+            if (e.text == "c" && e.modifiers.control) {
+                root.copy();
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            padding: 8px;
+            spacing: Kit.gap;
+            if root.reason != "": Text { text: root.reason; wrap: word-wrap; }
+            if root.plugin-required: Text { text: root.plugin-note; wrap: word-wrap; }
+            if root.plugin-required: HorizontalLayout {
+                alignment: start;
+                KButton { text: root.plugins-text; clicked => { root.plugins(); } }
+            }
+            Rectangle {
+                vertical-stretch: 2;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.control-background;
+                VerticalLayout {
+                    padding: 1px;
+                    HorizontalLayout {
+                        height: 24px;
+                        padding-left: 6px;
+                        spacing: Kit.gap;
+                        Text { width: root.name-w; text: root.headers[0]; font-weight: 700; vertical-alignment: center; }
+                        Text { horizontal-stretch: 1; text: root.headers[1]; font-weight: 700; vertical-alignment: center; }
+                    }
+                    Rectangle { height: 1px; background: Palette.border; }
+                    sv := ScrollView {
+                        content-width: self.visible-width;
+                        vertical-stretch: 1;
+                        horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                        VerticalLayout {
+                            width: sv.visible-width;
+                            alignment: start;
+                            for r[i] in root.rows: Rectangle {
+                                height: root.row-h;
+                                background: r.selected ? Palette.selection-background : transparent;
+                                HorizontalLayout {
+                                    padding-left: r.child ? 22px : 6px;
+                                    padding-right: 6px;
+                                    spacing: Kit.gap;
+                                    // 展開／收合的三角形（畫的）
+                                    if r.expander != 0: Path {
+                                        width: 10px;
+                                        height: 10px;
+                                        y: (root.row-h - 10px) / 2;
+                                        commands: r.expander == 2 ? "M 0 2 L 10 2 L 5 8 Z" : "M 2 0 L 8 5 L 2 10 Z";
+                                        fill: Palette.foreground;
+                                        opacity: 0.7;
+                                    }
+                                    Text {
+                                        width: root.name-w - (r.child ? 16px : 0px) - (r.expander != 0 ? 10px + Kit.gap : 0px);
+                                        text: r.name;
+                                        font-weight: r.group ? 700 : 400;
+                                        color: r.selected ? Palette.selection-foreground : Palette.foreground;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: r.note;
+                                        color: r.selected ? Palette.selection-foreground : Palette.foreground;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+                                }
+                                KPress {
+                                    clicked => { root.row-clicked(i); }
+                                    double-clicked => { root.row-activated(i); }
+                                    pointer-event(e) => {
+                                        if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                            root.row-clicked(i);
+                                            row-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                                        }
+                                    }
+                                }
+                            }
+                            if root.rows.length == 0: KEmpty { height: 3 * Kit.row; }
+                        }
+                    }
+                }
+            }
+            if root.options.length > 0: Text { text: root.options-title; font-weight: 700; }
+            for o in root.options: ExtraRow {
+                item: o;
+                set(key, v) => { root.option-set(key, v); }
+            }
+            Text { text: root.preview-label; }
+            TextEdit {
+                vertical-stretch: 2;
+                read-only: true;
+                wrap: no-wrap;
+                text: root.preview;
+            }
+            KCheck {
+                height: Kit.row;
+                text: root.remember-text;
+                enabled: root.can-remember;
+                checked <=> root.remember;
+            }
+            if root.status != "": Text { text: root.status; wrap: word-wrap; }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                alignment: end;
+                KButton { text: root.copy-text; enabled: root.can-ok; clicked => { root.copy(); } }
+                KButton { text: root.ok-text; enabled: root.can-ok; primary: true; clicked => { root.ok(); } }
+                KButton { text: root.cancel-text; clicked => { root.cancel(); } }
+            }
+        }
+    }
+    // 清單的選單（D16）：用這個重新開啟 ― 複製
+    row-menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem { title: Mn.shown(root.ok-text); enabled: root.can-ok; activated => { root.ok(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.copy-text); enabled: root.can-ok; activated => { root.copy(); } }
+        }
+    }
+}

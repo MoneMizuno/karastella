@@ -1,0 +1,77 @@
+{
+  "diagnostics": [],
+  "items": [
+    {
+      "basis": "a_or_b",
+      "host": 2,
+      "item": "reading",
+      "line": 4
+    },
+    {
+      "basis": "a_or_b",
+      "host": 8,
+      "item": "reading",
+      "line": 10
+    },
+    {
+      "basis": "a_or_b",
+      "host": 14,
+      "item": "reading",
+      "line": 16
+    },
+    {
+      "basis": "same",
+      "host": 20,
+      "item": "reading",
+      "line": 22
+    },
+    {
+      "basis": "same",
+      "host": 26,
+      "item": "reading",
+      "line": 28
+    },
+    {
+      "basis": "same",
+      "host": 32,
+      "item": "reading",
+      "line": 34
+    },
+    {
+      "item": "moved",
+      "line": 6,
+      "pair": 2,
+      "track": 38
+    },
+    {
+      "item": "moved",
+      "line": 12,
+      "pair": 8,
+      "track": 38
+    },
+    {
+      "item": "moved",
+      "line": 18,
+      "pair": 14,
+      "track": 38
+    },
+    {
+      "item": "moved",
+      "line": 24,
+      "pair": 20,
+      "track": 38
+    },
+    {
+      "item": "moved",
+      "line": 30,
+      "pair": 26,
+      "track": 38
+    },
+    {
+      "item": "moved",
+      "line": 36,
+      "pair": 32,
+      "track": 38
+    }
+  ]
+}

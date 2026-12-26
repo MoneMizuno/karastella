@@ -1,0 +1,7 @@
+format = "simple"
+read_as = "a2"
+roundtrip = "lossless"
+canonical = true
+[[write]]
+id = "spec"
+to = "spec"

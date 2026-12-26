@@ -1,0 +1,22 @@
+# 內建樣式包「KTV 經典」：和程式裡的內建預設每個鍵都一樣（apps/tests/test_skins.py 會比對），
+# 沒換過樣式包的人畫面不會變。主歌詞沒有 color：沒寫時用 sweep_colors.unsung。
+[skin]
+format = 1
+name = "KTV 經典"
+description = "白字、藍色掃光、深色外框；透明 KTV 用"
+
+[overlay]
+sweep_colors = { unsung = "#ffffff", sung = "#40b0ff" }
+window_background = "system:window"
+opacity = 100
+
+[overlay.fonts.main]
+size = 48
+outline = "#202020"
+letter_spacing = 0
+
+[overlay.layout]
+anchor = "bottom"
+margin = 48
+max_width = 1600
+line_spacing = 8

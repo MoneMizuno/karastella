@@ -1,0 +1,8 @@
+# 202 分三位以上的標籤：仕様書的分只有 00～99，spec 模式照讀、算非標準（minute_digits）。
+# 沒改過照原文（照 raw 寫的行不檢查上限）；整份重新產生時寫不出 → write.out_of_range（§7.2）。
+format = "spec"
+roundtrip = "lossless"
+[[write]]
+id = "regen"
+to = "spec"
+shift = 0

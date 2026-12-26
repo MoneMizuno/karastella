@@ -1,0 +1,27 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.unit_boundary",
+      "count": 3,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 4
+        },
+        {
+          "line": 2,
+          "track": 1,
+          "word": 5
+        },
+        {
+          "line": 2,
+          "track": 1,
+          "word": 6
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

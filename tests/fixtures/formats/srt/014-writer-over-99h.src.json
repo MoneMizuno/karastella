@@ -1,0 +1,36 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "offset": {
+      "ms": 5000,
+      "origin": "lrc",
+      "raw": "-5000"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "role": "main",
+      "lines": [
+        {
+          "id": 2,
+          "start": 359990000,
+          "end": 359999000,
+          "words": [
+            {
+              "id": 3,
+              "text": "a"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "source": {
+    "format": "srt",
+    "encoding": "utf-8",
+    "bom": false,
+    "newline": "lf"
+  },
+  "next_id": 100
+}

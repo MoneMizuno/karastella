@@ -1,0 +1,5 @@
+# 014 偏移一律換算進時間（formats/README §10.3）：換算後出現負值 → write.negative_time（WriteError，列出位置）。
+format = "srt"
+[[write]]
+id = "srt"
+to = "srt"

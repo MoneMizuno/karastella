@@ -1,0 +1,10 @@
+[
+  {
+    "at": {
+      "line": 7,
+      "src_line": 7
+    },
+    "code": "ass.unknown_style",
+    "severity": "info"
+  }
+]

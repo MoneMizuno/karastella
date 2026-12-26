@@ -1,0 +1,120 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "artists": [
+      "after"
+    ],
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:Repeat]",
+        "value": "Repeat"
+      },
+      {
+        "after_line": 2,
+        "key": "ar",
+        "origin": "lrc",
+        "raw": "[ar:after]",
+        "value": "after"
+      }
+    ],
+    "title": "Repeat"
+  },
+  "next_id": 16,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "options": {
+      "lrc.repeat_lines": "2"
+    },
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 6,
+          "start": 5000,
+          "words": [
+            {
+              "id": 7,
+              "text": "R"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "raw": "[00:10.00]A",
+          "start": 10000,
+          "words": [
+            {
+              "id": 3,
+              "text": "A"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "raw": "[00:15.00]B",
+          "start": 15000,
+          "words": [
+            {
+              "id": 5,
+              "text": "B"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "start": 20000,
+          "words": [
+            {
+              "id": 9,
+              "text": "R"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "seg_manual": true,
+          "start": 30000,
+          "words": [
+            {
+              "id": 11,
+              "start": 30500,
+              "text": "x"
+            },
+            {
+              "id": 12,
+              "start": 31000,
+              "text": "y"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "seg_manual": true,
+          "start": 30000,
+          "words": [
+            {
+              "id": 14,
+              "text": "x"
+            },
+            {
+              "id": 15,
+              "text": "y"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

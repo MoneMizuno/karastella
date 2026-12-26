@@ -1,0 +1,121 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 14,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "srt",
+    "newline": "lf",
+    "options": {
+      "recognize.dual_line": "on",
+      "recognize.subtitle_layout": "separate"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 3000,
+          "format_attrs": {
+            "reading_raw": "00:00:01,000 --> 00:00:03,000\nうみをみる",
+            "reading_raw_basis": "1:de2b078e1380aa49b67ffb42c7c4f7c860ef96ec825161ea02fa0aa5d9a47cea"
+          },
+          "id": 2,
+          "raw": "00:00:01,000 --> 00:00:03,000\n海を見る",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "うみ"
+                },
+                {
+                  "base": {
+                    "from": 2,
+                    "to": 3
+                  },
+                  "text": "み"
+                }
+              ],
+              "text": "海を見る"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "format_attrs": {
+            "reading_raw": "00:00:04,000 --> 00:00:06,000\nやまにのぼる",
+            "reading_raw_basis": "1:07a559ecc1caf03dd131d250e94fbc5fc6d362779a5ffd2df1c76009aa8e260b"
+          },
+          "id": 6,
+          "raw": "00:00:04,000 --> 00:00:06,000\n山に登る",
+          "start": 4000,
+          "words": [
+            {
+              "id": 7,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "やま"
+                },
+                {
+                  "base": {
+                    "from": 2,
+                    "to": 3
+                  },
+                  "text": "のぼ"
+                }
+              ],
+              "text": "山に登る"
+            }
+          ]
+        },
+        {
+          "end": 9000,
+          "format_attrs": {
+            "reading_raw": "00:00:07,000 --> 00:00:09,000\nそらがあおい",
+            "reading_raw_basis": "1:7e61ca13c94d50186e430fc19300f5e55e78271a41260f1838b7163e163811e5"
+          },
+          "id": 10,
+          "raw": "00:00:07,000 --> 00:00:09,000\n空が青い",
+          "start": 7000,
+          "words": [
+            {
+              "id": 11,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "そら"
+                },
+                {
+                  "base": {
+                    "from": 2,
+                    "to": 3
+                  },
+                  "text": "あお"
+                }
+              ],
+              "text": "空が青い"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

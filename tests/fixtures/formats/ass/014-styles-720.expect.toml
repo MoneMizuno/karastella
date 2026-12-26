@@ -1,0 +1,8 @@
+# 014 本工具的樣式組（ass §7.2）：原檔 PlayResY 720 → 補上的樣式的大小與邊距照 ×720÷1080 換算；
+# 歌詞事件改用 Default（原本的 ass.style 列 loss.format_attrs），原檔的樣式照留。
+format = "ass"
+roundtrip = "lossless"
+[[write]]
+id = "tool"
+to = "ass"
+ass_styles = "tool"

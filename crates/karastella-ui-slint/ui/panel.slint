@@ -1,0 +1,568 @@
+// 控制面板（design/lyrics-ui §4；Slint 內建的 Fluent 元件）：沒有系統匣時、或從系統匣的
+// 「顯示控制面板」打開的小視窗，提供和系統匣（L1）同一組操作。按鈕交給 Rust 照指令 ID 分派（和系統匣、熱鍵同一個）。
+// 只放 Rust 版已經做好的指令（和系統匣同一條規則：還沒做的不出現）。字由 Rust 照 Qt 版的翻譯給（拿掉助記符的 &）。
+import { Button, CheckBox, ComboBox, VerticalBox, HorizontalBox, ScrollView, AboutSlint, Palette } from "std-widgets.slint";
+import { Kit, KButton, KBuddy, KCheck, KDialog, KGlyph, KEmpty } from "kit.slint";
+
+// 畫面上的字（Rust 照介面語言填）
+export struct PanelText {
+    title: string,
+    visible: string,
+    interactive: string,
+    translation: string,
+    reading: string,
+    none: string,
+    ruby: string,
+    dual: string,
+    size: string,
+    reset: string,
+    adjust: string,
+    zero: string,
+    reset-width: string,
+    settings: string,
+    quit: string,
+    mode: string,
+    ktv: string,
+    window: string,
+    source: string,
+    research: string,
+    choose: string,
+    editor: string,
+}
+
+export component ControlPanel inherits KDialog {
+    // 不是對話框：Esc、Enter 不關它、也不按「主要按鈕」（讀音顯示目前的那一個用主要按鈕的樣子畫）
+    own-enter: true;
+    escape-first => { return true; }
+    // 視窗與工作列的圖示（程式自己的；否則會是預設圖示）
+    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+    in property <PanelText> text;
+    title: root.text.title;
+    min-width: max(520px, root.body-min-width);
+    // 狀態三行（來源、歌曲、歌詞；和系統匣的提示同一份）與本首微調
+    in property <string> status;
+    in property <string> adjust-text;
+    // 勾選與能不能按（跟著實際的狀態）
+    in-out property <bool> shown: true;
+    in-out property <bool> interactive;
+    in property <bool> interactive-enabled: true;
+    in-out property <bool> translation: true;
+    in property <string> reading: "ruby";
+    in property <bool> reset-width-enabled: true;
+    // 模式（0＝透明 KTV、1＝視窗樣式）、來源播放器（字與指令 ID 一一對應；勾著的那一個）、改選歌詞與在編輯器開啟能不能按
+    in property <int> mode-index;
+    in property <[string]> source-items;
+    in property <[string]> source-ids;
+    in property <int> source-index;
+    in property <bool> can-choose;
+    in property <bool> has-lyrics;
+    // 按下：指令 ID（和系統匣一樣，例 lyrics.fontSize.in）
+    callback command(string);
+    // 內容靠上排、元件不隨視窗拉高（否則按鈕會被上下拉長）
+    VerticalBox {
+        alignment: start;
+        Text {
+            text: root.status;
+            wrap: word-wrap;
+        }
+        // 線框（lyrics-ui §4）：來源 ▾、模式 ▾ 在上面；Slint 的下拉選了就交出那一項的指令
+        HorizontalBox {
+            padding: 0px;
+            alignment: start;
+            KBuddy {
+                text: root.text.source;
+                natural: true;
+                buddy-focused: src.has-focus;
+                jump => { src.focus(); }
+            }
+            src := ComboBox {
+                min-width: 170px;
+                model: root.source-items;
+                current-index: root.source-index;
+                selected => { root.command(root.source-ids[self.current-index]); }
+            }
+            KBuddy {
+                text: root.text.mode;
+                natural: true;
+                buddy-focused: mode.has-focus;
+                jump => { mode.focus(); }
+            }
+            mode := ComboBox {
+                model: [root.text.ktv, root.text.window];
+                current-index: root.mode-index;
+                selected => { root.command(self.current-index == 0 ? "lyrics.mode.ktv" : "lyrics.mode.window"); }
+            }
+        }
+        HorizontalBox {
+            padding: 0px;
+            KCheck {
+                height: Kit.row;
+                text: root.text.visible;
+                checked <=> root.shown;
+                toggled => { root.command("lyrics.visible"); }
+            }
+            KCheck {
+                height: Kit.row;
+                text: root.text.interactive;
+                checked <=> root.interactive;
+                enabled: root.interactive-enabled;
+                toggled => { root.command("lyrics.interactive"); }
+            }
+            KCheck {
+                height: Kit.row;
+                text: root.text.translation;
+                checked <=> root.translation;
+                toggled => { root.command("lyrics.translation"); }
+            }
+        }
+        HorizontalBox {
+            padding: 0px;
+            alignment: start;
+            KBuddy {
+                text: root.text.reading;
+                natural: true;
+                jump => { r-none.take-focus(); }
+            }
+            r-none := KButton {
+                text: root.text.none;
+                primary: root.reading == "none";
+                clicked => { root.command("lyrics.reading.none"); }
+            }
+            KButton {
+                text: root.text.ruby;
+                primary: root.reading == "ruby";
+                clicked => { root.command("lyrics.reading.ruby"); }
+            }
+            KButton {
+                text: root.text.dual;
+                primary: root.reading == "dual";
+                clicked => { root.command("lyrics.reading.dual"); }
+            }
+        }
+        HorizontalBox {
+            padding: 0px;
+            alignment: start;
+            Text {
+                text: root.text.size;
+                vertical-alignment: center;
+            }
+            KButton {
+                text: "−";
+                clicked => { root.command("lyrics.fontSize.out"); }
+            }
+            KButton {
+                text: "+";
+                clicked => { root.command("lyrics.fontSize.in"); }
+            }
+            KButton {
+                text: root.text.reset;
+                clicked => { root.command("lyrics.fontSize.reset"); }
+            }
+            Text {
+                text: root.adjust-text;
+                vertical-alignment: center;
+            }
+        }
+        HorizontalBox {
+            padding: 0px;
+            alignment: start;
+            Text {
+                text: root.text.adjust;
+                vertical-alignment: center;
+            }
+            KButton {
+                text: "−100";
+                clicked => { root.command("lyrics.adjust.minus100"); }
+            }
+            KButton {
+                text: "−10";
+                clicked => { root.command("lyrics.adjust.minus10"); }
+            }
+            KButton {
+                text: "+10";
+                clicked => { root.command("lyrics.adjust.plus10"); }
+            }
+            KButton {
+                text: "+100";
+                clicked => { root.command("lyrics.adjust.plus100"); }
+            }
+            KButton {
+                text: root.text.zero;
+                clicked => { root.command("lyrics.adjust.reset"); }
+            }
+        }
+        HorizontalBox {
+            padding: 0px;
+            alignment: start;
+            KButton {
+                text: root.text.research;
+                clicked => { root.command("lyrics.research"); }
+            }
+            KButton {
+                text: root.text.choose;
+                enabled: root.can-choose;
+                clicked => { root.command("lyrics.choose"); }
+            }
+            KButton {
+                text: root.text.editor;
+                enabled: root.has-lyrics;
+                clicked => { root.command("lyrics.openInEditor"); }
+            }
+        }
+        HorizontalBox {
+            padding: 0px;
+            KButton {
+                text: root.text.reset-width;
+                enabled: root.reset-width-enabled;
+                clicked => { root.command("lyrics.resetWidth"); }
+            }
+            KButton {
+                text: root.text.settings;
+                clicked => { root.command("lyrics.settings"); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            KButton {
+                text: root.text.quit;
+                clicked => { root.command("lyrics.quit"); }
+            }
+        }
+    }
+}
+
+// 一句說明加「確定」（控制面板第一次收起來時說怎麼找回、怎麼結束；PV-89）
+export component Notice inherits KDialog {
+    escape-first => {
+        root.ok();
+        return true;
+    }
+    // 視窗與工作列的圖示（程式自己的；否則會是預設圖示）
+    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+    in property <string> message;
+    in property <string> ok-text: "OK";
+    callback ok();
+    min-width: max(420px, root.body-min-width);
+    VerticalBox {
+        alignment: start;
+        Text {
+            text: root.message;
+            wrap: word-wrap;
+        }
+        HorizontalBox {
+            padding: 0px;
+            alignment: end;
+            KButton {
+                text: root.ok-text;
+                primary: true;
+                clicked => { root.ok(); }
+            }
+        }
+    }
+}
+
+// 改選歌詞（系統匣「改選歌詞…」；Qt 版是 QInputDialog.getItem）：一行說明、候選的下拉（記住的那一份排第一）、確定／取消
+//   ┌ 改選歌詞 ─────────────────────────────────┐
+//   │ 這首用哪一份歌詞： │
+//   │ [ 音檔旁：D:\…\歌.lrc ▾ ] │
+//   │ [確定] [取消] │
+//   └──────────────────────────────────────┘
+export component ChooseLyrics inherits KDialog {
+    escape-first => {
+        root.cancel();
+        return true;
+    }
+    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    in property <string> prompt;
+    in property <[string]> items;
+    in-out property <int> current;
+    in property <string> ok-text: "OK";
+    in property <string> cancel-text: "Cancel";
+    callback ok(int);
+    callback cancel();
+    min-width: max(560px, root.body-min-width);
+    VerticalBox {
+        alignment: start;
+        Text {
+            text: root.prompt;
+        }
+        ComboBox {
+            model: root.items;
+            current-index <=> root.current;
+        }
+        HorizontalBox {
+            padding: 0px;
+            alignment: end;
+            KButton {
+                text: root.ok-text;
+                primary: true;
+                clicked => { root.ok(root.current); }
+            }
+            KButton {
+                text: root.cancel-text;
+                clicked => { root.cancel(); }
+            }
+        }
+    }
+}
+
+// 第一次啟動的說明（design/lyrics-ui §7；Qt 版 welcome.py）。字由 Rust 照 Qt 版的翻譯給。
+//   ┌ 歡迎使用桌面歌詞 ───────────────────────────────────────────────┐
+//   │ 桌面歌詞需透過播放器外掛取得目前的播放位置。……（說明，換行） │
+//   │ 播放器 這台電腦 怎麼裝 │
+//   │ foobar2000 已偵測到 把 … 拖進 …（換行） │
+//   │ AIMP 沒偵測到（可攜版偵測不到） 先關掉 AIMP，…… │
+//   │ Winamp ／ VLC（同上） │
+//   │ [開啟外掛檔所在資料夾] [複製路徑] │
+//   │ 操作在系統匣的圖示上按右鍵…… │
+//   │ 各平台的支援： │
+//   │ ▶ Windows 10／11：完整支援（你現在的平台） │
+//   │ 　Linux X11：完整支援 …… │
+//   │ （沒有工作目錄時）還沒有工作目錄：…… [選擇工作目錄…] │
+//   │ （訊息：工作目錄設好了／不能用的原因／記不住「已顯示過」） │
+//   │ [知道了] │
+//   └──────────────────────────────────────────────────────────┘
+// 內容超過視窗時捲動（底下的「知道了」固定在視窗底）。
+export struct WelcomePlatform {
+    text: string,
+    current: bool,
+}
+
+export struct WelcomePlayer {
+    name: string,
+    state: string,
+    how: string,
+}
+
+export component LyricsWelcome inherits Window {
+    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    in property <string> intro;
+    in property <string> head-player;
+    in property <string> head-here;
+    in property <string> head-how;
+    in property <[WelcomePlayer]> players;
+    in property <string> open-text;
+    in property <string> copy-text;
+    in property <bool> folder-enabled;
+    // 用 foobar2000 開啟外掛檔（由播放器自己安裝）、按鈕旁的說明、身分不同時連不上的說明
+    in property <string> install-text;
+    in property <string> install-note;
+    in property <bool> install-enabled;
+    in property <string> rights-note;
+    callback install-component();
+    in property <string> tray-note;
+    in property <string> platforms-title;
+    // 各平台的支援：一列一個，你現在的平台前面畫 ▶（向量）
+    in property <[WelcomePlatform]> platforms;
+    in property <string> workdir-note;
+    in property <string> workdir-text;
+    in property <bool> workdir-button;
+    in-out property <string> message;
+    in property <string> ok-text: "OK";
+    callback open-folder();
+    callback copy-path();
+    callback choose-workdir();
+    callback ok();
+    preferred-width: 720px;
+    preferred-height: 560px;
+    min-width: 560px;
+    min-height: 360px;
+    VerticalLayout {
+        padding: 16px;
+        spacing: 8px;
+        sv := ScrollView {
+            content-width: self.visible-width;
+            vertical-stretch: 1;
+            VerticalLayout {
+                width: sv.visible-width;
+                alignment: start;
+                spacing: 8px;
+                padding-right: 12px;
+                Text {
+                    text: root.intro;
+                    wrap: word-wrap;
+                }
+                // 播放器表格：外框＋表頭＋分隔線，固定高度、框內捲動（Qt 版 QTreeWidget；Studio 總覽 #62）
+                Rectangle {
+                    height: 200px;
+                    border-width: 1px;
+                    border-color: Palette.border;
+                    background: Palette.control-background;
+                    VerticalLayout {
+                        padding: 1px;
+                        HorizontalLayout {
+                            height: 24px;
+                            spacing: 8px;
+                            padding-left: 6px;
+                            padding-right: 6px;
+                            Text { text: root.head-player; font-weight: 700; width: 110px; vertical-alignment: center; }
+                            Text { text: root.head-here; font-weight: 700; width: 200px; vertical-alignment: center; }
+                            Text { text: root.head-how; font-weight: 700; horizontal-stretch: 1; vertical-alignment: center; }
+                        }
+                        Rectangle { height: 1px; background: Palette.border; }
+                        if root.players.length == 0: KEmpty { vertical-stretch: 1; }
+                        psv := ScrollView {
+                            content-width: self.visible-width;
+                            vertical-stretch: 1;
+                            visible: root.players.length > 0;
+                            horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                            VerticalLayout {
+                                width: psv.visible-width;
+                                alignment: start;
+                                padding-top: 4px;
+                                padding-bottom: 4px;
+                                spacing: 4px;
+                                for p in root.players: HorizontalLayout {
+                                    spacing: 8px;
+                                    padding-left: 6px;
+                                    padding-right: 6px;
+                                    Text { text: p.name; width: 110px; vertical-alignment: top; }
+                                    Text { text: p.state; width: 200px; wrap: word-wrap; vertical-alignment: top; }
+                                    Text { text: p.how; wrap: word-wrap; horizontal-stretch: 1; vertical-alignment: top; }
+                                }
+                            }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 8px;
+                    KButton {
+                        text: root.open-text;
+                        enabled: root.folder-enabled;
+                        clicked => { root.open-folder(); }
+                    }
+                    KButton {
+                        text: root.copy-text;
+                        enabled: root.folder-enabled;
+                        clicked => { root.copy-path(); }
+                    }
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: Kit.gap;
+                    KButton {
+                        text: root.install-text;
+                        enabled: root.install-enabled;
+                        clicked => { root.install-component(); }
+                    }
+                    Text { text: root.install-note; vertical-alignment: center; }
+                }
+                Text { text: root.rights-note; wrap: word-wrap; }
+                Text {
+                    text: root.tray-note;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: root.platforms-title;
+                }
+                VerticalLayout {
+                    spacing: 2px;
+                    for p in root.platforms: HorizontalLayout {
+                        spacing: 4px;
+                        KGlyph {
+                            width: 16px;
+                            name: p.current ? "play" : "";
+                            size: 10px;
+                        }
+                        Text {
+                            text: p.text;
+                            wrap: word-wrap;
+                            horizontal-stretch: 1;
+                            font-weight: p.current ? 700 : 400;
+                        }
+                    }
+                }
+                if root.workdir-note != "": Text {
+                    text: root.workdir-note;
+                    wrap: word-wrap;
+                }
+                if root.workdir-button: HorizontalLayout {
+                    alignment: start;
+                    KButton {
+                        text: root.workdir-text;
+                        clicked => { root.choose-workdir(); }
+                    }
+                }
+                if root.message != "": Text {
+                    text: root.message;
+                    wrap: word-wrap;
+                    color: #b00020;
+                }
+            }
+        }
+        HorizontalLayout {
+            alignment: end;
+            KButton {
+                text: root.ok-text;
+                primary: true;
+                clicked => { root.ok(); }
+            }
+        }
+    }
+}
+
+// 桌面歌詞的關於（Qt 版 karastella_studio/about.py 的 app="lyrics"）：名稱、版本等文字（about.rs）＋
+// Slint 的署名元件 AboutSlint（免版稅授權 2.0 的條件，和 Studio 的關於一樣）＋關閉。
+export component LyricsAboutWindow inherits Window {
+    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 420px;
+    min-width: 360px;
+    in property <string> heading;
+    in property <string> body;
+    in property <string> close-text;
+    // 授權與第三方聲明、隱私說明（Qt 版同；和 Studio 同一份，PV-492）
+    in property <string> licenses-text;
+    in property <string> privacy-text;
+    // 內容剛好的高（出圖用；視窗打開時也是這個高，標示下面不留白）
+    out property <length> fit-height: box.preferred-height;
+    callback close-clicked();
+    callback licenses-clicked();
+    callback privacy-clicked();
+
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape || e.text == Key.Return) {
+                if (!e.repeat) { root.close-clicked(); }
+                return accept;
+            }
+            reject
+        }
+        box := VerticalLayout {
+            padding: 16px;
+            spacing: 12px;
+            // 圖示＋名稱（粗體大字）＋其餘說明（Qt 版 about.py 的排法；branding §5）
+            if root.heading != "": HorizontalLayout {
+                spacing: 16px;
+                Image {
+                    source: @image-url("../../../assets/icons/lyrics.svg");
+                    width: 64px;
+                    height: 64px;
+                }
+                VerticalLayout {
+                    spacing: 4px;
+                    alignment: start;
+                    Text { text: root.heading; font-size: 18px; font-weight: 700; wrap: word-wrap; }
+                    Text { text: root.body; wrap: word-wrap; }
+                }
+            }
+            // Slint 的標示（授權要求放在「關於」裡；沒有規定大小）：不撐滿整個寬，固定 200 px 置中（Studio 總覽 #60）
+            HorizontalLayout {
+                alignment: center;
+                // 高度也固定（標誌＋兩行字）：它自己的理想高度是 100%，不固定會把視窗多的高全部吃掉、下面空一大塊
+                AboutSlint { width: 200px; height: 142px; }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                KButton { text: root.licenses-text; clicked => { root.licenses-clicked(); } }
+                KButton { text: root.privacy-text; clicked => { root.privacy-clicked(); } }
+                Rectangle { horizontal-stretch: 1; }
+                KButton { text: root.close-text; clicked => { root.close-clicked(); } }
+            }
+        }
+    }
+}

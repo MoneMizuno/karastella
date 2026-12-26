@@ -1,0 +1,4 @@
+# 020 和 LRC 系列的分界：沒有小時的時間行、cue 裡有像 A2 的時間戳——有字幕時間行時 LRC 系列都是 0
+# （lrc-family §10 規則 1；README §10.10），判成 WebVTT。
+format = "vtt"
+roundtrip = "lossless"

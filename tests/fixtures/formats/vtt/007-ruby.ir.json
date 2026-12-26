@@ -1,0 +1,173 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "WEBVTT",
+        "origin": "vtt",
+        "raw": "WEBVTT",
+        "value": ""
+      }
+    ]
+  },
+  "next_id": 13,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "final_newline": true,
+    "format": "vtt",
+    "newline": "lf",
+    "options": {
+      "vtt.hours": "omit"
+    },
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 3000,
+          "format_attrs": {
+            "vtt.markup": "<ruby>漢<rt>かん</rt>字<rt>じ</rt></ruby>"
+          },
+          "id": 2,
+          "raw": "00:01.000 --> 00:03.000\n<ruby>漢<rt>かん</rt>字<rt>じ</rt></ruby>",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "かん"
+                },
+                {
+                  "base": {
+                    "from": 1,
+                    "to": 2
+                  },
+                  "text": "じ"
+                }
+              ],
+              "text": "漢字"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "format_attrs": {
+            "vtt.markup": "<ruby>明<00:04.500>日<rt>あ<00:05.000>した</ruby>は"
+          },
+          "id": 4,
+          "raw": "00:04.000 --> 00:06.000\n<ruby>明<00:04.500>日<rt>あ<00:05.000>した</ruby>は",
+          "seg_manual": true,
+          "start": 4000,
+          "words": [
+            {
+              "id": 5,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "segments": [
+                    {
+                      "text": "あ"
+                    },
+                    {
+                      "start": 5000,
+                      "text": "した"
+                    }
+                  ],
+                  "span": 2,
+                  "text": "あした"
+                }
+              ],
+              "text": "明"
+            },
+            {
+              "id": 6,
+              "start": 4500,
+              "text": "日は"
+            }
+          ]
+        },
+        {
+          "end": 9000,
+          "format_attrs": {
+            "vtt.markup": "今<ruby>日<rt><00:07.500>ひ</rt></ruby>"
+          },
+          "id": 7,
+          "raw": "00:07.000 --> 00:09.000\n今<ruby>日<rt><00:07.500>ひ</rt></ruby>",
+          "start": 7000,
+          "words": [
+            {
+              "id": 8,
+              "readings": [
+                {
+                  "base": {
+                    "from": 1,
+                    "to": 2
+                  },
+                  "segments": [
+                    {
+                      "start": 7500,
+                      "text": "ひ"
+                    }
+                  ],
+                  "text": "ひ"
+                }
+              ],
+              "text": "今日"
+            }
+          ]
+        },
+        {
+          "end": 12000,
+          "format_attrs": {
+            "vtt.markup": "<ruby><rt>empty</rt>x<rt></rt></ruby>"
+          },
+          "id": 9,
+          "raw": "00:10.000 --> 00:12.000\n<ruby><rt>empty</rt>x<rt></rt></ruby>",
+          "start": 10000,
+          "words": [
+            {
+              "id": 10,
+              "text": "x"
+            }
+          ]
+        },
+        {
+          "end": 15000,
+          "format_attrs": {
+            "vtt.markup": "<ruby>外<ruby>中<rt>なか</rt></ruby><rt>そと</rt></ruby>"
+          },
+          "id": 11,
+          "raw": "00:13.000 --> 00:15.000\n<ruby>外<ruby>中<rt>なか</rt></ruby><rt>そと</rt></ruby>",
+          "start": 13000,
+          "words": [
+            {
+              "id": 12,
+              "readings": [
+                {
+                  "base": {
+                    "from": 1,
+                    "to": 2
+                  },
+                  "text": "なか"
+                }
+              ],
+              "text": "外中"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

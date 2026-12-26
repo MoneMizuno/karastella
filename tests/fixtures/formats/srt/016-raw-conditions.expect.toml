@@ -1,0 +1,18 @@
+# 016 照 raw 寫回的條件（srt §6.4；formats/README §10.6、§10.8）：
+# 壞掉的時間行、又沒有文字的 cue 在第一個 cue 之前（照 raw 寫回）；第 1 個 cue 的時間行用點（time.player_mismatch）。
+# 不勾修正（keep：照 raw，export.player_mismatch_kept）；勾了修正（fix：照 raw、只換時間行的兩個時間）；
+# 改過時間（edited：raw 清掉，重新產生——時間行、模板照 §6.3）。
+format = "srt"
+# 壞掉的時間行寫回時佔一個序號、後面的序號重新編（§6.6，否）→ Semantic
+roundtrip = "semantic"
+[[write]]
+id = "keep"
+to = "srt"
+[[write]]
+id = "fix"
+to = "srt"
+fix_player = true
+[[write]]
+id = "edited"
+to = "srt"
+set_head = [[2, 3500]]

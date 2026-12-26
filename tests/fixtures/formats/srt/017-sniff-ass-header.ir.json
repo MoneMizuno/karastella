@@ -1,0 +1,59 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "after_line": 2,
+        "key": "ScriptType",
+        "origin": "ass",
+        "raw": "ScriptType: v4.00+",
+        "value": "v4.00+"
+      },
+      {
+        "after_line": 4,
+        "key": "00",
+        "origin": "ass",
+        "raw": "00:00:01,000 --> 00:00:02,000",
+        "value": "00:01,000 --> 00:00:02,000"
+      }
+    ]
+  },
+  "next_id": 6,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "ass",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "[Script Info]"
+        },
+        {
+          "id": 3,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 4,
+          "kind": "passthrough",
+          "raw": "1"
+        },
+        {
+          "id": 5,
+          "kind": "passthrough",
+          "raw": "a"
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

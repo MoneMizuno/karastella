@@ -1,0 +1,24 @@
+[
+  {
+    "args": {
+      "number": 3
+    },
+    "at": {
+      "src_line": 3,
+      "tag": 2
+    },
+    "code": "reading.ruby_unused",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "number": 6
+    },
+    "at": {
+      "src_line": 6,
+      "tag": 5
+    },
+    "code": "reading.ruby_unused",
+    "severity": "info"
+  }
+]

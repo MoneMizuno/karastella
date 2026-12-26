@@ -1,0 +1,2117 @@
+// 播放器（docs/design/player.md；樣稿 bp-player-*）：Android 新版唯一自有的畫面，之後可搬回 PC。
+// 疊在歌詞畫面（LyricsView）上面：上面選單列、下面控制列、右邊（窄畫面是下面）播放清單、選歌是整頁。
+// 歌詞本身不在這裡畫——LyricsView 照 Player 的 inset-* 把歌詞區縮進來，所以歌詞和桌面歌詞、浮動歌詞是同一套畫法與設定。
+// 尺寸一律用 Kit（觸控時 Kit.touch）；狀態與動作都經 global Player（Rust 端 src/player_ui.rs 設與接）。
+import { ScrollView, Palette, LineEdit, ListView } from "std-widgets.slint";
+import { Kit, KEmpty, KStack } from "kit.slint";
+import { SettingsHost, SettingsPage } from "settings_host.slint";
+
+// 歌曲資訊的一列（design/player §5.5 E；藍圖，還沒接資料）：section 非空＝這一列是小標題
+export struct PInfoRow {
+    section: string,
+    label: string,
+    value: string,
+}
+
+// 一首歌（清單與選歌共用）。state：0 逐字、1 逐行、2 純文字、3 找不到、4 只有歌詞（沒有音檔）、5 還在找、6 播放清單檔
+// 選欄位的一列（§5.11 草稿）：label 空的＝分區標題
+export struct PField {
+    section: string,
+    label: string,
+    on: bool,
+    // 欄位的穩定鍵（勾選時交回 Rust；分區標題是空的）
+    key: string,
+}
+
+export struct PSong {
+    name: string,
+    sub: string,
+    length: string,
+    state: int,
+    playing: bool,
+    folder: bool,
+    missing: bool,
+    // 資料夾的歌曲數還在背景數（畫讀取中的圖案；Android 平板的 ANR）
+    loading: bool,
+}
+
+// 選歌的一個來源（android-flows §4.1）：名稱、底下一行小字（是什麼、看得到什麼）
+export struct PSource {
+    name: string,
+    sub: string,
+    // 「＋ 加入資料夾…」那一格（字用強調色、沒有底色）
+    add: bool,
+}
+
+export global Player {
+    // 開著＝新版的播放器（app-next）；關著時整份不畫、歌詞區不縮
+    in-out property <bool> on;
+    // 產品名稱（核心 brand 的句中名稱；Rust 的 attach 設定）：選單「關於 …」用（@tr 的位置參數，docs/design/branding.md）
+    in-out property <string> app-name: "Lyric Studio";
+    // 讀取中的圖案（PLoading）：樣式（[player] loading_style：0＝掃光的星、1＝閃爍的星點、2＝掃光條）、系統關了動畫時畫靜止的
+    in-out property <int> loading-style;
+    in-out property <bool> loading-still;
+    // 選歌的這一層還在背景讀（超過 0.3 秒才打開，避免一閃而過）
+    in-out property <bool> browse-loading;
+    // 還在背景讀、還不到 0.3 秒：清單先空著，也不說「沒有歌」
+    in-out property <bool> browse-pending;
+    // App 內建歌詞的時間微調列開著（長按歌詞區或「歌詞 ▸ 時間微調…」；ui/lyrics.slint 畫）
+    in-out property <bool> nudge-open;
+    // 寬畫面（橫放，或寬 ≥ 1000 邏輯像素；design/player §6.4、PV-433）：清單在右邊；窄畫面：清單在下面、預設收起（PlayerChrome 照大小設）
+    in-out property <bool> wide: true;
+    // 進度條自己一排（窄畫面，或寬畫面但寬 < 1000：電視留邊後只剩 864，擠在控制列裡太短）
+    in-out property <bool> split-progress: false;
+    // 焦點（電視遙控器與鍵盤；design/player §6；src/player_focus.rs）：在哪一區第幾顆、畫不畫框；
+    // act-n／hold-n 加一＝拿到焦點的那一個執行它的點擊／長按
+    in-out property <bool> keys-shown;
+    in-out property <int> focus-block;
+    in-out property <int> focus-i;
+    in-out property <int> act-n;
+    in-out property <int> hold-n;
+    // 加一＝鍵盤焦點交回 LyricsView 的按鍵處理（選歌的搜尋框打完字）
+    in-out property <int> refocus;
+    // 畫面留邊（電視的安全邊界；design/player §6.4）：Rust 照設定與裝置給，播放器整個往內縮
+    in property <length> safe-x;
+    in property <length> safe-y;
+    // 選單列開的是哪一份（焦點要知道彈出選單有幾項）
+    in-out property <int> menu-index: -1;
+    in-out property <bool> queue-open: true;
+    // 你自己開合過清單（換歌時收起的清單被展開）：橫放、直放各記一份；-1＝沒動過，
+    // 照預設（橫放開、直放收）。換歌重建畫面時 Rust 把它帶到下一輪（player_ui::park）
+    in-out property <int> queue-pref-wide: -1;
+    in-out property <int> queue-pref-narrow: -1;
+    // 清單開或收（按鈕、點曲名開資訊）：記成這個方向你的選擇
+    public function set-queue(open: bool) {
+        root.queue-open = open;
+        if root.wide {
+            root.queue-pref-wide = open ? 1 : 0;
+        } else {
+            root.queue-pref-narrow = open ? 1 : 0;
+        }
+    }
+    // 這個方向該開還是收：你動過照你的，沒動過照預設
+    public pure function queue-for(w: bool) -> bool {
+        if w {
+            return root.queue-pref-wide < 0 ? true : root.queue-pref-wide == 1;
+        }
+        return root.queue-pref-narrow < 0 ? false : root.queue-pref-narrow == 1;
+    }
+    // 歌詞區要縮進來的量（LyricsView 加在自己的內距上）
+    out property <length> inset-top: root.on ? Kit.row + root.safe-y : 0px;
+    out property <length> inset-bottom: root.on ? (root.split-progress ? 3 * Kit.row + 32px : 2 * Kit.row + 24px) + (!root.wide && root.queue-open ? 280px : 0px) + root.safe-y : 0px;
+    // 左右都要扣掉電視的留邊：只扣一邊的話，歌詞會偏出播放器的框
+    out property <length> inset-left: root.on ? root.safe-x : 0px;
+    out property <length> inset-right: root.on ? root.safe-x + (root.wide && root.queue-open ? 360px : 0px) : 0px;
+
+    // 目前這首
+    in property <string> title;
+    in property <int> sync: 5;
+    in property <string> lyric-from;
+    in property <string> position;
+    in property <string> length;
+    in property <float> progress;
+    in property <bool> playing;
+    // 0 不重播、1 單曲、2 清單
+    in property <int> repeat;
+    in property <string> speed: "1.0×";
+    in property <bool> can-edit;
+    // 選單「說明」有「授權與第三方聲明」（有附清單、有那個畫面的建置）
+    in property <bool> can-licenses;
+    // 選單「歌詞」有「顯示與這首的設定…」（桌面版這些在系統匣選單裡）
+    in property <bool> can-display;
+    // 歌詞 ▸ 編輯其他 App 播放的歌詞…（Android、有編輯器時）
+    in property <bool> can-edit-other;
+    // 播放清單
+    in property <[PSong]> queue;
+    in property <string> queue-source;
+    // 歌曲資訊分頁（design/player §5.5 E）：info-ready＝有這個分頁（新版的播放器打開）
+    in property <bool> info-ready;
+    in-out property <int> side-tab;
+    // 0 基本、1 中等、2 詳細、3 自訂
+    in-out property <int> info-level: 1;
+    in property <[PInfoRow]> info;
+    // 多個清單與選歌的路線（design/player §5.3 C；藍圖：next-ready 只在出圖時打開）
+    in property <bool> next-ready;
+    in property <[string]> lists;
+    in-out property <int> list-index;
+    // 多個清單（§5.3 C1）：清單分頁那一列（新版的播放器打開）
+    in property <bool> lists-ready;
+    // 清單的其餘操作（§5.9 草稿；藍圖：list-ops-ready 只在出圖時打開）：長按的選單卡、多選、排序、隨機
+    in property <bool> list-ops-ready;
+    in property <bool> sheet-open;
+    in property <string> sheet-title;
+    in property <[string]> sheet;
+    in property <length> sheet-x;
+    in property <length> sheet-y;
+    in property <bool> selecting;
+    in property <[bool]> checked;
+    in property <string> selected-count;
+    in property <bool> manual-sort;
+    in property <bool> shuffle;
+    // 選歌的路線：0 資料夾、1 媒體庫、2 清單
+    in-out property <int> browse-route;
+    // 選單開著沒有（PlayerChrome 照 PopupWindow.is-open 寫）；close-menu-req 加一＝從外面關掉選單（Android 返回鍵，PV-414）
+    in-out property <bool> menu-shown;
+    in-out property <int> close-menu-req;
+    // 選單開著時按鍵送到彈出視窗（主畫面的 FocusScope 收不到）：轉交給主畫面同一套處理（Rust 接到 LyricsView.key／key-up）
+    callback popup-key(string, bool, bool) -> bool;
+    callback popup-key-up(string) -> bool;
+    // 選歌（整頁）
+    in-out property <bool> browse-open;
+    in property <string> browse-path;
+    in property <bool> browse-can-up;
+    in property <[PSong]> browse;
+    in property <int> browse-filter;
+    in property <int> browse-selected: -1;
+    in property <string> selected-title;
+    in property <string> selected-sub;
+    in property <string> status;
+    // 選歌這一層是空的時候的說明與按鈕（空字串＝沒有按鈕；例：沒有所有檔案存取權時「打開設定」）
+    in property <string> browse-empty-text;
+    in property <string> browse-empty-action;
+    // 搜尋的字（§5.10 草稿；藍圖先畫，還沒接輸入）：空的＝顯示提示字
+    in-out property <string> search-text;
+    // 搜尋框改了（§5.10）：Rust 等 0.3 秒才搜；空的＝清除
+    callback search-edited(string);
+    // 點了一列：搜尋框放掉焦點（加一），螢幕鍵盤收起來，不蓋住下面的「播放」
+    in-out property <int> search-leave;
+    // 「自訂」的選欄位（§5.11 草稿；藍圖先畫）：左右兩欄
+    in property <bool> fields-open;
+    in property <[PField]> fields-a;
+    in property <[PField]> fields-b;
+    // 選欄位（§5.11）：勾或取消一欄、還原預設、完成
+    callback field-toggle(string);
+    callback fields-reset();
+    callback fields-done();
+
+    callback play-pause();
+    callback prev();
+    callback next();
+    callback seek(bool);
+    // 拖完進度條：0～1
+    callback seek-to(float);
+    callback cycle-repeat();
+    // 隨機播放開關（§5.9）
+    callback toggle-shuffle();
+    callback cycle-speed();
+    callback open-tap();
+    callback open-edit();
+    callback queue-pick(int);
+    callback queue-remove(int);
+    // 清單的其餘操作（§5.9）：長按（或右鍵）一首／清單分頁、選單卡的第幾項（「—」也算一項）、
+    // 點選單卡外面、多選的動作列（add／remove／all／cancel）、手動排序的拖拉（從第幾首到第幾首）
+    callback song-hold(int);
+    callback list-hold(int);
+    callback sheet-picked(int);
+    callback sheet-dismiss();
+    callback select-action(string);
+    callback drag-move(int, int);
+    // 輸入一行字的卡片（清單改名、新清單的名稱）：按了確定或取消
+    in-out property <bool> prompt-open;
+    in property <string> prompt-title;
+    in-out property <string> prompt-text;
+    in property <string> prompt-ok;
+    callback prompt-done(bool);
+    // 選歌的來源一列（android-flows §4.1）：媒體庫、各個儲存位置、App 資料夾、我的清單；目前是哪一個
+    in property <[PSource]> sources;
+    in property <int> source-current: -1;
+    callback source-pick(int);
+    // 長按（或右鍵）來源格子：你加入的資料夾＝選單卡「從來源拿掉」
+    callback source-hold(int);
+    // 選歌頂端的麵包屑：每一段可以點（跳回那一層），最後一段是目前這一層；空的時候顯示 browse-path（搜尋中）
+    in property <[string]> crumbs;
+    callback crumb-pick(int);
+    // 授權說明卡（android-flows §4.2）：開著、系統不再問（拒絕過兩次）；前往授權（或到 App 資訊頁）、先不要、改用「加入資料夾」
+    in-out property <bool> perm-open;
+    in property <bool> perm-denied;
+    // 0＝音樂與音訊、1＝顯示在其他應用程式上層（浮動歌詞）
+    in-out property <int> perm-kind;
+    callback perm-go();
+    callback perm-close();
+    callback perm-alt();
+    // Android 的返回鍵從輸入框冒泡上來（輸入框不處理；沒人接住的話 Slint 會關掉 App）：交給 App 的返回處理（android-flows §4.3）
+    callback back-key();
+    callback list-pick(int);
+    callback browse-route-set(int);
+    callback open-browse();
+    // 選歌關掉了（背景還在讀的停下來）
+    callback browse-closed();
+    callback browse-up();
+    callback browse-pick(int);
+    callback browse-filter-set(int);
+    callback browse-play();
+    callback browse-add();
+    // 選單的指令（id：pick、open-list、save-list、settings、lyrics-choose、floating、about）
+    callback menu(string);
+}
+
+// 向量圖示（字型不可靠就畫向量；16×16 格子、在元件裡置中）
+component PGlyph inherits Rectangle {
+    in property <string> name;
+    in property <brush> tint: Palette.foreground;
+    in property <length> size: 20px;
+    property <string> cmd: root.name == "play" ? "M 4 2 L 14 8 L 4 14 Z"
+        : root.name == "pause" ? "M 3 2 L 6.5 2 L 6.5 14 L 3 14 Z M 9.5 2 L 13 2 L 13 14 L 9.5 14 Z"
+        : root.name == "prev" ? "M 2 2 L 4.5 2 L 4.5 14 L 2 14 Z M 14 2 L 5.5 8 L 14 14 Z"
+        : root.name == "next" ? "M 11.5 2 L 14 2 L 14 14 L 11.5 14 Z M 2 2 L 10.5 8 L 2 14 Z"
+        : root.name == "rew" ? "M 8 2 L 1 8 L 8 14 Z M 15 2 L 8 8 L 15 14 Z"
+        : root.name == "fwd" ? "M 1 2 L 8 8 L 1 14 Z M 8 2 L 15 8 L 8 14 Z"
+        : root.name == "back" ? "M 10 2 L 11.5 3.5 L 7 8 L 11.5 12.5 L 10 14 L 4 8 Z"
+        : root.name == "folder" ? "M 1 3 L 6 3 L 7.5 4.5 L 15 4.5 L 15 13 L 1 13 Z"
+        : root.name == "note" ? "M 6 2 L 14 1 L 14 11 A 2 2 0 1 1 12 9.3 L 12 4 L 8 4.6 L 8 12 A 2 2 0 1 1 6 10.3 Z"
+        : root.name == "repeat" ? "M 3 5 L 11 5 L 11 3 L 14 6 L 11 9 L 11 7 L 4 7 L 4 9 L 2 9 L 2 6 Z M 13 11 L 5 11 L 5 13 L 2 10 L 5 7 L 5 9 L 12 9 L 12 7 L 14 7 L 14 10 Z"
+        : root.name == "list" ? "M 2 3 L 14 3 L 14 4.6 L 2 4.6 Z M 2 7.2 L 14 7.2 L 14 8.8 L 2 8.8 Z M 2 11.4 L 10 11.4 L 10 13 L 2 13 Z"
+        : root.name == "close" ? "M 3 4.4 L 4.4 3 L 8 6.6 L 11.6 3 L 13 4.4 L 9.4 8 L 13 11.6 L 11.6 13 L 8 9.4 L 4.4 13 L 3 11.6 L 6.6 8 Z"
+        : root.name == "box" ? "M 2 2 L 14 2 L 14 14 L 2 14 Z M 3.5 3.5 L 3.5 12.5 L 12.5 12.5 L 12.5 3.5 Z"
+        : root.name == "check" ? "M 3.5 8.2 L 5 6.7 L 7 8.7 L 11.2 4.5 L 12.7 6 L 7 11.7 Z"
+        : root.name == "drag" ? "M 3 4 L 13 4 L 13 5.5 L 3 5.5 Z M 3 7.25 L 13 7.25 L 13 8.75 L 3 8.75 Z M 3 10.5 L 13 10.5 L 13 12 L 3 12 Z"
+        : root.name == "shuffle" ? "M 1 4 L 4.5 4 L 10 11 L 12 11 L 12 9 L 15 12 L 12 15 L 12 13 L 9 13 L 3.5 6 L 1 6 Z M 1 11 L 3.5 11 L 5.3 8.8 L 6.5 10.3 L 4.5 13 L 1 13 Z M 9 4 L 12 4 L 12 2 L 15 5 L 12 8 L 12 6 L 10 6 L 8.2 8.2 L 7 6.7 Z"
+        : "";
+    min-width: root.size;
+    min-height: root.size;
+    if root.cmd != "": Path {
+        x: (parent.width - root.size) / 2;
+        y: (parent.height - root.size) / 2;
+        width: root.size;
+        height: root.size;
+        viewbox-width: 16;
+        viewbox-height: 16;
+        commands: root.cmd;
+        fill: root.tint;
+    }
+}
+
+// 觸控尺寸的按鈕：外框只定最小高（放進較高的列時本體在中間）
+// 焦點框（design/player §6.1）：離元件 2 px、強調色 2 px 外框＋外面 2 px 半透明光暈，圓角跟著元件。
+// inner＝畫在元件裡面（清單列、選單項目：外面會被捲動區或選單裁掉）。放在元件的非版面子層。
+component PRing inherits Rectangle {
+    in property <bool> on;
+    in property <length> radius: 8px;
+    in property <bool> inner;
+    property <length> o: root.inner ? 0px : 4px;
+    if root.on: Rectangle {
+        x: -root.o;
+        y: -root.o;
+        width: root.width + 2 * root.o;
+        height: root.height + 2 * root.o;
+        border-width: 2px;
+        border-color: Palette.accent-background;
+        border-radius: root.radius + root.o;
+    }
+    if root.on && !root.inner: Rectangle {
+        x: -root.o - 2px;
+        y: -root.o - 2px;
+        width: root.width + 2 * root.o + 4px;
+        height: root.height + 2 * root.o + 4px;
+        border-width: 2px;
+        border-color: Palette.accent-background.with-alpha(0.4);
+        border-radius: root.radius + root.o + 2px;
+    }
+}
+
+component PButton inherits Rectangle {
+    in property <string> text;
+    in property <string> icon;
+    in property <bool> primary;
+    in property <bool> on;
+    in property <bool> enabled: true;
+    // 焦點（§6）：第幾區第幾顆；-1＝不拿焦點
+    in property <int> fb: -1;
+    in property <int> fi;
+    property <bool> focused: Player.keys-shown && Player.focus-block == root.fb && Player.focus-i == root.fi;
+    property <int> act: Player.act-n;
+    changed act => {
+        if (root.focused && root.enabled) {
+            root.clicked();
+        }
+    }
+    callback clicked();
+    min-height: Kit.button-height;
+    width: root.text == "" ? Kit.button-height + 4px : max(Kit.button-height + 16px, row.preferred-width + 2 * Kit.gap + 4px);
+    body := Rectangle {
+        y: (parent.height - Kit.button-height) / 2;
+        height: Kit.button-height;
+        border-radius: 8px;
+        opacity: root.enabled ? 1 : 0.4;
+        background: root.primary ? (ta.pressed ? Palette.accent-background.darker(0.2) : Palette.accent-background)
+            : root.on ? Palette.accent-background.with-alpha(0.25)
+            : ta.pressed ? Palette.alternate-background.darker(0.1) : Palette.control-background;
+        border-width: root.primary ? 0px : 1px;
+        border-color: Palette.border;
+        PRing { on: root.focused; }
+        row := HorizontalLayout {
+            alignment: center;
+            spacing: Kit.gap * 0.7;
+            if root.icon != "": PGlyph {
+                name: root.icon;
+                size: 20px;
+                tint: root.primary ? Palette.accent-foreground : Palette.foreground;
+            }
+            if root.text != "": Text {
+                text: root.text;
+                font-size: Kit.text;
+                vertical-alignment: center;
+                color: root.primary ? Palette.accent-foreground : Palette.foreground;
+            }
+        }
+    }
+    ta := TouchArea {
+        enabled: root.enabled;
+        pointer-event(e) => { if (e.kind == PointerEventKind.down) { Player.keys-shown = false; } }
+        clicked => { root.clicked(); }
+    }
+}
+
+// 歌詞狀態的小標籤（player.md §1.2）
+// 讀取中的圖案（三種樣式都做，預設 A；PV-493）：
+// 照軟體圖示「星空掃光」（assets/icons/lyrics.svg 的那顆星與閃光，顏色同一組）。畫成向量，不靠字型。
+// style：0＝掃光的星（預設）、1＝閃爍的星點、2＝掃光條；still：系統關了動畫時畫靜止的一格（A＝掃一半的星）。
+export component PLoading inherits Rectangle {
+    in property <int> style;
+    in property <bool> still;
+    // 一圈 1.2 秒的進度（0～1）
+    property <float> t: root.still ? 0.5 : Math.mod(animation-tick() / 1200ms, 1.0);
+    property <string> star: "M 32 12 L 36.06 22.42 L 47.22 23.06 L 38.56 30.13 L 41.4 40.94 L 32 34.9 L 22.6 40.94 L 25.44 30.13 L 16.78 23.06 L 27.94 22.42 Z";
+    property <string> spark: "M 5 0 L 6.4 3.6 L 10 5 L 6.4 6.4 L 5 10 L 3.6 6.4 L 0 5 L 3.6 3.6 Z";
+    // A 掃光的星：金黃的星上，粉紅從左掃到右（最後一小段停在掃滿），外框淡金
+    if root.style == 0: Rectangle {
+        Path {
+            width: root.width; height: root.height;
+            viewbox-x: 16; viewbox-y: 11; viewbox-width: 32; viewbox-height: 31;
+            commands: root.star;
+            fill: #f7c948;
+        }
+        Rectangle {
+            x: 0; y: 0;
+            width: root.width * Math.min(1.0, root.t / 0.85);
+            height: root.height;
+            clip: true;
+            Path {
+                x: 0; y: 0;
+                width: root.width; height: root.height;
+                viewbox-x: 16; viewbox-y: 11; viewbox-width: 32; viewbox-height: 31;
+                commands: root.star;
+                fill: #ef4f78;
+            }
+        }
+        Path {
+            width: root.width; height: root.height;
+            viewbox-x: 16; viewbox-y: 11; viewbox-width: 32; viewbox-height: 31;
+            commands: root.star;
+            stroke: #fff4d6;
+            stroke-width: Math.max(1px, root.width / 15);
+        }
+    }
+    // B 閃爍的星點：三顆四芒星輪流亮（中間那顆金黃）
+    if root.style == 1: Rectangle {
+        for i in 3: Path {
+            property <float> ph: Math.mod(root.t * 3 - i + 3, 3.0);
+            property <float> a: self.ph < 1.5 ? Math.max(0.25, 1 - Math.abs(self.ph - 0.5) * 1.3) : 0.25;
+            property <length> r: root.width * (0.16 + 0.08 * (self.a - 0.25) / 0.75);
+            x: root.width / 2 + (i == 0 ? -0.42 : i == 2 ? 0.42 : 0) * root.width - self.r;
+            y: root.height / 2 + (i == 1 ? -0.3 : 0.18) * root.height - self.r;
+            width: self.r * 2; height: self.r * 2;
+            viewbox-width: 10; viewbox-height: 10;
+            commands: root.spark;
+            fill: (i == 1 ? #f7c948 : #ffffff).with-alpha(self.a);
+        }
+    }
+    // C 掃光條：灰條上一段粉紅來回跑
+    if root.style == 2: Rectangle {
+        property <length> h: Math.max(3px, root.height / 7);
+        property <float> pos: Math.mod(root.t * 2, 2.0);
+        property <float> f: self.pos <= 1 ? self.pos : 2 - self.pos;
+        Rectangle {
+            y: (root.height - parent.h) / 2;
+            height: parent.h;
+            border-radius: parent.h / 2;
+            background: #c9ccd6;
+        }
+        Rectangle {
+            x: (root.width - root.width * 0.38) * parent.f;
+            y: (root.height - parent.h) / 2;
+            width: root.width * 0.38;
+            height: parent.h;
+            border-radius: parent.h / 2;
+            background: #ef4f78;
+        }
+    }
+}
+
+component PState inherits Rectangle {
+    in property <int> state;
+    // 英文、日文的字比較長：底色跟著字寬
+    width: max(76px, label.preferred-width + 20px);
+    min-height: 26px;
+    Rectangle {
+        y: (parent.height - 26px) / 2;
+        height: 26px;
+        border-radius: 13px;
+        background: root.state == 0 ? #2e7d3233 : root.state == 1 ? #f9a82533 : root.state == 3 ? #c6282833 : Palette.control-background;
+        label := Text {
+            font-size: Kit.text * 0.8;
+            color: Palette.foreground;
+            text: root.state == 0 ? @tr("Player" => "● 逐字") : root.state == 1 ? @tr("Player" => "◐ 逐行")
+                : root.state == 2 ? @tr("Player" => "○ 純文字") : root.state == 3 ? @tr("Player" => "× 找不到")
+                : root.state == 4 ? @tr("Player" => "只有歌詞") : root.state == 6 ? @tr("Player" => "清單") : @tr("Player" => "…");
+        }
+    }
+}
+
+// 點一下＝tap；按住 0.5 秒或按右鍵＝hold（§5.9 長按出選單；之後搬回桌面時右鍵＝長按）。長按之後放開不算點一下。
+component PPress inherits TouchArea {
+    callback tap();
+    callback hold();
+    property <bool> holding;
+    property <bool> held;
+    pointer-event(e) => {
+        if (e.kind == PointerEventKind.down) {
+            Player.keys-shown = false;
+            if (e.button == PointerEventButton.right) {
+                self.held = true;
+                root.hold();
+            } else {
+                self.held = false;
+                self.holding = true;
+            }
+        } else if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+            self.holding = false;
+        }
+    }
+    clicked => {
+        if (!self.held) {
+            root.tap();
+        }
+        self.held = false;
+    }
+    Timer {
+        interval: 500ms;
+        running: root.holding && root.pressed;
+        triggered => {
+            root.holding = false;
+            root.held = true;
+            root.hold();
+        }
+    }
+}
+
+// 清單與選歌的一列
+component PSongRow inherits Rectangle {
+    in property <PSong> song;
+    in property <bool> selected;
+    in property <bool> removable;
+    // 多選（§5.9）：前面的勾選框；手動排序：右邊的拖拉把手
+    in property <bool> checkable;
+    in property <bool> checked;
+    in property <bool> draggable;
+    // 拖拉中的位移（列跟著手指移，放開歸零）
+    property <length> drag-dy;
+    callback picked();
+    callback remove();
+    // 長按（或右鍵）；手動排序時拖了把手，放開時交「移了幾列」（往上是負的）
+    callback hold();
+    callback dragged(int);
+    // 焦點（§6）：確定＝activated（清單裡播那首；選歌裡選它、是歌就播）、長按確定＝hold
+    in property <int> fb: -1;
+    in property <int> fi;
+    callback activated();
+    property <bool> focused: Player.keys-shown && Player.focus-block == root.fb && Player.focus-i == root.fi;
+    property <int> act: Player.act-n;
+    changed act => {
+        if (root.focused) {
+            root.activated();
+        }
+    }
+    property <int> hld: Player.hold-n;
+    changed hld => {
+        if (root.focused) {
+            root.hold();
+        }
+    }
+    height: Kit.row + 12px;
+    background: root.drag-dy != 0 ? Palette.accent-background.with-alpha(0.32)
+        : root.selected || root.song.playing ? Palette.accent-background.with-alpha(0.18) : (ta.pressed ? Palette.alternate-background : transparent);
+    ta := PPress {
+        tap => { root.picked(); }
+        hold => { root.hold(); }
+    }
+    PRing { on: root.focused; inner: true; radius: 0px; }
+    HorizontalLayout {
+        padding-left: Kit.gap * 1.3;
+        padding-right: Kit.gap;
+        spacing: Kit.gap;
+        // 勾選框：沒勾＝空框；勾了＝強調色的方塊＋白色打勾（兩層畫，不靠填色規則）
+        if root.checkable && !root.checked: PGlyph {
+            width: 24px;
+            name: "box";
+            size: 18px;
+            tint: Palette.foreground.with-alpha(0.55);
+        }
+        if root.checkable && root.checked: Rectangle {
+            width: 24px;
+            Rectangle {
+                width: 18px;
+                height: 18px;
+                border-radius: 3px;
+                background: Palette.accent-background;
+                PGlyph { name: "check"; size: 16px; tint: Palette.accent-foreground; }
+            }
+        }
+        PGlyph {
+            width: 24px;
+            name: root.song.folder ? "folder" : root.song.state == 6 ? "list" : root.song.playing ? "play" : "note";
+            size: 20px;
+            tint: root.song.folder ? #e0a030 : root.song.playing ? Palette.accent-background : Palette.foreground.with-alpha(0.55);
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            Text {
+                text: root.song.name;
+                font-size: Kit.text;
+                overflow: elide;
+                font-weight: root.song.playing ? 700 : 400;
+                color: root.song.missing ? Palette.foreground.with-alpha(0.45) : Palette.foreground;
+            }
+            if root.song.sub != "": Text {
+                text: root.song.sub;
+                font-size: Kit.text * 0.78;
+                overflow: elide;
+                color: Palette.foreground.with-alpha(0.6);
+            }
+            if root.song.loading: HorizontalLayout {
+                spacing: 6px;
+                alignment: start;
+                PLoading {
+                    width: 16px; height: 16px;
+                    style: Player.loading-style;
+                    still: Player.loading-still;
+                }
+                Text {
+                    text: root.song.folder ? @tr("Player" => "數歌中") : @tr("Player" => "讀取中");
+                    font-size: Kit.text * 0.78;
+                    vertical-alignment: center;
+                    color: Palette.foreground.with-alpha(0.6);
+                }
+            }
+        }
+        if !root.song.folder: PState { state: root.song.state; }
+        Text {
+            text: root.song.length;
+            width: 48px;
+            font-size: Kit.text * 0.85;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+        }
+        if root.draggable: Rectangle {
+            width: Kit.icon-button;
+            background: dg.pressed ? Palette.control-background : transparent;
+            PGlyph {
+                name: "drag";
+                size: 18px;
+                tint: Palette.foreground.with-alpha(0.55);
+            }
+            dg := TouchArea {
+                // 拖的時候記下位移（放開才改順序；拖著時這一列加深底色）
+                moved => { root.drag-dy = self.mouse-y - self.pressed-y; }
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.up) {
+                        root.dragged(round(root.drag-dy / root.height));
+                        root.drag-dy = 0;
+                    } else if (e.kind == PointerEventKind.cancel) {
+                        root.drag-dy = 0;
+                    }
+                }
+            }
+        }
+        // 移除：不加外框的小圖示鈕（命中區仍是 Kit.icon-button 見方），不擠曲名
+        if root.removable: Rectangle {
+            width: Kit.icon-button;
+            border-radius: 6px;
+            background: rm.pressed ? Palette.control-background : transparent;
+            PGlyph {
+                name: "close";
+                size: 14px;
+                tint: Palette.foreground.with-alpha(0.55);
+            }
+            rm := TouchArea { clicked => { root.remove(); } }
+        }
+    }
+}
+
+// 進度：時間、可拖的進度條（拖的時候顯示目標比例，放開才跳）、總長
+component PProgress inherits HorizontalLayout {
+    spacing: Kit.gap;
+    min-height: Kit.row;
+    property <float> shown: track.pressed ? root.drag : Player.progress;
+    property <float> drag;
+    // 焦點（§6.2）：左右＝倒退／前進 5 秒（Rust 直接叫 seek），框的左右各一個小箭頭
+    property <bool> focused: Player.keys-shown && Player.focus-block == 2;
+    Text {
+        text: Player.position;
+        font-size: Kit.text * 0.9;
+        width: 52px;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+    }
+    Rectangle {
+        horizontal-stretch: 1;
+        // 有焦點時兩端各讓出 16 px 給小箭頭（箭頭畫在框裡，不壓到時間的字）
+        property <length> bx: root.focused ? 16px : 0px;
+        property <length> bw: self.width - 2 * self.bx;
+        Rectangle { x: parent.bx; width: parent.bw; height: 4px; border-radius: 2px; background: Palette.border; }
+        Rectangle { x: parent.bx; width: parent.bw * root.shown; height: 4px; border-radius: 2px; background: Palette.accent-background; }
+        Rectangle {
+            x: parent.bx + parent.bw * root.shown - self.width / 2;
+            width: track.pressed ? 26px : 20px;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: Palette.accent-background;
+        }
+        PRing { on: root.focused; radius: 10px; }
+        if root.focused: Path {
+            x: 3px;
+            y: (parent.height - 10px) / 2;
+            width: 8px;
+            height: 10px;
+            commands: "M 8 0 L 0 5 L 8 10 Z";
+            fill: Palette.accent-background;
+        }
+        if root.focused: Path {
+            x: parent.width - 11px;
+            y: (parent.height - 10px) / 2;
+            width: 8px;
+            height: 10px;
+            commands: "M 0 0 L 8 5 L 0 10 Z";
+            fill: Palette.accent-background;
+        }
+        track := TouchArea {
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down) {
+                    Player.keys-shown = false;
+                    root.drag = max(0, min(1, self.mouse-x / self.width));
+                }
+            }
+            moved => { root.drag = max(0, min(1, self.mouse-x / self.width)); }
+            clicked => { Player.seek-to(root.drag); }
+        }
+    }
+    Text {
+        text: Player.length;
+        font-size: Kit.text * 0.9;
+        width: 52px;
+        vertical-alignment: center;
+    }
+}
+
+// 選單列（和 PC 同一種：頂端文字選單）；點一個打開它的清單
+component PMenuBar inherits Rectangle {
+    in property <length> inset-left;
+    in property <length> inset-right;
+    callback open(int, length);
+    height: Kit.row;
+    background: Palette.alternate-background;
+    HorizontalLayout {
+        padding-left: 8px + root.inset-left;
+        padding-right: 16px + root.inset-right;
+        for m[i] in [@tr("Player" => "檔案"), @tr("Player" => "播放"), @tr("Player" => "歌詞"), @tr("Player" => "說明")]: Rectangle {
+            width: t.preferred-width + 2 * Kit.gap + 8px;
+            background: ma.pressed ? Palette.control-background : transparent;
+            t := Text { text: m; font-size: Kit.text; }
+            PRing { on: Player.keys-shown && Player.focus-block == 1 && Player.focus-i == i; inner: true; radius: 4px; }
+            property <int> act: Player.act-n;
+            changed act => {
+                if (Player.keys-shown && Player.focus-block == 1 && Player.focus-i == i) {
+                    root.open(i, self.x);
+                }
+            }
+            ma := TouchArea {
+                pointer-event(e) => { if (e.kind == PointerEventKind.down) { Player.keys-shown = false; } }
+                clicked => { root.open(i, parent.x); }
+            }
+        }
+        // 佔滿剩下的寬、靠右：照字的寬排的話，從空的換成有字時寬度沒有跟著變，只看得到「…」
+        Text {
+            horizontal-stretch: 1;
+            horizontal-alignment: right;
+            text: Player.status;
+            font-size: Kit.text * 0.85;
+            color: Palette.foreground.with-alpha(0.65);
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+    Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+}
+
+// 選單的一項
+component PMenuItem inherits Rectangle {
+    in property <string> text;
+    in property <bool> enabled: true;
+    in property <int> fb: -1;
+    in property <int> fi;
+    property <bool> focused: Player.keys-shown && Player.focus-block == root.fb && Player.focus-i == root.fi;
+    property <int> act: Player.act-n;
+    changed act => {
+        if (root.focused && root.enabled) {
+            root.activated();
+        }
+    }
+    callback activated();
+    height: Kit.row;
+    background: mi.pressed ? Palette.alternate-background : transparent;
+    Text {
+        x: Kit.gap * 1.5;
+        text: root.text;
+        font-size: Kit.text;
+        color: root.enabled ? Palette.foreground : Palette.foreground.with-alpha(0.4);
+    }
+    PRing { on: root.focused; inner: true; radius: 0px; }
+    mi := TouchArea {
+        enabled: root.enabled;
+        pointer-event(e) => { if (e.kind == PointerEventKind.down) { Player.keys-shown = false; } }
+        clicked => { root.activated(); }
+    }
+}
+
+// 播放清單
+// 右側（窄畫面是下面）的兩個分頁：播放清單／資訊（design/player §5.5 E）
+component PSideTabs inherits HorizontalLayout {
+    spacing: Kit.gap * 0.5;
+    alignment: start;
+    for t[i] in [@tr("Player" => "播放清單"), @tr("Player" => "資訊")]: Rectangle {
+        width: tx.preferred-width + 2 * Kit.gap;
+        border-radius: 6px;
+        background: Player.side-tab == i ? Palette.accent-background.with-alpha(0.22) : (tta.pressed ? Palette.alternate-background : transparent);
+        tta := TouchArea {
+            pointer-event(e) => { if (e.kind == PointerEventKind.down) { Player.keys-shown = false; } }
+            clicked => { Player.side-tab = i; }
+        }
+        PRing { on: Player.keys-shown && Player.focus-block == 4 && Player.focus-i == i; radius: 6px; }
+        property <int> act: Player.act-n;
+        changed act => {
+            if (Player.keys-shown && Player.focus-block == 4 && Player.focus-i == i) {
+                Player.side-tab = i;
+            }
+        }
+        tx := Text {
+            text: t;
+            font-size: Kit.text * 1.05;
+            font-weight: Player.side-tab == i ? 700 : 400;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+// 歌曲資訊（design/player §5.5 E）：上面切換程度，下面一列一個欄位（沒有值的欄位不列）
+component PInfo inherits Rectangle {
+    background: Palette.background;
+    border-width: 1px;
+    border-color: Palette.border;
+    VerticalLayout {
+        HorizontalLayout {
+            height: Kit.row + 8px;
+            padding-left: Kit.gap * 1.3;
+            padding-right: Kit.gap;
+            PSideTabs { }
+        }
+        HorizontalLayout {
+            height: Kit.row;
+            padding-left: Kit.gap * 1.3;
+            padding-right: Kit.gap;
+            spacing: 0px;
+            for t[i] in [@tr("Player" => "基本"), @tr("Player" => "中等"), @tr("Player" => "詳細"), @tr("Player" => "自訂")]: Rectangle {
+                horizontal-stretch: 1;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Player.info-level == i ? Palette.accent-background : (lta.pressed ? Palette.alternate-background : transparent);
+                lta := TouchArea {
+                    pointer-event(e) => { if (e.kind == PointerEventKind.down) { Player.keys-shown = false; } }
+                    clicked => { Player.info-level = i; }
+                }
+                property <bool> here: Player.keys-shown && Player.focus-block == 18 && Player.focus-i == i;
+                property <int> act: Player.act-n;
+                changed act => { if (self.here) { Player.info-level = i; } }
+                PRing { on: parent.here; radius: 4px; }
+                Text {
+                    text: t;
+                    font-size: Kit.text * 0.9;
+                    color: Player.info-level == i ? Palette.accent-foreground : Palette.foreground;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+        info-view := Flickable {
+            vertical-stretch: 1;
+            function reveal(top: length, h: length) {
+                let y = top - self.absolute-position.y;
+                if (y < 0px) {
+                    self.content-y = min(0px, self.content-y - y);
+                } else if (y + h > self.height) {
+                    self.content-y -= y + h - self.height;
+                }
+            }
+            VerticalLayout {
+                alignment: start;
+                padding-left: Kit.gap * 1.3;
+                padding-right: Kit.gap * 1.3;
+                padding-top: Kit.gap * 0.5;
+                padding-bottom: Kit.gap;
+                for r[k] in Player.info: Rectangle {
+                  property <bool> here: Player.keys-shown && Player.focus-block == 19 && Player.focus-i == k;
+                  changed here => { if (self.here) { info-view.reveal(self.absolute-position.y, self.height); } }
+                  PRing { x: -6px; width: parent.width + 12px; on: parent.here; inner: true; radius: 4px; }
+                  VerticalLayout {
+                    if r.section != "": Text {
+                        height: self.preferred-height + Kit.gap;
+                        vertical-alignment: bottom;
+                        text: r.section;
+                        font-size: Kit.text * 0.8;
+                        font-weight: 700;
+                        color: Palette.accent-background;
+                    }
+                    if r.section == "": HorizontalLayout {
+                        spacing: Kit.gap;
+                        padding-top: 3px;
+                        padding-bottom: 3px;
+                        Text {
+                            width: 88px;
+                            text: r.label;
+                            font-size: Kit.text * 0.85;
+                            color: Palette.foreground.with-alpha(0.6);
+                            wrap: word-wrap;
+                        }
+                        Text {
+                            horizontal-stretch: 1;
+                            text: r.value;
+                            font-size: Kit.text * 0.9;
+                            wrap: word-wrap;
+                        }
+                    }
+                  }
+                }
+                if Player.info.length == 0: KEmpty { height: 3 * Kit.row; }
+                if Player.info-level == 3: HorizontalLayout {
+                    padding-top: Kit.gap;
+                    alignment: start;
+                    PButton {
+                        fb: 20; fi: 0;
+                        property <bool> here: Player.keys-shown && Player.focus-block == 20 && Player.focus-i == 0;
+                        changed here => { if (self.here) { info-view.reveal(self.absolute-position.y, self.height); } }
+                        text: @tr("Player" => "選欄位…");
+                        clicked => { Player.menu("info-fields"); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component PQueue inherits Rectangle {
+    // 剛建好、還沒把框捲進畫面
+    property <bool> fresh: true;
+    // 多選中而且面板矮（電視、手機橫放）：換清單與排序那兩排先收起來，清單才有地方
+    property <bool> tight: Player.selecting && root.height < 420px;
+    background: Palette.background;
+    border-width: 1px;
+    border-color: Palette.border;
+    VerticalLayout {
+        HorizontalLayout {
+            height: Kit.row + 8px;
+            padding-left: Kit.gap * 1.3;
+            padding-right: Kit.gap;
+            spacing: Kit.gap;
+            if !Player.info-ready: Text {
+                text: @tr("Player" => "播放清單");
+                font-size: Kit.text * 1.1;
+                font-weight: 700;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            if Player.info-ready: PSideTabs { horizontal-stretch: 1; }
+            PButton {
+                icon: "folder";
+                text: @tr("Player" => "選歌…");
+                fb: 4; fi: 2; clicked => { Player.open-browse(); }
+            }
+        }
+        if (Player.next-ready || Player.lists-ready) && !root.tight: HorizontalLayout {
+            height: Kit.row;
+            padding-left: Kit.gap * 1.3;
+            padding-right: Kit.gap;
+            // 清單多、名稱長時放不下：可以左右拖，選到的與遙控器停著的捲進畫面
+            list-view := Flickable {
+                horizontal-stretch: 1;
+                function reveal(left: length, w: length) {
+                    let x = left - self.absolute-position.x;
+                    if (x < 0) {
+                        self.content-x = min(0px, self.content-x - x);
+                    } else if (x + w > self.width) {
+                        // 比一整列還寬的，從頭看起
+                        self.content-x = max(self.width - self.content-width, self.content-x - min(x, x + w - self.width));
+                    }
+                }
+                content-width: max(self.width, list-row.preferred-width);
+                content-height: self.height;
+                list-row := HorizontalLayout {
+                    height: parent.height;
+                    alignment: start;
+                    spacing: Kit.gap * 0.5;
+                    for t[i] in Player.lists: Rectangle {
+                        width: lt.preferred-width + 1.6 * Kit.gap;
+                        border-radius: 6px;
+                        border-width: 1px;
+                        border-color: Player.list-index == i ? Palette.accent-background : Palette.border;
+                        background: Player.list-index == i ? Palette.accent-background.with-alpha(0.15) : transparent;
+                        lt := Text {
+                            text: t;
+                            font-size: Kit.text * 0.85;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        PPress {
+                            tap => { Player.list-pick(i); }
+                            hold => { Player.list-hold(i); }
+                        }
+                        property <bool> here: Player.keys-shown && Player.focus-block == 5 && Player.focus-i == i;
+                        // 遙控器停著的；沒有的話是選著的那一個
+                        property <bool> show: self.here || (Player.list-index == i && !(Player.keys-shown && Player.focus-block == 5));
+                        changed show => { if (self.show) { list-view.reveal(self.absolute-position.x, self.width); } }
+                        PRing { on: parent.here; radius: 6px; inner: true; }
+                        // 剛建好（換歌重建畫面）：還沒排好版，等一下再捲
+                        property <bool> fresh: true;
+                        Timer {
+                            interval: 40ms;
+                            running: parent.fresh && parent.show;
+                            triggered => {
+                                parent.fresh = false;
+                                list-view.reveal(parent.absolute-position.x, parent.width);
+                            }
+                        }
+                        property <int> act: Player.act-n;
+                        changed act => {
+                            if (Player.keys-shown && Player.focus-block == 5 && Player.focus-i == i) {
+                                Player.list-pick(i);
+                            }
+                        }
+                        property <int> hld: Player.hold-n;
+                        changed hld => {
+                            if (Player.keys-shown && Player.focus-block == 5 && Player.focus-i == i) {
+                                Player.list-hold(i);
+                            }
+                        }
+                    }
+                    Rectangle {
+                        width: Kit.row * 0.8;
+                        border-radius: 6px;
+                        border-width: 1px;
+                        border-color: Palette.border;
+                        Text { text: "+"; font-size: Kit.text * 1.1; horizontal-alignment: center; vertical-alignment: center; }
+                        // 新增清單＝把「播放中」存成一個新的清單（檔案 ▸ 存成清單… 同一件事）
+                        TouchArea {
+                            pointer-event(e) => { if (e.kind == PointerEventKind.down) { Player.keys-shown = false; } }
+                            clicked => { Player.menu("save-list"); }
+                        }
+                        property <bool> here: Player.keys-shown && Player.focus-block == 5 && Player.focus-i == Player.lists.length;
+                        changed here => { if (self.here) { list-view.reveal(self.absolute-position.x, self.width); } }
+                        PRing { on: parent.here; radius: 6px; inner: true; }
+                        property <int> act: Player.act-n;
+                        changed act => {
+                            if (Player.keys-shown && Player.focus-block == 5 && Player.focus-i == Player.lists.length) {
+                                Player.menu("save-list");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if Player.queue-source != "" && !Player.list-ops-ready: HorizontalLayout {
+            height: Kit.row * 0.6;
+            padding-left: Kit.gap * 1.3;
+            padding-right: Kit.gap;
+            Text {
+                text: Player.queue-source;
+                font-size: Kit.text * 0.8;
+                color: Palette.foreground.with-alpha(0.6);
+                overflow: elide;
+            }
+        }
+        if Player.list-ops-ready && !root.tight: HorizontalLayout {
+            height: Kit.row;
+            padding-left: Kit.gap * 1.3;
+            padding-right: Kit.gap;
+            spacing: Kit.gap;
+            Text {
+                text: Player.queue-source;
+                font-size: Kit.text * 0.8;
+                color: Palette.foreground.with-alpha(0.6);
+                vertical-alignment: center;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+            PButton {
+                fb: 23; fi: 0;
+                text: @tr("Player" => "排序…");
+                clicked => { Player.menu("list-sort"); }
+            }
+        }
+        if Player.queue.length == 0: Text {
+            height: 3 * Kit.row;
+            text: @tr("Player" => "清單中沒有歌曲。請按「選歌…」選擇資料夾或歌曲。");
+            font-size: Kit.text * 0.9;
+            wrap: word-wrap;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            color: Palette.foreground.with-alpha(0.6);
+        }
+        // 剛建好（換歌重建畫面）時框已經在某一列上：等排好版再捲過去
+        Timer {
+            interval: 40ms;
+            running: root.fresh;
+            triggered => {
+                root.fresh = false;
+                queue-view.follow();
+            }
+        }
+        // 只建看得到的列（清單可能有上萬首）
+        queue-view := ListView {
+            vertical-stretch: 1;
+            min-height: 0px;
+            mouse-drag-pan-enabled: true;
+            vertical-scrollbar-policy: ScrollBarPolicy.always-off;
+            horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+            // 焦點在清單裡時跟著捲（design/player §6.2：焦點列離上下邊至少留一列）
+            property <length> rh: Kit.row + 12px;
+            property <int> fr: Player.keys-shown && Player.focus-block == 6 ? Player.focus-i : -1;
+            changed fr => { self.follow(); }
+            function follow() {
+                if (self.fr >= 0) {
+                    self.content-y = min(0px, max(self.height - Player.queue.length * self.rh,
+                        max(min(self.content-y, self.height - (self.fr + 2) * self.rh), self.rh - self.fr * self.rh)));
+                }
+            }
+            for s[i] in Player.queue: PSongRow {
+                song: s;
+                removable: !Player.selecting && !Player.manual-sort;
+                checkable: Player.selecting;
+                checked: i < Player.checked.length && Player.checked[i];
+                draggable: Player.manual-sort;
+                picked => { Player.queue-pick(i); }
+                fb: 6;
+                fi: i;
+                activated => { Player.queue-pick(i); }
+                remove => { Player.queue-remove(i); }
+                hold => { Player.song-hold(i); }
+                dragged(n) => { Player.drag-move(i, i + n); }
+            }
+        }
+        // 多選（§5.9）：底部動作列
+        if Player.selecting: Rectangle {
+            height: sel-col.preferred-height;
+            background: Palette.alternate-background;
+            Rectangle { y: 0; height: 1px; background: Palette.border; }
+            sel-col := VerticalLayout {
+                padding: Kit.gap;
+                padding-left: Kit.gap * 1.3;
+                spacing: Kit.gap * 0.5;
+                // 兩排：四顆排成一排時，日文、英文會超出面板
+                HorizontalLayout {
+                    spacing: Kit.gap * 0.6;
+                    Text {
+                        horizontal-stretch: 1;
+                        text: Player.selected-count;
+                        font-size: Kit.text * 0.9;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    PButton { fb: 21; fi: 0; text: @tr("Player" => "全選"); clicked => { Player.select-action("all"); } }
+                    PButton { fb: 21; fi: 1; text: @tr("Player" => "取消"); clicked => { Player.select-action("cancel"); } }
+                }
+                HorizontalLayout {
+                    spacing: Kit.gap * 0.6;
+                    alignment: start;
+                    PButton { fb: 22; fi: 0; text: @tr("Player" => "加到清單…"); clicked => { Player.select-action("add"); } }
+                    PButton { fb: 22; fi: 1; text: @tr("Player" => "移除"); clicked => { Player.select-action("remove"); } }
+                }
+            }
+        }
+    }
+}
+
+// 選歌（整頁；player.md §1.2）
+// 選歌的來源格子（android-flows §4.1；藍圖 bp-aflow-sources 的 SrcChip）
+component PSourceChip inherits Rectangle {
+    in property <string> name;
+    in property <string> sub;
+    in property <bool> on;
+    in property <bool> add;
+    in property <int> fb: -1;
+    in property <int> fi;
+    property <bool> focused: Player.keys-shown && Player.focus-block == root.fb && Player.focus-i == root.fi;
+    property <int> act: Player.act-n;
+    changed act => {
+        if (root.focused) {
+            root.clicked();
+        }
+    }
+    property <int> hld: Player.hold-n;
+    changed hld => {
+        if (root.focused) {
+            root.hold();
+        }
+    }
+    callback clicked();
+    callback hold();
+    width: col.preferred-width + 28px;
+    chip := Rectangle {
+        y: (parent.height - self.height) / 2;
+        height: Kit.text * 3.25;
+        border-radius: 8px;
+        border-width: 1px;
+        border-color: root.on ? Palette.accent-background : Palette.border;
+        background: root.on ? Palette.accent-background.with-alpha(0.15)
+            : ta.pressed ? Palette.alternate-background.darker(0.1)
+            : root.add ? transparent : Palette.control-background;
+        PRing { on: root.focused; }
+    }
+    col := VerticalLayout {
+        x: 14px;
+        y: chip.y;
+        height: chip.height;
+        alignment: center;
+        Text {
+            text: root.name;
+            font-size: Kit.text * 0.94;
+            font-weight: root.on ? 700 : 400;
+            color: root.add ? Palette.accent-background : Palette.foreground;
+        }
+        if root.sub != "": Text {
+            text: root.sub;
+            font-size: Kit.text * 0.69;
+            color: Palette.foreground.with-alpha(0.55);
+        }
+    }
+    ta := PPress {
+        tap => { root.clicked(); }
+        hold => { root.hold(); }
+    }
+}
+
+// 麵包屑的一段（藍圖的 Crumb）：最後一段是目前這一層（粗體、不能點）
+component PCrumb inherits Rectangle {
+    in property <string> text;
+    in property <bool> last;
+    callback clicked();
+    width: t.preferred-width + 20px;
+    Rectangle {
+        y: (parent.height - self.height) / 2;
+        height: Kit.text * 2.5;
+        border-radius: 6px;
+        background: root.last ? transparent : ta.pressed ? Palette.alternate-background.darker(0.1) : Palette.control-background;
+    }
+    t := Text {
+        x: 10px;
+        height: parent.height;
+        text: root.text;
+        font-size: Kit.text * 1.05;
+        vertical-alignment: center;
+        font-weight: root.last ? 700 : 400;
+    }
+    ta := TouchArea {
+        enabled: !root.last;
+        clicked => { root.clicked(); }
+    }
+}
+
+component PBrowse inherits Rectangle {
+    in property <length> inset-top;
+    in property <length> inset-bottom;
+    in property <length> inset-left;
+    in property <length> inset-right;
+    background: Palette.background;
+    // 擋住底下的歌詞與控制列的觸控
+    TouchArea { }
+    VerticalLayout {
+        padding-top: root.inset-top;
+        padding-bottom: root.inset-bottom;
+        padding-left: root.inset-left;
+        padding-right: root.inset-right;
+        HorizontalLayout {
+            height: Kit.row + 16px;
+            padding-left: Kit.gap * 1.3;
+            padding-right: Kit.gap * 1.3;
+            spacing: Kit.gap;
+            PButton {
+                icon: "back";
+                enabled: Player.browse-can-up;
+                fb: 7; fi: 0; clicked => { Player.browse-up(); }
+            }
+            if Player.crumbs.length == 0: Text {
+                text: Player.browse-path;
+                font-size: Kit.text * 1.05;
+                vertical-alignment: center;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+            // 麵包屑（android-flows §4.1）：太長時可以左右拖，預設看得到最後一段
+            if Player.crumbs.length > 0: Flickable {
+                horizontal-stretch: 1;
+                content-width: max(self.width, crumb-row.preferred-width);
+                content-height: self.height;
+                content-x: min(0px, self.width - crumb-row.preferred-width);
+                crumb-row := HorizontalLayout {
+                    height: parent.height;
+                    alignment: start;
+                    spacing: 4px;
+                    for c[i] in Player.crumbs: HorizontalLayout {
+                        alignment: start;
+                        spacing: 4px;
+                        if i > 0: Text {
+                            text: "›";
+                            font-size: Kit.text * 1.05;
+                            vertical-alignment: center;
+                            color: Palette.foreground.with-alpha(0.6);
+                        }
+                        PCrumb {
+                            text: c;
+                            last: i == Player.crumbs.length - 1;
+                            clicked => { Player.crumb-pick(i); }
+                        }
+                    }
+                }
+            }
+            PButton {
+                icon: "close";
+                text: @tr("Player" => "關閉");
+                fb: 7; fi: 1; clicked => { Player.browse-open = false; }
+            }
+        }
+        if Player.next-ready || Player.lists-ready: HorizontalLayout {
+            height: Kit.row + 16px;
+            padding-left: Kit.gap * 1.3;
+            padding-right: Kit.gap * 1.3;
+            spacing: Kit.gap;
+            // 來源（android-flows §4.1）：放不下時可以左右拖
+            Text {
+                text: @tr("Player" => "來源");
+                font-size: Kit.text * 0.85;
+                vertical-alignment: center;
+                color: Palette.foreground.with-alpha(0.6);
+            }
+            src-view := Flickable {
+                horizontal-stretch: 1;
+                function reveal(left: length, w: length) {
+                    let x = left - self.absolute-position.x;
+                    // 兩邊各留一點，焦點框不被切到
+                    if (x < 8px) {
+                        self.content-x = min(0px, self.content-x + 8px - x);
+                    } else if (x + w > self.width - 8px) {
+                        self.content-x = max(self.width - self.content-width, self.content-x - (x + w - self.width + 8px));
+                    }
+                }
+                content-width: max(self.width, src-row.preferred-width);
+                content-height: self.height;
+                src-row := HorizontalLayout {
+                    height: parent.height;
+                    alignment: start;
+                    // 最後一格的焦點框往外讓的那一點
+                    padding-right: 8px;
+                    spacing: Kit.gap * 0.8;
+                    for s[i] in Player.sources: PSourceChip {
+                        name: s.name;
+                        sub: s.sub;
+                        add: s.add;
+                        on: Player.source-current == i;
+                        property <bool> here: Player.keys-shown && Player.focus-block == 8 && Player.focus-i == i;
+                        changed here => { if (self.here) { src-view.reveal(self.absolute-position.x, self.width); } }
+                        fb: 8; fi: i; clicked => { Player.source-pick(i); }
+                        hold => { Player.source-hold(i); }
+                    }
+                }
+            }
+            // 搜尋（§5.3 C2、§5.10）：有字時右邊是清除鈕
+            if Player.next-ready || Player.lists-ready: Rectangle {
+                width: 320px;
+                property <bool> here: Player.keys-shown && Player.focus-block == 8 && Player.focus-i == Player.sources.length;
+                property <int> act: Player.act-n;
+                changed act => { if (self.here) { find-box.focus(); } }
+                // 只接冒泡上來的返回鍵（點了不搶焦點、Tab 不停在這裡）
+                FocusScope {
+                    width: parent.width;
+                    height: parent.height;
+                    focus-on-click: false;
+                    focus-on-tab-navigation: false;
+                    key-pressed(e) => {
+                        if (e.text == Key.Back) {
+                            if (!e.repeat) { Player.back-key(); }
+                            return accept;
+                        }
+                        return reject;
+                    }
+                    // 打完字往上、往下：離開搜尋框，接著照遙控器走（要在文字框之前攔：單行的會自己吃掉，當成移到頭尾）
+                    capture-key-pressed(e) => {
+                        if (KStack.catch-undo(e)) {
+                            return accept;
+                        }
+                        if (e.text == Key.UpArrow || e.text == Key.DownArrow) {
+                            Player.refocus += 1;
+                            return Player.popup-key(e.text, false, e.repeat) ? accept : reject;
+                        }
+                        return reject;
+                    }
+                    find-box := LineEdit {
+                        accepted => { Player.refocus += 1; }
+                        width: parent.width;
+                        height: parent.height;
+                        placeholder-text: @tr("Player" => "搜尋曲名、演出者、專輯、歌詞");
+                        text <=> Player.search-text;
+                        edited(t) => { Player.search-edited(t); }
+                        property <int> leave: Player.search-leave;
+                        changed leave => { self.clear-focus(); }
+                    }
+                }
+                PRing { on: parent.here; radius: 4px; inner: true; }
+                if Player.search-text != "": Rectangle {
+                    x: parent.width - Kit.icon-button;
+                    width: Kit.icon-button;
+                    PGlyph {
+                        name: "close";
+                        size: 14px;
+                        tint: Palette.foreground.with-alpha(0.6);
+                    }
+                    TouchArea {
+                        clicked => {
+                            Player.search-text = "";
+                            Player.search-edited("");
+                        }
+                    }
+                }
+            }
+        }
+        HorizontalLayout {
+            height: Kit.row + 8px;
+            padding-left: Kit.gap * 1.3;
+            spacing: Kit.gap;
+            Text {
+                text: @tr("Player" => "篩選");
+                font-size: Kit.text * 0.85;
+                vertical-alignment: center;
+                color: Palette.foreground.with-alpha(0.6);
+            }
+            for f[i] in [@tr("Player" => "全部"), @tr("Player" => "有逐字歌詞"), @tr("Player" => "只有逐行"), @tr("Player" => "沒有歌詞")]: PButton {
+                text: f;
+                on: Player.browse-filter == i;
+                fb: 9; fi: i; clicked => { Player.browse-filter-set(i); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+        }
+        Rectangle { height: 1px; background: Palette.border; }
+        // 這一層還在背景讀（資料夾很大、或剛授權）：大的讀取圖案；可以返回離開
+        if Player.browse-loading: VerticalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+            spacing: Kit.gap;
+            HorizontalLayout {
+                alignment: center;
+                PLoading {
+                    width: 56px; height: 56px;
+                    style: Player.loading-style;
+                    still: Player.loading-still;
+                }
+            }
+            Text {
+                text: Player.search-text != "" ? @tr("Player" => "正在搜尋…")
+                    : Player.browse-route == 1 ? @tr("Player" => "正在讀取媒體庫…")
+                    : @tr("Player" => "正在讀取資料夾…");
+                font-size: Kit.text;
+                horizontal-alignment: center;
+            }
+            Text {
+                text: @tr("Player" => "可按「返回」離開，讀取作業將於背景停止。");
+                font-size: Kit.text * 0.85;
+                wrap: word-wrap;
+                horizontal-alignment: center;
+                color: Palette.foreground.with-alpha(0.6);
+            }
+        }
+        if Player.browse.length == 0 && Player.browse-pending && !Player.browse-loading: Rectangle {
+            vertical-stretch: 1;
+        }
+        if Player.browse.length == 0 && !Player.browse-pending && !Player.browse-loading: VerticalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+            spacing: Kit.gap;
+            Text {
+                text: Player.browse-empty-text != "" ? Player.browse-empty-text : @tr("Player" => "這個資料夾裡沒有歌。");
+                font-size: Kit.text;
+                wrap: word-wrap;
+                horizontal-alignment: center;
+                color: Palette.foreground.with-alpha(0.7);
+            }
+            if Player.browse-empty-action != "": HorizontalLayout {
+                alignment: center;
+                PButton {
+                    text: Player.browse-empty-action;
+                    primary: true;
+                    // 遙控器：清單空的時候這顆當清單的第 0 項（player_focus 的 B_ROWS）
+                    fb: 10; fi: 0;
+                    // 沒有存取權時＝打開設定；搜尋找不到時＝清除搜尋（Rust 照目前的情況決定）
+                    clicked => { Player.menu("browse-empty"); }
+                }
+            }
+        }
+        if Player.browse.length > 0: ListView {
+            vertical-stretch: 1;
+            min-height: 0px;
+            mouse-drag-pan-enabled: true;
+            vertical-scrollbar-policy: ScrollBarPolicy.always-off;
+            horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+            // 焦點在清單裡時跟著捲（design/player §6.2：焦點列離上下邊至少留一列）
+            property <length> rh: Kit.row + 12px;
+            property <int> fr: Player.keys-shown && Player.focus-block == 10 ? Player.focus-i : -1;
+            changed fr => {
+                if (self.fr >= 0) {
+                    self.content-y = min(0px, max(self.height - Player.browse.length * self.rh,
+                        max(min(self.content-y, self.height - (self.fr + 2) * self.rh), self.rh - self.fr * self.rh)));
+                }
+            }
+            for s[i] in Player.browse: PSongRow {
+                song: s;
+                selected: i == Player.browse-selected;
+                picked => {
+                    Player.search-leave += 1;
+                    Player.browse-pick(i);
+                }
+                fb: 10;
+                fi: i;
+                // 確定：選它；是歌就直接播（電視上少走一步，design/player §6.6 bp-tv-browse）
+                activated => {
+                    Player.browse-pick(i);
+                    if (!s.folder && !s.missing) {
+                        Player.browse-play();
+                    }
+                }
+            }
+        }
+        // 選到的那一首
+        Rectangle {
+            height: Kit.row * 1.6;
+            background: Palette.alternate-background;
+            HorizontalLayout {
+                padding-left: Kit.gap * 1.3;
+                padding-right: Kit.gap * 1.3;
+                spacing: Kit.gap;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    Text {
+                        text: Player.browse-selected >= 0 ? Player.selected-title : @tr("Player" => "點選歌曲可檢視其歌詞；點選資料夾可進入下一層。");
+                        font-size: Kit.text;
+                        font-weight: Player.browse-selected >= 0 ? 700 : 400;
+                        overflow: elide;
+                    }
+                    if Player.selected-sub != "": Text {
+                        text: Player.selected-sub;
+                        font-size: Kit.text * 0.8;
+                        color: Palette.foreground.with-alpha(0.6);
+                        overflow: elide;
+                    }
+                }
+                PButton {
+                    text: @tr("Player" => "加到播放清單");
+                    enabled: Player.browse-selected >= 0;
+                    fb: 11; fi: 0; clicked => { Player.browse-add(); }
+                }
+                PButton {
+                    icon: "play";
+                    text: @tr("Player" => "播放");
+                    primary: true;
+                    enabled: Player.browse-selected >= 0;
+                    fb: 11; fi: 1; clicked => { Player.browse-play(); }
+                }
+            }
+        }
+    }
+}
+
+// 整份播放器的外框（LyricsView 把它疊在歌詞上面，寬高撐滿）
+export component PlayerChrome inherits Rectangle {
+    in property <length> inset-top;
+    in property <length> inset-bottom;
+    in property <length> inset-left;
+    in property <length> inset-right;
+    // 大小決定清單放哪（寬：右邊；窄：下面、預設收起）。橫放就算寬（PV-433）
+    property <bool> is-wide: root.width >= 1000px || root.width > root.height;
+    property <bool> is-split: !root.is-wide || root.width < 1000px;
+    changed is-wide => {
+        Player.wide = root.is-wide;
+        Player.queue-open = Player.queue-for(root.is-wide);
+    }
+    changed is-split => { Player.split-progress = root.is-split; }
+    property <bool> browse-shown: Player.browse-open;
+    changed browse-shown => { if (!root.browse-shown) { Player.browse-closed(); } }
+    init => {
+        Player.wide = root.is-wide;
+        Player.queue-open = Player.queue-for(root.is-wide);
+        Player.split-progress = root.is-split;
+        // 從選單進打點、顯示設定時，這份外框和選單一起拿掉，下面的 changed 來不及把狀態改回關著：
+        // 不歸零的話，回來之後遙控器的鍵和返回鍵都交給看不見的選單
+        Player.menu-shown = false;
+        if (Player.focus-block == 13) {
+            Player.focus-block = 1;
+            Player.focus-i = max(0, Player.menu-index);
+        }
+    }
+    property <int> menu-index: -1;
+    property <length> menu-x;
+    // 播放／暫停的圓鈕不是 PButton：確定在這裡接
+    property <int> act: Player.act-n;
+    changed act => {
+        if (Player.keys-shown && Player.focus-block == 3 && Player.focus-i == 2) {
+            Player.play-pause();
+        }
+    }
+    // Android 返回鍵（PV-414）：選單開著時先關選單
+    property <bool> menu-is-open: menu.is-open;
+    changed menu-is-open => {
+        Player.menu-shown = self.menu-is-open;
+        // 遙控器開的選單關掉後：框回到選單列那一格（design/player §6）
+        if (!self.menu-is-open && Player.keys-shown && Player.focus-block == 13) {
+            Player.focus-block = 1;
+            Player.focus-i = root.menu-index;
+        }
+    }
+    // 設定頁、輸入一行字的卡片關掉時，拿著焦點的東西跟著不見了：交還給按鍵處理，遙控器才走得動
+    property <bool> typed-over: SettingsHost.shown || Player.prompt-open;
+    changed typed-over => { if (!self.typed-over) { Player.refocus += 1; } }
+    property <int> close-req: Player.close-menu-req;
+    changed close-req => { menu.close(); }
+
+    bar := PMenuBar {
+        y: root.inset-top;
+        width: root.width;
+        inset-left: root.inset-left;
+        inset-right: root.inset-right;
+        open(i, x) => {
+            root.menu-index = i;
+            Player.menu-index = i;
+            root.menu-x = x;
+            // 遙控器開的：框直接落在第一項
+            if (Player.keys-shown) {
+                Player.focus-block = 13;
+                Player.focus-i = 0;
+            }
+            menu.show();
+        }
+    }
+
+    // 控制列（player.md §1.1）
+    controls := Rectangle {
+        y: root.height - self.height - (Player.wide || !Player.queue-open ? 0px : 280px);
+        width: root.width;
+        height: (Player.split-progress ? 3 * Kit.row + 32px : 2 * Kit.row + 24px) + root.inset-bottom;
+        background: Palette.alternate-background;
+        TouchArea { }
+        VerticalLayout {
+            padding-left: Kit.gap * 1.3 + root.inset-left;
+            padding-right: Kit.gap * 1.3 + root.inset-right;
+            padding-top: 8px;
+            padding-bottom: 8px + root.inset-bottom;
+            spacing: 4px;
+            HorizontalLayout {
+                height: Kit.row * 0.7;
+                spacing: Kit.gap;
+                Text {
+                    text: Player.title;
+                    font-size: Kit.text;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                    // 點曲名打開「資訊」分頁（§5.5）
+                    TouchArea {
+                        enabled: Player.info-ready;
+                        clicked => {
+                            Player.side-tab = 1;
+                            Player.set-queue(true);
+                        }
+                    }
+                }
+                PState { state: Player.sync; }
+                if Player.wide: Text {
+                    text: Player.lyric-from;
+                    font-size: Kit.text * 0.8;
+                    color: Palette.foreground.with-alpha(0.6);
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+            if Player.split-progress: PProgress { }
+            HorizontalLayout {
+                min-height: Kit.row + 8px;
+                spacing: Kit.gap * 0.7;
+                PButton { fb: 3; fi: 0; icon: "prev"; clicked => { Player.prev(); } }
+                PButton { fb: 3; fi: 1; icon: "rew"; clicked => { Player.seek(false); } }
+                Rectangle {
+                    width: Kit.row + 12px;
+                    Rectangle {
+                        y: (parent.height - self.height) / 2;
+                        width: parent.width;
+                        height: self.width;
+                        border-radius: self.width / 2;
+                        background: pp.pressed ? Palette.accent-background.darker(0.2) : Palette.accent-background;
+                        PGlyph {
+                            name: Player.playing ? "pause" : "play";
+                            size: 26px;
+                            tint: Palette.accent-foreground;
+                        }
+                        PRing { on: Player.keys-shown && Player.focus-block == 3 && Player.focus-i == 2; radius: parent.width / 2; }
+                        pp := TouchArea {
+                            pointer-event(e) => { if (e.kind == PointerEventKind.down) { Player.keys-shown = false; } }
+                            clicked => { Player.play-pause(); }
+                        }
+                    }
+                }
+                PButton { fb: 3; fi: 3; icon: "fwd"; clicked => { Player.seek(true); } }
+                PButton { fb: 3; fi: 4; icon: "next"; clicked => { Player.next(); } }
+                if !Player.split-progress: PProgress { horizontal-stretch: 1; }
+                if Player.split-progress: Rectangle { horizontal-stretch: 1; }
+                PButton {
+                    icon: "repeat";
+                    text: Player.repeat == 1 ? @tr("Player" => "單曲") : Player.repeat == 2 ? @tr("Player" => "清單") : @tr("Player" => "不重播");
+                    on: Player.repeat != 0;
+                    fb: 3; fi: 5; clicked => { Player.cycle-repeat(); }
+                }
+                // 「隨機」：和重播並排；有清單功能時就有（藍圖另由 list-ops-ready 顯示）
+                if Player.lists-ready || Player.list-ops-ready: PButton {
+                    icon: "shuffle";
+                    text: @tr("Player" => "隨機");
+                    on: Player.shuffle;
+                    fb: 3; fi: 6; clicked => { Player.toggle-shuffle(); }
+                }
+                PButton { fb: 3; fi: 7; text: Player.speed; clicked => { Player.cycle-speed(); } }
+                PButton {
+                    icon: "list";
+                    on: Player.queue-open;
+                    fb: 3; fi: 8; clicked => { Player.set-queue(!Player.queue-open); }
+                }
+                PButton { fb: 3; fi: 9; text: @tr("Player" => "打點"); clicked => { Player.open-tap(); } }
+                PButton { fb: 3; fi: 10; text: @tr("Player" => "編輯"); enabled: Player.can-edit; clicked => { Player.open-edit(); } }
+            }
+        }
+    }
+
+    // 找不到這首歌的歌詞（照樣播；player.md §1.1）：寫在歌詞區中間
+    if Player.sync == 3: Text {
+        x: 0;
+        y: bar.y + bar.height;
+        width: root.width - Player.inset-right;
+        height: controls.y - self.y;
+        text: @tr("Player" => "找不到此歌曲的歌詞");
+        font-size: Kit.text * 1.4;
+        color: #ffffffb0;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    // 播放清單：寬畫面在右邊（選單列與控制列之間），窄畫面在控制列下面
+    if Player.queue-open && Player.wide && Player.info-ready && Player.side-tab == 1: PInfo {
+        x: root.width - 360px;
+        y: bar.y + bar.height;
+        width: 360px;
+        height: controls.y - self.y;
+    }
+    if Player.queue-open && Player.wide && !(Player.info-ready && Player.side-tab == 1): PQueue {
+        x: root.width - 360px;
+        y: bar.y + bar.height;
+        width: 360px;
+        height: controls.y - self.y;
+    }
+    if Player.queue-open && !Player.wide && !(Player.info-ready && Player.side-tab == 1): PQueue {
+        y: root.height - 280px;
+        width: root.width;
+        height: 280px;
+    }
+    // 直放：底部抽屜一樣分「播放清單｜資訊」（§5.5）
+    if Player.queue-open && !Player.wide && Player.info-ready && Player.side-tab == 1: PInfo {
+        y: root.height - 280px;
+        width: root.width;
+        height: 280px;
+    }
+
+    // 輸入一行字（清單改名、新清單；§5.9）：置中的卡片
+    if Player.prompt-open: Rectangle {
+        background: #00000060;
+        TouchArea { }
+        Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: max(Kit.gap, (parent.height - self.height) / 3);
+            width: min(parent.width - 2 * Kit.gap, 520px);
+            height: prompt-col.preferred-height;
+            background: Palette.background;
+            border-radius: 12px;
+            drop-shadow-blur: 16px;
+            drop-shadow-color: #00000060;
+            prompt-col := VerticalLayout {
+                padding: Kit.gap * 1.5;
+                spacing: Kit.gap;
+                Text {
+                    text: Player.prompt-title;
+                    font-size: Kit.text * 1.05;
+                    font-weight: 700;
+                    wrap: word-wrap;
+                }
+                // 只接冒泡上來的返回鍵（＝取消，交給 App 的返回處理）
+                FocusScope {
+                    height: Kit.row;
+                    focus-on-click: false;
+                    focus-on-tab-navigation: false;
+                    key-pressed(e) => {
+                        if (e.text == Key.Back) {
+                            if (!e.repeat) { Player.back-key(); }
+                            return accept;
+                        }
+                        return reject;
+                    }
+                    capture-key-pressed(e) => { KStack.catch-undo(e) ? accept : reject }
+                    LineEdit {
+                        width: parent.width;
+                        height: parent.height;
+                        text <=> Player.prompt-text;
+                        accepted => { Player.prompt-done(true); }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: Kit.gap;
+                    Rectangle { horizontal-stretch: 1; }
+                    PButton { text: @tr("Player" => "取消"); clicked => { Player.prompt-done(false); } }
+                    PButton {
+                        text: Player.prompt-ok;
+                        primary: true;
+                        enabled: Player.prompt-text != "";
+                        clicked => { Player.prompt-done(true); }
+                    }
+                }
+            }
+        }
+    }
+    // 選欄位（§5.11 草稿）：置中的卡片，兩欄勾選；勾了就列、順序照分區
+    if Player.fields-open: Rectangle {
+        background: #00000060;
+        TouchArea { }
+        Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: min(parent.width - 2 * Kit.gap, 760px);
+            // 放不下時中間那一塊捲動，標題與按鈕一定看得到（電視、手機橫放）
+            height: min(fields-col.preferred-height, root.height - root.inset-top - root.inset-bottom - 2 * Kit.gap);
+            background: Palette.background;
+            border-radius: 12px;
+            drop-shadow-blur: 16px;
+            drop-shadow-color: #00000060;
+            fields-col := VerticalLayout {
+                padding: Kit.gap * 1.5;
+                spacing: Kit.gap * 0.4;
+                Text {
+                    text: @tr("Player" => "自訂要列的欄位");
+                    font-size: Kit.text * 1.1;
+                    font-weight: 700;
+                }
+                Text {
+                    text: @tr("Player" => "僅列出已勾選的欄位，順序依分區（曲目、歌詞、檔案）；此歌曲沒有值的欄位不列出。");
+                    font-size: Kit.text * 0.8;
+                    wrap: word-wrap;
+                    color: Palette.foreground.with-alpha(0.65);
+                }
+                fields-view := ScrollView {
+                  vertical-stretch: 1;
+                  min-height: 3 * 34px;
+                  preferred-height: fields-cols.preferred-height;
+                  horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                  content-width: self.visible-width;
+                  content-height: fields-cols.preferred-height;
+                  function reveal(top: length, h: length) {
+                      let y = top - self.absolute-position.y;
+                      // 上面多留一列：分區的標題看得到
+                      if (y < 34px) {
+                          self.content-y = min(0px, self.content-y + 34px - y);
+                      } else if (y + h > self.visible-height) {
+                          self.content-y -= y + h - self.visible-height;
+                      }
+                  }
+                  fields-cols := HorizontalLayout {
+                    width: fields-view.visible-width;
+                    // 框往外讓 6，捲動區的邊才不會切到
+                    padding-left: 6px;
+                    padding-right: 14px;
+                    spacing: Kit.gap * 2;
+                    for col[c] in [Player.fields-a, Player.fields-b]: VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: start;
+                        for f[k] in col: Rectangle {
+                            height: f.label == "" ? 30px : 34px;
+                            property <bool> here: Player.keys-shown && Player.focus-block == 15 + c && Player.focus-i == k;
+                            changed here => { if (self.here) { fields-view.reveal(self.absolute-position.y, self.height); } }
+                            property <int> act: Player.act-n;
+                            changed act => { if (self.here) { Player.field-toggle(f.key); } }
+                            PRing { x: -6px; width: parent.width + 12px; on: parent.here; inner: true; radius: 4px; }
+                            if f.label == "": Text {
+                                x: 0px;
+                                y: parent.height - self.height - 2px;
+                                width: parent.width;
+                                horizontal-alignment: left;
+                                text: f.section;
+                                font-size: Kit.text * 0.8;
+                                font-weight: 700;
+                                color: Palette.accent-background;
+                            }
+                            if f.label != "": TouchArea {
+                                clicked => { Player.field-toggle(f.key); }
+                            }
+                            if f.label != "": HorizontalLayout {
+                                spacing: Kit.gap * 0.7;
+                                if !f.on: PGlyph {
+                                    width: 24px;
+                                    name: "box";
+                                    size: 18px;
+                                    tint: Palette.foreground.with-alpha(0.55);
+                                }
+                                if f.on: Rectangle {
+                                    width: 24px;
+                                    Rectangle {
+                                        width: 18px;
+                                        height: 18px;
+                                        border-radius: 3px;
+                                        background: Palette.accent-background;
+                                        PGlyph { name: "check"; size: 16px; tint: Palette.accent-foreground; }
+                                    }
+                                }
+                                Text {
+                                    horizontal-stretch: 1;
+                                    text: f.label;
+                                    font-size: Kit.text * 0.9;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+                  }
+                }
+                HorizontalLayout {
+                    padding-top: Kit.gap * 0.5;
+                    spacing: Kit.gap;
+                    PButton { fb: 17; fi: 0; text: @tr("Player" => "還原預設"); clicked => { Player.fields-reset(); } }
+                    Rectangle { horizontal-stretch: 1; }
+                    PButton { fb: 17; fi: 1; text: @tr("Player" => "完成"); primary: true; clicked => { Player.fields-done(); } }
+                }
+            }
+        }
+    }
+    if Player.browse-open: PBrowse {
+        width: root.width;
+        height: root.height;
+        inset-top: root.inset-top;
+        inset-bottom: root.inset-bottom;
+        inset-left: root.inset-left;
+        inset-right: root.inset-right;
+    }
+
+    // 長按的選單卡放在選歌畫面後面（畫在它上面）：選歌畫面的來源格子長按（你加入的資料夾＝「從來源拿掉」）也看得到。
+    // 放在選歌畫面前面的話會被整個蓋住：卡片其實開了、看不到，只能用返回鍵關
+    // 選單卡開著時：按外面關掉
+    if Player.sheet-open: TouchArea {
+        clicked => { Player.sheet-dismiss(); }
+    }
+    // 長按的選單卡（§5.9）：標題＋選項；「—」是分隔線
+    if Player.sheet-open: Rectangle {
+        x: Player.sheet-x;
+        y: Player.sheet-y;
+        width: 280px;
+        height: sheet-col.preferred-height;
+        background: Palette.background;
+        border-width: 1px;
+        border-color: Palette.border;
+        border-radius: 8px;
+        drop-shadow-blur: 12px;
+        drop-shadow-color: #00000050;
+        sheet-col := VerticalLayout {
+            padding-top: 6px;
+            padding-bottom: 6px;
+            if Player.sheet-title != "": HorizontalLayout {
+                height: Kit.row * 0.8;
+                padding-left: Kit.gap * 1.5;
+                padding-right: Kit.gap;
+                Text {
+                    text: Player.sheet-title;
+                    font-size: Kit.text * 0.8;
+                    color: Palette.foreground.with-alpha(0.6);
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+            for it[i] in Player.sheet: Rectangle {
+                height: it == "—" ? 9px : Kit.row;
+                if it == "—": Rectangle { y: 4px; height: 1px; background: Palette.border; }
+                if it != "—": PMenuItem {
+                    text: it;
+                    fb: 12;
+                    fi: i;
+                    activated => { Player.sheet-picked(i); }
+                }
+            }
+        }
+    }
+
+    // 授權說明卡（android-flows §4.2；藍圖 bp-aflow-permission）：要權限之前先說明；拒絕過兩次之後多一段步驟。
+    // 蓋在選歌畫面上面（從選歌切到媒體庫時出）
+    if Player.perm-open: Rectangle {
+        background: #00000060;
+        TouchArea { }
+        Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: min(parent.width - 2 * Kit.gap, 560px);
+            height: perm-col.preferred-height;
+            background: Palette.background;
+            border-radius: 12px;
+            drop-shadow-blur: 16px;
+            drop-shadow-color: #00000060;
+            perm-col := VerticalLayout {
+                padding: Kit.gap * 1.5;
+                spacing: Kit.gap * 0.8;
+                Text {
+                    text: Player.perm-kind == 1 ? @tr("Player" => "浮動歌詞需要您的許可") : Player.perm-denied ? @tr("Player" => "尚未取得「音樂與音訊」權限") : @tr("Player" => "需要讀取您的音樂");
+                    font-size: Kit.text * 1.375;
+                    font-weight: 700;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: Player.perm-kind == 1 ? @tr("Player" => "所需權限：「顯示在其他應用程式上層」") : @tr("Player" => "所需權限：「音樂與音訊」（唯讀，不會修改或上傳）");
+                    font-size: Kit.text * 0.94;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: Player.perm-kind == 1 ? @tr("Player" => "用途：使用其他 App 時，歌詞仍顯示在畫面上") : @tr("Player" => "用途：列出媒體庫與儲存空間中的音樂檔");
+                    font-size: Kit.text * 0.94;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: Player.perm-kind == 1 ? @tr("Player" => "若不允許：歌詞僅顯示在 {} 的畫面中，播放與編輯不受影響", Player.app-name) : @tr("Player" => "若不允許：仍可使用「＋ 加入資料夾…」自行選取資料夾");
+                    font-size: Kit.text * 0.94;
+                    wrap: word-wrap;
+                    color: Palette.foreground.with-alpha(0.7);
+                }
+                if Player.perm-kind == 1: Text {
+                    text: @tr("Player" => "請按「前往授權」，在系統的清單中開啟 {}，然後返回此處（將自動繼續）", Player.app-name);
+                    font-size: Kit.text * 0.94;
+                    wrap: word-wrap;
+                }
+                if Player.perm-denied: Rectangle {
+                    border-radius: 8px;
+                    background: Palette.alternate-background;
+                    VerticalLayout {
+                        padding: Kit.gap * 0.75;
+                        spacing: Kit.gap * 0.25;
+                        Text {
+                            text: @tr("Player" => "系統將不再詢問，請至設定中開啟：");
+                            font-size: Kit.text * 0.875;
+                            font-weight: 700;
+                            wrap: word-wrap;
+                        }
+                        Text {
+                            text: @tr("Player" => "請按下方按鈕 → 權限 → 音樂與音訊 → 允許，然後返回此處（將自動繼續）");
+                            font-size: Kit.text * 0.875;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: Kit.gap;
+                    Rectangle { horizontal-stretch: 1; }
+                    PButton {
+                        text: Player.perm-denied ? @tr("Player" => "改用「加入資料夾」") : @tr("Player" => "現在不要");
+                        fb: 14; fi: 0;
+                        clicked => {
+                            if (Player.perm-denied) {
+                                Player.perm-alt();
+                            } else {
+                                Player.perm-close();
+                            }
+                        }
+                    }
+                    PButton {
+                        text: Player.perm-denied ? @tr("Player" => "到 App 資訊頁開啟") : @tr("Player" => "前往授權");
+                        primary: true;
+                        fb: 14; fi: 1;
+                        clicked => { Player.perm-go(); }
+                    }
+                }
+            }
+        }
+    }
+    // 選單的清單（同一份指令：檔案、播放、歌詞、說明）
+    menu := PopupWindow {
+        x: root.menu-x;
+        y: bar.y + bar.height;
+        width: 300px;
+        Rectangle {
+            background: Palette.background;
+            border-width: 1px;
+            border-color: Palette.border;
+            drop-shadow-blur: 8px;
+            drop-shadow-color: #00000040;
+            FocusScope {
+                width: 0px;
+                height: 0px;
+                init => { self.focus(); }
+                key-pressed(e) => { return Player.popup-key(e.text, e.modifiers.control, e.repeat) ? accept : reject; }
+                key-released(e) => { return Player.popup-key-up(e.text) ? accept : reject; }
+            }
+            VerticalLayout {
+                padding-top: 4px;
+                padding-bottom: 4px;
+                if root.menu-index == 0: VerticalLayout {
+                    PMenuItem { fb: 13; fi: 0; text: @tr("Player" => "選歌…"); activated => { menu.close(); Player.open-browse(); } }
+                    PMenuItem { fb: 13; fi: 1; text: @tr("Player" => "開啟清單…"); activated => { menu.close(); Player.menu("open-list"); } }
+                    PMenuItem { fb: 13; fi: 2; text: @tr("Player" => "存成清單…"); enabled: Player.queue.length > 0; activated => { menu.close(); Player.menu("save-list"); } }
+                    PMenuItem { fb: 13; fi: 3; text: @tr("Player" => "設定…"); activated => { menu.close(); Player.menu("settings"); } }
+                    PMenuItem { fb: 13; fi: 4; text: @tr("Player" => "結束"); activated => { menu.close(); Player.menu("quit"); } }
+                }
+                if root.menu-index == 1: VerticalLayout {
+                    PMenuItem { fb: 13; fi: 0; text: Player.playing ? @tr("Player" => "暫停") : @tr("Player" => "播放"); activated => { menu.close(); Player.play-pause(); } }
+                    PMenuItem { fb: 13; fi: 1; text: @tr("Player" => "上一首"); activated => { menu.close(); Player.prev(); } }
+                    PMenuItem { fb: 13; fi: 2; text: @tr("Player" => "下一首"); activated => { menu.close(); Player.next(); } }
+                    PMenuItem { fb: 13; fi: 3; text: @tr("Player" => "倒退 5 秒"); activated => { menu.close(); Player.seek(false); } }
+                    PMenuItem { fb: 13; fi: 4; text: @tr("Player" => "前進 5 秒"); activated => { menu.close(); Player.seek(true); } }
+                    PMenuItem { fb: 13; fi: 5; text: @tr("Player" => "重播方式"); activated => { menu.close(); Player.cycle-repeat(); } }
+                    PMenuItem { fb: 13; fi: 6; text: @tr("Player" => "速度"); activated => { menu.close(); Player.cycle-speed(); } }
+                }
+                if root.menu-index == 2: VerticalLayout {
+                    PMenuItem { fb: 13; fi: 0; text: @tr("Player" => "改選歌詞…"); activated => { menu.close(); Player.menu("lyrics-choose"); } }
+                    PMenuItem { fb: 13; fi: 1; text: @tr("Player" => "時間微調…"); activated => { menu.close(); Player.nudge-open = true; Player.menu("nudge"); } }
+                    PMenuItem { fb: 13; fi: 2; text: @tr("Player" => "打點"); activated => { menu.close(); Player.open-tap(); } }
+                    PMenuItem { fb: 13; fi: 3; text: @tr("Player" => "在 Studio 編輯"); enabled: Player.can-edit; activated => { menu.close(); Player.open-edit(); } }
+                    PMenuItem { fb: 13; fi: 4; text: @tr("Player" => "浮動歌詞"); activated => { menu.close(); Player.menu("floating"); } }
+                    if Player.can-display: PMenuItem { fb: 13; fi: 5; text: @tr("Player" => "顯示與這首的設定…"); activated => { menu.close(); Player.menu("display"); } }
+                    if Player.can-display: PMenuItem { fb: 13; fi: 6; text: @tr("Player" => "微調的說明…"); activated => { menu.close(); Player.menu("nudge-help"); } }
+                    if Player.can-edit-other: PMenuItem { fb: 13; fi: 7; text: @tr("Player" => "編輯其他 App 播放的歌詞…"); activated => { menu.close(); Player.menu("edit-other"); } }
+                }
+                if root.menu-index == 3: VerticalLayout {
+                    PMenuItem { fb: 13; fi: 0; text: @tr("Player" => "關於 {}", Player.app-name); activated => { menu.close(); Player.menu("about"); } }
+                    if Player.can-licenses: PMenuItem { fb: 13; fi: 1; text: @tr("Player" => "授權與第三方聲明"); activated => { menu.close(); Player.menu("licenses"); } }
+                }
+            }
+        }
+    }
+    // 設定頁（PC 的同一個設定畫面；ui/settings_host.slint、tablet-adaptation §2.1）：蓋在最上面
+    if SettingsHost.shown: SettingsPage {
+        width: parent.width;
+        height: parent.height;
+        inset-top: root.inset-top;
+        inset-bottom: root.inset-bottom;
+        inset-left: root.inset-left;
+        inset-right: root.inset-right;
+    }
+}

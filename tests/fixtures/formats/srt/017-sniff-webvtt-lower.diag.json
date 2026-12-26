@@ -1,0 +1,9 @@
+[
+  {
+    "at": {
+      "src_line": 1
+    },
+    "code": "vtt.bad_signature",
+    "severity": "error"
+  }
+]

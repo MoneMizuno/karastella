@@ -1,0 +1,10 @@
+format = "vtt"
+roundtrip = "lossless"
+canonical = true
+[[write]]
+id = "srt"
+to = "srt"
+[[write]]
+id = "shift"
+to = "vtt"
+shift = 250

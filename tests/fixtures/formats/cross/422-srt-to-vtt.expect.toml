@@ -1,0 +1,5 @@
+format = "srt"
+via = ["vtt"]
+[[write]]
+id = "vtt"
+to = "vtt"

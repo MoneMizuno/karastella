@@ -1,0 +1,11 @@
+format = "vtt"
+roundtrip = "lossless"
+canonical = true
+[[write]]
+id = "srt"
+to = "srt"
+prefix = "rebuild"
+[[write]]
+id = "shift"
+to = "vtt"
+shift = 250

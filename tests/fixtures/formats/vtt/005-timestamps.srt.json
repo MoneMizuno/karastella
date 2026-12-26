@@ -1,0 +1,127 @@
+{
+  "ext": "srt",
+  "losses": [
+    {
+      "code": "loss.format_attrs",
+      "count": 3,
+      "positions": [
+        {
+          "line": 9,
+          "track": 1
+        },
+        {
+          "line": 9,
+          "track": 1,
+          "word": 10
+        },
+        {
+          "line": 9,
+          "track": 1,
+          "word": 11
+        }
+      ]
+    },
+    {
+      "code": "loss.singer",
+      "count": 1,
+      "positions": [
+        {
+          "line": 9,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.unit_boundary",
+      "count": 5,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 4
+        },
+        {
+          "line": 2,
+          "track": 1,
+          "word": 5
+        },
+        {
+          "line": 6,
+          "track": 1,
+          "word": 8
+        },
+        {
+          "line": 9,
+          "track": 1,
+          "word": 11
+        },
+        {
+          "line": 14,
+          "track": 1,
+          "word": 16
+        }
+      ]
+    },
+    {
+      "code": "loss.word_end",
+      "count": 2,
+      "positions": [
+        {
+          "line": 6,
+          "track": 1,
+          "word": 7
+        },
+        {
+          "line": 6,
+          "track": 1,
+          "word": 8
+        }
+      ]
+    },
+    {
+      "code": "loss.word_time",
+      "count": 6,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 4
+        },
+        {
+          "line": 2,
+          "track": 1,
+          "word": 5
+        },
+        {
+          "line": 6,
+          "track": 1,
+          "word": 7
+        },
+        {
+          "line": 6,
+          "track": 1,
+          "word": 8
+        },
+        {
+          "line": 9,
+          "track": 1,
+          "word": 11
+        },
+        {
+          "line": 14,
+          "track": 1,
+          "word": 16
+        }
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "args": {
+        "count": 1
+      },
+      "code": "export.singer_not_written",
+      "severity": "info"
+    }
+  ]
+}

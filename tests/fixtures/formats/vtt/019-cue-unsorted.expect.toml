@@ -1,0 +1,7 @@
+# 019 原檔本來就沒照開始時間排（vtt.unsorted）→ 整份照歌詞的順序寫出，export.cue_order_kept 提示（VTT-1 選 C）。
+format = "vtt"
+roundtrip = "lossless"
+[[write]]
+id = "edited"
+to = "vtt"
+shift = 0

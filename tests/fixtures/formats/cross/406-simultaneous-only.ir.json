@@ -1,0 +1,81 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 10,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2500,
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>海<00:01.50>を<00:02.00>見る<00:02.50>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "start": 1000,
+              "text": "海"
+            },
+            {
+              "id": 4,
+              "start": 1500,
+              "text": "を"
+            },
+            {
+              "id": 5,
+              "start": 2000,
+              "text": "見る"
+            }
+          ]
+        },
+        {
+          "end": 4500,
+          "id": 6,
+          "raw": "[00:03.00]<00:03.00>山<00:03.40>に<00:03.80>登る<00:04.50>",
+          "seg_manual": true,
+          "start": 3000,
+          "words": [
+            {
+              "id": 7,
+              "start": 3000,
+              "text": "山"
+            },
+            {
+              "id": 8,
+              "start": 3400,
+              "text": "に"
+            },
+            {
+              "id": 9,
+              "start": 3800,
+              "text": "登る"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+format = "a2"
+roundtrip = "lossless"
+canonical = true
+via = ["spec", "dot"]
+[[write]]
+id = "spec"
+to = "spec"
+[[write]]
+id = "dot"
+to = "dot"
+[[write]]
+id = "simple"
+to = "simple"

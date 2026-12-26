@@ -1,0 +1,114 @@
+# Karastella 的 Slint 畫面。
+# Slint 幾個套件的授權例外與停止維護的通報寫在主 workspace 的 deny.toml。
+# lints 不用 workspace 的：Slint 的巨集產生的程式碼帶 allow(unsafe_code)，和 forbid 衝突。
+
+[package]
+name = "karastella-ui-slint"
+description = "Karastella 的 Slint 畫面：桌面歌詞的逐字掃光（吃 karastella-core 的顯示時間軸、karastella-view 的對時與換頁）"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lints.rust]
+# Slint 的巨集產生的程式碼帶 allow(unsafe_code)，和 forbid 衝突：用 deny（我們自己的程式碼一樣不能寫 unsafe）
+unsafe_code = "deny"
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+
+[features]
+# Rust 版 Studio 的畫面與模組：預設開；桌面歌詞單獨建置時用 `--no-default-features`
+# 就不編 Studio（Slint 產生的程式約七成是 Studio），改桌面歌詞的畫面時重新編得比較快。Android 看 `android-studio`，不看這個
+default = ["studio"]
+studio = []
+# Android 新版（另一個套件名，和陽春版並存；docs/design/tablet-adaptation.md §6）：只在 Android 打包時開
+app-next = []
+# Android 的 Studio（design/tablet-adaptation §9 A-2）：Studio 的畫面與模組一起編進 Android 新版。移植期間預設不開，
+# Android 照舊用精簡的畫面；`KARASTELLA_APP=next KARASTELLA_STUDIO=1 bash android/build.sh <輸出資料夾>` 才帶這個功能
+android-studio = ["app-next"]
+# 出圖與藍圖試玩（ui-shots、blueprint_play）：藍圖樣稿（Bp*）與出圖模組只在這時編進去
+# （Slint 產生的程式約 9% 是藍圖，一般建置不必編）
+# 藍圖與出圖會畫 Studio，所以一定帶 `studio`
+blueprint = ["studio"]
+
+[dependencies]
+karastella-core = { path = "../karastella-core" }
+karastella-view = { path = "../karastella-view" }
+karastella-audio = { path = "../karastella-audio" }
+# 和 Qt 版比對用的輸出（r1-dump）；核心已經用的同一套
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# 同曲多版本對齊的標題比較（NFKC；核心已用同一個版本）
+unicode-normalization = "0.1.25"
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "unstable-fontique-012", "renderer-femtovg", "renderer-software"] }
+
+[target.'cfg(windows)'.dependencies]
+# 系統的介面字型（字型清單是空的時和 Qt 版一樣用它，PV-129）
+karastella-shell = { path = "../karastella-shell" }
+# 系統匣（lyrics-ui §9.3 的 L1：鎖版、不開預設功能）
+tray-icon = { version = "=0.26.1", default-features = false }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# OpenGL 建不建得起來（karastella_shell::gl 的 Linux 版）
+karastella-shell = { path = "../karastella-shell" }
+
+# 擴充外掛的執行環境（extension-and-abi §2；32 位元的 Android 不帶：Wasmtime 不支援 32 位元的 arm）
+[target.'cfg(not(all(target_os = "android", target_arch = "arm")))'.dependencies]
+karastella-plugin-runtime = { path = "../karastella-plugin-runtime" }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+# 打點時後按的手指優先（src/touch_down.rs）：多指觸控的事件只有 Slint 的內部型別寫得出來；Slint 本來就用的同一版，沒有新套件
+i-slint-core = { version = "=1.19.1", default-features = false }
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "unstable-fontique-012", "unstable-winit-030", "backend-winit", "renderer-femtovg", "renderer-software"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "unstable-fontique-012", "backend-android-activity-06", "renderer-femtovg", "renderer-software"] }
+# 收「用這個 App 開啟／分享」的檔：Slint 的 Android 後端已經用的同一版，沒有新套件；不開預設以外的功能
+jni = { version = "=0.22.4", default-features = false }
+# player-bridge 的 Unix socket 伺服器與單調時鐘（Android 的浮動歌詞；karastella-shell 的 bridge_unix）
+karastella-shell = { path = "../karastella-shell" }
+# 打點區要知道第二指按在哪裡（src/touch_down.rs）：Slint 本來就用的同一版，沒有新套件
+i-slint-backend-android-activity = { version = "=1.19.1", default-features = false }
+# 遙控器的方向鍵要知道焦點是不是在下拉選單上（src/window_stack.rs）：Slint 本來就用的同一版，沒有新套件
+i-slint-core = { version = "=1.19.1", default-features = false }
+
+[dev-dependencies]
+# 畫面測試用 Slint 自己的測試後端（不開真的視窗）：只在測試，發行物不含；鎖版、不開預設功能
+i-slint-backend-testing = { version = "=1.19.1", default-features = false }
+# 多指觸控的事件只有 Slint 的內部型別寫得出來（tests/stamp_pads.rs）：Slint 本來就用的同一版，沒有新套件
+i-slint-core = { version = "=1.19.1", default-features = false }
+
+[build-dependencies]
+# 畫面的 .slint 檔與翻譯在建置時編進程式（鎖版）
+slint-build = { version = "=1.19.1", default-features = false, features = ["compat-1-18"] }
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+# Android 的 manifest 在 android/AndroidManifest.xml，打包用 android/build.sh
+
+[[bin]]
+name = "lyrics-demo"
+path = "src/bin/lyrics_demo.rs"
+
+[[bin]]
+name = "studio"
+path = "src/bin/studio.rs"
+required-features = ["studio"]
+
+[[bin]]
+name = "r1-dump"
+path = "src/bin/r1_dump.rs"
+
+[[bin]]
+name = "ui-shots"
+path = "src/bin/ui_shots.rs"
+required-features = ["blueprint"]
+
+[[bin]]
+name = "blueprint_play"
+path = "src/bin/blueprint_play.rs"
+required-features = ["blueprint"]

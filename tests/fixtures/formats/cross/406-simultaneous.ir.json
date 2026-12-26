@@ -1,0 +1,183 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 27,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 1000,
+          "id": 2,
+          "raw": "[00:00.50]<00:00.50>ラ<00:00.80>ラ<00:01.00>",
+          "seg_manual": true,
+          "start": 500,
+          "words": [
+            {
+              "id": 3,
+              "start": 500,
+              "text": "ラ"
+            },
+            {
+              "id": 4,
+              "start": 800,
+              "text": "ラ"
+            }
+          ]
+        },
+        {
+          "end": 2500,
+          "id": 5,
+          "raw": "[00:01.00]<00:01.00>海<00:01.50>を<00:02.00>見る<00:02.50>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 6,
+              "start": 1000,
+              "text": "海"
+            },
+            {
+              "id": 7,
+              "start": 1500,
+              "text": "を"
+            },
+            {
+              "id": 8,
+              "start": 2000,
+              "text": "見る"
+            }
+          ]
+        },
+        {
+          "end": 2500,
+          "id": 9,
+          "raw": "[00:01.00]<00:01.00>空<00:01.50>が<00:02.00>青い<00:02.50>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 10,
+              "start": 1000,
+              "text": "空"
+            },
+            {
+              "id": 11,
+              "start": 1500,
+              "text": "が"
+            },
+            {
+              "id": 12,
+              "start": 2000,
+              "text": "青い"
+            }
+          ]
+        },
+        {
+          "end": 4500,
+          "id": 13,
+          "raw": "[00:03.00]<00:03.00>山<00:03.40>に<00:03.80>登る<00:04.50>",
+          "seg_manual": true,
+          "start": 3000,
+          "words": [
+            {
+              "id": 14,
+              "start": 3000,
+              "text": "山"
+            },
+            {
+              "id": 15,
+              "start": 3400,
+              "text": "に"
+            },
+            {
+              "id": 16,
+              "start": 3800,
+              "text": "登る"
+            }
+          ]
+        },
+        {
+          "end": 4500,
+          "id": 17,
+          "raw": "[00:03.50]<00:03.50>川<00:03.80>が<00:04.00>流れる<00:04.50>",
+          "seg_manual": true,
+          "start": 3500,
+          "words": [
+            {
+              "id": 18,
+              "start": 3500,
+              "text": "川"
+            },
+            {
+              "id": 19,
+              "start": 3800,
+              "text": "が"
+            },
+            {
+              "id": 20,
+              "start": 4000,
+              "text": "流れる"
+            }
+          ]
+        },
+        {
+          "end": 6500,
+          "id": 21,
+          "raw": "[00:05.00]<00:05.00>月<00:05.50>が<00:06.00>出る<00:06.50>",
+          "seg_manual": true,
+          "start": 5000,
+          "words": [
+            {
+              "id": 22,
+              "start": 5000,
+              "text": "月"
+            },
+            {
+              "id": 23,
+              "start": 5500,
+              "text": "が"
+            },
+            {
+              "id": 24,
+              "start": 6000,
+              "text": "出る"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "raw": "[00:05.00]Good night",
+          "start": 5000,
+          "words": [
+            {
+              "id": 26,
+              "text": "Good night"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

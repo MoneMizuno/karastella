@@ -1,0 +1,27 @@
+{
+  "diagnostics": [
+    {
+      "args": {
+        "reason": "other"
+      },
+      "at": {
+        "line": 4,
+        "track": 1
+      },
+      "code": "recognize.unclassified",
+      "severity": "info"
+    },
+    {
+      "args": {
+        "reason": "duet"
+      },
+      "at": {
+        "line": 8,
+        "track": 1
+      },
+      "code": "recognize.suggest_simultaneous",
+      "severity": "info"
+    }
+  ],
+  "items": []
+}

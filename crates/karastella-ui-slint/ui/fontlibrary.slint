@@ -1,0 +1,433 @@
+// 字型管理庫（docs/design/font-library.md §3；樣稿 blueprint/fonts_bp.slint；Qt 版 apps/karastella_qt/fontlib_dialog.py）。
+// 桌面與 Android 共用。這裡只畫、只回報操作；內容由 src/fontlibrary_dialog.rs 給。
+//   ┌ 字型管理庫 ───────────────────────────────────────────────────┐
+//   │ [搜尋字型家族…] 來源 [全部 ▾] 文字系統 [全部 ▾] ☐ 只看使用中 │
+//   │ (字型) (額外資料夾) │
+//   │ ┌ 字型家族 ── 來源 ── 字重 ── 文字系統 ── 狀態 ┐ ┌ 預覽 ──┐ │
+//   │ └─────────────────────────────────────┘ └────────┘ │
+//   │ 說明 │
+//   │ [加入字型…][開啟資料夾][停用][改用這一份][重新掃描] [關閉] │
+//   └──────────────────────────────────────────────────────────────┘
+import { ComboBox, LineEdit, ListView, Palette } from "std-widgets.slint";
+import { KPress, KDialog, Kit, KButton, KBuddy, KCheck, KEmpty, KStack, Mn } from "kit.slint";
+
+export struct FontLibRow {
+    family: string,
+    // 用它自己的字形寫（空的＝介面字型）
+    face: string,
+    source: string,
+    weights: string,
+    scripts: string,
+    state: string,
+    // 0＝一般、1＝使用中、2＝被蓋過／停用／略過（淡）、3＝無法讀取（警示）
+    tone: int,
+}
+
+export struct FontLibText {
+    title: string,
+    search: string,
+    source: string,
+    script: string,
+    active: string,
+    tab-fonts: string,
+    tab-extra: string,
+    h-family: string,
+    h-source: string,
+    h-weights: string,
+    h-scripts: string,
+    h-state: string,
+    preview: string,
+    add: string,
+    folder: string,
+    disable: string,
+    prefer: string,
+    rescan: string,
+    reveal: string,
+    copy: string,
+    close: string,
+    extra-add: string,
+    extra-remove: string,
+    extra-up: string,
+    extra-down: string,
+    extra-note: string,
+}
+
+component FontCell inherits HorizontalLayout {
+    in property <string> text;
+    in property <string> face;
+    in property <bool> head;
+    in property <bool> on;
+    in property <bool> dim;
+    padding-left: 6px;
+    padding-right: 6px;
+    if root.face != "": Text {
+        text: root.text;
+        font-family: root.face;
+        font-size: 15px;
+        vertical-alignment: center;
+        overflow: elide;
+        opacity: root.dim ? 0.55 : 1;
+        color: root.on ? Palette.accent-foreground : Palette.foreground;
+    }
+    if root.face == "": Text {
+        text: root.text;
+        vertical-alignment: center;
+        horizontal-alignment: root.head ? center : left;
+        overflow: elide;
+        opacity: root.dim ? 0.55 : 1;
+        font-weight: root.head ? 600 : 400;
+        color: root.on ? Palette.accent-foreground : Palette.foreground;
+    }
+}
+
+component FontRule inherits Rectangle {
+    width: 1px;
+    background: Palette.border;
+}
+
+// 鍵盤與遙控器停得到、按確定或空白鍵＝點一下（疊在上面、不吃滑鼠）
+component FontStop inherits FocusScope {
+    in property <length> round: 4px;
+    callback act();
+    focus-on-click: false;
+    key-pressed(e) => {
+        if ((e.text == Key.Return || e.text == " ") && !e.modifiers.alt && !e.modifiers.control && !e.modifiers.meta) {
+            if (!e.repeat) { root.act(); }
+            return accept;
+        }
+        reject
+    }
+    if root.has-focus: Rectangle {
+        border-width: 2px;
+        border-color: Palette.accent-background;
+        border-radius: root.round;
+    }
+}
+
+component FontTab inherits Rectangle {
+    in property <string> text;
+    in property <bool> on;
+    callback clicked();
+    height: Kit.row;
+    width: t.preferred-width + 24px;
+    t := Text {
+        width: parent.width;
+        height: parent.height;
+        text: Mn.shown(root.text);
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        font-weight: root.on ? 600 : 400;
+    }
+    if root.on: Rectangle { y: parent.height - 2px; height: 2px; background: Palette.accent-background; }
+    KPress { clicked => { root.clicked(); } }
+    KBuddy { x: 0; y: 0; width: 0; height: 0; min-height: 0; opacity: 0; text: root.text; jump => { root.clicked(); } }
+    FontStop { act => { root.clicked(); } }
+}
+
+export component FontLibraryDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+    in property <FontLibText> text;
+    title: root.text.title;
+    preferred-width: 1000px;
+    preferred-height: 640px;
+    min-width: max(720px, root.body-min-width);
+    min-height: max(460px, root.body-min-height);
+    // 疊在主視窗上而且不夠寬（電視 960、平板直放）：少列「文字系統」那一欄，其餘收窄——照原本的寬會超出畫面右邊
+    property <bool> tight: root.stacked-narrow;
+    property <length> state-w: root.tight ? 180px : 226px;
+    in-out property <string> query;
+    in property <[string]> sources;
+    in-out property <int> source-index;
+    in property <[string]> scripts;
+    in-out property <int> script-index;
+    in-out property <bool> active-only;
+    in-out property <int> tab;
+    in property <[FontLibRow]> rows;
+    in-out property <int> current: -1;
+    in property <bool> can-disable;
+    in property <bool> can-prefer;
+    in property <bool> can-reveal;
+    in property <string> note;
+    // 預覽
+    in property <string> face;
+    in property <int> weight: 400;
+    in property <[int]> weights;
+    in property <string> ruby;
+    in property <string> line1;
+    in property <string> line2;
+    in property <color> unsung: white;
+    in property <color> sung: #40b0ff;
+    in property <[string]> dirs;
+    in-out property <int> dir-current: -1;
+    in property <bool> can-add-dir: true;
+    callback filter();
+    callback pick(int);
+    callback pick-weight(int);
+    callback add();
+    callback open-folder();
+    callback toggle();
+    callback prefer();
+    callback rescan();
+    callback reveal();
+    callback copy-name();
+    callback dir-add();
+    callback dir-remove();
+    callback dir-move(int);
+    callback closed();
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        HorizontalLayout {
+            spacing: Kit.gap;
+            LineEdit {
+                horizontal-stretch: 1;
+                min-width: 160px;
+                height: Kit.row;
+                placeholder-text: root.text.search;
+                text <=> root.query;
+                edited => { root.filter(); }
+            }
+            KBuddy { natural: true; text: root.text.source; buddy-focused: src.has-focus; jump => { src.focus(); } }
+            src := ComboBox { width: root.tight ? 120px : 150px; height: Kit.row; model: root.sources; current-index <=> root.source-index; selected => { root.filter(); } }
+            KBuddy { natural: true; text: root.text.script; buddy-focused: scr.has-focus; jump => { scr.focus(); } }
+            scr := ComboBox { width: root.tight ? 110px : 130px; height: Kit.row; model: root.scripts; current-index <=> root.script-index; selected => { root.filter(); } }
+            KCheck { height: Kit.row; text: root.text.active; checked <=> root.active-only; toggled => { root.filter(); } }
+        }
+        HorizontalLayout {
+            alignment: start;
+            FontTab { text: root.text.tab-fonts; on: root.tab == 0; clicked => { root.tab = 0; } }
+            FontTab { text: root.text.tab-extra; on: root.tab == 1; clicked => { root.tab = 1; } }
+        }
+        if root.tab == 0: HorizontalLayout {
+            vertical-stretch: 1;
+            spacing: Kit.gap;
+            Rectangle {
+                horizontal-stretch: 1;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.background;
+                clip: true;
+                VerticalLayout {
+                    padding: 1px;
+                    spacing: 0;
+                    Rectangle {
+                        height: Kit.row;
+                        background: Palette.alternate-background;
+                        HorizontalLayout {
+                            spacing: 0;
+                            FontCell { horizontal-stretch: 1; min-width: 150px; text: root.text.h-family; head: true; }
+                            FontRule { }
+                            FontCell { width: 84px; text: root.text.h-source; head: true; }
+                            FontRule { }
+                            FontCell { width: 104px; text: root.text.h-weights; head: true; }
+                            FontRule { }
+                            if !root.tight: FontCell { width: 110px; text: root.text.h-scripts; head: true; }
+                            if !root.tight: FontRule { }
+                            FontCell { width: root.state-w; text: root.text.h-state; head: true; }
+                        }
+                    }
+                    Rectangle { height: 1px; background: Palette.border; }
+                    if root.rows.length == 0: KEmpty { height: 3 * Kit.row; }
+                    lv := ListView {
+                        vertical-stretch: 1;
+                        // 空的時候只留上面那一行字的高度：電視的高度才放得下最下面的按鈕
+                        min-height: root.rows.length == 0 ? 0px : Kit.row;
+                        for r[i] in root.rows: Rectangle {
+                            height: Kit.row + 1px;
+                            background: i == root.current ? Palette.accent-background : transparent;
+                            KPress {
+                                clicked => {
+                                    root.pick(i);
+                                    keys.focus();
+                                }
+                                pointer-event(e) => {
+                                    if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                        root.pick(i);
+                                        list-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                                    }
+                                }
+                            }
+                            VerticalLayout {
+                                spacing: 0;
+                                HorizontalLayout {
+                                    spacing: 0;
+                                    height: Kit.row;
+                                    FontCell { horizontal-stretch: 1; min-width: 150px; text: r.family; face: r.face; on: i == root.current; dim: r.tone == 2; }
+                                    FontRule { }
+                                    FontCell { width: 84px; text: r.source; on: i == root.current; dim: r.tone == 2; }
+                                    FontRule { }
+                                    FontCell { width: 104px; text: r.weights; on: i == root.current; dim: r.tone == 2; }
+                                    FontRule { }
+                                    if !root.tight: FontCell { width: 110px; text: r.scripts; on: i == root.current; dim: r.tone == 2; }
+                                    if !root.tight: FontRule { }
+                                    HorizontalLayout {
+                                        width: root.state-w;
+                                        padding-left: 6px;
+                                        if r.tone == 1: Rectangle {
+                                            width: 8px;
+                                            Rectangle { y: (parent.height - 8px) / 2; width: 8px; height: 8px; border-radius: 4px; background: i == root.current ? Palette.accent-foreground : Palette.accent-background; }
+                                        }
+                                        if r.tone == 3: Rectangle {
+                                            width: 14px;
+                                            Path { y: (parent.height - 13px) / 2; width: 14px; height: 13px; viewbox-width: 16; viewbox-height: 16; commands: "M 8 1 L 15.5 14.5 L 0.5 14.5 Z"; fill: #e0a000; }
+                                        }
+                                        FontCell { horizontal-stretch: 1; text: r.state; on: i == root.current; dim: r.tone == 2; }
+                                    }
+                                }
+                                Rectangle { height: 1px; background: Palette.border; }
+                            }
+                        }
+                    }
+                }
+                // 鍵盤：↑／↓ 換選的列、Home／End 到頭尾（選到的列捲進畫面）；疊在清單上面、不吃滑鼠
+                keys := FocusScope {
+                    width: parent.width;
+                    height: parent.height;
+                    if keys.has-focus: Rectangle { border-width: 2px; border-color: Palette.accent-background; }
+                    function go(i: int) {
+                        root.pick(i);
+                        if (-lv.content-y > i * (Kit.row + 1px)) {
+                            lv.content-y = -i * (Kit.row + 1px);
+                        } else if (-lv.content-y + lv.visible-height < (i + 1) * (Kit.row + 1px)) {
+                            lv.content-y = lv.visible-height - (i + 1) * (Kit.row + 1px);
+                        }
+                    }
+                    key-pressed(e) => {
+                        if (root.rows.length == 0) { return reject; }
+                        if (e.text == Key.DownArrow) { self.go(min(root.current + 1, root.rows.length - 1)); return accept; }
+                        if (e.text == Key.UpArrow) { self.go(max(root.current - 1, 0)); return accept; }
+                        if (e.text == Key.Home) { self.go(0); return accept; }
+                        if (e.text == Key.End) { self.go(root.rows.length - 1); return accept; }
+                        reject
+                    }
+                }
+            }
+            // 預覽：照目前的掃光配色（桌面歌詞的深色底）
+            Rectangle {
+                // 平板直放再窄一點，整個視窗才放得進畫面；電視照樣是 250
+                width: root.tight ? clamp(min(KStack.width * Kit.grow, root.host-width - 32px) - 2 * 16px - Kit.gap - 525px, 200px, 250px) : 250px;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: #101418;
+                clip: true;
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 8px;
+                    alignment: start;
+                    Text { text: root.text.preview; color: #c8c8c8; font-size: 12px; wrap: word-wrap; }
+                    if root.face != "" && root.ruby != "": Text { text: root.ruby; font-family: root.face; font-weight: root.weight; color: root.unsung; font-size: 13px; }
+                    if root.face != "": Text { text: root.line1; font-family: root.face; font-weight: root.weight; color: root.unsung; font-size: 26px; wrap: word-wrap; }
+                    if root.face != "": Text { text: root.line2; font-family: root.face; font-weight: root.weight; color: root.sung; font-size: 24px; wrap: word-wrap; }
+                    if root.face != "": Text { text: "Morning light 2026"; font-family: root.face; font-weight: root.weight; color: root.unsung; font-size: 18px; wrap: word-wrap; }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        alignment: start;
+                        for w in root.weights: Rectangle {
+                            width: 46px;
+                            height: 26px;
+                            border-radius: 13px;
+                            background: w == root.weight ? root.sung : #ffffff33;
+                            Text { width: parent.width; height: parent.height; text: w; color: w == root.weight ? #101418 : #e8e8e8; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; }
+                            KPress { clicked => { root.pick-weight(w); } }
+                            FontStop { round: 13px; act => { root.pick-weight(w); } }
+                        }
+                    }
+                }
+            }
+        }
+        if root.tab == 1: VerticalLayout {
+            vertical-stretch: 1;
+            spacing: Kit.gap;
+            Rectangle {
+                vertical-stretch: 1;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.background;
+                clip: true;
+                if root.dirs.length == 0: KEmpty { width: parent.width; height: parent.height; }
+                ListView {
+                    for d[i] in root.dirs: Rectangle {
+                        height: Kit.row;
+                        background: i == root.dir-current ? Palette.accent-background : transparent;
+                        KPress {
+                            clicked => {
+                                root.dir-current = i;
+                                dkeys.focus();
+                            }
+                            pointer-event(e) => {
+                                if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                    root.dir-current = i;
+                                    dir-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                                }
+                            }
+                        }
+                        FontCell { width: parent.width; height: parent.height; text: d; on: i == root.dir-current; }
+                    }
+                }
+                dkeys := FocusScope {
+                    width: parent.width;
+                    height: parent.height;
+                    if dkeys.has-focus: Rectangle { border-width: 2px; border-color: Palette.accent-background; }
+                    key-pressed(e) => {
+                        if (root.dirs.length == 0) { return reject; }
+                        if (e.text == Key.DownArrow) { root.dir-current = min(root.dir-current + 1, root.dirs.length - 1); return accept; }
+                        if (e.text == Key.UpArrow) { root.dir-current = max(root.dir-current - 1, 0); return accept; }
+                        reject
+                    }
+                }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                alignment: start;
+                KButton { text: root.text.extra-add; enabled: root.can-add-dir; clicked => { root.dir-add(); } }
+                KButton { text: root.text.extra-remove; enabled: root.dir-current >= 0; clicked => { root.dir-remove(); } }
+                KButton { text: root.text.extra-up; enabled: root.dir-current > 0; clicked => { root.dir-move(-1); } }
+                KButton { text: root.text.extra-down; enabled: root.dir-current >= 0 && root.dir-current < root.dirs.length - 1; clicked => { root.dir-move(1); } }
+            }
+            Text { text: root.text.extra-note; wrap: word-wrap; }
+        }
+        Text { text: root.note; wrap: word-wrap; color: Palette.foreground.with-alpha(0.75); }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KButton { text: root.text.add; clicked => { root.add(); } }
+            KButton { text: root.text.folder; clicked => { root.open-folder(); } }
+            KButton { text: root.text.disable; enabled: root.tab == 0 && root.can-disable; clicked => { root.toggle(); } }
+            KButton { text: root.text.prefer; enabled: root.tab == 0 && root.can-prefer; clicked => { root.prefer(); } }
+            KButton { text: root.text.rescan; clicked => { root.rescan(); } }
+            Rectangle { horizontal-stretch: 1; }
+            KButton { text: root.text.close; primary: true; clicked => { root.closed(); } }
+        }
+    }
+    list-menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem { title: Mn.shown(root.text.disable); enabled: root.can-disable; activated => { root.toggle(); } }
+            MenuItem { title: Mn.shown(root.text.prefer); enabled: root.can-prefer; activated => { root.prefer(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.reveal); enabled: root.can-reveal; activated => { root.reveal(); } }
+            MenuItem { title: Mn.shown(root.text.copy); enabled: root.current >= 0; activated => { root.copy-name(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.add); activated => { root.add(); } }
+            MenuItem { title: Mn.shown(root.text.rescan); activated => { root.rescan(); } }
+        }
+    }
+    dir-menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem { title: Mn.shown(root.text.extra-add); enabled: root.can-add-dir; activated => { root.dir-add(); } }
+            MenuItem { title: Mn.shown(root.text.extra-remove); enabled: root.dir-current >= 0; activated => { root.dir-remove(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.extra-up); enabled: root.dir-current > 0; activated => { root.dir-move(-1); } }
+            MenuItem { title: Mn.shown(root.text.extra-down); enabled: root.dir-current >= 0 && root.dir-current < root.dirs.length - 1; activated => { root.dir-move(1); } }
+        }
+    }
+}

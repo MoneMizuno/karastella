@@ -1,0 +1,88 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 12,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "simple",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[00:01.00]海を見る",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "海を見る"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "raw": "[00:04.00]山に登る",
+          "start": 4000,
+          "words": [
+            {
+              "id": 5,
+              "text": "山に登る"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "raw": "[00:04.00]climb",
+          "start": 4000,
+          "words": [
+            {
+              "id": 7,
+              "text": "climb"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "raw": "[00:07.00]空が青い",
+          "start": 7000,
+          "words": [
+            {
+              "id": 9,
+              "text": "空が青い"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "raw": "[00:10.00]風が吹く",
+          "start": 10000,
+          "words": [
+            {
+              "id": 11,
+              "text": "風が吹く"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 7,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[00:01.00]a¥b한",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "a¥b한"
+            }
+          ]
+        },
+        {
+          "end": 2500,
+          "id": 4,
+          "raw": "[00:02.00]<00:02.00>x[1:2]y<00:02.50>",
+          "seg_manual": true,
+          "start": 2000,
+          "words": [
+            {
+              "id": 5,
+              "start": 2000,
+              "text": "x"
+            },
+            {
+              "id": 6,
+              "start": 62000,
+              "text": "y"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

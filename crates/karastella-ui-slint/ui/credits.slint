@@ -1,0 +1,108 @@
+// 製作資訊名牌：名牌式（預設）與字幕式；位置由版面排（一列裡從左往右）。
+// 圖示是 24×24 的線條（SVG 路徑；不靠 emoji 字型），照種類（核心的 CreditKind::icon）。
+
+export struct WCredit {
+    icon: string,
+    // 標籤字（照歌詞原文；合併標籤拆出的第二張是空字串＝不畫標籤）
+    label: string,
+    // 人名（多位用「、」排開）或作品的整句
+    name: string,
+    // 第二層小字（「CV：聲優」或附註）；空的時候沒有
+    sub: string,
+    family: string,
+}
+
+export component CreditIcon inherits Path {
+    in property <string> kind;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    stroke-width: 1.8px;
+    fill: transparent;
+    commands: root.kind == "mic" ? "M12 3 C13.7 3 15 4.3 15 6 L15 12 C15 13.7 13.7 15 12 15 C10.3 15 9 13.7 9 12 L9 6 C9 4.3 10.3 3 12 3 Z M6 11 C6 14.3 8.7 17 12 17 C15.3 17 18 14.3 18 11 M12 17 L12 21 M8 21 L16 21"
+        : root.kind == "pen" ? "M4 20 L8 19 L19 8 L16 5 L5 16 Z M14 7 L17 10"
+        : root.kind == "note" ? "M9 18 C9 19.4 7.9 20.5 6.5 20.5 C5.1 20.5 4 19.4 4 18 C4 16.6 5.1 15.5 6.5 15.5 C7.9 15.5 9 16.6 9 18 Z M9 18 L9 5 L19 3 L19 15 M19 15 C19 16.4 17.9 17.5 16.5 17.5 C15.1 17.5 14 16.4 14 15 C14 13.6 15.1 12.5 16.5 12.5 C17.9 12.5 19 13.6 19 15 Z"
+        : root.kind == "sliders" ? "M5 4 L5 20 M12 4 L12 20 M19 4 L19 20 M3 9 L7 9 M10 15 L14 15 M17 7 L21 7"
+        : root.kind == "disc" ? "M12 3 C17 3 21 7 21 12 C21 17 17 21 12 21 C7 21 3 17 3 12 C3 7 7 3 12 3 Z M12 9.5 C13.4 9.5 14.5 10.6 14.5 12 C14.5 13.4 13.4 14.5 12 14.5 C10.6 14.5 9.5 13.4 9.5 12 C9.5 10.6 10.6 9.5 12 9.5 Z"
+        : root.kind == "tv" ? "M3 7 L21 7 L21 18 L3 18 Z M8 3 L12 7 L16 3 M8 21 L16 21"
+        : root.kind == "phones" ? "M4 15 C4 10.6 7.6 7 12 7 C16.4 7 20 10.6 20 15 M4 15 L4 19 L7 19 L7 13 L4 13 M20 15 L20 19 L17 19 L17 13 L20 13"
+        : root.kind == "people" ? "M9 11 C10.7 11 12 9.7 12 8 C12 6.3 10.7 5 9 5 C7.3 5 6 6.3 6 8 C6 9.7 7.3 11 9 11 Z M3 20 C3 16.7 5.7 14 9 14 C12.3 14 15 16.7 15 20 M16 11 C17.4 11 18.5 9.9 18.5 8.5 C18.5 7.1 17.4 6 16 6 M16 14 C18.8 14.3 21 16.6 21 20"
+        : root.kind == "mask" ? "M4 5 L20 5 L20 11 C20 15.4 16.4 19 12 19 C7.6 19 4 15.4 4 11 Z M8 10 L10 10 M14 10 L16 10 M9 14 C11 15.5 13 15.5 15 14"
+        : root.kind == "star" ? "M12 3 L14.6 8.6 L20.6 9.3 L16.1 13.4 L17.3 19.4 L12 16.4 L6.7 19.4 L7.9 13.4 L3.4 9.3 L9.4 8.6 Z"
+        : root.kind == "globe" ? "M12 3 C17 3 21 7 21 12 C21 17 17 21 12 21 C7 21 3 17 3 12 C3 7 7 3 12 3 Z M3 12 L21 12 M12 3 C15 6 15 18 12 21 C9 18 9 6 12 3"
+        : root.kind == "sleeve" ? "M4 4 L20 4 L20 20 L4 20 Z M8 9 L16 9 M8 13 L13 13"
+        : root.kind == "copy" ? "M12 3 C17 3 21 7 21 12 C21 17 17 21 12 21 C7 21 3 17 3 12 C3 7 7 3 12 3 Z M15 9.5 C14.3 8.6 13.2 8 12 8 C9.8 8 8 9.8 8 12 C8 14.2 9.8 16 12 16 C13.2 16 14.3 15.4 15 14.5"
+        : "M12 3 C17 3 21 7 21 12 C21 17 17 21 12 21 C7 21 3 17 3 12 C3 7 7 3 12 3 Z M12 8 L12 8.5 M12 11 L12 16";
+}
+
+// 名牌式：和演唱者名牌同一套——淺色圓角底、深色字、外框；左邊圖示，接著標籤字（小一號、灰色）與內容
+export component CreditPlate inherits Rectangle {
+    in property <WCredit> c;
+    in property <length> fs: 22px;
+    in property <int> weight: 900;
+    height: root.fs * 2.2;
+    width: row.preferred-width + root.fs * 0.9;
+    border-radius: root.height * 0.3;
+    background: #f2f2f2;
+    border-width: 1.5px;
+    border-color: #202020;
+    row := HorizontalLayout {
+        x: root.fs * 0.45;
+        spacing: root.fs * 0.35;
+        alignment: start;
+        CreditIcon {
+            kind: root.c.icon;
+            width: root.fs * 1.1;
+            height: root.fs * 1.1;
+            y: (root.height - self.height) / 2;
+            stroke: #303030;
+        }
+        if root.c.label != "": Text {
+            text: root.c.label;
+            font-family: root.c.family;
+            font-size: root.fs * 0.7;
+            font-weight: 700;
+            color: #606060;
+            vertical-alignment: center;
+        }
+        VerticalLayout {
+            alignment: center;
+            Text { text: root.c.name; font-family: root.c.family; font-size: root.fs; font-weight: root.weight; color: #141414; }
+            if root.c.sub != "": Text { text: root.c.sub; font-family: root.c.family; font-size: root.fs * 0.65; color: #505050; }
+        }
+    }
+}
+
+// 字幕式：標籤字與圖示放在彩色小膠囊裡，內容白字＋黑色外框（和歌詞同一種字型）；膠囊的顏色由樣式給
+export component CreditCaption inherits HorizontalLayout {
+    in property <WCredit> c;
+    in property <length> fs: 22px;
+    in property <int> weight: 900;
+    in property <color> tone: #F4511E;
+    spacing: root.fs * 0.4;
+    alignment: start;
+    Rectangle {
+        y: (root.fs * 2.2 - self.height) / 2;
+        height: root.fs * 1.3;
+        width: tag.preferred-width + root.fs * 0.6;
+        border-radius: self.height / 2;
+        background: root.tone;
+        tag := HorizontalLayout {
+            x: root.fs * 0.3;
+            spacing: root.fs * 0.2;
+            CreditIcon {
+                kind: root.c.icon;
+                width: root.fs * 0.9;
+                height: root.fs * 0.9;
+                y: (root.fs * 1.3 - self.height) / 2;
+                stroke: white;
+            }
+            if root.c.label != "": Text { text: root.c.label; font-family: root.c.family; font-size: root.fs * 0.65; font-weight: 700; color: white; vertical-alignment: center; }
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        height: root.fs * 2.2;
+        Text { text: root.c.name; font-family: root.c.family; font-size: root.fs; font-weight: root.weight; color: white; stroke: #202020; stroke-width: 3px; }
+        if root.c.sub != "": Text { text: root.c.sub; font-family: root.c.family; font-size: root.fs * 0.65; color: #e0e0e0; stroke: #202020; stroke-width: 2px; }
+    }
+}

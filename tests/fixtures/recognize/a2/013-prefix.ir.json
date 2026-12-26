@@ -1,0 +1,193 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 29,
+  "singers": [
+    {
+      "id": 23,
+      "name": "A"
+    },
+    {
+      "id": 24,
+      "name": "B"
+    },
+    {
+      "id": 25,
+      "name": "C"
+    },
+    {
+      "id": 26,
+      "kind": "all",
+      "name": "全員"
+    },
+    {
+      "id": 27,
+      "name": "M"
+    },
+    {
+      "id": 28,
+      "name": "F"
+    }
+  ],
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf"
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 3000,
+          "id": 2,
+          "raw": "[00:01.00]A：<00:01.40>春の<00:02.00>風<00:03.00>",
+          "seg_manual": true,
+          "singer_prefix": "A：",
+          "singers": [
+            23
+          ],
+          "start": 1000,
+          "words": [
+            {
+              "id": 4,
+              "start": 1400,
+              "text": "春の"
+            },
+            {
+              "id": 5,
+              "start": 2000,
+              "text": "風"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "id": 6,
+          "raw": "[00:04.00]<00:04.20>B・C：<00:04.50>夏の空<00:06.00>",
+          "seg_manual": true,
+          "singer_prefix": "B・C：",
+          "singers": [
+            24,
+            25
+          ],
+          "start": 4000,
+          "words": [
+            {
+              "id": 8,
+              "start": 4500,
+              "text": "夏の空"
+            }
+          ]
+        },
+        {
+          "end": 9000,
+          "id": 9,
+          "raw": "[00:07.00]全員：秋の月<00:09.00>",
+          "singer_prefix": "全員：",
+          "singers": [
+            26
+          ],
+          "start": 7000,
+          "words": [
+            {
+              "id": 10,
+              "text": "秋の月"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "raw": "[00:10.00]M:冬の",
+          "singer_prefix": "M:",
+          "singers": [
+            27
+          ],
+          "start": 10000,
+          "words": [
+            {
+              "id": 12,
+              "text": "冬の"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "raw": "[00:11.00]雪が降る",
+          "singers": [
+            27
+          ],
+          "start": 11000,
+          "words": [
+            {
+              "id": 14,
+              "text": "雪が降る"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "raw": "[00:12.00]D:春が来る",
+          "singer_prefix": "D:",
+          "singers": [
+            27,
+            28
+          ],
+          "start": 12000,
+          "words": [
+            {
+              "id": 16,
+              "text": "春が来る"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "raw": "[00:13.00]夏が来る",
+          "singers": [
+            27,
+            28
+          ],
+          "start": 13000,
+          "words": [
+            {
+              "id": 18,
+              "text": "夏が来る"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "raw": "[00:14.00]A：",
+          "start": 14000,
+          "words": [
+            {
+              "id": 20,
+              "text": "A："
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "raw": "[00:15.00]B：秋が来る",
+          "singer_prefix": "B：",
+          "singers": [
+            24
+          ],
+          "start": 15000,
+          "words": [
+            {
+              "id": 22,
+              "text": "秋が来る"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

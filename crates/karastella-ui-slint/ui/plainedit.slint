@@ -1,0 +1,370 @@
+// 自己做的文字框：多行（原始碼模式、文字面板）與單行（讀音分頁的整行假名）。std 的文字框把右鍵選單寫死，本區的項目
+//（studio-ui §3.2 的 S12、S15、S16）接不上去，也不能在字的底下疊東西（上色、底色、空白記號），所以只用它底下的 TextInput：
+// 打字、選取、剪貼簿、輸入法照舊是 Slint 的。
+import { Palette, ScrollView } from "std-widgets.slint";
+import { Kit, KStack } from "kit.slint";
+
+// 右鍵選單裡的「復原、剪下…」要送到按右鍵的那一個框：選單由 build.rs 產生、放在主視窗，框在各個面板裡
+export global TextOps {
+    // 哪一個框（選單的區：S12 時間欄、S15 文字面板、S16 整行假名）；空的＝不是按在文字框上，選單不出現這幾項
+    in-out property <string> target;
+    // 按下的那一刻：有沒有選取、有沒有字、能不能改
+    in-out property <bool> selected;
+    in-out property <bool> filled;
+    in-out property <bool> locked;
+    // 選了哪一項（0 復原、1 重做、2 剪下、3 複製、4 貼上、5 全選）；seq 變了＝有人選了
+    in-out property <int> kind;
+    in-out property <int> seq;
+    public function run(k: int) {
+        self.kind = k;
+        self.seq += 1;
+    }
+}
+
+// 空白可視化的一個記號：1 點、2 方框、3 底線（淡色）；歌詞表與文字面板共用
+export component SpaceMark inherits Rectangle {
+    in property <int> ws-style;
+    in property <float> k: 1.0;
+    // 那一行字的高；記號離字的上緣多遠
+    in property <length> line;
+    out property <length> dy: root.ws-style == 3 ? root.line * 0.86 : root.ws-style == 2 ? root.line * 0.38 : root.line * 0.55 - 1.5px * root.k;
+    width: (root.ws-style == 1 ? 3px : 4px) * root.k;
+    height: root.ws-style == 3 ? 1px : root.ws-style == 2 ? root.line * 0.42 : 3px * root.k;
+    border-radius: root.ws-style == 1 ? 1.5px * root.k : 0px;
+    border-width: root.ws-style == 2 ? 1px : 0px;
+    border-color: Palette.alternate-foreground;
+    background: root.ws-style == 2 ? transparent : Palette.alternate-foreground;
+}
+
+// 多行、不換行的文字框。放在裡面的元件（@children）墊在字的底下，座標是內容的（字從 pad 起）
+export component PlainEdit inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    in property <string> font-family: "Consolas";
+    in property <length> font-size: 15px;
+    // 底下墊了一份上了色的字：自己的字畫成透明
+    in property <bool> clear-ink;
+    // 按右鍵用哪一區的選單（context 報位置）；空的＝這裡內建的六項
+    in property <string> area;
+    // Ctrl 按著（主視窗的按鍵那一層報）；要接「按住 Ctrl 點一下」的（ctrl-catch）上面蓋一層，沒有要接的照文字框原本的
+    in-out property <bool> ctrl;
+    in property <bool> ctrl-catch;
+    in property <MouseCursor> ctrl-cursor: default;
+    in property <bool> ctrl-zoom;
+    out property <bool> editing: input.has-focus;
+    out property <bool> composing: input.preedit-text != "";
+    out property <length> pad: 8px;
+    out property <length> content-width: scroll.content-width;
+    out property <length> scroll-y: scroll.content-y;
+    out property <length> shown-height: scroll.visible-height;
+    callback edited(string);
+    // 按右鍵、選單鍵、Shift+F10（視窗座標）
+    callback context(Point);
+    // 按住 Ctrl 點一下（文字的座標）、Ctrl＋滾輪
+    callback ctrl-clicked(length, length);
+    callback ctrl-wheel(length);
+    // 觸控：長按照 Slint 自己的（內建的六項）
+    private property <bool> own-menu: root.area != "" && !Kit.touch;
+    private property <Point> caret;
+    // 字畫成透明時文字游標也會跟著透明（Windows、Linux 的 Slint 用字的顏色畫游標）：自己畫一條、自己閃
+    private property <bool> own-caret: root.clear-ink && input.has-focus && !input.has-selection;
+    private property <bool> caret-on: true;
+    private property <bool> caret-moved;
+    // 框的大小、內容的高變了之後不要停在捲過頭的地方（打開時還沒排好版就跟過游標，會把第一行捲到上面看不到）
+    function settle() {
+        scroll.content-x = min(0px, max(scroll.visible-width - scroll.content-width, scroll.content-x));
+        scroll.content-y = min(0px, max(scroll.visible-height - scroll.content-height, scroll.content-y));
+    }
+    changed shown-height => { root.settle(); }
+    private property <length> full-height: scroll.content-height;
+    changed full-height => { root.settle(); }
+    public function take-focus() {
+        input.focus();
+    }
+    public function place-cursor(at: int) {
+        input.focus();
+        input.set-selection-offsets(at, at);
+    }
+    function open-menu(p: Point) {
+        TextOps.target = root.area;
+        TextOps.selected = input.has-selection;
+        TextOps.filled = !root.text.is-empty;
+        TextOps.locked = false;
+        root.context(p);
+    }
+    private property <int> op-seq: TextOps.seq;
+    changed op-seq => {
+        if (root.area != "" && TextOps.target == root.area) {
+            // 復原、重做看的是有焦點的那一格
+            input.focus();
+            if (TextOps.kind == 0) {
+                KStack.undo-step(false);
+            } else if (TextOps.kind == 1) {
+                KStack.undo-step(true);
+            } else if (TextOps.kind == 2) {
+                input.cut();
+            } else if (TextOps.kind == 3) {
+                input.copy();
+            } else if (TextOps.kind == 4) {
+                input.paste();
+            } else if (TextOps.kind == 5) {
+                input.select-all();
+            }
+        }
+    }
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: input.has-focus ? Palette.accent-background : Palette.border;
+    background: Palette.control-background;
+    clip: true;
+    ContextMenuArea {
+        enabled: !root.own-menu;
+        Menu {
+            MenuItem { title: @tr("TextEditBase" => "Undo"); activated => { input.focus(); KStack.undo-step(false); } }
+            MenuItem { title: @tr("TextEditBase" => "Redo"); activated => { input.focus(); KStack.undo-step(true); } }
+            MenuSeparator { }
+            MenuItem { title: @tr("TextEditBase" => "Cut"); enabled: input.has-selection; activated => { input.cut(); } }
+            MenuItem { title: @tr("TextEditBase" => "Copy"); enabled: input.has-selection; activated => { input.copy(); } }
+            MenuItem { title: @tr("TextEditBase" => "Paste"); activated => { input.paste(); } }
+            MenuItem { title: @tr("TextEditBase" => "Select All"); enabled: !root.text.is-empty; activated => { input.select-all(); } }
+        }
+        scroll := ScrollView {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: parent.height - 2px;
+            content-width: max(self.visible-width, input.preferred-width + 2 * root.pad);
+            content-height: max(self.visible-height, input.preferred-height + 2 * root.pad);
+            // 文字框不收右鍵，會落到底下這一層
+            if root.own-menu: TouchArea {
+                x: 0px;
+                y: 0px;
+                width: scroll.content-width;
+                height: scroll.content-height;
+                mouse-cursor: MouseCursor.text;
+                pointer-event(e) => {
+                    if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                        input.focus();
+                        root.open-menu({
+                            x: self.absolute-position.x + self.mouse-x,
+                            y: self.absolute-position.y + self.mouse-y,
+                        });
+                    }
+                }
+                scroll-event(e) => {
+                    if (root.ctrl-zoom && e.modifiers.control) {
+                        root.ctrl-wheel(e.delta-y);
+                        return accept;
+                    }
+                    reject
+                }
+            }
+            @children
+            input := TextInput {
+                x: root.pad;
+                y: root.pad;
+                width: scroll.content-width - 2 * root.pad;
+                height: scroll.content-height - 2 * root.pad;
+                single-line: false;
+                wrap: no-wrap;
+                font-family: root.font-family;
+                font-size: root.font-size;
+                color: root.clear-ink ? transparent : Palette.control-foreground;
+                selection-background-color: Palette.selection-background;
+                selection-foreground-color: Palette.selection-foreground;
+                page-height: scroll.visible-height;
+                edited => { root.edited(self.text); }
+                key-pressed(e) => {
+                    if (root.own-menu && (e.text == Key.Menu || (e.text == Key.F10 && e.modifiers.shift))) {
+                        root.open-menu({
+                            x: self.absolute-position.x + root.caret.x,
+                            y: self.absolute-position.y + root.caret.y + root.font-size * 1.4,
+                        });
+                        return accept;
+                    }
+                    reject
+                }
+                // 游標一直看得到（上下各多留一行）
+                cursor-position-changed(p) => {
+                    root.caret = p;
+                    root.caret-on = true;
+                    root.caret-moved = true;
+                    // 還沒排好版：不知道框多高，先不跟
+                    if (scroll.visible-height < 40px) {
+                        return;
+                    }
+                    let x = p.x + root.pad;
+                    let y = p.y + root.pad;
+                    if (x - 24px < -scroll.content-x) {
+                        scroll.content-x = min(0px, -(x - 24px));
+                    } else if (x + 24px > -scroll.content-x + scroll.visible-width) {
+                        scroll.content-x = -(x + 24px - scroll.visible-width);
+                    }
+                    if (y - 8px < -scroll.content-y) {
+                        scroll.content-y = min(0px, -(y - 8px));
+                    } else if (y + 32px > -scroll.content-y + scroll.visible-height) {
+                        scroll.content-y = max(min(0px, scroll.visible-height - scroll.content-height), -(y + 32px - scroll.visible-height));
+                    }
+                }
+            }
+            if root.own-caret: Rectangle {
+                x: root.pad + root.caret.x;
+                y: root.pad + root.caret.y;
+                width: 1px;
+                height: input.font-metrics.ascent - input.font-metrics.descent;
+                background: Palette.control-foreground;
+                visible: root.caret-on;
+                Timer {
+                    interval: 530ms;
+                    running: true;
+                    // 剛移過的那一次不滅
+                    triggered => {
+                        root.caret-on = root.caret-moved || !root.caret-on;
+                        root.caret-moved = false;
+                    }
+                }
+            }
+            if root.ctrl && root.ctrl-catch: TouchArea {
+                x: 0px;
+                y: 0px;
+                width: scroll.content-width;
+                height: scroll.content-height;
+                mouse-cursor: root.ctrl-cursor;
+                // 按著 Ctrl 換到別的視窗時收不到放開：滑鼠一動就知道，這一層馬上拿掉
+                pointer-event(e) => {
+                    if (!e.modifiers.control) {
+                        root.ctrl = false;
+                    }
+                }
+                clicked => { root.ctrl-clicked(self.mouse-x - root.pad, self.mouse-y - root.pad); }
+                scroll-event(e) => {
+                    if (root.ctrl-zoom && e.modifiers.control) {
+                        root.ctrl-wheel(e.delta-y);
+                        return accept;
+                    }
+                    reject
+                }
+            }
+        }
+    }
+}
+
+// 單行的文字框（外觀同 std 的 LineEdit），右鍵接本區的選單
+export component PlainField inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    in property <bool> enabled: true;
+    in property <string> font-family;
+    in property <length> font-size: 13px;
+    in property <string> area;
+    in property <string> label;
+    out property <bool> editing: input.has-focus;
+    callback edited(string);
+    callback accepted();
+    callback context(Point);
+    private property <bool> own-menu: root.area != "" && !Kit.touch;
+    private property <length> caret-x;
+    public function take-focus() {
+        input.focus();
+    }
+    function open-menu(p: Point) {
+        TextOps.target = root.area;
+        TextOps.selected = input.has-selection;
+        TextOps.filled = !root.text.is-empty;
+        TextOps.locked = !root.enabled;
+        root.context(p);
+    }
+    private property <int> op-seq: TextOps.seq;
+    changed op-seq => {
+        if (root.area != "" && TextOps.target == root.area && root.enabled) {
+            // 復原、重做看的是有焦點的那一格
+            input.focus();
+            if (TextOps.kind == 0) {
+                KStack.undo-step(false);
+            } else if (TextOps.kind == 1) {
+                KStack.undo-step(true);
+            } else if (TextOps.kind == 2) {
+                input.cut();
+            } else if (TextOps.kind == 3) {
+                input.copy();
+            } else if (TextOps.kind == 4) {
+                input.paste();
+            } else if (TextOps.kind == 5) {
+                input.select-all();
+            }
+        }
+    }
+    height: Kit.row;
+    horizontal-stretch: 1;
+    border-width: input.has-focus ? 2px : 1px;
+    border-radius: 4px;
+    border-color: input.has-focus ? Palette.accent-background : Palette.border;
+    background: Palette.control-background;
+    opacity: root.enabled ? 1 : 0.6;
+    ContextMenuArea {
+        enabled: root.enabled && !root.own-menu;
+        Menu {
+            MenuItem { title: @tr("LineEditBase" => "Undo"); activated => { input.focus(); KStack.undo-step(false); } }
+            MenuItem { title: @tr("LineEditBase" => "Redo"); activated => { input.focus(); KStack.undo-step(true); } }
+            MenuSeparator { }
+            MenuItem { title: @tr("LineEditBase" => "Cut"); enabled: input.has-selection; activated => { input.cut(); } }
+            MenuItem { title: @tr("LineEditBase" => "Copy"); enabled: input.has-selection; activated => { input.copy(); } }
+            MenuItem { title: @tr("LineEditBase" => "Paste"); activated => { input.paste(); } }
+            MenuItem { title: @tr("LineEditBase" => "Select All"); enabled: !root.text.is-empty; activated => { input.select-all(); } }
+        }
+        room := Rectangle {
+            x: 10px;
+            width: parent.width - 20px;
+            clip: true;
+            if root.own-menu: TouchArea {
+                mouse-cursor: MouseCursor.text;
+                pointer-event(e) => {
+                    if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                        if (root.enabled) {
+                            input.focus();
+                        }
+                        root.open-menu({
+                            x: self.absolute-position.x + self.mouse-x,
+                            y: self.absolute-position.y + self.mouse-y,
+                        });
+                    }
+                }
+            }
+            input := TextInput {
+                // 字比框長時跟著游標左右移（同 std 的 LineEdit）
+                property <length> shift;
+                x: min(0px, max(parent.width - self.width - self.text-cursor-width, self.shift));
+                width: max(parent.width - self.text-cursor-width, self.preferred-width);
+                height: 100%;
+                enabled: root.enabled;
+                single-line: true;
+                vertical-alignment: center;
+                font-family: root.font-family;
+                font-size: root.font-size;
+                color: Palette.control-foreground;
+                selection-background-color: Palette.selection-background;
+                selection-foreground-color: Palette.selection-foreground;
+                accessible-role: text-input;
+                accessible-label: root.label;
+                edited => { root.edited(self.text); }
+                accepted => { root.accepted(); }
+                key-pressed(e) => {
+                    if (root.own-menu && (e.text == Key.Menu || (e.text == Key.F10 && e.modifiers.shift))) {
+                        root.open-menu({
+                            x: room.absolute-position.x + root.caret-x + self.x,
+                            y: room.absolute-position.y + room.height,
+                        });
+                        return accept;
+                    }
+                    reject
+                }
+                cursor-position-changed(p) => {
+                    root.caret-x = p.x;
+                    if (p.x + self.shift < 4px) {
+                        self.shift = 4px - p.x;
+                    } else if (p.x + self.shift > room.width - 4px - self.text-cursor-width) {
+                        self.shift = room.width - p.x - 4px - self.text-cursor-width;
+                    }
+                }
+            }
+        }
+    }
+}

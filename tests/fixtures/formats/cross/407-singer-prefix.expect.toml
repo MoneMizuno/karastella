@@ -1,0 +1,27 @@
+# 407 演唱者前綴（lrc-family §7.6）——演唱者來自 WebVTT 的 `<v>`（一個 cue 兩段 `<v>` → 兩位）：
+# 依目前演唱者重建（rebuild：「名字・名字：」）、不輸出（none）、保留原前綴（keep：沒有 singer_prefix 的行不加）。
+# 沒有看得到的字的行（最後一個 cue 只有空白）不寫前綴，演唱者列 loss.singer。
+# SRT：保留原前綴時有演唱者沒寫出 → export.singer_not_written（README §10.12 S-4）；選了重建時不提示。
+# 「男女合唱前綴延續的行改了人」「保留原前綴照原文寫」見 recognize/a2/013-prefix（讀檔的前綴辨識 `--recognize prefix`）。
+format = "vtt"
+roundtrip = "lossless"
+[[write]]
+id = "rebuild"
+to = "a2"
+prefix = "rebuild"
+[[write]]
+id = "keep"
+to = "a2"
+prefix = "keep"
+[[write]]
+id = "none"
+to = "a2"
+prefix = "none"
+[[write]]
+id = "srt"
+to = "srt"
+prefix = "rebuild"
+[[write]]
+id = "srt-keep"
+to = "srt"
+prefix = "keep"

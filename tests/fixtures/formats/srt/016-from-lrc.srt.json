@@ -1,0 +1,38 @@
+{
+  "ext": "srt",
+  "losses": [
+    {
+      "code": "loss.duration_cap",
+      "count": 1,
+      "positions": [
+        {
+          "line": 6,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.meta",
+      "count": 2,
+      "positions": [
+        {
+          "tag": 0
+        },
+        {
+          "tag": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.passthrough",
+      "count": 1,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

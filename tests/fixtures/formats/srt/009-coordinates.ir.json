@@ -1,0 +1,52 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 6,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "srt",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2000,
+          "format_attrs": {
+            "srt.timing_extra": "X1:10 X2:-20 Y1:30 Y2:40"
+          },
+          "id": 2,
+          "raw": "00:00:01,000 --> 00:00:02,000 X1:10 X2:-20  Y1:30 Y2:40 \nwith coordinates",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "with coordinates"
+            }
+          ]
+        },
+        {
+          "end": 4000,
+          "format_attrs": {
+            "srt.timing_extra": "position:50%"
+          },
+          "id": 4,
+          "raw": "00:00:03,000 --> 00:00:04,000 position:50%\nother text after the end",
+          "start": 3000,
+          "words": [
+            {
+              "id": 5,
+              "text": "other text after the end"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

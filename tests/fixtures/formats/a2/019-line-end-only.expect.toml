@@ -1,0 +1,13 @@
+# 019 只有行尾標籤、沒有行頭的空行：寫出成空行，列 loss.line_end（§7.3 A2 第 6 點、§7.12）；
+# 最後一個單位的明寫結束＋行尾（§4.3 行尾串兩個標籤）。
+# 「只有最後一個單位的結束、沒有行尾」只能從 IR 造出來（A2 的單一行尾標籤讀成行尾），不在這份。
+format = "a2"
+roundtrip = "lossless"
+[[write]]
+id = "regen"
+to = "a2"
+shift = 0
+[[write]]
+id = "spec"
+to = "spec"
+shift = 0

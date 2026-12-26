@@ -1,0 +1,24 @@
+# 範例外掛的描述檔（extension-and-abi §2.2）。外掛資料夾的名稱要和 id 相同。
+descriptor_version = 1
+id = "example-rust"
+name = "Example lyrics (Rust)"
+version = "0.1.0"
+api_version = 1
+license = "MIT-0"
+module = "karastella_example_plugin.wasm"
+
+[[formats]]
+id = "example"
+name = "Example lyrics"
+extensions = ["exl"]
+read = true
+write = true
+roundtrip = "lossy"
+
+# 示範外掛自己的寫選項：最後一行後面要不要換行
+[[formats.options]]
+key = "trailing_newline"
+for = "write"
+type = "bool"
+default = true
+label = { "zh-Hant-TW" = "最後一行後面換行", ja = "最終行のあとで改行", en = "Newline after the last line" }

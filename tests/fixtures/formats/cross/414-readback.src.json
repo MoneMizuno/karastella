@@ -1,0 +1,148 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "tracks": [
+    {
+      "id": 1,
+      "role": "main",
+      "lines": [
+        {
+          "id": 2,
+          "start": 1000,
+          "end": 2500,
+          "words": [
+            {
+              "id": 3,
+              "text": "海",
+              "start": 1000
+            },
+            {
+              "id": 4,
+              "text": "を",
+              "start": 1500
+            },
+            {
+              "id": 5,
+              "text": "見る",
+              "start": 2000
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "start": 3000,
+          "end": 4500,
+          "words": [
+            {
+              "id": 7,
+              "text": "山",
+              "start": 3000
+            },
+            {
+              "id": 8,
+              "text": "に",
+              "start": 3400
+            },
+            {
+              "id": 9,
+              "text": "登る",
+              "start": 3800
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "start": 5000,
+          "end": 6800,
+          "words": [
+            {
+              "id": 11,
+              "text": "空",
+              "start": 5000
+            },
+            {
+              "id": 12,
+              "text": "が",
+              "start": 5500
+            },
+            {
+              "id": 13,
+              "text": "青い",
+              "start": 6000
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "start": 7000,
+          "words": []
+        },
+        {
+          "id": 15,
+          "start": 8000,
+          "end": 8500,
+          "words": [
+            {
+              "id": 16,
+              "text": "かな",
+              "start": 8000,
+              "readings": [
+                {
+                  "text": "かな"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "start": 9000,
+          "end": 9500,
+          "raw": "[00:09.00]<00:09.00>漢◆字<00:09.50>",
+          "words": [
+            {
+              "id": 18,
+              "text": "漢字",
+              "start": 9000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "role": "translation",
+      "lang": "zh-Hant",
+      "lines": [
+        {
+          "id": 19,
+          "pair": 2,
+          "words": [
+            {
+              "id": 20,
+              "text": "看見大海"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "pair": 14,
+          "words": [
+            {
+              "id": 22,
+              "text": "孤獨的夜晚"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "source": {
+    "format": "a2",
+    "encoding": "utf-8",
+    "bom": false,
+    "newline": "lf",
+    "decimals": 2
+  },
+  "next_id": 24
+}

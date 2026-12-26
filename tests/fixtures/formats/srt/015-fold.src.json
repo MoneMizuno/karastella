@@ -1,0 +1,46 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "tracks": [
+    {
+      "id": 1,
+      "role": "main",
+      "lines": [
+        {
+          "id": 2,
+          "start": 1000,
+          "end": 3000,
+          "words": [
+            {
+              "id": 3,
+              "text": "あおい"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "start": 4000,
+          "end": 6000,
+          "words": [
+            {
+              "id": 5,
+              "text": "海",
+              "readings": [
+                {
+                  "text": "うみ"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "source": {
+    "format": "srt",
+    "encoding": "utf-8",
+    "bom": false,
+    "newline": "lf"
+  },
+  "next_id": 10
+}

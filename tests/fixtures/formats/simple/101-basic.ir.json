@@ -1,0 +1,60 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:Simple]",
+        "value": "Simple"
+      }
+    ],
+    "title": "Simple"
+  },
+  "next_id": 7,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "simple",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[00:01.00]first line",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "first line"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "raw": "[00:02.50]second line",
+          "start": 2500,
+          "words": [
+            {
+              "id": 5,
+              "text": "second line"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "raw": "[00:04.00]",
+          "start": 4000
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

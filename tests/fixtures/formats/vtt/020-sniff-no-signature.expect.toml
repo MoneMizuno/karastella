@@ -1,0 +1,2 @@
+# 020 sniffer：沒有簽章 → WebVTT 0（規則 3）＋.vtt 0.1；用點的時間行交給 SRT（srt §9 規則 4 → 0.8）
+format = "srt"

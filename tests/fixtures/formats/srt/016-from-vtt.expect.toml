@@ -1,0 +1,6 @@
+# 016 從 WebVTT 來的行內標記（srt §6.3；README §10.12 S-3）：<b>、<i>、<u> 照寫（class 拿掉、小寫），
+# <c>、<v> 拿掉（loss.format_attrs）、字元參照解開；不成對的標記在 cue 結尾補上；寫完照 README §10.7 驗證。
+format = "vtt"
+[[write]]
+id = "srt"
+to = "srt"

@@ -1,0 +1,9 @@
+# 兩行同時開始、行頭不是 10 ms 的倍數：寫成仕様書（10 ms）時第二行照第一行寫出的值（保持同值），
+# 那個值是捨入過的，第二行也要列 loss.rounding（ir-reference §5.5；換格式往返時這些位置不比）。
+format = "dot"
+roundtrip = "lossless"
+canonical = true
+via = ["a2", "spec"]
+[[write]]
+id = "spec"
+to = "spec"

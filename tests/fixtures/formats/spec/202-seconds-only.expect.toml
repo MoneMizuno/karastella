@@ -1,0 +1,12 @@
+# 202 行頭型、秒單位標籤、有 @ 標籤（lrc-family §3.2、§7.2；§12 L-3）：沒改過照原文；
+# 改了一行的行頭、時間不是整秒時整份改用拡張標籤（edit）；改成整秒時仍用秒單位（whole）。
+format = "spec"
+roundtrip = "lossless"
+[[write]]
+id = "edit"
+to = "spec"
+set_head = [[1, 3500]]
+[[write]]
+id = "whole"
+to = "spec"
+set_head = [[1, 4000]]

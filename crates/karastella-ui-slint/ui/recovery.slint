@@ -1,0 +1,218 @@
+// Studio 的崩潰後復原（design/dialogs §3.2、§11 D13；Qt 版 apps/karastella_studio/autosave.py 的 RecoveryDialog）。
+// 接線在 src/studio_recovery.rs。版面照 Qt 版——第一句、三欄清單
+// （專案｜自動存檔時間｜專案檔最後儲存，表格和外掛管理同一套框線）、選到那一份的說明一行、復原／捨棄…／稍後再決定。
+// 捨棄前的確認在對話框裡問（PV-430，同外掛管理的 PV-416）。Rust 版不放助記符。內容由 Rust 給。
+//
+//   ┌ 崩潰後復原 ───────────────────────────────────────────────┐
+//   │ 上次沒有正常結束。下面是當時自動存下來的文件，要復原嗎？ │
+//   │ ┌ 專案 ─────────────┬ 自動存檔時間 ───┬ 專案檔最後儲存 ──┐ │
+//   │ │ … │ │
+//   │ └──────────────────────────────────────────────────────┘ │
+//   │ （選到那一份的說明：在之前的工作目錄／原來的歌詞檔） │
+//   │ （捨棄前的確認：說明＋[捨棄] [取消]） │
+//   │ [復原] [捨棄…] [稍後再決定] │
+//   └───────────────────────────────────────────────────────────┘
+import { ListView, Palette } from "std-widgets.slint";
+import { KPress, KDialog, Kit, KButton, KEmpty, Mn } from "kit.slint";
+
+export struct RecoveryRow {
+    name: string,
+    saved: string,
+    project: string,
+}
+
+export struct RecoveryText {
+    title: string,
+    h-name: string,
+    h-saved: string,
+    h-project: string,
+    recover: string,
+    discard: string,
+    later: string,
+    // 右鍵選單（D13）的「開啟所在資料夾」
+    open: string,
+}
+
+component RecoveryCell inherits HorizontalLayout {
+    in property <string> text;
+    in property <bool> head;
+    in property <bool> on;
+    padding-left: 6px;
+    padding-right: 6px;
+    Text {
+        text: root.text;
+        vertical-alignment: center;
+        horizontal-alignment: root.head ? center : left;
+        overflow: elide;
+        font-weight: root.head ? 600 : 400;
+        color: root.on ? Palette.accent-foreground : Palette.foreground;
+    }
+}
+
+component RecoveryRule inherits Rectangle {
+    width: 1px;
+    background: Palette.border;
+}
+
+export component StudioRecoveryDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <RecoveryText> text;
+    title: root.text.title;
+    preferred-width: 560px;
+    preferred-height: 300px;
+    min-width: max(440px, root.body-min-width);
+    min-height: max(240px, root.body-min-height);
+    // 第一句（上次沒正常結束／之前選了稍後再決定）
+    in property <string> head;
+    in property <[RecoveryRow]> rows;
+    in-out property <int> current: -1;
+    // 選到那一份的說明（空＝不顯示）
+    in property <string> where;
+    // 捨棄前的確認（PV-430）
+    in property <bool> asking;
+    in property <string> ask-text;
+    in property <string> ask-yes;
+    in property <string> ask-no;
+    out property <length> w-saved: 150px;
+    out property <length> w-project: 150px;
+    callback pick(int);
+    callback recover();
+    callback discard();
+    callback later();
+    callback open-folder();
+    callback ask-answer(bool);
+
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                if (root.asking) {
+                    root.ask-answer(false);
+                } else {
+                    root.later();
+                }
+                return accept;
+            }
+            if (e.text == Key.Return && root.current >= 0 && !root.asking) {
+                root.recover();
+                return accept;
+            }
+            if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) {
+                if (root.current >= 0 && !root.asking) {
+                    list-menu.show({ x: lb.absolute-position.x + 24px, y: lb.absolute-position.y + min((root.current + 2) * (Kit.row + 1px), lb.height - 8px) });
+                }
+                return accept;
+            }
+            if (e.text == Key.DownArrow && root.current < root.rows.length - 1) {
+                root.pick(root.current + 1);
+                return accept;
+            }
+            if (e.text == Key.UpArrow && root.current > 0) {
+                root.pick(root.current - 1);
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            padding: 16px;
+            spacing: Kit.gap;
+            Text { text: root.head; wrap: word-wrap; }
+            lb := Rectangle {
+                vertical-stretch: 1;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.background;
+                clip: true;
+                VerticalLayout {
+                    padding: 1px;
+                    spacing: 0;
+                    Rectangle {
+                        height: Kit.row;
+                        background: Palette.alternate-background;
+                        HorizontalLayout {
+                            spacing: 0;
+                            RecoveryCell { horizontal-stretch: 1; text: root.text.h-name; head: true; }
+                            RecoveryRule { }
+                            RecoveryCell { width: root.w-saved; text: root.text.h-saved; head: true; }
+                            RecoveryRule { }
+                            RecoveryCell { width: root.w-project; text: root.text.h-project; head: true; }
+                        }
+                    }
+                    Rectangle { height: 1px; background: Palette.border; }
+                    if root.rows.length == 0: KEmpty { height: 3 * Kit.row; }
+                    ListView {
+                        vertical-stretch: 1;
+                        for row[i] in root.rows: Rectangle {
+                            height: Kit.row + 1px;
+                            background: i == root.current ? Palette.accent-background : transparent;
+                            KPress {
+                                clicked => { root.pick(i); }
+                                double-clicked => {
+                                    root.pick(i);
+                                    root.recover();
+                                }
+                                pointer-event(e) => {
+                                    if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                        root.pick(i);
+                                        list-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                                    }
+                                }
+                            }
+                            VerticalLayout {
+                                spacing: 0;
+                                HorizontalLayout {
+                                    spacing: 0;
+                                    height: Kit.row;
+                                    RecoveryCell { horizontal-stretch: 1; text: row.name; on: i == root.current; }
+                                    RecoveryRule { }
+                                    RecoveryCell { width: root.w-saved; text: row.saved; on: i == root.current; }
+                                    RecoveryRule { }
+                                    RecoveryCell { width: root.w-project; text: row.project; on: i == root.current; }
+                                }
+                                Rectangle { height: 1px; background: Palette.border; }
+                            }
+                        }
+                    }
+                }
+            }
+            if root.where != "": Text { text: root.where; wrap: word-wrap; }
+            if root.asking: Rectangle {
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.alternate-background;
+                VerticalLayout {
+                    padding: Kit.gap;
+                    spacing: Kit.gap;
+                    Text { text: root.ask-text; wrap: word-wrap; }
+                    HorizontalLayout {
+                        spacing: Kit.gap;
+                        alignment: end;
+                        KButton { text: root.ask-yes; clicked => { root.ask-answer(true); } }
+                        KButton { text: root.ask-no; primary: true; clicked => { root.ask-answer(false); } }
+                    }
+                }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                alignment: end;
+                KButton { text: root.text.recover; primary: !root.asking; enabled: root.current >= 0 && !root.asking; clicked => { root.recover(); } }
+                KButton { text: root.text.discard; enabled: root.current >= 0 && !root.asking; clicked => { root.discard(); } }
+                KButton { text: root.text.later; enabled: !root.asking; clicked => { root.later(); } }
+            }
+        }
+    }
+    // 清單的選單（D13）：復原 ― 捨棄… ― 開啟所在資料夾
+    list-menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem { title: Mn.shown(root.text.recover); enabled: root.current >= 0 && !root.asking; activated => { root.recover(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.discard); enabled: root.current >= 0 && !root.asking; activated => { root.discard(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.open); enabled: root.current >= 0; activated => { root.open-folder(); } }
+        }
+    }
+}

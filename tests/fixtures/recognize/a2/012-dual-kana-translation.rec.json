@@ -1,0 +1,56 @@
+{
+  "diagnostics": [],
+  "items": [
+    {
+      "basis": "a_or_b",
+      "host": 2,
+      "item": "reading",
+      "line": 6
+    },
+    {
+      "basis": "a_and_b",
+      "host": 12,
+      "item": "reading",
+      "line": 16
+    },
+    {
+      "basis": "dual_only",
+      "host": 22,
+      "item": "reading",
+      "line": 26,
+      "unresolved": [
+        "見る"
+      ]
+    },
+    {
+      "basis": "a_and_b",
+      "host": 30,
+      "item": "reading",
+      "line": 34
+    },
+    {
+      "item": "moved",
+      "line": 10,
+      "pair": 2,
+      "track": 40
+    },
+    {
+      "item": "moved",
+      "line": 20,
+      "pair": 12,
+      "track": 40
+    },
+    {
+      "item": "moved",
+      "line": 28,
+      "pair": 22,
+      "track": 40
+    },
+    {
+      "item": "moved",
+      "line": 38,
+      "pair": 30,
+      "track": 40
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "tracks": [
+    {
+      "id": 1,
+      "role": "main",
+      "lines": [
+        {
+          "id": 2,
+          "start": 1000,
+          "end": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "短い"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "start": 3000,
+          "words": [
+            {
+              "id": 5,
+              "text": "b",
+              "start": 3000
+            },
+            {
+              "id": 6,
+              "text": "c",
+              "start": 3500
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "start": 400000,
+          "words": [
+            {
+              "id": 8,
+              "text": "00:00:01,000 --> 00:00:02,000"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "start": 410000,
+          "words": [
+            {
+              "id": 10,
+              "text": "12\n00:00:03,000 --> 00:00:04,000"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "start": 420000,
+          "words": [
+            {
+              "id": 12,
+              "text": "<i>tag</i>"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "start": 430000,
+          "words": [
+            {
+              "id": 14,
+              "text": "a\n\nb\n"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "start": 440000,
+          "end": 445000,
+          "words": [
+            {
+              "id": 16,
+              "text": "最後の前"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "start": 450000,
+          "words": [
+            {
+              "id": 18,
+              "text": "終わり"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "source": {
+    "format": "srt",
+    "encoding": "utf-8",
+    "bom": false,
+    "newline": "lf"
+  },
+  "next_id": 100
+}

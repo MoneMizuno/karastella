@@ -1,0 +1,5 @@
+# 釘住的 Rust 版本；升級是獨立的變更，重跑全部測試與黃金表
+[toolchain]
+channel = "1.99.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

@@ -1,0 +1,98 @@
+[
+  {
+    "args": {
+      "form": "no_hours"
+    },
+    "at": {
+      "line": 2,
+      "src_col": 1,
+      "src_line": 2
+    },
+    "code": "time.player_mismatch",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "form": "fraction_digits"
+    },
+    "at": {
+      "line": 4,
+      "src_col": 1,
+      "src_line": 6
+    },
+    "code": "time.player_mismatch",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "form": "dot_form"
+    },
+    "at": {
+      "line": 6,
+      "src_col": 1,
+      "src_line": 10
+    },
+    "code": "time.player_mismatch",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "form": "hour_digits"
+    },
+    "at": {
+      "line": 8,
+      "src_col": 1,
+      "src_line": 14
+    },
+    "code": "time.nonstandard_tag",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "form": "minute_digits"
+    },
+    "at": {
+      "line": 10,
+      "src_col": 1,
+      "src_line": 18
+    },
+    "code": "time.nonstandard_tag",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "form": "spaces"
+    },
+    "at": {
+      "line": 14,
+      "src_col": 1,
+      "src_line": 26
+    },
+    "code": "time.nonstandard_tag",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "form": "second_over_59"
+    },
+    "at": {
+      "line": 16,
+      "src_col": 1,
+      "src_line": 30
+    },
+    "code": "time.nonstandard_tag",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "form": "negative_sign"
+    },
+    "at": {
+      "line": 18,
+      "src_col": 1,
+      "src_line": 34
+    },
+    "code": "time.nonstandard_tag",
+    "severity": "info"
+  }
+]

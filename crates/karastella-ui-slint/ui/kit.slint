@@ -1,0 +1,1409 @@
+// 自己的元件：Slint 的版面會把多出來的空間分給子元件、內建元件預設跟著長高——Qt 的表單版面不會。
+// 所以 Rust 版的表單一律經過這一層，尺寸寫死在這裡：一列 32 px、標籤欄 200 px、下拉 280 px、數字框 72 px＋上下小鈕、
+// 色塊 28 px＋色碼 96 px、按鈕照字寬最小 72 px。
+import { Button, CheckBox, LineEdit, Palette } from "std-widgets.slint";
+
+// 兩套尺寸（docs/design/tablet-adaptation.md §3）：滑鼠（PC，預設）與觸控（平板；平台啟動時設 touch）。同一份元件，不分叉。
+//   列高 32／48、按鈕高 32／44、間距 8／12、組間 16／24、色塊 28／40、數字框的上下鈕 20／36、內文字級 13／16、分隔線可拖區 5／16。
+export global Kit {
+    in-out property <bool> touch: false;
+    out property <length> row: root.touch ? 48px : 32px;
+    out property <length> button-height: root.touch ? 44px : 32px;
+    out property <length> label: root.touch ? 220px : 200px;
+    // 照 Qt 版表單的對話框（QFormLayout 標籤照字寬）用的窄標籤欄
+    out property <length> form-label: root.touch ? 160px : 140px;
+    out property <length> combo: root.touch ? 320px : 280px;
+    out property <length> number: root.touch ? 80px : 64px;
+    out property <length> stepper: root.touch ? 36px : 20px;
+    out property <length> swatch: root.touch ? 40px : 28px;
+    out property <length> hex: root.touch ? 120px : 96px;
+    out property <length> button: root.touch ? 88px : 72px;
+    out property <length> gap: root.touch ? 12px : 8px;
+    out property <length> group-gap: root.touch ? 24px : 16px;
+    out property <length> text: root.touch ? 16px : 13px;
+    // 觸控尺寸比滑鼠尺寸大多少（照字級）：對話框寫的是 PC 的建議大小，疊在平板上時照這個放大（window_stack、KDialog）
+    out property <float> grow: root.touch ? 16 / 13 : 1;
+    out property <length> split-hit: root.touch ? 16px : 5px;
+    // 小圖示鈕（↺ 等）
+    out property <length> icon-button: root.touch ? 40px : 28px;
+    // 最後按下的那根手指在不在這一塊裡（視窗座標 x、y、寬、高；src/touch_down.rs）。沒接的視窗當作在
+    callback finger-inside(length, length, length, length) -> bool;
+    finger-inside(x, y, w, h) => { return true; }
+    // 到現在放下過幾次手指（src/touch_down.rs）：兩指重疊之後收到的「按下」，這個數沒有變就是還按著的那一指補送的，不是新的一下。
+    // 不知道時是 −1
+    callback touch-count() -> int;
+    touch-count() => { return -1; }
+    // 現在收到的觸控「按下」是還按著的那一指補送的，不是剛放下的手指（src/touch_down.rs）；不知道時 false
+    callback touch-resent() -> bool;
+    touch-resent() => { return false; }
+    // 正按著一個按鈕（KTap、快速打點的按鈕自己報）：打點時另一根手指放下，按鈕照算；按在別的東西上的當成手扶著畫面（src/touch_down.rs）
+    in-out property <bool> on-button;
+    public function pressing(e: PointerEvent) {
+        if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+            self.on-button = true;
+        } else if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+            self.on-button = false;
+        }
+    }
+}
+
+// 全螢幕快速打點的尺寸：電腦上也用大的按鈕與字（和平板相同；design/quick-tap §2.1）
+export global Big {
+    out property <length> button-height: 44px;
+    out property <length> gap: 12px;
+    out property <length> text: 16px;
+}
+
+// 標籤欄：固定寬、太長換行（列跟著長高，元件仍 32 px）
+export component KLabel inherits Text {
+    width: Kit.label;
+    min-height: Kit.row;
+    vertical-alignment: center;
+    wrap: word-wrap;
+}
+
+// 欄位前面的標籤，帶助記符（Qt 的 QLabel＋setBuddy）：「取代為(&W)：」畫面拿掉「&」，Alt＋那個字母＝jump()
+// （對話框接到它的欄位 focus()）；同字母有好幾個時照 PV-501 輪流移焦點。buddy-focused＝欄位現在有焦點（輪流時算位置用）
+export component KBuddy inherits Rectangle {
+    in property <string> text;
+    in property <bool> enabled: true;
+    in property <bool> buddy-focused;
+    in property <color> text-color: Palette.foreground;
+    // natural＝照字的寬（GridLayout 裡照最長的標籤對齊、一列裡接在別的元件後面）；預設是固定的標籤欄寬
+    in property <bool> natural;
+    // top＝字靠上（多行的欄位旁，同 KFormLabel 的 vertical-alignment: top）
+    in property <bool> top;
+    in property <TextHorizontalAlignment> align: TextHorizontalAlignment.left;
+    // 停用時字變淡（用的地方自己用 opacity 調淡時設 false，免得淡兩次）
+    in property <bool> dim-disabled: true;
+    callback jump();
+    width: root.natural ? lt.preferred-width : Kit.label;
+    min-height: Kit.row;
+    property <string> mn: Mn.letter(root.text);
+    property <int> seq: Mn.seq;
+    property <int> mpos;
+    changed seq => {
+        root.mpos = 0;
+        if (root.enabled && root.mn != "" && Mn.hit == root.mn) {
+            Mn.n += 1;
+            root.mpos = Mn.n;
+            if (root.buddy-focused) { Mn.fpos = Mn.n; }
+        }
+    }
+    property <int> act: Mn.act;
+    changed act => {
+        if (root.mpos == 0) { return; }
+        if (Mn.n == 1 || root.mpos == Mn.fpos - Mn.n * floor(Mn.fpos / Mn.n) + 1) { root.jump(); }
+    }
+    lt := Text {
+        width: 100%;
+        height: 100%;
+        text: Mn.shown(root.text);
+        color: root.enabled || !root.dim-disabled ? root.text-color : Palette.foreground.with-alpha(0.45);
+        vertical-alignment: root.top ? TextVerticalAlignment.top : TextVerticalAlignment.center;
+        horizontal-alignment: root.align;
+        wrap: word-wrap;
+    }
+}
+
+// 有助記符的標籤（PV-443）：平常照 text 畫（中日文是「外框(E)」，英文看不出字母）；
+// 按住 Alt 時把那個字母加底線（Windows 的慣例，Qt 版同樣）。字母只在按得到的欄位才給（pre／ch／post 是空的就照 text）
+export component KMLabel inherits Rectangle {
+    in property <string> text;
+    in property <string> pre;
+    in property <string> ch;
+    in property <string> post;
+    in property <bool> underline;
+    min-height: Kit.row;
+    VerticalLayout {
+        alignment: center;
+        if !(root.underline && root.ch != ""): Text {
+            text: root.text;
+            vertical-alignment: center;
+            wrap: word-wrap;
+        }
+        if root.underline && root.ch != "": StyledText {
+            text: @markdown("\{root.pre}<u>\{root.ch}</u>\{root.post}");
+            default-color: Palette.foreground;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// 窄標籤欄：照 Qt 版表單的對話框用（軌、讀音、曲目資訊、演唱者）；太長換行
+export component KFormLabel inherits Text {
+    width: Kit.form-label;
+    min-height: Kit.row;
+    vertical-alignment: center;
+    wrap: word-wrap;
+}
+
+// Alt＋字母（助記符；Qt 版的「(&C)」「&Open」）：每個對話框（KDialog）各有一份（Slint 的全域是每個視窗一份）。
+// alt＝Alt 按著（英文的字母在字裡、畫不出底線：按著時在按鈕角上標字母）；hit＋seq＝按到哪個字母（seq 每按一次加一，
+// 各個按鈕／勾選框／圓形選項看到它變了、字母又是自己的，就照點一下做）。
+export global Mn {
+    in-out property <bool> alt;
+    in-out property <string> hit;
+    in-out property <int> seq;
+    // 這一次按鍵已經有元件做了（同一個字母重複時只讓第一個動作；seq 一樣＝已經被拿走）
+    in-out property <int> taken;
+    // 同字母重複時照 Qt（PV-501）：按一次 Alt＋字母分兩步——seq 變了是「數」：用到這個字母的元件各自報數（n），
+    // 有焦點的那個記下自己的號碼（fpos）；act 變了是「做」：只有一個時按下去，好幾個時把焦點移到目前焦點的下一個（不按）
+    in-out property <int> n;
+    in-out property <int> fpos;
+    in-out property <int> act;
+    // 對話框裡按 Enter＝按主要按鈕（Qt 的預設按鈕），也分兩步：dseq 變了，按得下去的主要按鈕各自報數（dn）；dact 變了，
+    // 第一個按下去
+    in-out property <int> dseq;
+    in-out property <int> dn;
+    in-out property <int> dact;
+    // 文字裡的助記符字母（大寫）；沒有時空字串。「&&」（字面的 &）不算
+    public pure function letter(t: string) -> string {
+        if (t.replace-all("&&", "") != t) {
+            return "";
+        }
+        if (t.replace-all("&A", "") != t || t.replace-all("&a", "") != t) { return "A"; }
+        if (t.replace-all("&B", "") != t || t.replace-all("&b", "") != t) { return "B"; }
+        if (t.replace-all("&C", "") != t || t.replace-all("&c", "") != t) { return "C"; }
+        if (t.replace-all("&D", "") != t || t.replace-all("&d", "") != t) { return "D"; }
+        if (t.replace-all("&E", "") != t || t.replace-all("&e", "") != t) { return "E"; }
+        if (t.replace-all("&F", "") != t || t.replace-all("&f", "") != t) { return "F"; }
+        if (t.replace-all("&G", "") != t || t.replace-all("&g", "") != t) { return "G"; }
+        if (t.replace-all("&H", "") != t || t.replace-all("&h", "") != t) { return "H"; }
+        if (t.replace-all("&I", "") != t || t.replace-all("&i", "") != t) { return "I"; }
+        if (t.replace-all("&J", "") != t || t.replace-all("&j", "") != t) { return "J"; }
+        if (t.replace-all("&K", "") != t || t.replace-all("&k", "") != t) { return "K"; }
+        if (t.replace-all("&L", "") != t || t.replace-all("&l", "") != t) { return "L"; }
+        if (t.replace-all("&M", "") != t || t.replace-all("&m", "") != t) { return "M"; }
+        if (t.replace-all("&N", "") != t || t.replace-all("&n", "") != t) { return "N"; }
+        if (t.replace-all("&O", "") != t || t.replace-all("&o", "") != t) { return "O"; }
+        if (t.replace-all("&P", "") != t || t.replace-all("&p", "") != t) { return "P"; }
+        if (t.replace-all("&Q", "") != t || t.replace-all("&q", "") != t) { return "Q"; }
+        if (t.replace-all("&R", "") != t || t.replace-all("&r", "") != t) { return "R"; }
+        if (t.replace-all("&S", "") != t || t.replace-all("&s", "") != t) { return "S"; }
+        if (t.replace-all("&T", "") != t || t.replace-all("&t", "") != t) { return "T"; }
+        if (t.replace-all("&U", "") != t || t.replace-all("&u", "") != t) { return "U"; }
+        if (t.replace-all("&V", "") != t || t.replace-all("&v", "") != t) { return "V"; }
+        if (t.replace-all("&W", "") != t || t.replace-all("&w", "") != t) { return "W"; }
+        if (t.replace-all("&X", "") != t || t.replace-all("&x", "") != t) { return "X"; }
+        if (t.replace-all("&Y", "") != t || t.replace-all("&y", "") != t) { return "Y"; }
+        if (t.replace-all("&Z", "") != t || t.replace-all("&z", "") != t) { return "Z"; }
+        if (t.replace-all("&0", "") != t) { return "0"; }
+        if (t.replace-all("&1", "") != t) { return "1"; }
+        if (t.replace-all("&2", "") != t) { return "2"; }
+        if (t.replace-all("&3", "") != t) { return "3"; }
+        if (t.replace-all("&4", "") != t) { return "4"; }
+        if (t.replace-all("&5", "") != t) { return "5"; }
+        if (t.replace-all("&6", "") != t) { return "6"; }
+        if (t.replace-all("&7", "") != t) { return "7"; }
+        if (t.replace-all("&8", "") != t) { return "8"; }
+        if (t.replace-all("&9", "") != t) { return "9"; }
+        return "";
+    }
+    // 畫面上的字：拿掉「&」（中日文的「(C)」照樣留著，和 Qt 版一樣）
+    // 這一次按鍵還沒被拿走、而且是這個字母：拿走並回 true
+    public function claim(mn: string) -> bool {
+        if (mn == "" || Mn.hit != mn || Mn.taken == Mn.seq) {
+            return false;
+        }
+        Mn.taken = Mn.seq;
+        return true;
+    }
+    // 觸控的裝置沒有 Alt 可按：「(&C)」整個不寫（選單也一樣，lib.rs 的 menu_label）
+    public pure function shown(t: string) -> string {
+        return (Kit.touch ? t.replace-all("(&" + Mn.letter(t) + ")", "") : t).replace-all("&", "");
+    }
+    // 要不要在角上標字母：Alt 按著、有字母、而且字裡沒有寫出「(C)」（英文）
+    public pure function badge(t: string) -> bool {
+        return Mn.alt && Mn.letter(t) != "" && !t.ends-with("(&" + Mn.letter(t) + ")") && !t.ends-with("(&" + Mn.letter(t) + ")…");
+    }
+}
+
+// 按著 Alt 時標在按鈕／選項角上的字母（英文用）
+component KKeyTip inherits Rectangle {
+    in property <string> letter;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    background: Palette.accent-background;
+    Text {
+        text: root.letter;
+        color: Palette.accent-foreground;
+        font-size: 11px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// 按鈕：照字寬、最小 72 px、高 32 px。文字可以帶助記符（「確認(&C)」「Turn &On」）：畫面上拿掉「&」，
+// 對話框裡按 Alt＋那個字母＝點一下（停用時不動）
+export component KButton {
+    in property <string> text;
+    in property <bool> enabled: true;
+    in property <bool> primary;
+    callback clicked();
+    public function take-focus() { b.focus(); }
+    min-width: max(Kit.button, b.min-width);
+    preferred-width: b.preferred-width;
+    height: Kit.button-height;
+    property <string> mn: Mn.letter(root.text);
+    property <int> seq: Mn.seq;
+    property <int> mpos;
+    changed seq => {
+        root.mpos = 0;
+        if (root.enabled && root.mn != "" && Mn.hit == root.mn) {
+            Mn.n += 1;
+            root.mpos = Mn.n;
+            if (b.has-focus) { Mn.fpos = Mn.n; }
+        }
+    }
+    property <int> act: Mn.act;
+    changed act => {
+        if (root.mpos == 0) { return; }
+        if (Mn.n == 1) { root.clicked(); } else if (root.mpos == Mn.fpos - Mn.n * floor(Mn.fpos / Mn.n) + 1) { b.focus(); }
+    }
+    property <int> dseq: Mn.dseq;
+    property <int> dpos;
+    changed dseq => {
+        root.dpos = 0;
+        if (root.primary && root.enabled && root.visible) {
+            Mn.dn += 1;
+            root.dpos = Mn.dn;
+        }
+    }
+    property <int> dact: Mn.dact;
+    changed dact => {
+        if (root.dpos == 1) { root.clicked(); }
+    }
+    b := Button {
+        width: 100%;
+        height: 100%;
+        text: Mn.shown(root.text);
+        enabled: root.enabled;
+        primary: root.primary;
+        clicked => { root.clicked(); }
+    }
+    if Mn.badge(root.text): KKeyTip {
+        x: -6px;
+        y: -6px;
+        letter: root.mn;
+    }
+}
+
+// 工具提示的內容：`Tooltip { KTipBody { text: …; } }`（Slint 的 Tooltip 不能繼承，外框與字放在這裡）。
+// 滑鼠停一下才出現、不擋滑鼠；跟著系統的深淺色，長的字換行（studio-ui §1.4「按鈕的工具提示寫出快捷鍵」）
+// 觸控時不要（`if !Kit.touch: Tooltip …`）：按住不放是右鍵選單，兩個會一起出來
+export component KTipBody inherits Rectangle {
+    in property <string> text;
+    width: min(420px, one-line.preferred-width + 18px);
+    height: body.preferred-height + 10px;
+    background: Palette.background;
+    border-width: 1px;
+    border-color: Palette.border;
+    border-radius: 4px;
+    // 量寬用：不換行時有多寬
+    one-line := Text { text: root.text; font-size: 12px; visible: false; }
+    body := Text {
+        x: 9px;
+        y: 5px;
+        width: parent.width - 18px;
+        text: root.text;
+        font-size: 12px;
+        color: Palette.foreground;
+        wrap: word-wrap;
+    }
+}
+
+// 勾選框：文字可以帶助記符（同 KButton）；Alt＋字母＝切換（停用時不動）
+export component KCheck {
+    in property <string> text;
+    in-out property <bool> checked;
+    in property <bool> enabled: true;
+    callback toggled();
+    min-height: c.min-height;
+    preferred-width: c.preferred-width;
+    min-width: c.min-width;
+    property <string> mn: Mn.letter(root.text);
+    property <int> seq: Mn.seq;
+    property <int> mpos;
+    changed seq => {
+        root.mpos = 0;
+        if (root.enabled && root.mn != "" && Mn.hit == root.mn) {
+            Mn.n += 1;
+            root.mpos = Mn.n;
+            if (c.has-focus) { Mn.fpos = Mn.n; }
+        }
+    }
+    property <int> act: Mn.act;
+    changed act => {
+        if (root.mpos == 0) { return; }
+        if (Mn.n == 1) {
+            root.checked = !root.checked;
+            root.toggled();
+        } else if (root.mpos == Mn.fpos - Mn.n * floor(Mn.fpos / Mn.n) + 1) {
+            c.focus();
+        }
+    }
+    c := CheckBox {
+        width: 100%;
+        text: Mn.shown(root.text);
+        checked <=> root.checked;
+        enabled: root.enabled;
+        toggled => { root.toggled(); }
+    }
+    if Mn.badge(root.text): KKeyTip {
+        x: min(c.preferred-width + 4px, root.width - self.width);
+        y: (root.height - self.height) / 2;
+        letter: root.mn;
+    }
+}
+
+// 清單、表格沒有資料時的灰字：即使理論上不會空，也要有空狀態，不要縮到只剩表頭。
+// 疊在清單那一塊的中間（`if 清單.length == 0: KEmpty { … }`）；hint 可以換成那裡更具體的說法。
+export component KEmpty inherits Text {
+    in property <string> hint: @tr("Options" => "（無資料）");
+    text: root.hint;
+    color: Palette.alternate-foreground;
+    horizontal-alignment: center;
+    vertical-alignment: center;
+    wrap: word-wrap;
+    min-height: 2 * Kit.row;
+}
+
+// 圓形選項按鈕（Qt 的 QRadioButton；一組裡只能選一個——同組的互斥由使用的地方照 checked 決定）。
+// std-widgets 沒有這個元件，以前用勾選方塊代替，看起來像可以複選（Studio 總覽 #24）。外圈 16 px、選到時中心 8 px 實心；
+// 點一下或有焦點時按空白鍵＝clicked（選到的那一個再按一次不會取消）。
+export component KRadio inherits Rectangle {
+    in property <string> text;
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    callback clicked();
+    // 助記符（同 KButton）：Alt＋字母＝點一下
+    property <string> mn: Mn.letter(root.text);
+    property <int> mseq: Mn.seq;
+    property <int> mpos;
+    changed mseq => {
+        root.mpos = 0;
+        if (root.enabled && root.mn != "" && Mn.hit == root.mn) {
+            Mn.n += 1;
+            root.mpos = Mn.n;
+            if (keys.has-focus) { Mn.fpos = Mn.n; }
+        }
+    }
+    property <int> act: Mn.act;
+    changed act => {
+        if (root.mpos == 0) { return; }
+        if (Mn.n == 1) { root.clicked(); } else if (root.mpos == Mn.fpos - Mn.n * floor(Mn.fpos / Mn.n) + 1) { keys.focus(); }
+    }
+    min-height: Kit.row;
+    min-width: dot.width + 8px + label.preferred-width;
+    forward-focus: keys;
+    dot := Rectangle {
+        x: 0;
+        y: (root.height - self.height) / 2;
+        width: 16px;
+        height: 16px;
+        border-radius: 8px;
+        border-width: keys.has-focus ? 2px : 1px;
+        border-color: root.checked || keys.has-focus ? Palette.accent-background : Palette.border;
+        background: Palette.control-background;
+        Rectangle {
+            width: 8px;
+            height: 8px;
+            border-radius: 4px;
+            background: root.enabled ? Palette.accent-background : Palette.border;
+            visible: root.checked;
+        }
+    }
+    label := Text {
+        x: dot.width + 8px;
+        height: root.height;
+        text: Mn.shown(root.text);
+        vertical-alignment: center;
+        color: root.enabled ? Palette.foreground : Palette.alternate-foreground;
+    }
+    if Mn.badge(root.text): KKeyTip {
+        x: label.x + label.preferred-width + 6px;
+        y: (root.height - self.height) / 2;
+        letter: root.mn;
+    }
+    TouchArea {
+        enabled: root.enabled;
+        clicked => {
+            keys.focus();
+            root.clicked();
+        }
+    }
+    keys := FocusScope {
+        enabled: root.enabled;
+        key-pressed(e) => {
+            if (e.text == " " || (KStack.single && e.text == Key.Return)) {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+}
+
+// 數字框：文字框＋上下小鈕＋單位（不用內建的數字框：它沒有焦點也吃滾輪）。打完按 Enter 或離開時才交出值；
+// 有焦點時滾輪才調值（和 Qt 版同一條規則）。
+export component KNumber inherits HorizontalLayout {
+    in property <int> value;
+    in property <int> minimum;
+    // 上下小鈕與滾輪一次加減多少（預設 1）
+    in property <int> step: 1;
+    in property <int> maximum: 100;
+    in property <string> suffix;
+    in property <bool> enabled: true;
+    callback edited(int);
+    // Alt＋字母把焦點移過來時落在文字框（PV-443）
+    forward-focus: le;
+    // 文字框有焦點（欄位標籤 KBuddy 輪流移焦點時算位置用；PV-502）
+    out property <bool> editing: le.has-focus;
+    spacing: 4px;
+    alignment: start;
+    function commit() {
+        if (le.text.is-float()) {
+            root.edited(clamp(round(le.text.to-float()), root.minimum, root.maximum));
+        } else {
+            le.text = root.value;
+        }
+    }
+    // 加減的起點：框裡打了合格的數字就從它開始（Qt 版 QSpinBox 同），否則從目前的值
+    function base() -> int {
+        if (le.text.is-float()) {
+            return clamp(round(le.text.to-float()), root.minimum, root.maximum);
+        }
+        return root.value;
+    }
+    function nudge(d: int) {
+        if (!root.enabled) {
+            return;
+        }
+        let v = clamp(root.base() + d * root.step, root.minimum, root.maximum);
+        le.text = v;
+        root.edited(v);
+    }
+    // 值從外面改了（夾過的值、還原預設）：框裡跟著（打過字之後綁定會斷，這裡補上）
+    changed value => {
+        le.text = root.value;
+    }
+    box := TouchArea {
+        width: Kit.number + Kit.stepper + 2px;
+        height: Kit.row;
+        scroll-event(e) => {
+            if (!le.has-focus || !root.enabled) {
+                return reject;
+            }
+            if (e.delta-y > 0) {
+                root.nudge(1);
+            } else if (e.delta-y < 0) {
+                root.nudge(-1);
+            }
+            accept
+        }
+        le := LineEdit {
+            x: 0;
+            width: Kit.number;
+            height: Kit.row;
+            text: root.value;
+            enabled: root.enabled;
+            // 可以是負的欄位要能打「-」（number 只收數字）
+            input-type: root.minimum < 0 ? InputType.text : InputType.number;
+            accepted => { root.commit(); }
+            // 鍵盤（有焦點時才有）：↑／↓ 加減一格、PageUp／PageDown 加減十格（Qt 版 QSpinBox 同）
+            key-pressed(e) => {
+                if (e.text == Key.UpArrow) {
+                    root.nudge(1);
+                    return accept;
+                }
+                if (e.text == Key.DownArrow) {
+                    root.nudge(-1);
+                    return accept;
+                }
+                if (e.text == Key.PageUp) {
+                    root.nudge(10);
+                    return accept;
+                }
+                if (e.text == Key.PageDown) {
+                    root.nudge(-10);
+                    return accept;
+                }
+                reject
+            }
+            changed has-focus => {
+                if (!self.has-focus) {
+                    root.commit();
+                }
+            }
+        }
+        for d[k] in [1, -1]: Rectangle {
+            x: Kit.number + 2px;
+            y: k * Kit.row / 2;
+            width: Kit.stepper;
+            height: Kit.row / 2;
+            border-radius: 3px;
+            background: up.has-hover && root.enabled ? Palette.alternate-background : transparent;
+            // 三角形用畫的（有的字型沒有 ▴▾ 的字形）
+            Path {
+                x: (parent.width - 8px) / 2;
+                y: (parent.height - 5px) / 2;
+                width: 8px;
+                height: 5px;
+                commands: d > 0 ? "M 0 5 L 4 0 L 8 5 Z" : "M 0 0 L 8 0 L 4 5 Z";
+                fill: Palette.foreground;
+                opacity: root.enabled ? 0.7 : 0.25;
+            }
+            up := TouchArea {
+                enabled: root.enabled;
+                clicked => { root.nudge(d); }
+            }
+        }
+    }
+    if root.suffix != "": Text {
+        text: root.suffix;
+        vertical-alignment: center;
+        opacity: root.enabled ? 1 : 0.5;
+    }
+}
+
+// 色塊＋色碼
+export component KColor inherits HorizontalLayout {
+    in property <color> swatch;
+    in property <string> text;
+    in property <string> placeholder;
+    in property <bool> enabled: true;
+    callback edited(string);
+    // Alt＋字母把焦點移過來時落在色碼框（PV-443）
+    forward-focus: le;
+    spacing: Kit.gap;
+    alignment: start;
+    Rectangle {
+        width: Kit.swatch;
+        height: Kit.swatch;
+        y: (Kit.row - Kit.swatch) / 2;
+        background: root.swatch;
+        opacity: root.enabled ? 1 : 0.3;
+        border-width: 1px;
+        border-color: #80808080;
+        border-radius: 4px;
+    }
+    le := LineEdit {
+        width: Kit.hex;
+        height: Kit.row;
+        enabled: root.enabled;
+        text: root.text;
+        placeholder-text: root.placeholder;
+        edited(v) => { root.edited(v); }
+    }
+}
+
+// 收合的箭頭（▸／▾ 用畫的；有的字型沒有這兩個字形）
+export component KArrow inherits Rectangle {
+    in property <bool> open;
+    width: 12px;
+    height: Kit.row;
+    Path {
+        x: 2px;
+        y: (parent.height - 8px) / 2;
+        width: 8px;
+        height: 8px;
+        commands: root.open ? "M 0 2 L 8 2 L 4 7 Z" : "M 2 0 L 7 4 L 2 8 Z";
+        fill: Palette.foreground;
+        opacity: 0.75;
+    }
+}
+
+// 可以打字的下拉（Qt 的 QComboBox.setEditable(True)）：文字框＋右邊的 ▾ 打開候選，選了就填進文字框。
+// 跟著列伸展（給 horizontal-stretch）。
+export component KEditCombo inherits Rectangle {
+    in property <[string]> model;
+    in-out property <string> text;
+    in property <string> placeholder;
+    callback edited();
+    min-width: Kit.combo;
+    height: Kit.row;
+    // 欄位標籤（KBuddy）把焦點移過來時落在文字框；editing＝文字框有焦點（PV-502）
+    forward-focus: ec-le;
+    out property <bool> editing: ec-le.has-focus;
+    HorizontalLayout {
+        spacing: 2px;
+        ec-le := LineEdit {
+            horizontal-stretch: 1;
+            text <=> root.text;
+            placeholder-text: root.placeholder;
+            edited => { root.edited(); }
+        }
+        Rectangle {
+            width: Kit.icon-button;
+            border-width: 1px;
+            border-radius: 4px;
+            border-color: Palette.border;
+            background: open-ta.has-hover ? Palette.alternate-background : transparent;
+            KArrow {
+                x: (parent.width - self.width) / 2;
+                open: true;
+                height: parent.height;
+            }
+            open-ta := TouchArea {
+                clicked => { list.show(); }
+            }
+        }
+    }
+    list := PopupWindow {
+        x: 0;
+        y: root.height;
+        width: root.width;
+        height: root.model.length * Kit.row + 8px;
+        close-policy: close-on-click-outside;
+        Rectangle {
+            background: Palette.background;
+            border-width: 1px;
+            border-color: Palette.border;
+            border-radius: 4px;
+            VerticalLayout {
+                padding: 4px;
+                for m in root.model: Rectangle {
+                    height: Kit.row;
+                    background: ta.has-hover ? Palette.selection-background : transparent;
+                    Text {
+                        x: 8px;
+                        text: m;
+                        vertical-alignment: center;
+                        height: parent.height;
+                        color: ta.has-hover ? Palette.selection-foreground : Palette.foreground;
+                    }
+                    ta := TouchArea {
+                        clicked => {
+                            root.text = m;
+                            list.close();
+                            root.edited();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// 狀態標示（lyrics-ui §3.3）：「沿用樣式包」或「已覆寫 ↺」（↺＝拿掉你的覆寫）
+export component KState inherits HorizontalLayout {
+    in property <string> text;
+    in property <bool> resettable;
+    callback reset();
+    spacing: 4px;
+    alignment: start;
+    Text {
+        text: root.text;
+        vertical-alignment: center;
+        opacity: 0.7;
+        font-size: 12px;
+    }
+    if root.resettable: Rectangle {
+        width: Kit.icon-button;
+        height: Kit.icon-button;
+        y: (Kit.row - Kit.icon-button) / 2;
+        border-radius: 4px;
+        background: rt.has-hover ? Palette.alternate-background : transparent;
+        // ↺ 用畫的（有的字型沒有這個符號、畫成方框）：大半圈的弧＋箭頭
+        Path {
+            x: 7px;
+            y: 7px;
+            width: 14px;
+            height: 14px;
+            viewbox-width: 14;
+            viewbox-height: 14;
+            commands: "M 3 3 A 5.5 5.5 0 1 1 1.5 8";
+            stroke: Palette.foreground;
+            stroke-width: 1.6px;
+            fill: transparent;
+        }
+        Path {
+            x: 7px;
+            y: 7px;
+            width: 14px;
+            height: 14px;
+            viewbox-width: 14;
+            viewbox-height: 14;
+            commands: "M 0.5 1 L 3.5 3.4 L 0.2 5.2 Z";
+            fill: Palette.foreground;
+        }
+        rt := TouchArea {
+            clicked => { root.reset(); }
+        }
+    }
+}
+
+// 鍵帽：小框裡寫一個按鍵。只寫字的話，逗號、句號這種看不出是按鍵
+export component KKeyCap inherits VerticalLayout {
+    in property <string> text;
+    in property <brush> tint: Palette.foreground;
+    in property <length> size: Kit.text * 0.8;
+    alignment: center;
+    Rectangle {
+        height: root.size * 1.6;
+        width: max(self.height, kt.preferred-width + root.size * 0.8);
+        border-radius: 4px;
+        border-width: 1px;
+        border-color: root.tint.with-alpha(0.4);
+        kt := Text {
+            text: root.text;
+            font-size: root.size;
+            color: root.tint.with-alpha(0.75);
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// 向量圖示（字型不可靠就畫向量——▶、⏮、↺ 這類符號在 Rust 版畫面的字型裡常畫成方框或空白）。
+// name：play、pause、stop、home（回到開頭）、back（‹）、undo、redo、enter（行尾 ⏎）、warn（⚠）、diamond（◆）。
+// 圖示畫在 16×16 的格子裡、縮成 size，在元件裡置中（元件可以比 size 大，例：在一列裡撐滿列高）。
+export component KGlyph inherits Rectangle {
+    in property <string> name;
+    in property <brush> tint: Palette.foreground;
+    in property <length> size: 16px;
+    // 實心的（播放、暫停、停止、開頭、警示的三角形）
+    property <string> fill-cmd: root.name == "play" ? "M 4 2 L 14 8 L 4 14 Z"
+        : root.name == "pause" ? "M 3 2 L 6.5 2 L 6.5 14 L 3 14 Z M 9.5 2 L 13 2 L 13 14 L 9.5 14 Z"
+        : root.name == "stop" ? "M 3 3 L 13 3 L 13 13 L 3 13 Z"
+        : root.name == "home" ? "M 2 2 L 4.5 2 L 4.5 14 L 2 14 Z M 14 2 L 5.5 8 L 14 14 Z"
+        // 下一行（home 的鏡像）
+        : root.name == "next" ? "M 14 2 L 11.5 2 L 11.5 14 L 14 14 Z M 2 2 L 10.5 8 L 2 14 Z"
+        : root.name == "warn" ? "M 8 1 L 15.5 14.5 L 0.5 14.5 Z"
+        : root.name == "diamond" ? "M 8 1.5 L 14.5 8 L 8 14.5 L 1.5 8 Z"
+        // 傳輸列：倒退、前進、圓點（打點模式）、喇叭
+        : root.name == "rew" ? "M 8 2 L 1 8 L 8 14 Z M 15 2 L 8 8 L 15 14 Z"
+        : root.name == "fwd" ? "M 1 2 L 8 8 L 1 14 Z M 8 2 L 15 8 L 8 14 Z"
+        : root.name == "dot" ? "M 8 3 A 5 5 0 1 1 7.99 3 Z"
+        : root.name == "more" ? "M 7 2 L 9 2 L 9 4 L 7 4 Z M 7 7 L 9 7 L 9 9 L 7 9 Z M 7 12 L 9 12 L 9 14 L 7 14 Z"
+        : root.name == "speaker" || root.name == "mute" ? "M 1 6 L 4 6 L 8 2 L 8 14 L 4 10 L 1 10 Z"
+        : "";
+    // 線條的（‹、復原、重做、行尾）
+    property <string> stroke-cmd: root.name == "back" ? "M 10.5 2 L 4.5 8 L 10.5 14"
+        : root.name == "undo" ? "M 5.5 2.5 L 2 6 L 5.5 9.5 M 2.5 6 L 10 6 A 4 4 0 0 1 10 14 L 6 14"
+        : root.name == "redo" ? "M 10.5 2.5 L 14 6 L 10.5 9.5 M 13.5 6 L 6 6 A 4 4 0 0 0 6 14 L 10 14"
+        : root.name == "fullscreen" ? "M 2 6 L 2 2 L 6 2 M 10 2 L 14 2 L 14 6 M 14 10 L 14 14 L 10 14 M 6 14 L 2 14 L 2 10"
+        : root.name == "enter" ? "M 13.5 2.5 L 13.5 9 L 3 9 M 6.5 5.5 L 3 9 L 6.5 12.5"
+        // 循環（A-B）、喇叭的聲波、靜音的叉
+        : root.name == "loop" ? "M 3 9 L 3 6 A 2 2 0 0 1 5 4 L 13 4 M 11 2 L 13 4 L 11 6 M 13 7 L 13 10 A 2 2 0 0 1 11 12 L 3 12 M 5 10 L 3 12 L 5 14"
+        : root.name == "speaker" ? "M 10.5 5.5 A 3.5 3.5 0 0 1 10.5 10.5 M 12.5 3.5 A 6 6 0 0 1 12.5 12.5"
+        : root.name == "mute" ? "M 10.5 5.5 L 15 10.5 M 15 5.5 L 10.5 10.5"
+        // 關閉（Android 疊起來的對話框的標題列）
+        : root.name == "close" ? "M 3.5 3.5 L 12.5 12.5 M 12.5 3.5 L 3.5 12.5"
+        : "";
+    if root.fill-cmd != "": Path {
+        x: (root.width - root.size) / 2;
+        y: (root.height - root.size) / 2;
+        width: root.size;
+        height: root.size;
+        viewbox-width: 16;
+        viewbox-height: 16;
+        commands: root.fill-cmd;
+        fill: root.name == "warn" ? #e0a000 : root.tint;
+    }
+    // 警示的驚嘆號（挖在三角形上）
+    if root.name == "warn": Path {
+        x: (root.width - root.size) / 2;
+        y: (root.height - root.size) / 2;
+        width: root.size;
+        height: root.size;
+        viewbox-width: 16;
+        viewbox-height: 16;
+        commands: "M 7.1 5.5 L 8.9 5.5 L 8.5 10.5 L 7.5 10.5 Z M 7.1 11.7 L 8.9 11.7 L 8.9 13.3 L 7.1 13.3 Z";
+        fill: #202020;
+    }
+    if root.stroke-cmd != "": Path {
+        x: (root.width - root.size) / 2;
+        y: (root.height - root.size) / 2;
+        width: root.size;
+        height: root.size;
+        viewbox-width: 16;
+        viewbox-height: 16;
+        commands: root.stroke-cmd;
+        stroke: root.tint;
+        stroke-width: root.size / 9;
+        fill: transparent;
+    }
+}
+
+// 對話框的底（design/tablet-adaptation §9 A-3、PV-434）。PC：照舊是一個視窗、內容填滿，排出來和直接繼承 Window 一樣。
+// Android 只有一個視窗（src/window_stack.rs）：疊上來時 stacked＝真——主畫面的截圖變暗當底，對話框照 PC 的大小
+// （stack-width／stack-height，Rust 在疊之前量好）置中，上面加一條標題列（標題＋✕），放不下時縮進畫面。
+// 只用填滿的版面、不設 x／y：Slint 推算視窗的建議大小時會略過設了 x／y 的子元素，PC 的視窗大小才不會變。
+// 疊上來的狀態放在全域 KStack：每個對話框元件有自己的一份全域（Slint 不把基底元件的屬性公開給 Rust）。
+export global KStack {
+    in property <bool> stacked;
+    in property <image> backdrop;
+    in property <length> width;
+    in property <length> height;
+    // 整個程式只有一個視窗（Android）：對話框一律疊上來
+    in property <bool> single;
+    // 對話框的內容最少要多大（KDialog 報；出圖與測試拿來查有沒有東西被切到外面）
+    in-out property <length> need-width;
+    in-out property <length> need-height;
+    // 標題列的 ✕（疊放時自己畫的那一個）與 Esc
+    callback close();
+    // 對話框裡有沒有文字框拿到焦點（KDialog 報；Android 照它開關文字輸入 View）
+    callback typing(bool);
+    // 平板：打字中的文字框會被螢幕鍵盤蓋住時，畫面往上移多少（KDialog 與 Studio 主視窗用；鍵盤收起來就回原位）
+    in-out property <length> lift;
+    // （現在往上移多少, 鍵盤上緣）→ 該往上移多少（src/window_stack.rs 的 lift）
+    callback lift-for(length, length) -> length;
+    // 對話框比畫面高（電視）：方向鍵走到畫面外的欄位時捲到哪裡（0 或負；KDialog 的捲動區）。打開時歸零
+    in-out property <length> pan;
+    // （現在捲了多少, 畫面的高）→ 該捲多少，都是正的（src/window_stack.rs 的 pan）
+    callback pan-for(length, length) -> length;
+    // 焦點回到對話框的按鍵層（KDialog 的 mnkeys）：看不出停在哪裡，方向鍵走到這裡時再走一步
+    callback layer-focused();
+    // 方向鍵（電視的遙控器）沒有元件用到：換到下一個欄位，true＝上一個（src/window_stack.rs 的 step；只有單一視窗才接）
+    callback step(bool);
+    // 文字框拿著焦點時的每一個鍵先問它（字、Shift、Ctrl／Alt／Meta、連發）：方向鍵走過來的，上、下換欄位、確定叫出螢幕鍵盤；
+    // 回 true＝用掉了
+    callback text-key(string, bool, bool, bool) -> bool;
+    // 文字框的復原與重做要經過我們自己的（src/undo_step.rs 說明為什麼）。catch-undo 放在視窗最外層、每個有文字框的彈出框最外層的
+    // capture-key-pressed（攔截不會越過彈出框）：回 true＝復原或重做做完了，不再往下送。
+    // undo-step：我們自己的右鍵選單選了復原（false）、重做（true）；text-focus：焦點在標準文字框的話，右鍵選單換成 KTextMenu
+    public function catch-undo(e: KeyEvent) -> bool {
+        return e.modifiers.control && !e.modifiers.alt && !e.modifiers.meta && self.undo-key(e.text, e.modifiers.shift);
+    }
+    // Ctrl 按著時的字、有沒有 Shift
+    callback undo-key(string, bool) -> bool;
+    callback undo-step(bool);
+    callback text-focus();
+    // KTextMenu 開在哪裡（視窗座標）、哪幾項能選；menu-seq 變了＝打開；選了第幾項
+    in property <length> menu-x;
+    in property <length> menu-y;
+    in property <bool> menu-selected;
+    in property <bool> menu-filled;
+    in property <bool> menu-locked;
+    in property <int> menu-seq;
+    callback menu-picked(int);
+    // 焦點是不是在下拉選單上（上、下鍵不拿去換選項，只換欄位；確定才打開）
+    callback on-combo() -> bool;
+    // 確定鍵停在下拉選單上：打開它，回 true＝不當成對話框的主要按鈕
+    callback ok-key() -> bool;
+    // PC：上面還開著別的對話框，這個視窗先不能操作；按一下就把那個對話框帶到前面（src/window_stack.rs）
+    in property <bool> blocked;
+    callback blocked-press();
+}
+
+// 標準文字框（LineEdit、TextEdit）的右鍵選單，和 Slint 的一樣，只有復原、重做走我們自己的（src/undo_step.rs，文字框拿到焦點時
+// 換上）。有文字框的視窗各放一個，放在視窗的左上角：位置從那裡算起
+export component KTextMenu inherits Rectangle {
+    x: 0px;
+    y: 0px;
+    width: 0px;
+    height: 0px;
+    property <int> seq: KStack.menu-seq;
+    changed seq => { menu.show({ x: KStack.menu-x, y: KStack.menu-y }); }
+    // 從一格直接點到另一格時 typing 沒有變，所以文字框拿著焦點時隔一下就看一次
+    property <bool> typing: TextInputInterface.text-input-focused;
+    changed typing => { if (self.typing) { KStack.text-focus(); } }
+    Timer {
+        interval: 200ms;
+        running: root.typing;
+        triggered => { KStack.text-focus(); }
+    }
+    menu := ContextMenuArea {
+        enabled: false;
+        Menu {
+            MenuItem { title: @tr("LineEditBase" => "Undo"); enabled: !KStack.menu-locked; activated => { KStack.menu-picked(0); } }
+            MenuItem { title: @tr("LineEditBase" => "Redo"); enabled: !KStack.menu-locked; activated => { KStack.menu-picked(1); } }
+            MenuSeparator { }
+            MenuItem { title: @tr("LineEditBase" => "Cut"); enabled: KStack.menu-selected && !KStack.menu-locked; activated => { KStack.menu-picked(2); } }
+            MenuItem { title: @tr("LineEditBase" => "Copy"); enabled: KStack.menu-selected; activated => { KStack.menu-picked(3); } }
+            MenuItem { title: @tr("LineEditBase" => "Paste"); enabled: !KStack.menu-locked; activated => { KStack.menu-picked(4); } }
+            MenuItem { title: @tr("LineEditBase" => "Select All"); enabled: KStack.menu-filled; activated => { KStack.menu-picked(5); } }
+        }
+    }
+}
+
+// 蓋住整個視窗、滑鼠和觸控都不穿過去的一層（KDialog 與 Studio 主視窗在 blocked 時放在最上面）
+// 清單的鍵盤（dialogs §1「Tab 走得到每個欄位」）：疊在清單上面、不吃滑鼠；Tab 停得到，停著時畫一圈焦點框。
+// ↑／↓ 換列、Home／End 到頭尾、PageUp／PageDown 十列（按著 Shift＝延伸），選到的那一列捲進畫面；
+// 選單鍵與 Shift+F10＝右鍵選單、F2＝編輯、Del＝刪除（外面沒接就不做事）。Enter 照對話框的主要按鈕
+export component KListKeys inherits FocusScope {
+    // 它蓋在清單上面：自己拿焦點的話，那一下點擊會被它吃掉，列與列裡的輸入框都收不到。
+    // 所以不自己拿；列被按到時由清單呼叫 focus()
+    focus-on-click: false;
+    in property <int> current: -1;
+    in property <int> count;
+    // 一列的高、清單的 content-y（雙向綁定）與看得到的高
+    in property <length> row-size;
+    in-out property <length> scroll;
+    in property <length> view;
+    callback go(int, bool);
+    callback menu();
+    callback edit();
+    callback remove();
+    function to(i: int, shift: bool) {
+        let n = max(0, min(root.count - 1, i));
+        root.go(n, shift);
+        if (root.row-size > 0px) {
+            let top = n * root.row-size;
+            if (top < -root.scroll) {
+                root.scroll = -top;
+            } else if (top + root.row-size > -root.scroll + root.view) {
+                root.scroll = root.view - top - root.row-size;
+            }
+        }
+    }
+    key-pressed(e) => {
+        if (root.count == 0 || e.modifiers.control || e.modifiers.alt) { return reject; }
+        if (e.text == Key.DownArrow) { root.to(root.current + 1, e.modifiers.shift); return accept; }
+        if (e.text == Key.UpArrow) { root.to(root.current - 1, e.modifiers.shift); return accept; }
+        if (e.text == Key.PageDown) { root.to(root.current + 10, e.modifiers.shift); return accept; }
+        if (e.text == Key.PageUp) { root.to(root.current - 10, e.modifiers.shift); return accept; }
+        if (e.text == Key.Home) { root.to(0, e.modifiers.shift); return accept; }
+        if (e.text == Key.End) { root.to(root.count - 1, e.modifiers.shift); return accept; }
+        if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) { root.menu(); return accept; }
+        if (e.text == Key.F2) { root.edit(); return accept; }
+        if (e.text == Key.Delete) { root.remove(); return accept; }
+        reject
+    }
+    Rectangle {
+        border-width: root.has-focus ? 1px : 0px;
+        border-color: Palette.accent-background;
+    }
+}
+
+export component KBlocker inherits TouchArea {
+    callback press();
+    pointer-event(e) => {
+        if (e.kind == PointerEventKind.down) {
+            root.press();
+        }
+    }
+    scroll-event(e) => { accept }
+}
+
+// 觸控時按住圖示鈕看的提示（Slint 的 Tooltip 只認滑鼠停留，手指按住不會出現）：字與位置（視窗座標），
+// 由主視窗畫在最上層。空的＝不畫
+export global KTip {
+    in-out property <string> text;
+    in-out property <length> x;
+    in-out property <length> y;
+}
+
+// 圖示鈕按得到的地方（design/tablet-adaptation §4「長按圖示鈕顯示提示」）：觸控尺寸時按住 0.5 秒＝只看提示，放開不算點一下。
+// 滑鼠尺寸時和 TouchArea 一樣（提示用按鈕自己的 Tooltip）。按鈕本身有右鍵選單的不用這個（長按是右鍵選單）
+export component KTap inherits TouchArea {
+    in property <string> tip;
+    callback tapped();
+    // 按下的時間到了：這一下只看提示
+    property <bool> held;
+    pointer-event(e) => {
+        Kit.pressing(e);
+        if (e.kind == PointerEventKind.down) {
+            root.held = false;
+        }
+    }
+    clicked => {
+        if (!root.held) {
+            root.tapped();
+        }
+    }
+    Timer {
+        interval: 500ms;
+        running: Kit.touch && root.pressed && !root.held;
+        triggered => {
+            root.held = true;
+            KTip.x = root.absolute-position.x;
+            KTip.y = root.absolute-position.y + root.height + 10px;
+            KTip.text = root.tip;
+        }
+    }
+    changed pressed => {
+        if (!self.pressed && root.held) {
+            KTip.text = "";
+        }
+    }
+}
+
+// 觸控尺寸時按住不放＝右鍵（design/tablet-adaptation §9 A-4；PV-441）：按住 0.5 秒、手指沒移動超過 10 px，
+// 就照右鍵按下呼叫 pointer-event（右鍵選單照原本的寫法開）；之後的放開改成取消、不算點一下，移動也不再轉送。
+// 滑鼠尺寸（PC）時和 TouchArea 一樣：事件與屬性原樣轉送。
+// 繼承 Rectangle（透明）：放在非版面的父元件裡時和原本的 TouchArea 一樣撐滿父元件（沒有繼承的元件會用自己的偏好大小，裡面的
+// TouchArea 偏好大小是 0——整塊點不到；測試抓到）
+export component KPress inherits Rectangle {
+    in property <bool> enabled: true;
+    in property <MouseCursor> mouse-cursor: MouseCursor.default;
+    // 這一下按住不放要不要當右鍵（例：時間軸的方塊開始拖邊緣時不要）
+    in property <bool> hold-enabled: true;
+    out property <length> mouse-x: ta.mouse-x;
+    out property <length> mouse-y: ta.mouse-y;
+    out property <length> pressed-x: ta.pressed-x;
+    out property <length> pressed-y: ta.pressed-y;
+    out property <bool> pressed: ta.pressed;
+    out property <bool> has-hover: ta.has-hover;
+    callback clicked();
+    callback double-clicked();
+    callback moved();
+    callback pointer-event(event: PointerEvent);
+    callback scroll-event(event: PointerScrollEvent) -> EventResult;
+    // 按下了、還在等滿 0.5 秒
+    property <bool> holding;
+    // 這一下已經當成右鍵
+    property <bool> held;
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.mouse-cursor;
+        pointer-event(e) => {
+            if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                root.held = false;
+                root.holding = true;
+            }
+            if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+                root.holding = false;
+            }
+            if (root.held && e.button == PointerEventButton.left && e.kind == PointerEventKind.up) {
+                root.held = false;
+                root.pointer-event({
+                    button: e.button,
+                    kind: PointerEventKind.cancel,
+                    modifiers: e.modifiers,
+                    touch-finger-id: e.touch-finger-id,
+                });
+            } else {
+                root.pointer-event(e);
+            }
+        }
+        clicked => {
+            if (!root.held) {
+                root.clicked();
+            }
+        }
+        double-clicked => {
+            if (!root.held) {
+                root.double-clicked();
+            }
+        }
+        moved => {
+            if (root.holding && (abs(self.mouse-x - self.pressed-x) > 10px || abs(self.mouse-y - self.pressed-y) > 10px)) {
+                root.holding = false;
+            }
+            if (!root.held) {
+                root.moved();
+            }
+        }
+        scroll-event(e) => {
+            return root.scroll-event(e);
+        }
+    }
+    Timer {
+        interval: 500ms;
+        running: Kit.touch && root.hold-enabled && root.holding && ta.pressed;
+        triggered => {
+            root.holding = false;
+            root.held = true;
+            root.pointer-event({
+                button: PointerEventButton.right,
+                kind: PointerEventKind.down,
+                modifiers: { alt: false, control: false, shift: false, meta: false },
+                touch-finger-id: 0,
+            });
+        }
+    }
+}
+
+export component KDialog inherits Window {
+    // 有文字框拿到焦點：Android 這時才讓文字輸入 View 拿焦點、叫出螢幕鍵盤（同 LyricsView 的 typing-changed；
+    // 繼承來的 callback 不會開給 Rust，所以經 KStack 報）
+    property <bool> typing: TextInputInterface.text-input-focused;
+    changed typing => { KStack.typing(self.typing); }
+    KTextMenu { }
+    // 自己處理 Alt＋字母的對話框（桌面歌詞設定：Rust 的 mnemonic()，文字框裡也按得到）設 true，對話框這一層就不先看
+    in property <bool> own-mnemonics;
+    // Esc＝按標題列的 ✕、Enter＝按主要按鈕（design/dialogs §0「鍵盤」；Qt 的 QDialog）：裡面的元件沒有用到的才到這一層。
+    // 單行的輸入框會自己吃掉 Enter，所以先看一眼（框照樣收到，先送出打的字）；多行的框正在打字時 Enter 是換行（multi-line 寫 true），
+    // 輸入框的 Enter 另有用處的對話框寫 own-enter
+    in-out property <bool> multi-line;
+    in-out property <bool> own-enter;
+    // 按住 Enter 一直做下去（尋找：一路找下去，同 Qt 版）；其他對話框不接連發的 Enter
+    in property <bool> repeat-enter;
+    // 會改資料的確認（影響預覽、刪除；dialogs §1）：剛出現的 0.5 秒內、按住連發時，不收會按到按鈕的鍵——
+    // 開出它的那一下多按的不會同意
+    in property <bool> confirm-guard;
+    property <bool> armed;
+    Timer {
+        interval: 500ms;
+        running: root.confirm-guard && !root.armed;
+        triggered => { root.armed = true; }
+    }
+    // 按 Esc 時先問對話框自己（例：先取消裡面那一排問題）：處理了回 true，就不關
+    callback escape-first() -> bool;
+    // 分頁的對話框：Ctrl+Tab、Ctrl+PgDn 下一頁（1），加 Shift 或 Ctrl+PgUp 上一頁（-1）；換了回 true
+    callback page-step(int) -> bool;
+    // 按主要按鈕（這一輪按鍵都處理完才按；同一輪叫幾次都只按一下——輸入框的 accepted 也叫它：螢幕鍵盤的「完成」不一定送出 Enter 鍵）
+    public function press-default() {
+        Mn.dn = 0;
+        Mn.dseq += 1;
+        mn-def.running = true;
+    }
+    property <bool> stacked: KStack.stacked;
+    // 疊上來時主視窗的大小：用 init／changed 抄一份給標題列與內容的上限用（Slint 1.19 起，上限直接寫 root.width／height 會和排版互相依賴（綁定循環，以後可能在執行時當掉）；
+    // 抄下來的值不算綁定，平板轉向時照樣跟著更新）
+    // 繼承的對話框也讀得到（StudioMessage 照它判斷窄的畫面、內文的上限）
+    out property <length> host-width;
+    out property <length> host-height;
+    // 疊在主視窗上、寬度放不下桌面大小的內容（同樣抄一份，不和排版互相依賴）
+    out property <bool> stacked-narrow: root.stacked && root.host-width < 1060px;
+    init => {
+        self.host-width = self.width;
+        self.host-height = self.height;
+        KStack.need-width = self.body-min-width;
+        KStack.need-height = self.body-min-height;
+    }
+    // 視窗一開始的焦點給接 Alt＋字母的那一層（對話框自己有 forward-focus 的照它的、蓋過這個；
+    // 焦點在裡面的元件時，沒吃掉的鍵一樣往上到這一層）
+    forward-focus: mnkeys;
+    changed width => { self.host-width = self.width; }
+    changed height => { self.host-height = self.height; }
+    // 內容自己寫了位置與大小的對話框（曲目資訊）量不到最少要多高：由它自己給
+    in property <length> own-min-height;
+    // 視窗的最大尺寸照內容（和直接繼承 Window 時一樣）；內容外面那一層在排版裡不設上限，PC 才會照樣撐滿視窗
+    max-width: content.max-width;
+    max-height: content.max-height;
+    // 最小與建議大小也要照內容明寫：下面那一層有 y（往上移、避開螢幕鍵盤），Slint 算視窗大小時不計寫了 x、y 的元件，
+    // 少了這幾行，沒有自己寫高度的對話框在電腦上打開只有 10 px 高。平板疊在主視窗上，大小照內容，不用建議值
+    min-width: KStack.single ? 0px : content.min-width;
+    min-height: KStack.single ? 0px : content.min-height;
+    preferred-width: KStack.single ? 0px : content.preferred-width;
+    preferred-height: KStack.single ? 0px : content.preferred-height;
+    // 內容最少要多寬、多高。對話框自己寫 min-width、min-height 時會蓋掉上面的，所以一律寫 max(固定值, root.body-min-…)：
+    // 只寫固定值的話，字比較長或多一列時，最下面、最右邊的按鈕會被視窗切掉
+    out property <length> body-min-width: content.min-width;
+    out property <length> body-min-height: max(content.min-height, root.own-min-height);
+    changed body-min-width => { KStack.need-width = self.body-min-width; }
+    changed body-min-height => { KStack.need-height = self.body-min-height; }
+    // 對話框自己的寬。疊在主視窗上時 root.width 是整個螢幕的寬，拿它算欄寬會把旁邊的欄擠掉
+    out property <length> body-width: root.stacked ? min(KStack.width * Kit.grow, root.host-width - 32px) : root.width;
+    property <bool> lifting: root.stacked && root.typing && root.virtual-keyboard-size.height > 0;
+    // 內容（連標題列與四周的留白）縮到最小還比畫面高出多少
+    property <length> spill: root.stacked ? max(0px, root.body-min-height + Kit.row + 32px - root.host-height) : 0px;
+    changed spill => { KStack.pan = max(KStack.pan, -root.spill); }
+    changed lifting => { if (!self.lifting) { pan-t.running = true; } }
+    Timer {
+        interval: 100ms;
+        running: root.lifting;
+        triggered => { KStack.lift = KStack.lift-for(KStack.lift, root.virtual-keyboard-position.y); }
+    }
+    // 開著的時候轉向，底圖的比例就不對了：只留底色
+    if root.stacked: Rectangle {
+        property <float> now: root.height / 1px * KStack.backdrop.width;
+        width: root.width;
+        height: root.height;
+        background: Palette.background;
+        Image {
+            width: parent.width;
+            height: parent.height;
+            source: KStack.backdrop;
+            image-fit: fill;
+            visible: abs(parent.now - root.width / 1px * KStack.backdrop.height) <= 0.03 * parent.now;
+        }
+    }
+    if root.stacked: Rectangle {
+        width: root.width;
+        height: root.height;
+        background: #00000073;
+        // 點到底圖不穿過去（PC 的對話框開著時主視窗也點不到）
+        TouchArea { }
+    }
+    // 內容比畫面高時（電視），Tab 與方向鍵走得到畫面外的欄位：Slint 只略過不在捲動區裡的，走到了也會捲過去。
+    // 不接手指；內容放得下時沒有可以捲的
+    Flickable {
+        width: root.width;
+        height: root.height;
+        interactive: false;
+        content-width: root.width;
+        content-height: root.height + root.spill;
+        content-y <=> KStack.pan;
+        HorizontalLayout {
+            y: root.lifting ? -KStack.lift : 0px;
+            width: root.width;
+            height: root.height + root.spill;
+            padding: root.stacked ? 16px : 0px;
+            alignment: root.stacked ? LayoutAlignment.center : LayoutAlignment.stretch;
+            VerticalLayout {
+                alignment: root.stacked ? LayoutAlignment.center : LayoutAlignment.stretch;
+                if root.stacked: Rectangle {
+                    height: Kit.row;
+                    min-width: min(KStack.width * Kit.grow, root.host-width - 32px);
+                    background: Palette.alternate-background;
+                    Text {
+                        x: Kit.gap;
+                        width: parent.width - Kit.row - Kit.gap;
+                        height: parent.height;
+                        text: root.title;
+                        color: Palette.foreground;
+                        font-size: Kit.text;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    TouchArea {
+                        x: parent.width - self.width;
+                        width: Kit.row;
+                        height: parent.height;
+                        clicked => {
+                            KStack.close();
+                        }
+                        KGlyph {
+                            width: parent.width;
+                            height: parent.height;
+                            name: "close";
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    Rectangle {
+                        max-width: 100000px;
+                        max-height: 100000px;
+                        background: root.stacked ? root.background : transparent;
+                        content := Rectangle {
+                            // Alt＋字母（助記符）：對話框裡沒被別的元件吃掉的鍵都會往上到這裡；Alt 按著時英文標字母。
+                            // 焦點在文字框裡時文字框會先把 Alt＋字母吃掉——Qt 的助記符在文字框裡照樣按得到，所以只有這時先看（capture；
+                            // 欄位標籤 KBuddy 的測試查到）。錄快捷鍵的框不是文字框，不受影響
+                            mnkeys := FocusScope {
+                                focus-gained => { KStack.layer-focused(); }
+                                capture-key-pressed(e) => {
+                                    if (KStack.blocked) {
+                                        return accept;
+                                    }
+                                    if (KStack.catch-undo(e)) {
+                                        return accept;
+                                    }
+                                    if (KStack.single && root.spill > 0px) {
+                                        pan-t.running = false;
+                                        pan-t.running = true;
+                                    }
+                                    // 按住 Esc、Enter 連發的：上一層已經收掉了，不再關這一層、不按到這一層的按鈕（多行的框裡 Enter 是換行）
+                                    if (e.repeat && (e.text == Key.Escape
+                                        || (e.text == Key.Return && !root.repeat-enter && !(root.typing && root.multi-line)))) {
+                                        return accept;
+                                    }
+                                    // 換頁的組合鍵先攔：分頁清單、捲動區會自己吃掉 PgUp／PgDn
+                                    if (e.modifiers.control && !e.modifiers.alt && !e.modifiers.meta
+                                        && (e.text == Key.Tab || e.text == Key.Backtab || e.text == Key.PageDown || e.text == Key.PageUp)
+                                        && root.page-step(e.text == Key.PageUp || e.text == Key.Backtab || (e.text == Key.Tab && e.modifiers.shift) ? -1 : 1)) {
+                                        return accept;
+                                    }
+                                    if (root.confirm-guard && (!root.armed || e.repeat)
+                                        && (e.text == Key.Return || e.text == " " || (e.modifiers.alt && e.text != Key.Alt))) {
+                                        return accept;
+                                    }
+                                    if (root.typing && !root.own-mnemonics && e.modifiers.alt && !e.modifiers.control && !e.modifiers.meta && e.text.character-count == 1 && Mn.letter("&" + e.text.to-uppercase()) != "") {
+                                        Mn.hit = e.text.to-uppercase();
+                                        Mn.n = 0;
+                                        Mn.fpos = 0;
+                                        Mn.seq += 1;
+                                        mn-act.running = true;
+                                        return accept;
+                                    }
+                                    if (KStack.single && root.typing
+                                        && KStack.text-key(e.text, e.modifiers.shift, e.modifiers.control || e.modifiers.alt || e.modifiers.meta, e.repeat)) {
+                                        return accept;
+                                    }
+                                    if (KStack.single && !root.typing && e.text == Key.Return && !e.repeat
+                                        && !e.modifiers.alt && !e.modifiers.control && !e.modifiers.shift && !e.modifiers.meta && KStack.ok-key()) {
+                                        return accept;
+                                    }
+                                    if (KStack.single && !root.typing && (e.text == Key.UpArrow || e.text == Key.DownArrow)
+                                        && !e.modifiers.alt && !e.modifiers.control && !e.modifiers.shift && !e.modifiers.meta && KStack.on-combo()) {
+                                        KStack.step(e.text == Key.UpArrow);
+                                        return accept;
+                                    }
+                                    if (root.typing && !root.multi-line && !root.own-enter && e.text == Key.Return && !e.repeat
+                                        && !e.modifiers.alt && !e.modifiers.control && !e.modifiers.shift && !e.modifiers.meta) {
+                                        root.press-default();
+                                    }
+                                    reject
+                                }
+                                key-pressed(e) => {
+                                    if (e.text == Key.Escape && !e.repeat) {
+                                        if (!root.escape-first()) {
+                                            KStack.close();
+                                        }
+                                        return accept;
+                                    }
+                                    if (!root.typing && !root.own-enter && e.text == Key.Return && !e.repeat
+                                        && !e.modifiers.alt && !e.modifiers.control && !e.modifiers.shift && !e.modifiers.meta) {
+                                        root.press-default();
+                                        return accept;
+                                    }
+                                    if (KStack.single && !e.modifiers.alt && !e.modifiers.control && !e.modifiers.shift && !e.modifiers.meta
+                                        && (e.text == Key.UpArrow || e.text == Key.DownArrow || e.text == Key.LeftArrow || e.text == Key.RightArrow)) {
+                                        KStack.step(e.text == Key.UpArrow || e.text == Key.LeftArrow);
+                                        return accept;
+                                    }
+                                    if (e.text == Key.Alt) {
+                                        Mn.alt = true;
+                                        return reject;
+                                    }
+                                    if (e.modifiers.alt && !e.modifiers.control && !e.modifiers.meta && e.text.character-count == 1 && Mn.letter("&" + e.text.to-uppercase()) != "") {
+                                        Mn.hit = e.text.to-uppercase();
+                                        Mn.n = 0;
+                                        Mn.fpos = 0;
+                                        Mn.seq += 1;
+                                        mn-act.running = true;
+                                        return accept;
+                                    }
+                                    reject
+                                }
+                                key-released(e) => {
+                                    if (e.text == Key.Alt) {
+                                        Mn.alt = false;
+                                    }
+                                    reject
+                                }
+                                @children
+                            }
+                            // 等焦點換好、版面排好再看它在不在畫面裡
+                            pan-t := Timer {
+                                interval: 60ms;
+                                running: false;
+                                triggered => {
+                                    self.running = false;
+                                    // 螢幕鍵盤開著時照鍵盤移（上面的 lift），收起來再對一次
+                                    if (!root.lifting) {
+                                        KStack.pan = -min(root.spill, KStack.pan-for(-KStack.pan, root.host-height));
+                                    }
+                                }
+                            }
+                            // 第二步：等這一輪的報數（changed seq）都跑完再做
+                            mn-act := Timer {
+                                interval: 1ms;
+                                running: false;
+                                triggered => {
+                                    self.running = false;
+                                    Mn.act += 1;
+                                }
+                            }
+                            mn-def := Timer {
+                                interval: 1ms;
+                                running: false;
+                                triggered => {
+                                    self.running = false;
+                                    Mn.dact += 1;
+                                }
+                            }
+                        }
+                    }
+                    if root.stacked: Rectangle {
+                        width: 0px;
+                        // 內容縮到最小還比畫面高時，底色照內容撐滿
+                            min-height: max(min(KStack.height * Kit.grow, root.host-height - 32px - Kit.row), root.spill > 0px ? root.body-min-height : 0px);
+                    }
+                }
+            }
+        }
+    }
+    if KStack.blocked: KBlocker {
+        width: root.width;
+        height: root.height;
+        press => { KStack.blocked-press(); }
+    }
+}

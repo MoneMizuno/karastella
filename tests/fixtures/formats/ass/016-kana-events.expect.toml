@@ -1,0 +1,25 @@
+# 016 雙行的假名行事件（ass §7.5），讀入有假名行事件的 ASS（假名行帶 \fad、在 Layer 1、樣式 Kana）：
+# 不改（往返）→ 原文優先，假名行事件照 reading_raw 原樣寫。
+# 只改時間（shift、move；raw 清掉、模板留著）→ L 照 §7.7 換 \k 的長度；假名行事件以 reading_raw 的 Text 當模板，
+#   角色是掃光點之間的段，同樣只換 \k 的長度（\fad、Layer、樣式、邊距照留）。
+# 本工具的樣式組（tool）→ 假名行事件改用 Default-kana、重新產生，模板的 \fad 列 loss.format_attrs。
+# 同一個事件（same）→ 假名行用 \N 接在 L 後面、不寫 \k。
+format = "ass"
+recognize = ["split"]
+roundtrip = "lossless"
+[[write]]
+id = "shift"
+to = "ass"
+shift = 250
+[[write]]
+id = "move"
+to = "ass"
+set_start = [[9, 1, 1600]]
+[[write]]
+id = "tool"
+to = "ass"
+ass_styles = "tool"
+[[write]]
+id = "same"
+to = "ass"
+layout = "same"

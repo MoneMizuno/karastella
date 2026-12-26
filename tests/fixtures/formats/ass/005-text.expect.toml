@@ -1,0 +1,6 @@
+format = "ass"
+roundtrip = "lossless"
+canonical = true
+[[write]]
+id = "srt"
+to = "srt"

@@ -1,0 +1,135 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "title": "new",
+    "tags": [
+      {
+        "key": "ti",
+        "value": "new",
+        "origin": "lrc"
+      }
+    ]
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "role": "main",
+      "lines": [
+        {
+          "id": 2,
+          "words": [
+            {
+              "id": 3,
+              "text": "漢",
+              "start": 1000
+            },
+            {
+              "id": 4,
+              "text": "字",
+              "start": 1500
+            }
+          ],
+          "end": 2000
+        },
+        {
+          "id": 5,
+          "start": 3000,
+          "words": [
+            {
+              "id": 6,
+              "text": "明",
+              "start": 3000
+            },
+            {
+              "id": 7,
+              "text": "日",
+              "start": 3400,
+              "end": 3800
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "words": []
+        },
+        {
+          "id": 9,
+          "start": 5000,
+          "words": [
+            {
+              "id": 10,
+              "text": " ",
+              "start": 5000
+            },
+            {
+              "id": 11,
+              "text": "空",
+              "start": 5300
+            }
+          ],
+          "end": 5800
+        },
+        {
+          "id": 12,
+          "start": 6000,
+          "words": [
+            {
+              "id": 13,
+              "text": " "
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "start": 7000,
+          "end": 7500,
+          "words": [
+            {
+              "id": 15,
+              "text": " ",
+              "start": 7000
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "start": 8000,
+          "words": [
+            {
+              "id": 17,
+              "text": "海",
+              "start": 8000
+            },
+            {
+              "id": 18,
+              "text": " ",
+              "start": 8400
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "words": [
+            {
+              "id": 20,
+              "text": " \t "
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "end": 9500,
+          "words": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "format": "a2",
+    "encoding": "utf-8",
+    "bom": false,
+    "newline": "lf",
+    "decimals": 2
+  },
+  "next_id": 22
+}

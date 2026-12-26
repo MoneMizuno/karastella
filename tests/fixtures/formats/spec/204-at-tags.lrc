@@ -1,0 +1,13 @@
+@Title=T
+  @artist = A
+@Album	=	B
+@TaggingBy=C
+@EditedBy=D
+@Bgfile=bg.png
+@Bgfolder=img
+@Offset=0
+@Unknown=?
+@NoEquals
+@Na-me=x
+[00:01:00]a
+@Title=again

@@ -1,0 +1,89 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 11,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2500,
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>漢<00:01.50>字<00:01.80><00:02.00>空<00:02.50>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "start": 1000,
+              "text": "漢"
+            },
+            {
+              "end": 1800,
+              "id": 4,
+              "start": 1500,
+              "text": "字"
+            },
+            {
+              "id": 5,
+              "start": 2000,
+              "text": "空"
+            }
+          ]
+        },
+        {
+          "end": 4000,
+          "id": 6,
+          "raw": "[00:03.00]明日<00:04.00>",
+          "start": 3000,
+          "words": [
+            {
+              "id": 7,
+              "text": "明日"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "id": 8,
+          "raw": "[00:05.00]<00:05.00> 海<00:05.40>川<00:06.00>",
+          "seg_manual": true,
+          "start": 5000,
+          "words": [
+            {
+              "id": 9,
+              "start": 5000,
+              "text": " 海"
+            },
+            {
+              "id": 10,
+              "start": 5400,
+              "text": "川"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

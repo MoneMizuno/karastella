@@ -1,0 +1,199 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "singers": [
+    {
+      "id": 90,
+      "name": "Ann"
+    },
+    {
+      "id": 91,
+      "name": "Bob"
+    }
+  ],
+  "tracks": [
+    {
+      "id": 1,
+      "role": "main",
+      "lines": [
+        {
+          "id": 2,
+          "start": 1000,
+          "end": 3000,
+          "words": [
+            {
+              "id": 3,
+              "text": "空",
+              "start": 1000,
+              "readings": [
+                {
+                  "text": "そら",
+                  "segments": [
+                    {
+                      "text": "そ"
+                    },
+                    {
+                      "text": "ら",
+                      "start": 1300
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 4,
+              "text": "を"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "start": 4000,
+          "end": 6000,
+          "words": [
+            {
+              "id": 6,
+              "text": "海",
+              "start": 4000,
+              "readings": [
+                {
+                  "text": "うみ",
+                  "segments": [
+                    {
+                      "text": "う"
+                    },
+                    {
+                      "text": "み",
+                      "start": 4300
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 7,
+              "text": "を",
+              "start": 4800
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "start": 7000,
+          "end": 9000,
+          "reading_timing": "independent",
+          "reading_end": 8500,
+          "words": [
+            {
+              "id": 9,
+              "text": "山",
+              "start": 7000,
+              "readings": [
+                {
+                  "text": "やま",
+                  "segments": [
+                    {
+                      "text": "やま",
+                      "start": 7100
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 10,
+              "text": "へ"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "start": 10000,
+          "end": 11000,
+          "singers": [
+            90,
+            91
+          ],
+          "words": [
+            {
+              "id": 12,
+              "text": "川",
+              "start": 10000,
+              "readings": [
+                {
+                  "text": "かわ"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "start": 12000,
+          "end": 13000,
+          "singers": [
+            90
+          ],
+          "words": [
+            {
+              "id": 14,
+              "text": "森",
+              "start": 12000,
+              "readings": [
+                {
+                  "text": "もり"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "start": 14000,
+          "end": 15000,
+          "format_attrs": {
+            "vtt.id": "dup"
+          },
+          "words": [
+            {
+              "id": 16,
+              "text": "一"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "start": 16000,
+          "end": 17000,
+          "format_attrs": {
+            "vtt.id": "dup"
+          },
+          "words": [
+            {
+              "id": 18,
+              "text": "二"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "start": 18000,
+          "end": 19000,
+          "words": [
+            {
+              "id": 20,
+              "text": "a<b>&c\u0000d\re"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "source": {
+    "format": "vtt",
+    "encoding": "utf-8",
+    "bom": false,
+    "newline": "lf"
+  },
+  "next_id": 100
+}

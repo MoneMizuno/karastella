@@ -1,0 +1,5 @@
+# 012 雙行假名行＋翻譯行（和 formats/a2/017 同一份內容，開自動分軌）：shared、independent、
+# 對不齊的整行假名（reading_unaligned，雙行檔才做，§6.6 第 5 步）、含漢字的假名行；翻譯進翻譯軌。
+format = "a2"
+recognize = ["split"]
+roundtrip = "lossless"

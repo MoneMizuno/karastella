@@ -1,0 +1,9 @@
+format = "srt"
+roundtrip = "lossless"
+[[write]]
+id = "srt-fix"
+to = "srt"
+fix_player = true
+[[write]]
+id = "a2"
+to = "a2"

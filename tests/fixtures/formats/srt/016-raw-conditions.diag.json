@@ -1,0 +1,32 @@
+[
+  {
+    "args": {
+      "missing": "both"
+    },
+    "at": {
+      "line": 2,
+      "src_line": 1
+    },
+    "code": "cue.bad_timing",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "src_line": 1
+    },
+    "code": "cue.missing_index",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "form": "dot_form"
+    },
+    "at": {
+      "line": 3,
+      "src_col": 1,
+      "src_line": 4
+    },
+    "code": "time.player_mismatch",
+    "severity": "warning"
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "ext": "srt",
+  "losses": [
+    {
+      "code": "loss.format_attrs",
+      "count": 3,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        },
+        {
+          "line": 4,
+          "track": 1
+        },
+        {
+          "line": 6,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.reading",
+      "count": 1,
+      "positions": [
+        {
+          "line": 6,
+          "track": 1,
+          "word": 7
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

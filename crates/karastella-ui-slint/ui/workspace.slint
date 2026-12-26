@@ -1,0 +1,170 @@
+// Studio Rust 版的「檢視 ▸ 工作區 ▸ 管理…」與「另存目前配置…」的名稱對話框（design/dialogs §6「管理工作區」、§11 D10；
+// Qt 版 workspaces.py）。清單與能不能按由 Rust（src/studio_workspace.rs）給；這裡只畫。
+//
+// ┌ 管理工作區 ───────────────────────────┐
+// │ ┌──────────────────────────────┐ │
+// │ │ 文字整備（內建）                                │ │
+// │ │ 打點（內建）　★ 啟動時                          │ │  ← 選到的反白
+// │ │ 我的配置                                        │ │
+// │ └──────────────────────────────┘ │
+// │ [重新命名…(R)] [刪除(D)] [設為啟動時的工作區(S)]   [關閉] │  ← 內建的不能改名、刪除
+// └────────────────────────────────────┘
+// 名稱對話框：「名稱：」＋文字框＋確定、取消（Qt 版 QInputDialog.getText）。
+// 和 Qt 版不同（簡化，PV-371）：清單的右鍵選單（D10）改成那一排按鈕。
+import { ScrollView, LineEdit, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KButton, KCheck, KEmpty } from "kit.slint";
+
+export component StudioWorkspaceManage inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 460px;
+    preferred-height: 340px;
+    min-width: max(360px, root.body-min-width);
+    min-height: max(240px, root.body-min-height);
+    in property <[string]> rows;
+    in property <int> current;
+    in property <bool> can-rename;
+    in property <bool> can-delete;
+    in property <bool> can-startup;
+    in property <string> rename-text;
+    in property <string> delete-text;
+    in property <string> startup-text;
+    in property <string> close-text;
+    callback row-clicked(int);
+    callback rename();
+    callback delete();
+    callback startup();
+    callback close-clicked();
+
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.close-clicked();
+                return accept;
+            }
+            if (e.text == Key.DownArrow && root.current + 1 < root.rows.length) {
+                root.row-clicked(root.current + 1);
+                return accept;
+            }
+            if (e.text == Key.UpArrow && root.current > 0) {
+                root.row-clicked(root.current - 1);
+                return accept;
+            }
+            if (e.text == Key.Delete && root.can-delete) {
+                root.delete();
+                return accept;
+            }
+            if (e.text == Key.F2 && root.can-rename) {
+                root.rename();
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            padding: 8px;
+            spacing: Kit.gap;
+            Rectangle {
+                vertical-stretch: 1;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.control-background;
+                sv := ScrollView {
+                    content-width: self.visible-width;
+                    x: 1px;
+                    y: 1px;
+                    width: parent.width - 2px;
+                    height: parent.height - 2px;
+                    horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                    VerticalLayout {
+                        width: sv.visible-width;
+                        alignment: start;
+                        for r[i] in root.rows: Rectangle {
+                            height: 22px;
+                            background: i == root.current ? Palette.selection-background : transparent;
+                            Text {
+                                x: 6px;
+                                width: parent.width - 12px;
+                                text: r;
+                                color: i == root.current ? Palette.selection-foreground : Palette.foreground;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                            TouchArea {
+                                clicked => { root.row-clicked(i); }
+                                double-clicked => {
+                                    root.row-clicked(i);
+                                    if (root.can-rename) {
+                                        root.rename();
+                                    }
+                                }
+                            }
+                        }
+                        if root.rows.length == 0: KEmpty { height: 3 * Kit.row; }
+                    }
+                }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                KButton { text: root.rename-text; enabled: root.can-rename; clicked => { root.rename(); } }
+                KButton { text: root.delete-text; enabled: root.can-delete; clicked => { root.delete(); } }
+                KButton { text: root.startup-text; enabled: root.can-startup; clicked => { root.startup(); } }
+                Rectangle { horizontal-stretch: 1; }
+                KButton { text: root.close-text; clicked => { root.close-clicked(); } }
+            }
+        }
+    }
+}
+
+export component StudioNameDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 320px;
+    min-width: max(260px, root.body-min-width);
+    in property <string> label;
+    in-out property <string> value;
+    in property <string> ok-text;
+    in property <string> cancel-text;
+    // 檔名下面的核取方塊（空字串＝沒有；Android 的另存專案：嵌入音訊）
+    in property <string> check-text;
+    in-out property <bool> checked;
+    // 欄位下面的提示（設定時間：會一起改哪一站、比前一個早；空字串＝不佔位）；ready＝可以按確定
+    in-out property <string> note;
+    in-out property <bool> ready: true;
+    // 打了字
+    callback edited();
+    callback ok();
+    callback cancel();
+
+    FocusScope {
+        // 只收往上冒的鍵：Tab 與遙控器的方向鍵不停在這裡（停了看不見）
+        focus-on-tab-navigation: false;
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.cancel();
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            padding: 12px;
+            spacing: Kit.gap;
+            Text { text: root.label; }
+            LineEdit {
+                height: Kit.row;
+                text <=> root.value;
+                edited => { root.edited(); }
+                accepted => { root.press-default(); }
+            }
+            if root.note != "": Text { text: root.note; wrap: word-wrap; font-size: 12px; }
+            if root.check-text != "": KCheck { text: root.check-text; checked <=> root.checked; }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                alignment: end;
+                KButton { text: root.ok-text; primary: true; enabled: root.value != "" && root.ready; clicked => { root.ok(); } }
+                KButton { text: root.cancel-text; clicked => { root.cancel(); } }
+            }
+        }
+    }
+}

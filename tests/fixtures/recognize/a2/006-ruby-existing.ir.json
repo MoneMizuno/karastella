@@ -1,0 +1,90 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      },
+      {
+        "after_line": 2,
+        "key": "Ruby1",
+        "origin": "spec",
+        "raw": "@Ruby1=漢字,かんじ",
+        "value": "漢字,かんじ"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 11,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "options": {
+      "recognize.dual_line": "on",
+      "recognize.subtitle_layout": "separate"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2500,
+          "format_attrs": {
+            "reading_raw": "[00:01.00]<00:01.00>か<00:01.20>んじ<00:01.50>の<00:02.00>ほん<00:02.50>",
+            "reading_raw_basis": "1:f5d64334ff4dcf6632da8c16ae5063c4f09674b0e98ede96f514aa19f2ab5d35"
+          },
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>漢字<00:01.50>の<00:02.00>本<00:02.50>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "segments": [
+                    {
+                      "text": "か"
+                    },
+                    {
+                      "start": 1200,
+                      "text": "んじ"
+                    }
+                  ],
+                  "text": "かんじ"
+                }
+              ],
+              "start": 1000,
+              "text": "漢字"
+            },
+            {
+              "id": 4,
+              "start": 1500,
+              "text": "の"
+            },
+            {
+              "id": 5,
+              "readings": [
+                {
+                  "text": "ほん"
+                }
+              ],
+              "start": 2000,
+              "text": "本"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

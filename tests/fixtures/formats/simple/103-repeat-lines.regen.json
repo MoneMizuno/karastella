@@ -1,0 +1,13 @@
+{
+  "ext": "lrc",
+  "losses": [],
+  "notices": [
+    {
+      "args": {
+        "count": 2
+      },
+      "code": "export.repeat_lines_split",
+      "severity": "info"
+    }
+  ]
+}

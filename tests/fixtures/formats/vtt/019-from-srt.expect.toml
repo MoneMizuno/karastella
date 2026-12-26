@@ -1,0 +1,6 @@
+# 019 從 SRT 來的標記（webvtt §6.3；README §10.12 S-3）：<b> 照寫；<s>、<font>、{\…} 拿掉；沒開就關的 </i> 拿掉、
+# 沒關的 <i> 在結尾補上、<br> 換成換行——拿掉或配對時改動的列 loss.format_attrs。
+format = "srt"
+[[write]]
+id = "vtt"
+to = "vtt"

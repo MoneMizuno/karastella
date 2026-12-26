@@ -1,0 +1,6 @@
+12a
+mod ime_change;
+mod ime_echo;
+mod two_finger;
+pub use two_finger::{last_touch_down, set_touch_way, touch_down_count, TouchWay};
+.

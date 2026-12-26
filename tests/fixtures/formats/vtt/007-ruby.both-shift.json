@@ -1,0 +1,28 @@
+{
+  "ext": "vtt",
+  "losses": [
+    {
+      "code": "loss.track",
+      "count": 4,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        },
+        {
+          "line": 4,
+          "track": 1
+        },
+        {
+          "line": 7,
+          "track": 1
+        },
+        {
+          "line": 11,
+          "track": 1
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

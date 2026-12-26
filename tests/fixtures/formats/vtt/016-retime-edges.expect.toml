@@ -1,0 +1,20 @@
+# 016 模板換時間的邊界（webvtt §6.4）：第 1 個 cue 有大寫標籤 `<B>`（略過的標籤）、字元參照，最後一個單位有讀檔時當文字的
+# `<`（後面沒有 `>`，vtt.unclosed_tag）——換時間時照留；在 `<` 之後插入時間戳（insert：最後一個單位的明寫結束）時，
+# 那個 `<` 寫成 `&lt;`，不然插入的 `>` 會讓它變成標籤。
+# 第 2 個 cue 的模板有 `<ruby>`、這次不輸出ルビ（noruby）→ 模板對不上，重新產生，模板的標記列 loss.format_attrs。
+# 「寫完驗證不過改重新產生」要特製的模板，樣本造不出來。
+format = "vtt"
+roundtrip = "lossless"
+[[write]]
+id = "shift"
+to = "vtt"
+shift = 500
+[[write]]
+id = "insert"
+to = "vtt"
+set_end = [[0, 1, 2900]]
+[[write]]
+id = "noruby"
+to = "vtt"
+reading = "none"
+shift = 0

@@ -1,0 +1,320 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "singers": [
+    {
+      "id": 90,
+      "name": "Ann"
+    },
+    {
+      "id": 91,
+      "name": "Bob"
+    },
+    {
+      "id": 92,
+      "name": " Carl   X "
+    }
+  ],
+  "tracks": [
+    {
+      "id": 1,
+      "role": "main",
+      "lines": [
+        {
+          "id": 2,
+          "start": 1000,
+          "end": 5000,
+          "format_attrs": {
+            "vtt.lang": "ja"
+          },
+          "words": [
+            {
+              "id": 3,
+              "text": "あ",
+              "start": 1000
+            },
+            {
+              "id": 4,
+              "text": "い",
+              "start": 1500,
+              "end": 1600
+            },
+            {
+              "id": 5,
+              "text": "う",
+              "start": 1700
+            },
+            {
+              "id": 6,
+              "text": "え",
+              "start": 1400
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "start": 6000,
+          "end": 7000,
+          "words": [
+            {
+              "id": 8,
+              "text": "か",
+              "start": 6000,
+              "end": 6300
+            },
+            {
+              "id": 9,
+              "text": "き"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "start": 7000,
+          "end": 8000,
+          "words": [
+            {
+              "id": 11,
+              "text": "さ",
+              "start": 7000,
+              "end": 7600
+            },
+            {
+              "id": 12,
+              "text": "し",
+              "start": 7500
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "start": 8000,
+          "end": 9000,
+          "words": [
+            {
+              "id": 14,
+              "text": "た",
+              "start": 8000
+            },
+            {
+              "id": 15,
+              "text": "ち",
+              "start": 8300,
+              "end": 8800
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "start": 10000,
+          "end": 11000,
+          "words": [
+            {
+              "id": 17,
+              "text": "明",
+              "start": 10000,
+              "readings": [
+                {
+                  "text": "あした",
+                  "span": 2,
+                  "segments": [
+                    {
+                      "text": "あ"
+                    },
+                    {
+                      "text": "し",
+                      "start": 10200
+                    },
+                    {
+                      "text": "た",
+                      "start": 10600
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 18,
+              "text": "日",
+              "start": 10400
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "start": 11000,
+          "end": 12000,
+          "reading_timing": "independent",
+          "reading_end": 12000,
+          "words": [
+            {
+              "id": 20,
+              "text": "空",
+              "start": 11000,
+              "readings": [
+                {
+                  "text": "そら",
+                  "segments": [
+                    {
+                      "text": "そら",
+                      "start": 11000
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 21,
+              "text": "が",
+              "start": 11500,
+              "readings": [
+                {
+                  "text": "が",
+                  "segments": [
+                    {
+                      "text": "が",
+                      "start": 11500
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "start": 13000,
+          "end": 14000,
+          "words": [
+            {
+              "id": 23,
+              "text": "強",
+              "start": 13000,
+              "emphasis": true
+            },
+            {
+              "id": 24,
+              "text": "弱",
+              "start": 13500
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "start": 15000,
+          "end": 16000,
+          "singers": [
+            90,
+            91
+          ],
+          "words": [
+            {
+              "id": 26,
+              "text": "二人",
+              "start": 15000
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "start": 17000,
+          "end": 18000,
+          "singers": [
+            92
+          ],
+          "words": [
+            {
+              "id": 28,
+              "text": "名前",
+              "start": 17000
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "start": 19000,
+          "end": 20000,
+          "singers": [
+            90,
+            91
+          ],
+          "words": [
+            {
+              "id": 30,
+              "text": "前",
+              "start": 19000,
+              "format_attrs": {
+                "vtt.voice": "Ann"
+              }
+            },
+            {
+              "id": 31,
+              "text": "後",
+              "start": 19500,
+              "format_attrs": {
+                "vtt.voice": "Bob"
+              }
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "start": 21000,
+          "end": 22000,
+          "singers": [
+            90,
+            91
+          ],
+          "words": [
+            {
+              "id": 33,
+              "text": "昨",
+              "start": 21000,
+              "format_attrs": {
+                "vtt.voice": "Ann"
+              },
+              "readings": [
+                {
+                  "text": "きのう",
+                  "span": 2
+                }
+              ]
+            },
+            {
+              "id": 34,
+              "text": "日",
+              "start": 21500,
+              "format_attrs": {
+                "vtt.voice": "Bob"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "role": "translation",
+      "lang": "zh-Hant",
+      "lines": [
+        {
+          "id": 35,
+          "pair": 2,
+          "words": [
+            {
+              "id": 36,
+              "text": "啊咿嗚欸"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "source": {
+    "format": "vtt",
+    "encoding": "utf-8",
+    "bom": false,
+    "newline": "lf"
+  },
+  "next_id": 100
+}

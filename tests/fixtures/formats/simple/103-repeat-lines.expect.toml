@@ -1,0 +1,9 @@
+# 103 一行多個時間（lrc-family §4.5、§7.3）：照時間順序展開，同一個時間寫兩次照樣兩份；
+# 寫回一份一行（沒有逐字時間 → Semantic，§8），lrc.repeat_lines 記原檔有幾行。
+format = "simple"
+roundtrip = "semantic"
+via = ["a2"]
+[[write]]
+id = "regen"
+to = "simple"
+shift = 0

@@ -1,0 +1,22 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.line_break",
+      "count": 2,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 3
+        },
+        {
+          "line": 4,
+          "track": 1,
+          "word": 5
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

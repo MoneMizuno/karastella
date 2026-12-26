@@ -1,0 +1,106 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      },
+      {
+        "after_line": 2,
+        "key": "Ruby1",
+        "origin": "spec",
+        "raw": "@Ruby1=本,ほん",
+        "value": "本,ほん"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 10,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "options": {
+      "recognize.dual_line": "on",
+      "recognize.subtitle_layout": "separate"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2500,
+          "format_attrs": {
+            "reading_raw": "[00:01.00]<00:01.00>かんじ<00:01.40><00:01.50>の<00:02.10>ほん<00:02.60>",
+            "reading_raw_basis": "1:00a66bcc7d2e5b8d5396b158e93dbe838479b7616b92f8507be0406bc9890264"
+          },
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>漢字<00:01.50>の<00:02.00>本<00:02.50>",
+          "reading_end": 2600,
+          "reading_timing": "independent",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "segments": [
+                    {
+                      "start": 1000,
+                      "text": "かんじ"
+                    }
+                  ],
+                  "text": "かんじ"
+                }
+              ],
+              "start": 1000,
+              "text": "漢字"
+            },
+            {
+              "id": 4,
+              "readings": [
+                {
+                  "segments": [
+                    {
+                      "start": 1500,
+                      "text": "の"
+                    }
+                  ],
+                  "text": "の"
+                }
+              ],
+              "start": 1500,
+              "text": "の"
+            },
+            {
+              "id": 5,
+              "readings": [
+                {
+                  "segments": [
+                    {
+                      "start": 2100,
+                      "text": "ほん"
+                    }
+                  ],
+                  "text": "ほん"
+                }
+              ],
+              "start": 2000,
+              "text": "本"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "args": {
+      "missing": "both"
+    },
+    "at": {
+      "line": 4,
+      "src_line": 6
+    },
+    "code": "cue.bad_timing",
+    "severity": "error"
+  },
+  {
+    "args": {
+      "missing": "both"
+    },
+    "at": {
+      "line": 6,
+      "src_line": 10
+    },
+    "code": "cue.bad_timing",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "src_line": 11
+    },
+    "code": "cue.blank_line",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 13
+    },
+    "code": "time.tag_like_text",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 8,
+      "src_col": 1,
+      "src_line": 20
+    },
+    "code": "time.negative",
+    "severity": "error"
+  }
+]

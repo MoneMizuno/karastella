@@ -1,0 +1,47 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "offset": {
+      "ms": -2000,
+      "origin": "lrc",
+      "raw": "+2000"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "role": "main",
+      "lines": [
+        {
+          "id": 2,
+          "start": 1000,
+          "end": 2000,
+          "words": [
+            {
+              "id": 3,
+              "text": "a"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "start": 3000,
+          "end": 4000,
+          "words": [
+            {
+              "id": 5,
+              "text": "b"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "source": {
+    "format": "srt",
+    "encoding": "utf-8",
+    "bom": false,
+    "newline": "lf"
+  },
+  "next_id": 100
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "args": {
+      "basis": "utf16_pattern",
+      "encoding": "utf-16le",
+      "level": "likely"
+    },
+    "at": {
+      "src_line": 1
+    },
+    "code": "text.encoding_guessed",
+    "severity": "info"
+  }
+]

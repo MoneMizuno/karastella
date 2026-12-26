@@ -1,0 +1,8 @@
+# 019 另存的翻譯檔（webvtt §6.8）：主檔沒有 Language: → 翻譯檔也不新增（只寫 WEBVTT）。
+format = "vtt"
+recognize = ["split"]
+roundtrip = "lossless"
+[[write]]
+id = "sep"
+to = "vtt"
+translation = "separate"

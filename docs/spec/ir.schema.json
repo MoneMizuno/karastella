@@ -1,0 +1,687 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kotonoha:ir:1",
+  "title": "Karastella IR Document (ir_version 1)",
+  "description": "Karastella 中間表現（IR）第 1 版的嚴格 Schema（$id 沿用開發代號，以維持相容）；欄位意義見 docs/spec/ir-reference.md。時間是標籤座標的整數毫秒；空陣列與空物件一律省略（必要的 meta 除外）。時間順序與部分結構規則（id 唯一、參照有效、讀音分段相接等，見 ir-reference §6.1）不由 Schema 檢查，由驗證器處理。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ir_version", "meta", "tracks", "next_id"],
+  "properties": {
+    "ir_version": { "const": 1 },
+    "meta": { "$ref": "#/$defs/meta" },
+    "singers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/singer" } },
+    "tracks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/track" },
+      "contains": { "type": "object", "required": ["role"], "properties": { "role": { "const": "main" } } },
+      "minContains": 1,
+      "maxContains": 1,
+      "minItems": 1
+    },
+    "source": { "$ref": "#/$defs/source" },
+    "next_id": { "$ref": "#/$defs/id" }
+  },
+  "$defs": {
+    "id": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+    "ms": { "type": "integer", "minimum": 0, "maximum": 359999999 },
+    "offset_ms": { "type": "integer", "minimum": -86400000, "maximum": 86400000 },
+    "index": { "type": "integer", "minimum": 0 },
+    "lang": { "type": "string", "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$" },
+    "part": { "enum": ["lead", "backing", "adlib", "chorus"] },
+    "attrs": { "type": "object", "additionalProperties": { "type": "string" }, "minProperties": 1 },
+    "meta_tag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "value", "origin"],
+      "properties": {
+        "key": { "type": "string" },
+        "value": { "type": "string" },
+        "origin": { "enum": ["lrc", "spec", "ass", "vtt", "other"] },
+        "raw": { "type": "string" },
+        "after_line": { "$ref": "#/$defs/id" }
+      }
+    },
+    "credit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "value"],
+      "properties": {
+        "role": { "enum": ["lyrics", "music", "arrange", "vocal", "source", "other"] },
+        "label": { "type": "string" },
+        "value": { "type": "string" }
+      }
+    },
+    "offset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ms", "origin"],
+      "properties": {
+        "ms": { "$ref": "#/$defs/offset_ms" },
+        "origin": { "enum": ["lrc", "spec", "other"] },
+        "raw": { "type": "string" }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "title_display": { "type": "string" },
+        "artists": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "album": { "type": "string" },
+        "by": { "type": "string" },
+        "edited_by": { "type": "string" },
+        "length_ms": { "$ref": "#/$defs/ms" },
+        "credits": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/credit" } },
+        "offset": { "$ref": "#/$defs/offset" },
+        "tags": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/meta_tag" } }
+      }
+    },
+    "singer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "reading": { "type": "string" },
+        "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "kind": { "enum": ["person", "group", "all"], "default": "person" }
+      }
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": { "text": { "type": "string", "minLength": 1 }, "start": { "$ref": "#/$defs/ms" } }
+    },
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "base": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to"],
+          "properties": { "from": { "$ref": "#/$defs/index" }, "to": { "type": "integer", "minimum": 1 } }
+        },
+        "span": { "type": "integer", "minimum": 1, "default": 1 },
+        "segments": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/segment" } }
+      }
+    },
+    "line_reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "segments": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/segment" } }
+      }
+    },
+    "word": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "text": { "type": "string", "minLength": 1 },
+        "start": { "$ref": "#/$defs/ms" },
+        "end": { "$ref": "#/$defs/ms" },
+        "readings": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/reading" } },
+        "part": { "$ref": "#/$defs/part" },
+        "emphasis": { "type": "boolean", "default": false },
+        "format_attrs": { "$ref": "#/$defs/attrs" }
+      }
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["lyric", "passthrough"], "default": "lyric" },
+        "start": { "$ref": "#/$defs/ms" },
+        "end": { "$ref": "#/$defs/ms" },
+        "words": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/word" } },
+        "singers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+        "singer_prefix": { "type": "string" },
+        "marks": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "end": { "type": "boolean", "default": false },
+            "info": { "type": "boolean", "default": false }
+          },
+          "minProperties": 1
+        },
+        "pair": { "$ref": "#/$defs/id" },
+        "reading_timing": { "enum": ["shared", "independent"], "default": "shared" },
+        "reading_end": { "$ref": "#/$defs/ms" },
+        "reading_unaligned": { "$ref": "#/$defs/line_reading" },
+        "seg_manual": { "type": "boolean", "default": false },
+        "trailing_ws": { "type": "string" },
+        "format_attrs": { "$ref": "#/$defs/attrs" },
+        "raw": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "passthrough" } } },
+          "then": {
+            "required": ["raw"],
+            "propertyNames": { "enum": ["id", "kind", "raw", "format_attrs"] }
+          }
+        },
+        {
+          "if": { "required": ["reading_end"] },
+          "then": {
+            "required": ["reading_timing"],
+            "properties": { "reading_timing": { "const": "independent" } }
+          }
+        },
+        {
+          "if": { "required": ["reading_unaligned"] },
+          "then": {
+            "required": ["reading_timing"],
+            "properties": { "reading_timing": { "const": "independent" } }
+          }
+        }
+      ]
+    },
+    "track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "role": { "enum": ["main", "translation", "romanization", "simultaneous"] },
+        "name": { "type": "string" },
+        "lang": { "$ref": "#/$defs/lang" },
+        "scheme": { "type": "string" },
+        "default_part": { "$ref": "#/$defs/part" },
+        "lines": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/line" } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "role": { "const": "main" } } },
+          "then": { "properties": { "lines": { "items": { "not": { "required": ["pair"] } } } } }
+        },
+        {
+          "if": { "properties": { "role": { "const": "romanization" } } },
+          "else": { "not": { "required": ["scheme"] } }
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format"],
+      "properties": {
+        "format": {
+          "type": "string",
+          "pattern": "^(a2|spec|dot|simple|srt|vtt|ass|ext:[a-z0-9][a-z0-9._-]{0,63}:[a-z0-9][a-z0-9_-]{0,31})$"
+        },
+        "encoding": { "type": "string", "pattern": "^[a-z0-9._:-]+$" },
+        "encoding_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "bom": { "type": "boolean" },
+        "newline": { "enum": ["lf", "crlf", "cr", "mixed"] },
+        "final_newline": { "type": "boolean" },
+        "decimals": { "enum": [1, 2, 3] },
+        "file_name": { "type": "string" },
+        "stored_as": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "unedited": { "type": "boolean", "default": false },
+        "options": { "$ref": "#/$defs/attrs" }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["severity", "code", "message"],
+      "properties": {
+        "severity": { "enum": ["error", "warning", "info", "reminder"] },
+        "code": { "type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$" },
+        "args": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "integer"] },
+          "minProperties": 1
+        },
+        "at": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "track": { "$ref": "#/$defs/id" },
+            "line": { "$ref": "#/$defs/id" },
+            "word": { "$ref": "#/$defs/id" },
+            "reading": { "$ref": "#/$defs/index" },
+            "segment": { "$ref": "#/$defs/index" },
+            "tag": { "$ref": "#/$defs/index" },
+            "src_line": { "type": "integer", "minimum": 1 },
+            "src_col": { "type": "integer", "minimum": 1 }
+          },
+          "minProperties": 1
+        },
+        "message": { "type": "string" }
+      }
+    },
+    "read_output": {
+      "description": "外掛 reader 的回傳外殼：{ document, diagnostics? }（ir-reference §9、§11）；沒有診斷時省略 diagnostics。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document"],
+      "properties": {
+        "document": { "$ref": "#" },
+        "diagnostics": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/diagnostic" } }
+      }
+    },
+    "ir_location": {
+      "description": "IR 位置（會失去的分類與外掛寫出的違反位置）：diagnostic.at 去掉 src_line、src_col（extension-and-abi §2.5；diagnostics §2.5）。",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "track": {
+          "$ref": "#/$defs/id"
+        },
+        "line": {
+          "$ref": "#/$defs/id"
+        },
+        "word": {
+          "$ref": "#/$defs/id"
+        },
+        "reading": {
+          "$ref": "#/$defs/index"
+        },
+        "segment": {
+          "$ref": "#/$defs/index"
+        },
+        "tag": {
+          "$ref": "#/$defs/index"
+        }
+      },
+      "minProperties": 1
+    },
+    "plugin_options": {
+      "description": "外掛格式自己的讀或寫選項（描述檔宣告的鍵；本程式補齊預設值，沒有選項時是空物件）。",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]{0,31}$"
+      },
+      "additionalProperties": {
+        "type": [
+          "string",
+          "integer",
+          "boolean"
+        ]
+      },
+      "maxProperties": 32
+    },
+    "read_input": {
+      "description": "外掛 reader 的輸入（extension-and-abi §2.4）：本程式的編碼決定與讀檔選項。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "plugin"
+      ],
+      "properties": {
+        "host": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "encoding",
+            "artist_separators"
+          ],
+          "properties": {
+            "encoding": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "method",
+                "bom_len"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9._:-]+$"
+                },
+                "method": {
+                  "enum": [
+                    "specified",
+                    "remembered",
+                    "bom",
+                    "container",
+                    "format",
+                    "detected",
+                    "fallback"
+                  ]
+                },
+                "level": {
+                  "enum": [
+                    "certain",
+                    "likely",
+                    "probable",
+                    "guess"
+                  ]
+                },
+                "bom_len": {
+                  "enum": [
+                    0,
+                    2,
+                    3
+                  ]
+                }
+              }
+            },
+            "lang_hint": {
+              "$ref": "#/$defs/lang"
+            },
+            "artist_separators": {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16
+              }
+            }
+          }
+        },
+        "plugin": {
+          "$ref": "#/$defs/plugin_options"
+        }
+      }
+    },
+    "write_input": {
+      "description": "外掛 writer 的輸入（extension-and-abi §2.5）：文件、和格式無關的寫檔選項（鍵名同 settings §8.2）、外掛自己的寫選項。偏移已由本程式換算時 offset 固定是 apply；沒有要輸出的翻譯軌時省略 translation_tracks。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document",
+        "host",
+        "plugin"
+      ],
+      "properties": {
+        "document": {
+          "$ref": "#"
+        },
+        "host": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reading_output",
+            "reading_bracket",
+            "dual_fold",
+            "translation",
+            "simultaneous",
+            "singer_prefix",
+            "emphasis_bold",
+            "offset",
+            "last_word_cap_ms"
+          ],
+          "properties": {
+            "reading_output": {
+              "enum": [
+                "ruby",
+                "dual_line",
+                "both",
+                "none"
+              ]
+            },
+            "reading_bracket": {
+              "type": "boolean"
+            },
+            "dual_fold": {
+              "type": "boolean"
+            },
+            "translation": {
+              "enum": [
+                "inline",
+                "separate",
+                "none"
+              ]
+            },
+            "translation_tracks": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "simultaneous": {
+              "enum": [
+                "insert",
+                "none"
+              ]
+            },
+            "singer_prefix": {
+              "enum": [
+                "keep",
+                "rebuild",
+                "none"
+              ]
+            },
+            "emphasis_bold": {
+              "type": "boolean"
+            },
+            "offset": {
+              "enum": [
+                "keep_tag",
+                "apply"
+              ]
+            },
+            "last_word_cap_ms": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 60000
+            },
+            "encoding": {
+              "type": "string",
+              "pattern": "^[a-z0-9._:-]+$"
+            },
+            "bom": {
+              "type": "boolean"
+            },
+            "newline": {
+              "enum": [
+                "lf",
+                "crlf",
+                "cr"
+              ]
+            }
+          }
+        },
+        "plugin": {
+          "$ref": "#/$defs/plugin_options"
+        }
+      }
+    },
+    "write_output": {
+      "description": "外掛 writer 的輸出（extension-and-abi §2.5）：成功時 { files, losses?, notices?, lines? }；時間超出格式範圍時 { error }。files 的 text 與 bytes 二選一，照描述檔的 output。",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "files"
+          ],
+          "properties": {
+            "files": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 17,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "role"
+                ],
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "main",
+                      "translation"
+                    ]
+                  },
+                  "track": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "bytes": {
+                    "type": "string",
+                    "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+                  }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "text"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "bytes"
+                    ]
+                  }
+                ],
+                "if": {
+                  "properties": {
+                    "role": {
+                      "const": "translation"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "track"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "track"
+                    ]
+                  }
+                }
+              }
+            },
+            "losses": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "code",
+                  "positions"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^(loss|ext)\\.[a-z][a-z0-9_]*$"
+                  },
+                  "positions": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/ir_location"
+                    }
+                  }
+                }
+              }
+            },
+            "lines": {
+              "description": "選填（W-4）：主檔每一個寫出的實體行來自 IR 的哪一行、寫成什麼角色；本程式用來做模擬讀回（formats/README §8.4）。沒給時本程式提示讀回沒有核對。只列歌詞的行，檔頭標籤與空行不列。",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "row",
+                  "line",
+                  "role"
+                ],
+                "properties": {
+                  "row": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "主檔的第幾個實體行（從 1 起算，照 \\n 切）"
+                  },
+                  "line": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "role": {
+                    "enum": [
+                      "main",
+                      "reading",
+                      "translation",
+                      "romanization"
+                    ]
+                  }
+                }
+              }
+            },
+            "notices": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 256,
+              "items": {
+                "$ref": "#/$defs/diagnostic"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "error"
+          ],
+          "properties": {
+            "error": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "positions"
+              ],
+              "properties": {
+                "code": {
+                  "const": "write.out_of_range"
+                },
+                "positions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/ir_location"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fragment": {
+      "description": "剪貼簿片段：幾行（連同各非主軌的配對行）或幾個單位；貼上時重新發號、依 offset_ms 換算時間（ir-reference §8、§11）。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ir_version"],
+      "properties": {
+        "ir_version": { "const": 1 },
+        "lines": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/line" } },
+        "words": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/word" } },
+        "tracks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/track" } },
+        "singers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/singer" } },
+        "offset_ms": { "$ref": "#/$defs/offset_ms" }
+      },
+      "oneOf": [{ "required": ["lines"] }, { "required": ["words"] }],
+      "dependentRequired": { "tracks": ["lines"] }
+    }
+  }
+}

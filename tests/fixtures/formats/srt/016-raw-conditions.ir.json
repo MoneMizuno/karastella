@@ -1,0 +1,57 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 7,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "srt",
+    "newline": "lf",
+    "options": {
+      "subtitle.player_mismatch": "on"
+    },
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "00:00:00:5 --> broken"
+        },
+        {
+          "end": 2000,
+          "format_attrs": {
+            "srt.markup": "<i>漢字</i>"
+          },
+          "id": 3,
+          "raw": "00:00:01.000 --> 00:00:02.000\n<i>漢字</i>",
+          "start": 1000,
+          "words": [
+            {
+              "id": 4,
+              "text": "漢字"
+            }
+          ]
+        },
+        {
+          "end": 4000,
+          "id": 5,
+          "raw": "00:00:03,000 --> 00:00:04,000\n明日",
+          "start": 3000,
+          "words": [
+            {
+              "id": 6,
+              "text": "明日"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

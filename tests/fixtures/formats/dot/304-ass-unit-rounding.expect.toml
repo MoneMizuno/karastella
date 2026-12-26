@@ -1,0 +1,9 @@
+# 寫成 ASS：行頭與行尾剛好是 10 ms 的倍數、單位的時間不是（ass §7.4；ir-reference §5.5）。
+# 捨入成百分之一秒的單位逐一列 loss.rounding（和 LRC 系列一樣），換格式往返時這些位置不比。
+format = "dot"
+roundtrip = "lossless"
+canonical = true
+via = ["a2"]
+[[write]]
+id = "ass"
+to = "ass"

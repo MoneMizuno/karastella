@@ -1,0 +1,8 @@
+format = "srt"
+recognize = ["split"]
+roundtrip = "lossless"
+canonical = true
+[[write]]
+id = "sep"
+to = "srt"
+layout = "separate"

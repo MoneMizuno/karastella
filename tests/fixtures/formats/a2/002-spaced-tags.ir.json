@@ -1,0 +1,42 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 5,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 13100,
+          "id": 2,
+          "raw": "[00:12.00] <00:12.00> Hello <00:12.60> world <00:13.10>",
+          "seg_manual": true,
+          "start": 12000,
+          "words": [
+            {
+              "id": 3,
+              "start": 12000,
+              "text": " Hello "
+            },
+            {
+              "id": 4,
+              "start": 12600,
+              "text": " world "
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

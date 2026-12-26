@@ -1,0 +1,10 @@
+format = "ass"
+roundtrip = "lossless"
+canonical = true
+[[write]]
+id = "a2"
+to = "a2"
+[[write]]
+id = "none"
+to = "ass"
+reading = "none"

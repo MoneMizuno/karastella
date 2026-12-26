@@ -1,0 +1,10 @@
+{
+  "ext": "ass",
+  "losses": [],
+  "notices": [
+    {
+      "code": "export.ass_no_bom",
+      "severity": "info"
+    }
+  ]
+}

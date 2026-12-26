@@ -1,0 +1,52 @@
+# 018 編碼（ass §11）：UTF-8 有無 BOM、UTF-16、Shift_JIS 的舊 SSA；三種換行。
+# 位元組由樣本測試照這份配方產生（formats/README §9）；文字是自造的。
+ext = "ass"
+
+[[variant]]
+id = "utf8"
+pieces = [{ s = "[Script Info]\nScriptType: v4.00+\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,漢字\nDialogue: 0,0:00:03.00,0:00:04.00,Default,,0,0,0,,明日の天気\n" }]
+[variant.expect]
+format = "ass"
+roundtrip = "lossless"
+
+[[variant]]
+id = "utf8-bom"
+bom = true
+pieces = [{ s = "[Script Info]\nScriptType: v4.00+\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,漢字\nDialogue: 0,0:00:03.00,0:00:04.00,Default,,0,0,0,,明日の天気\n" }]
+[variant.expect]
+format = "ass"
+roundtrip = "lossless"
+
+[[variant]]
+id = "utf16le-bom"
+encoding = "utf-16le"
+bom = true
+pieces = [{ s = "[Script Info]\nScriptType: v4.00+\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,漢字\nDialogue: 0,0:00:03.00,0:00:04.00,Default,,0,0,0,,明日の天気\n" }]
+[variant.expect]
+format = "ass"
+roundtrip = "lossless"
+
+# 舊 SSA（ScriptType v4.00、[V4 Styles]、Marked 欄）用 Shift_JIS
+[[variant]]
+id = "ssa-sjis"
+encoding = "shift_jis"
+pieces = [{ s = "[Script Info]\nScriptType: v4.00\n\n[V4 Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, TertiaryColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, AlphaLevel, Encoding\nStyle: Default,Arial,48,16777215,255,0,0,0,0,1,2,0,2,20,20,20,0,128\n\n[Events]\nFormat: Marked, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: Marked=0,0:00:01.00,0:00:02.00,Default,,0000,0000,0000,,漢字のテスト\nDialogue: Marked=0,0:00:03.00,0:00:04.00,Default,,0000,0000,0000,,明日の天気は晴れです\n" }]
+[variant.expect]
+format = "ass"
+roundtrip = "lossless"
+
+[[variant]]
+id = "crlf"
+newline = "crlf"
+pieces = [{ s = "[Script Info]\nScriptType: v4.00+\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,漢字\nDialogue: 0,0:00:03.00,0:00:04.00,Default,,0,0,0,,明日の天気\n" }]
+[variant.expect]
+format = "ass"
+roundtrip = "lossless"
+
+[[variant]]
+id = "cr"
+newline = "cr"
+pieces = [{ s = "[Script Info]\nScriptType: v4.00+\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,漢字\nDialogue: 0,0:00:03.00,0:00:04.00,Default,,0,0,0,,明日の天気\n" }]
+[variant.expect]
+format = "ass"
+roundtrip = "lossless"

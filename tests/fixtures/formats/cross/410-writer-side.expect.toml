@@ -1,0 +1,15 @@
+format = "a2"
+[[write]]
+id = "sjis"
+to = "a2"
+encoding = "shift_jis"
+newline = "crlf"
+bom = true
+[[write]]
+id = "utf16"
+to = "a2"
+encoding = "utf-16le"
+bom = true
+[[write]]
+id = "spec"
+to = "spec"

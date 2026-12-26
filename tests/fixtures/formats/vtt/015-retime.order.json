@@ -1,0 +1,25 @@
+{
+  "ext": "vtt",
+  "losses": [
+    {
+      "code": "loss.word_time",
+      "count": 1,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 5
+        }
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "args": {
+        "count": 1
+      },
+      "code": "export.player_mismatch_kept",
+      "severity": "info"
+    }
+  ]
+}

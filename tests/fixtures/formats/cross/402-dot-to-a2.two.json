@@ -1,0 +1,48 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.rounding",
+      "count": 4,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        },
+        {
+          "line": 2,
+          "track": 1,
+          "word": 4
+        },
+        {
+          "line": 5,
+          "track": 1
+        },
+        {
+          "line": 8,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.rounding_push",
+      "count": 3,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        },
+        {
+          "line": 5,
+          "track": 1
+        },
+        {
+          "line": 5,
+          "track": 1,
+          "word": 7
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

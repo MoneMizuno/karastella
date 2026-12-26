@@ -1,0 +1,66 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "offset": {
+      "ms": -300,
+      "origin": "lrc",
+      "raw": "+300"
+    },
+    "tags": [
+      {
+        "key": "offset",
+        "origin": "lrc",
+        "raw": "[offset:x]",
+        "value": "x"
+      },
+      {
+        "key": "offset",
+        "origin": "lrc",
+        "raw": "[offset:+300]",
+        "value": "+300"
+      },
+      {
+        "key": "offset",
+        "origin": "lrc",
+        "raw": "[offset:-100]",
+        "value": "-100"
+      },
+      {
+        "key": "Offset",
+        "origin": "spec",
+        "raw": "@Offset=50",
+        "value": "50"
+      }
+    ]
+  },
+  "next_id": 4,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[00:01.00]a",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "a"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

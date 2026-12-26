@@ -1,0 +1,19 @@
+[package]
+name = "karastella-plugin-runtime"
+description = "Karastella 的格式外掛執行環境（Wasm 外掛，沒有任何權限）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+karastella-core = { path = "../karastella-core" }
+wasmtime = { version = "51.0.1", default-features = false, features = ["cranelift", "runtime", "std"] }
+
+[dev-dependencies]
+serde_json = "1.0.154"
+wat = "1.264.0"

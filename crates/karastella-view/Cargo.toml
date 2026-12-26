@@ -1,0 +1,18 @@
+[package]
+name = "karastella-view"
+description = "Karastella 的畫面邏輯（和介面框架無關）：桌面歌詞的對時、換頁、字型表、樣式"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+karastella-core = { path = "../karastella-core" }
+# 樣式包的內容（核心的 skin::parse 給 JSON）；核心已經用的同一套
+serde_json = "1"
+# 量字（字寬、上下緣）：核心已經用的同一版
+read-fonts = { version = "=0.46.0", default-features = false, features = ["std"] }

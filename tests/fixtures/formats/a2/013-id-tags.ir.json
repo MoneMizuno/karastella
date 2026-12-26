@@ -1,0 +1,152 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "album": "Album",
+    "artists": [
+      "X",
+      "Y"
+    ],
+    "by": "Maker",
+    "credits": [
+      {
+        "role": "lyrics",
+        "value": "Lyricist"
+      },
+      {
+        "label": "au",
+        "role": "other",
+        "value": "Writer"
+      }
+    ],
+    "length_ms": 200000,
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:]",
+        "value": ""
+      },
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:Title]",
+        "value": "Title"
+      },
+      {
+        "key": "ar",
+        "origin": "lrc",
+        "raw": "[ar:X、Y]",
+        "value": "X、Y"
+      },
+      {
+        "key": "al",
+        "origin": "lrc",
+        "raw": "[al:Album]",
+        "value": "Album"
+      },
+      {
+        "key": "au",
+        "origin": "lrc",
+        "raw": "[au:Writer]",
+        "value": "Writer"
+      },
+      {
+        "key": "lr",
+        "origin": "lrc",
+        "raw": "[lr:Lyricist]",
+        "value": "Lyricist"
+      },
+      {
+        "key": "length",
+        "origin": "lrc",
+        "raw": "[length:03:20]",
+        "value": "03:20"
+      },
+      {
+        "key": "by",
+        "origin": "lrc",
+        "raw": "[by:Maker]",
+        "value": "Maker"
+      },
+      {
+        "key": "re",
+        "origin": "lrc",
+        "raw": "[re:Tool]",
+        "value": "Tool"
+      },
+      {
+        "key": "ve",
+        "origin": "lrc",
+        "raw": "[ve:1.0]",
+        "value": "1.0"
+      },
+      {
+        "key": "tool",
+        "origin": "lrc",
+        "raw": "[tool:T]",
+        "value": "T"
+      },
+      {
+        "key": "xx",
+        "origin": "lrc",
+        "raw": "[xx:unknown]",
+        "value": "unknown"
+      },
+      {
+        "after_line": 2,
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:A]B]",
+        "value": "A]B"
+      },
+      {
+        "after_line": 2,
+        "key": "Title",
+        "origin": "spec",
+        "raw": "@Title=SpecTitle",
+        "value": "SpecTitle"
+      }
+    ],
+    "title": "Title"
+  },
+  "next_id": 6,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[ar:X][al:Y]",
+          "words": [
+            {
+              "id": 3,
+              "text": "[ar:X][al:Y]"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "raw": "[00:01.00]a",
+          "start": 1000,
+          "words": [
+            {
+              "id": 5,
+              "text": "a"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

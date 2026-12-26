@@ -1,0 +1,97 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "Ruby1",
+        "origin": "spec",
+        "raw": "@Ruby1=漢字,かんじ",
+        "value": "漢字,かんじ"
+      },
+      {
+        "key": "Ruby2",
+        "origin": "spec",
+        "raw": "@Ruby2=明日,あ[00:00.30]した",
+        "value": "明日,あ[00:00.30]した"
+      }
+    ]
+  },
+  "next_id": 8,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 1800,
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>漢<00:01.40>字<00:01.80>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "span": 2,
+                  "text": "かんじ"
+                }
+              ],
+              "start": 1000,
+              "text": "漢"
+            },
+            {
+              "id": 4,
+              "start": 1400,
+              "text": "字"
+            }
+          ]
+        },
+        {
+          "end": 2800,
+          "id": 5,
+          "raw": "[00:02.00]<00:02.00>明<00:02.40>日<00:02.80>",
+          "seg_manual": true,
+          "start": 2000,
+          "words": [
+            {
+              "id": 6,
+              "readings": [
+                {
+                  "segments": [
+                    {
+                      "text": "あ"
+                    },
+                    {
+                      "start": 2300,
+                      "text": "した"
+                    }
+                  ],
+                  "span": 2,
+                  "text": "あした"
+                }
+              ],
+              "start": 2000,
+              "text": "明"
+            },
+            {
+              "id": 7,
+              "start": 2400,
+              "text": "日"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

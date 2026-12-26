@@ -1,0 +1,7 @@
+# 024 資訊區塊與結尾標記（metadata-and-info-block §2、authoring-conventions §1）：
+# 開頭：和檔頭標題相同的曲名行（去掉「」）＋三行製作資訊（含譯者署名「翻譯：」→ Other）→ 資訊行；
+# 曲名填進 title_display，作詞、作曲、翻譯補進 credits。檔尾：最後一行的製作資訊 → 資訊行（作詞、作曲已有，不重複補）。
+# 結尾標記：最後一個不是資訊行的歌詞行，拿掉頭尾的「～」後是「終わり」。只加標記，寫回位元組不變。
+format = "simple"
+recognize = ["info", "split"]
+roundtrip = "lossless"

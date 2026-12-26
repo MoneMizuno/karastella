@@ -1,0 +1,131 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.line_end",
+      "count": 3,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        },
+        {
+          "line": 13,
+          "track": 1
+        },
+        {
+          "line": 21,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.reading_time",
+      "count": 6,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 3
+        },
+        {
+          "line": 2,
+          "track": 1,
+          "word": 5
+        },
+        {
+          "line": 13,
+          "track": 1
+        },
+        {
+          "line": 13,
+          "track": 1,
+          "word": 14
+        },
+        {
+          "line": 13,
+          "track": 1,
+          "word": 15
+        },
+        {
+          "line": 13,
+          "track": 1,
+          "word": 16
+        }
+      ]
+    },
+    {
+      "code": "loss.unit_boundary",
+      "count": 6,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 4
+        },
+        {
+          "line": 2,
+          "track": 1,
+          "word": 5
+        },
+        {
+          "line": 13,
+          "track": 1,
+          "word": 15
+        },
+        {
+          "line": 13,
+          "track": 1,
+          "word": 16
+        },
+        {
+          "line": 21,
+          "track": 1,
+          "word": 23
+        },
+        {
+          "line": 21,
+          "track": 1,
+          "word": 24
+        }
+      ]
+    },
+    {
+      "code": "loss.word_time",
+      "count": 6,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 4
+        },
+        {
+          "line": 2,
+          "track": 1,
+          "word": 5
+        },
+        {
+          "line": 13,
+          "track": 1,
+          "word": 15
+        },
+        {
+          "line": 13,
+          "track": 1,
+          "word": 16
+        },
+        {
+          "line": 21,
+          "track": 1,
+          "word": 23
+        },
+        {
+          "line": 21,
+          "track": 1,
+          "word": 24
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

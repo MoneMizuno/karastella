@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "args": {
+        "reason": "duet"
+      },
+      "at": {
+        "line": 4,
+        "track": 1
+      },
+      "code": "recognize.suggest_simultaneous",
+      "severity": "info"
+    }
+  ],
+  "items": [
+    {
+      "basis": "a_or_b",
+      "host": 6,
+      "item": "reading",
+      "line": 8
+    }
+  ]
+}

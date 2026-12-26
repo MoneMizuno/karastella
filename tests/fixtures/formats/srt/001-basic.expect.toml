@@ -1,0 +1,10 @@
+format = "srt"
+roundtrip = "lossless"
+canonical = true
+via = ["dot"]
+[[write]]
+id = "a2"
+to = "a2"
+[[write]]
+id = "spec"
+to = "spec"

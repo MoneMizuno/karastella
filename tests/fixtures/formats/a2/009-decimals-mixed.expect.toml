@@ -1,0 +1,15 @@
+# 009 小數位數混用（1、2、3 位；lrc-family §3.2「小數位數」、§7.2）。
+# 讀：.5＝500、.75＝750、.125＝125；SourceInfo.decimals＝3（最多的位數）。
+# 寫：沒改過照 raw；整份重新產生時沿用三位；指定兩位時 2.125 捨入成 2.13（loss.rounding）。
+format = "a2"
+roundtrip = "lossless"
+via = ["dot"]
+[[write]]
+id = "regen"
+to = "a2"
+shift = 0
+[[write]]
+id = "two"
+to = "a2"
+shift = 0
+decimals = 2

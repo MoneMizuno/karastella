@@ -1,0 +1,9 @@
+format = "a2"
+via = ["vtt"]
+[[write]]
+id = "vtt"
+to = "vtt"
+[[write]]
+id = "vtt-lang"
+to = "vtt"
+lang_tags = true

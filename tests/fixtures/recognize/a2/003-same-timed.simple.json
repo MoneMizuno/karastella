@@ -1,0 +1,102 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.line_end",
+      "count": 2,
+      "positions": [
+        {
+          "line": 7,
+          "track": 1
+        },
+        {
+          "line": 15,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.reading_time",
+      "count": 2,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        },
+        {
+          "line": 2,
+          "track": 1,
+          "word": 3
+        }
+      ]
+    },
+    {
+      "code": "loss.track",
+      "count": 1,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.unit_boundary",
+      "count": 4,
+      "positions": [
+        {
+          "line": 7,
+          "track": 1,
+          "word": 9
+        },
+        {
+          "line": 7,
+          "track": 1,
+          "word": 10
+        },
+        {
+          "line": 15,
+          "track": 1,
+          "word": 17
+        },
+        {
+          "line": 15,
+          "track": 1,
+          "word": 18
+        }
+      ]
+    },
+    {
+      "code": "loss.word_time",
+      "count": 5,
+      "positions": [
+        {
+          "line": 7,
+          "track": 1,
+          "word": 9
+        },
+        {
+          "line": 7,
+          "track": 1,
+          "word": 10
+        },
+        {
+          "line": 15,
+          "track": 1,
+          "word": 16
+        },
+        {
+          "line": 15,
+          "track": 1,
+          "word": 17
+        },
+        {
+          "line": 15,
+          "track": 1,
+          "word": 18
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

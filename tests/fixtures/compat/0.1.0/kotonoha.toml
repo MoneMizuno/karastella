@@ -1,0 +1,121 @@
+# 長期回歸樣本：這一版認得的每一個固定鍵各一個合法的值。
+settings_version = 1
+
+[general]
+workdir = 'lyrics'
+ui_language = 'ko'
+appearance = 'dark'
+text_scale = 1
+autosave_minutes = 1
+startup_workspace = 'a'
+
+[output]
+format = 'a2'
+reading_output = 'none'
+reading_bracket = true
+dual_fold = true
+translation = 'none'
+subtitle_layout = 'separate'
+simultaneous = 'none'
+singer_prefix = 'none'
+emphasis_bold = true
+offset = 'apply'
+decimals = 'auto'
+decimals_dot = 'auto'
+encoding = 'utf-8'
+bom = 'auto'
+newline = 'cr'
+line_end_guard_space = true
+line_trailing_space = 'strip'
+fix_player = true
+lang_tags = true
+ass_styles = 'tool'
+ass_karaoke = 'ko'
+
+[conventions]
+profile = 'a'
+recognize_info = true
+end_marker_words = ['a']
+recognize_prefix = true
+recognize_split = true
+recognize_layers = true
+recognize_position_fill = true
+
+[metadata]
+artist_separators = ['a']
+artist_join_separator = 'a'
+credit_label_profile = 'ja'
+normalize_enabled = true
+normalize_colon = 'keep'
+normalize_title_case = 'title'
+
+[legacy]
+space_markers = ['a']
+boundary_marker = 'a'
+strip_on_import = true
+
+[timing]
+last_word_cap_ms = 30500
+stall_untagged_safe_render = true
+stall_include_sokuon = true
+kana_whole_reading = true
+stall_autofill_write = 'exit'
+stall_autofill_offset_ms = 500
+stall_autofill_detect_gap_ms = 5000
+stall_autofill_include_space = true
+stall_autofill_include_symbol = true
+
+[editor]
+show_whitespace = true
+whitespace_style = 'none'
+latin_split = 'letter'
+time_format = 'seconds'
+follow_playhead = true
+timeline_wheel = 'zoom'
+timeline_follow = 'off'
+table_density = 'loose'
+table_font = 'a'
+table_font_size = 39
+seek_step_ms = 30050
+seek_step_shift_ms = 30050
+seek_step_ctrl_ms = 30050
+seek_step_alt_ms = 30050
+snap_zero_crossing = true
+snap_beat = true
+
+[tap]
+preroll_s = 2.5
+word_line_end_stop = true
+
+[audio]
+output_device = 'a'
+
+[logging]
+studio = true
+lyrics = true
+max_mb = 50
+keep_files = 10
+
+[discovery]
+order = ['workdir']
+fuzzy_match = true
+
+[fonts]
+extra_dirs = ['lyrics']
+disabled = ['a']
+
+[plugins]
+search_paths = ['lyrics']
+disabled = ['a']
+call_budget = 10050
+sniff_budget = 252
+memory_limit_mb = 544
+
+[limits]
+file_mb = 80
+lines = 250000
+units = 5000000
+line_kb = 160
+read_time_ms = 5000
+diagnostics_per_code = 500
+split_time_ms = 5000

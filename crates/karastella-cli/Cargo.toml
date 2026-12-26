@@ -1,0 +1,19 @@
+[package]
+name = "karastella-cli"
+description = "Karastella 的命令列工具（核心的薄殼）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "karastella"
+path = "src/main.rs"
+
+[dependencies]
+karastella-core = { path = "../karastella-core" }
+karastella-plugin-runtime = { path = "../karastella-plugin-runtime" }
+
+[lints]
+workspace = true

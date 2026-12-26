@@ -1,0 +1,59 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.format_attrs",
+      "count": 6,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        },
+        {
+          "line": 6,
+          "track": 1
+        },
+        {
+          "line": 9,
+          "track": 1
+        },
+        {
+          "line": 9,
+          "track": 1,
+          "word": 10
+        },
+        {
+          "line": 9,
+          "track": 1,
+          "word": 11
+        },
+        {
+          "line": 14,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.line_break",
+      "count": 1,
+      "positions": [
+        {
+          "line": 14,
+          "track": 1,
+          "word": 16
+        }
+      ]
+    },
+    {
+      "code": "loss.singer",
+      "count": 1,
+      "positions": [
+        {
+          "line": 9,
+          "track": 1
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

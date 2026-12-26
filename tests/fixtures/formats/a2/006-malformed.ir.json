@@ -1,0 +1,62 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 10,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[00:01.00]a[::]b<>c[:]d",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "a"
+            },
+            {
+              "id": 4,
+              "text": "b"
+            },
+            {
+              "id": 5,
+              "text": "c"
+            },
+            {
+              "id": 6,
+              "text": "d"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "raw": "[00:02.00][12]<3>[ab:cd]<00:02.5",
+          "start": 2000,
+          "words": [
+            {
+              "id": 8,
+              "text": "[12]<3>[ab:cd]<00:02.5"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "kind": "passthrough",
+          "raw": "[::]"
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

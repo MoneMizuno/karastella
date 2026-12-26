@@ -1,0 +1,10 @@
+# 011 清空畫面的空行、沒有時間的文字行、只有壞標籤的行（lrc-family §4.6）。
+format = "a2"
+roundtrip = "lossless"
+[[write]]
+id = "regen"
+to = "a2"
+shift = 0
+[[write]]
+id = "simple"
+to = "simple"

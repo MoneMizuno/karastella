@@ -1,0 +1,37 @@
+[package]
+name = "karastella-launcher"
+description = "發行版的啟動程式：清掉會讓別的程式碼載入的環境變數、限制 DLL 的搜尋位置、以隔離模式帶起內建的 Python"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# 不繼承 workspace 的 lints：Windows API 的呼叫在 win.rs 標明的地方開 unsafe。
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unwrap_used = "warn"
+
+[[bin]]
+name = "karastella-studio"
+path = "src/bin/karastella-studio.rs"
+
+[[bin]]
+name = "karastella-lyrics"
+path = "src/bin/karastella-lyrics.rs"
+
+# 播放器外掛的安裝輔助程式：安裝程式在需要系統管理員時只提升它
+[[bin]]
+name = "karastella-adapters"
+path = "src/bin/karastella-adapters.rs"
+
+[dependencies]
+serde_json = "1"
+sha2 = "0.10.9"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Diagnostics_ToolHelp", "Win32_System_LibraryLoader", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }

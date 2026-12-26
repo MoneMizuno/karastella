@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- 專案檔：紙張＋E 星空掃光：夜空裡一顆掃到一半的星——左半已唱、右半未唱 -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1f4a"/>
+      <stop offset="0.65" stop-color="#3a3f8f"/>
+      <stop offset="1" stop-color="#7a5aa8"/>
+    </linearGradient>
+  </defs>
+  <path d="M12 3 H40 L53 16 V61 H12 Z" fill="#ffffff" stroke="#6f7392" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M40 3 V16 H53" fill="#e9eaf2" stroke="#6f7392" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="32.5" cy="40" r="15" fill="url(#sky)"/>
+  <path d="M32.50,30.00 L35.32,37.12 L42.96,37.60 L37.07,42.48 L38.97,49.90 L32.50,45.80 L26.03,49.90 L27.93,42.48 L22.04,37.60 L29.68,37.12 Z" fill="#f7c948"/>
+  <path d="M31.00,46.75 L26.03,49.90 L27.93,42.48 L22.04,37.60 L29.68,37.12 L31.00,33.78 Z" fill="#ef4f78"/>
+  <path d="M32.50,30.00 L35.32,37.12 L42.96,37.60 L37.07,42.48 L38.97,49.90 L32.50,45.80 L26.03,49.90 L27.93,42.48 L22.04,37.60 L29.68,37.12 Z" fill="none" stroke="#fff4d6" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>

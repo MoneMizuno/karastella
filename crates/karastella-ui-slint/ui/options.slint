@@ -1,0 +1,429 @@
+// Studio 的「工具 ▸ 選項…」（design/dialogs §9.2；settings §8；Qt 版 apps/karastella_studio/options.py）。
+//
+// ┌ 選項 ─────────────────────────────────────────────────────┐
+// │ ┌ 分頁 ────┐ ┌ 內容（靠上、超過時捲動）─────────────────────┐ │
+// │ │ 一般 │ │ 介面語言 [ 跟隨系統 ▾ ] │ │
+// │ │ 外觀 │ │ 重新啟動後生效（說明，較淡） │ │
+// │ │ 輸出 … │ │ ☐ 寫記錄檔（Studio） （勾選沒有標籤欄）│ │
+// │ │ │ │ 讀音輸出 [ ルビ ▾ ] [全域] │ │
+// │ └──────────┘ └──────────────────────────────────────────────┘ │
+// │ 寫不進去、設定檔壞了的原因 │
+// │ [改用預設值並把壞檔改名保留] [確定] [取消] [套用] │
+// └────────────────────────────────────────────────────────────┘
+//
+// 每一頁是 Rust 給的一張列表（studio_options.rs），這裡只照表畫、把改動交回 Rust。尺寸照 kit.slint（§3）。
+import { CheckBox, ComboBox, LineEdit, TextEdit, StandardListView, ScrollView, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KLabel, KButton, KNumber, KCheck, KBuddy, KPress, KTipBody, KListKeys, Mn } from "kit.slint";
+
+// 一列：kind 0＝選項（options／index）、1＝勾選（label 就是勾選框的字；checked）、2＝整數（value、minimum、maximum、step、suffix）、
+// 3＝說明（text；indent＝接在上一列的欄位下面，從標籤欄之後開始；勾選也可以 indent：切分規則那一組）、4＝一行文字（text）、5＝好幾行文字（text，一行一項）、
+// 6＝只顯示的值（label＋text）、7＝按鈕（text＝按鈕的字；label＝標籤欄，可以空）、8＝只顯示的值＋按鈕（label、text、button）、
+// 9＝組的標題（text，粗體）、10＝清單（columns＝欄名、table＝每一列；index＝選到的那一列、-1＝沒有；enabled＝能選）
+// 共通：enabled＝能不能改；scope＝0 沒有範圍按鈕、1 全域、2 本專案；scope-enabled＝範圍按鈕能不能按
+// 清單的一列（kind 10）
+export struct OptionCells { cells: [string] }
+
+export struct OptionField {
+    idx: int,
+    kind: int,
+    label: string,
+    text: string,
+    button: string,
+    options: [string],
+    index: int,
+    checked: bool,
+    value: int,
+    minimum: int,
+    maximum: int,
+    step: int,
+    suffix: string,
+    indent: bool,
+    enabled: bool,
+    scope: int,
+    scope-enabled: bool,
+    columns: [string],
+    table: [OptionCells],
+}
+
+export struct OptionsText { title: string, ok: string, cancel: string, apply: string, reset-corrupt: string, global: string, project: string }
+
+export component StudioOptionsDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <OptionsText> text;
+    title: root.text.title;
+    preferred-width: 860px;
+    preferred-height: 600px;
+    min-width: max(720px, root.body-min-width);
+    min-height: max(480px, root.body-min-height);
+    // 窄的視窗：標籤欄、分頁清單縮一點（和桌面歌詞設定同一套）
+    property <length> label-w: Kit.label;
+    property <length> list-w: 180px;
+    function fit() {
+        self.label-w = self.width < 800px ? 140px : (self.width < 900px ? 170px : Kit.label);
+        self.list-w = self.width < 800px ? 140px : 180px;
+    }
+    changed width => { self.fit(); }
+    init => { self.fit(); }
+    in property <[StandardListViewItem]> pages;
+    in-out property <int> page;
+    changed page => { if (pagelist.current-item != root.page) { pagelist.set-current-item(root.page); } }
+    changed pages => { if (pagelist.current-item != root.page) { pagelist.set-current-item(root.page); } }
+    in property <[OptionField]> rows;
+    // 這一頁有表格：表格吃掉剩下的高度、框內捲動（Qt 版同；Studio 總覽 #51、#56）
+    in property <bool> fill;
+    in property <string> message;
+    // 整個對話框唯讀（設定檔壞了、較新版本、沒有設定資料夾）：確定、套用停用
+    in property <bool> readonly;
+    in property <bool> show-reset;
+    // 左下角「還原這一頁的預設值」「全部還原…」（Rust 版藍圖，還沒確認；空的時候沒有）
+    in property <string> reset-page;
+    in property <string> reset-all;
+    callback reset-page-clicked();
+    callback reset-all-clicked();
+    callback page-changed(int);
+    page-step(d) => {
+        if (root.pages.length > 0) {
+            pagelist.set-current-item(Math.mod(root.page + d + root.pages.length, root.pages.length));
+        }
+        return true;
+    }
+    callback enum-changed(int, int);
+    callback bool-changed(int, bool);
+    callback int-changed(int, int);
+    callback text-changed(int, string);
+    callback scope-toggled(int);
+    callback button-clicked(int);
+    // 同一列的第二顆按鈕（例：音訊頁「重測…」旁的「刪除」；enabled 用 checked）
+    callback button2-clicked(int);
+    // 清單沒有資料時中間的灰字
+    in property <string> empty-text: "（無資料）";
+    callback row-selected(int, int);
+    // 清單的右鍵選單：能選的（校正紀錄，D8）重測…、刪除；只顯示的（歌詞探索、外掛，D17）複製。
+    // list-menu(欄位, 列, 0＝重測｜1＝刪除｜2＝複製)
+    in property <string> menu-measure;
+    in property <string> menu-delete;
+    in property <string> menu-copy;
+    callback list-menu(int, int, int);
+    property <int> menu-field;
+    property <int> menu-row;
+    callback reset-corrupt();
+    callback ok();
+    callback cancel();
+    callback apply();
+    forward-focus: pagelist;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        HorizontalLayout {
+            spacing: Kit.group-gap;
+            vertical-stretch: 1;
+            pagelist := StandardListView {
+                width: root.list-w;
+                model: root.pages;
+                // 不直接綁 current-item：直接設值時清單裡另一個「焦點在哪一項」不跟著動（焦點框會一直停在第一項）；
+                // 換頁一律走 set-current-item（同時移焦點），程式換的頁在下面的 changed 補上
+                init => { self.set-current-item(root.page); }
+                current-item-changed(i) => {
+                    root.page = i;
+                    root.page-changed(i);
+                }
+            }
+            sv := ScrollView {
+                content-width: self.visible-width;
+                horizontal-stretch: 1;
+                horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                VerticalLayout {
+                    // 內容靠上排；多出來的高度留白（§3）；寬跟著看得到的寬
+                    width: sv.visible-width;
+                    // 有表格的頁：至少和看得到的高一樣高，多的高度給表格（其他列不長高）
+                    min-height: root.fill ? sv.visible-height : 0px;
+                    alignment: root.fill ? LayoutAlignment.stretch : LayoutAlignment.start;
+                    spacing: Kit.gap;
+                    padding-right: 12px;
+                    for f in root.rows: frow := HorizontalLayout {
+                        // 欄位標籤的 Alt＋字母（PV-502）：want 加一＝這一列的欄位拿焦點（欄位在各自的 if 裡，標籤直接叫不到）；
+                        // focused＝這一列的欄位有焦點（同字母輪流時算位置用）
+                        property <int> want;
+                        property <bool> focused;
+                        spacing: Kit.gap;
+                        alignment: start;
+                        vertical-stretch: f.kind == 10 ? 1 : 0;
+                        // 標籤欄：選項、整數、文字、只顯示的值、按鈕（有標籤時）。帶字母的只有能拿焦點的欄位（選項、整數、文字）
+                        if f.kind == 0 || f.kind == 2 || f.kind == 4 || f.kind == 5 || f.kind == 6 || f.kind == 8 || (f.kind == 7 && f.label != ""): KBuddy {
+                            width: root.label-w;
+                            max-height: (f.kind == 5) ? Kit.row : 100000px;
+                            top: f.kind == 5;
+                            text: f.label;
+                            enabled: f.enabled && !root.readonly;
+                            // 照舊只用 opacity 調淡（唯讀時字不變淡）
+                            dim-disabled: false;
+                            opacity: f.enabled ? 1 : 0.5;
+                            buddy-focused: frow.focused;
+                            jump => { frow.want += 1; }
+                        }
+                        // 接在欄位下面的說明：從標籤欄之後開始
+                        if (f.kind == 3 || f.kind == 1) && f.indent: Rectangle {
+                            width: root.label-w;
+                        }
+                        if f.kind == 0: ComboBox {
+                            property <int> want: frow.want;
+                            changed want => { self.focus(); }
+                            changed has-focus => { frow.focused = self.has-focus; }
+                            width: Kit.combo;
+                            height: Kit.row;
+                            enabled: f.enabled && !root.readonly;
+                            model: f.options;
+                            current-index: f.index;
+                            selected => { root.enum-changed(f.idx, self.current-index); }
+                        }
+                        if f.kind == 1: KCheck {
+                            width: f.scope > 0 ? root.label-w + Kit.gap + Kit.combo : self.preferred-width;
+                            height: Kit.row;
+                            text: f.label;
+                            enabled: f.enabled && !root.readonly;
+                            checked: f.checked;
+                            toggled => { root.bool-changed(f.idx, self.checked); }
+                        }
+                        if f.kind == 2: KNumber {
+                            property <int> want: frow.want;
+                            changed want => { self.focus(); }
+                            changed editing => { frow.focused = self.editing; }
+                            // 有「全域／本專案」鈕時補到下拉的寬：鈕和其他列對齊同一欄（Studio 總覽 #50）
+                            min-width: f.scope > 0 ? Kit.combo : 0px;
+                            value: f.value;
+                            minimum: f.minimum;
+                            maximum: f.maximum;
+                            step: f.step;
+                            suffix: f.suffix;
+                            enabled: f.enabled && !root.readonly;
+                            edited(v) => { root.int-changed(f.idx, v); }
+                        }
+                        if f.kind == 3: Text {
+                            horizontal-stretch: 1;
+                            text: f.text;
+                            wrap: word-wrap;
+                            opacity: 0.75;
+                        }
+                        if f.kind == 4: LineEdit {
+                            property <int> want: frow.want;
+                            changed want => { self.focus(); }
+                            changed has-focus => { frow.focused = self.has-focus; }
+                            width: Kit.combo;
+                            height: Kit.row;
+                            enabled: f.enabled && !root.readonly;
+                            text: f.text;
+                            edited(v) => { root.text-changed(f.idx, v); }
+                        }
+                        if f.kind == 5: TextEdit {
+                            property <int> want: frow.want;
+                            changed want => { self.focus(); }
+                            changed has-focus => {
+                                frow.focused = self.has-focus;
+                                root.multi-line = self.has-focus;
+                            }
+                            width: Kit.combo;
+                            // 五行高（Qt 版同）
+                            height: 5 * 20px + 12px;
+                            enabled: f.enabled && !root.readonly;
+                            text: f.text;
+                            edited(v) => { root.text-changed(f.idx, v); }
+                        }
+                        if f.kind == 6 || f.kind == 8: Text {
+                            horizontal-stretch: 1;
+                            // 至少一列高，長的路徑換行時照字高
+                            min-height: max(Kit.row, self.preferred-height);
+                            vertical-alignment: center;
+                            text: f.text;
+                            wrap: word-wrap;
+                        }
+                        if f.kind == 7: KButton {
+                            text: f.text;
+                            enabled: f.enabled;
+                            clicked => { root.button-clicked(f.idx); }
+                        }
+                        if f.kind == 7 && f.button != "": KButton {
+                            text: f.button;
+                            enabled: f.checked;
+                            clicked => { root.button2-clicked(f.idx); }
+                        }
+                        if f.kind == 8: KButton {
+                            text: f.button;
+                            enabled: f.enabled;
+                            clicked => { root.button-clicked(f.idx); }
+                        }
+                        // 清單：欄名一列＋每一列（欄寬平分；能選的點一下選到）
+                        if f.kind == 10: table-area := Rectangle {
+                            // 列被按到幾次：下面的鍵盤元件看到它變了就拿焦點
+                            property <int> presses;
+                            // 這一列是靠左排的：寬直接給到捲動區看得到的寬（扣掉右邊留給捲軸的 12 px）
+                            width: sv.visible-width - 12px;
+                            // 最少 5 列高；空間夠就吃掉剩下的高度，列多了框內捲動（Studio 總覽 #51、#56）
+                            min-height: 6 * 26px + 4px;
+                            vertical-stretch: 1;
+                            border-width: 1px;
+                            border-color: #80808060;
+                            VerticalLayout {
+                                padding: 2px;
+                                padding-left: 6px;
+                                padding-right: 6px;
+                                HorizontalLayout {
+                                    height: 26px;
+                                    spacing: Kit.gap;
+                                    for c in f.columns: Text {
+                                        horizontal-stretch: 1;
+                                        text: c;
+                                        font-weight: 700;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+                                }
+                                if f.table.length == 0: Text {
+                                    vertical-stretch: 1;
+                                    text: root.empty-text;
+                                    color: Palette.alternate-foreground;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                tsv := ScrollView {
+                                    content-width: self.visible-width;
+                                    vertical-stretch: 1;
+                                    visible: f.table.length > 0;
+                                    horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                                    VerticalLayout {
+                                    width: tsv.visible-width;
+                                    alignment: start;
+                                for row[k] in f.table: Rectangle {
+                                    height: 26px;
+                                    background: f.index == k ? Palette.selection-background : transparent;
+                                    HorizontalLayout {
+                                        spacing: Kit.gap;
+                                        for c in row.cells: Text {
+                                            horizontal-stretch: 1;
+                                            text: c;
+                                            color: f.index == k ? Palette.selection-foreground : Palette.foreground;
+                                            vertical-alignment: center;
+                                            overflow: elide;
+                                        }
+                                    }
+                                    KPress {
+                                        clicked => { table-area.presses += 1; if (f.enabled) { root.row-selected(f.idx, k); } }
+                                        pointer-event(e) => {
+                                            if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                                root.menu-field = f.idx;
+                                                root.menu-row = k;
+                                                table-area.presses += 1;
+                                                if (f.enabled) {
+                                                    root.row-selected(f.idx, k);
+                                                    edit-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                                                } else {
+                                                    copy-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                    }
+                                }
+                            }
+                            // 鍵盤：Tab 停在表格上，↑／↓ 換列
+                            if f.enabled && f.table.length > 0: KListKeys {
+                                property <int> presses: table-area.presses;
+                                changed presses => { self.focus(); }
+                                width: parent.width;
+                                height: parent.height;
+                                current: f.index;
+                                count: f.table.length;
+                                row-size: 26px;
+                                scroll <=> tsv.content-y;
+                                view: tsv.visible-height;
+                                go(i, shift) => { root.row-selected(f.idx, i); }
+                                menu => {
+                                    if (f.index >= 0) {
+                                        root.menu-field = f.idx;
+                                        root.menu-row = f.index;
+                                        edit-menu.show({ x: self.absolute-position.x + 24px, y: self.absolute-position.y + min((f.index + 2) * 26px + tsv.content-y, self.height - 8px) });
+                                    }
+                                }
+                            }
+                        }
+                        if f.kind == 9: Text {
+                            width: f.scope > 0 ? root.label-w + Kit.gap + Kit.combo : self.preferred-width;
+                            min-height: Kit.row;
+                            vertical-alignment: center;
+                            text: f.text;
+                            font-weight: 700;
+                        }
+                        // 全域／本專案（dialogs §9.2「範圍」）：點一下切換（PV-361）；每一列對齊同一欄（Qt 版同；勾選框、組標題的寬補到下拉的右緣）
+                        if f.scope > 0: KButton {
+                            min-width: 72px;
+                            text: f.scope == 2 ? root.text.project : root.text.global;
+                            enabled: f.scope-enabled && !root.readonly;
+                            if !Kit.touch && !f.scope-enabled: Tooltip { KTipBody { text: @tr("Options" => "未開啟可編輯的文件：只能變更全域設定。"); } }
+                            clicked => { root.scope-toggled(f.idx); }
+                        }
+                    }
+                }
+            }
+        }
+        if root.message != "": Text {
+            text: root.message;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            if root.reset-page != "": KButton {
+                text: root.reset-page;
+                enabled: !root.readonly;
+                clicked => { root.reset-page-clicked(); }
+            }
+            if root.reset-all != "": KButton {
+                text: root.reset-all;
+                enabled: !root.readonly;
+                clicked => { root.reset-all-clicked(); }
+            }
+            if root.show-reset: KButton {
+                text: root.text.reset-corrupt;
+                clicked => { root.reset-corrupt(); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            KButton {
+                text: root.text.ok;
+                primary: true;
+                enabled: !root.readonly;
+                clicked => { root.ok(); }
+            }
+            KButton {
+                text: root.text.cancel;
+                clicked => { root.cancel(); }
+            }
+            KButton {
+                text: root.text.apply;
+                enabled: !root.readonly;
+                clicked => { root.apply(); }
+            }
+        }
+    }
+    edit-menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem { title: Mn.shown(root.menu-measure); enabled: !root.readonly; activated => { root.list-menu(root.menu-field, root.menu-row, 0); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.menu-delete); enabled: !root.readonly; activated => { root.list-menu(root.menu-field, root.menu-row, 1); } }
+        }
+    }
+    copy-menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem { title: Mn.shown(root.menu-copy); activated => { root.list-menu(root.menu-field, root.menu-row, 2); } }
+        }
+    }
+}

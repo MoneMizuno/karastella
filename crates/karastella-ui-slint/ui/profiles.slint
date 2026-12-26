@@ -1,0 +1,173 @@
+// Studio 的「工具 ▸ 慣例 Profile ▸ 管理…」（design/dialogs §9、§11 D14；Qt 版 apps/karastella_studio/profiles.py 的 ManageDialog）。
+// 接線在 src/studio_profiles.rs。版面照 Qt 版——清單、一排套用／重新命名…／刪除／匯出…／匯入…、
+// 關閉靠右。刪除與取代前的確認在對話框裡問（PV-431，同外掛管理的 PV-416）。Rust 版不放助記符。內容由 Rust 給。
+//
+//   ┌ 慣例 Profile 管理 ──────────────────────────────────────┐
+//   │ ┌──────────────────────────────────────────────────────┐ │
+//   │ │ 預設（內建） │ │
+//   │ │ …（目前） │ │
+//   │ └──────────────────────────────────────────────────────┘ │
+//   │ （確認：說明＋[刪除／取代] [取消]） │
+//   │ [套用] [重新命名…] [刪除] [匯出…] [匯入…] [關閉] │
+//   └──────────────────────────────────────────────────────────┘
+import { ListView, Palette } from "std-widgets.slint";
+import { KPress, KDialog, Kit, KButton, KEmpty, Mn } from "kit.slint";
+
+export struct ProfilesText {
+    title: string,
+    apply: string,
+    rename: string,
+    remove: string,
+    export-file: string,
+    import-file: string,
+    close: string,
+}
+
+export component StudioProfilesDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <ProfilesText> text;
+    title: root.text.title;
+    preferred-width: 520px;
+    preferred-height: 360px;
+    min-width: max(420px, root.body-min-width);
+    min-height: max(280px, root.body-min-height);
+    // 清單的字（「預設（內建）」「名稱（目前）」）
+    in property <[string]> rows;
+    in-out property <int> current: -1;
+    // 選到的是內建的 default（重新命名、刪除、匯出停用）
+    in property <bool> builtin;
+    // 刪除、取代前的確認（PV-431）
+    in property <bool> asking;
+    in property <string> ask-text;
+    in property <string> ask-yes;
+    in property <string> ask-no;
+    callback pick(int);
+    callback apply();
+    callback rename();
+    callback remove();
+    callback export-file();
+    callback import-file();
+    callback closed();
+    callback ask-answer(bool);
+    property <bool> has: root.current >= 0 && !root.asking;
+    property <bool> own: root.has && !root.builtin;
+
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                if (root.asking) {
+                    root.ask-answer(false);
+                } else {
+                    root.closed();
+                }
+                return accept;
+            }
+            if (e.text == Key.Return && root.has) {
+                root.apply();
+                return accept;
+            }
+            if (e.text == Key.Delete && root.own) {
+                root.remove();
+                return accept;
+            }
+            if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) {
+                if (root.current >= 0 && !root.asking) {
+                    list-menu.show({ x: lb.absolute-position.x + 24px, y: lb.absolute-position.y + min((root.current + 1) * Kit.row, lb.height - 8px) });
+                }
+                return accept;
+            }
+            if (e.text == Key.DownArrow && root.current < root.rows.length - 1) {
+                root.pick(root.current + 1);
+                return accept;
+            }
+            if (e.text == Key.UpArrow && root.current > 0) {
+                root.pick(root.current - 1);
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            padding: 16px;
+            spacing: Kit.gap;
+            lb := Rectangle {
+                vertical-stretch: 1;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.background;
+                clip: true;
+                if root.rows.length == 0: KEmpty { width: parent.width; height: parent.height; }
+                ListView {
+                    for name[i] in root.rows: Rectangle {
+                        height: Kit.row;
+                        background: i == root.current ? Palette.accent-background : transparent;
+                        KPress {
+                            clicked => { root.pick(i); }
+                            double-clicked => {
+                                root.pick(i);
+                                root.apply();
+                            }
+                            pointer-event(e) => {
+                                if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                    root.pick(i);
+                                    list-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                                }
+                            }
+                        }
+                        HorizontalLayout {
+                            padding-left: 6px;
+                            padding-right: 6px;
+                            Text {
+                                text: name;
+                                vertical-alignment: center;
+                                overflow: elide;
+                                color: i == root.current ? Palette.accent-foreground : Palette.foreground;
+                            }
+                        }
+                    }
+                }
+            }
+            if root.asking: Rectangle {
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.alternate-background;
+                VerticalLayout {
+                    padding: Kit.gap;
+                    spacing: Kit.gap;
+                    Text { text: root.ask-text; wrap: word-wrap; }
+                    HorizontalLayout {
+                        spacing: Kit.gap;
+                        alignment: end;
+                        KButton { text: root.ask-yes; clicked => { root.ask-answer(true); } }
+                        KButton { text: root.ask-no; primary: true; clicked => { root.ask-answer(false); } }
+                    }
+                }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                KButton { text: root.text.apply; enabled: root.has; clicked => { root.apply(); } }
+                KButton { text: root.text.rename; enabled: root.own; clicked => { root.rename(); } }
+                KButton { text: root.text.remove; enabled: root.own; clicked => { root.remove(); } }
+                KButton { text: root.text.export-file; enabled: root.own; clicked => { root.export-file(); } }
+                KButton { text: root.text.import-file; enabled: !root.asking; clicked => { root.import-file(); } }
+                Rectangle { horizontal-stretch: 1; }
+                KButton { text: root.text.close; clicked => { root.closed(); } }
+            }
+        }
+    }
+    // 清單的選單（D14）：套用 ― 重新命名…／刪除 ― 匯出…
+    list-menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem { title: Mn.shown(root.text.apply); enabled: root.has; activated => { root.apply(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.rename); enabled: root.own; activated => { root.rename(); } }
+            MenuItem { title: Mn.shown(root.text.remove); enabled: root.own; activated => { root.remove(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.export-file); enabled: root.own; activated => { root.export-file(); } }
+        }
+    }
+}

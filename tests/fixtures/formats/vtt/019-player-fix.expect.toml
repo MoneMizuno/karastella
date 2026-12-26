@@ -1,0 +1,11 @@
+# 019 S-6（README §10.8）：瀏覽器讀不了的時間寫法（小數不是三位）——不勾照原文、提示 export.player_mismatch_kept；
+# 勾了修正改成規格寫法。
+format = "vtt"
+roundtrip = "lossless"
+[[write]]
+id = "keep"
+to = "vtt"
+[[write]]
+id = "fix"
+to = "vtt"
+fix_player = true

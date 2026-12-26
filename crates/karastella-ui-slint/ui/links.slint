@@ -1,0 +1,91 @@
+// Studio Rust 版的「工具 ▸ 修復捷徑…」（Qt 版 apps/karastella_studio/links.py 的 LinksDialog；
+// 藍圖 ui/blueprint/studio_main_bp.slint 的 BpLinks：兩行版面）。
+// 狀態的讀取、要做的事、確認與套用都在 Rust（src/studio_links.rs）；這裡只畫、只回報勾選。
+//
+// ┌ 修復捷徑 ──────────────────────────────┐
+// │ 勾選要有的捷徑，按「確定」後會再列一次要做的事。… │
+// │ [✓] 開始功能表：Karastella Studio │
+// │ 現在有 │ ← 現況在下一行、淡一點
+// │ [ ] 登入 Windows 時自動啟動 Karastella Lyrics（桌面歌詞） │ ← 同名但不是 Karastella：不能勾
+// │ ⚠ 有同名、但不是 Karastella 的捷徑：C:\…；不會動它 │
+// │ [確定] [取消] │
+// └────────────────────────────────┘
+import { CheckBox, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KButton, KGlyph, KEmpty } from "kit.slint";
+
+export struct LinkRow {
+    text: string,
+    status: string,
+    checked: bool,
+    // 0＝現在有／沒有、1＝指向舊的位置（會修）、2＝同名但不是 Karastella（不動、不能勾）
+    tone: int,
+}
+
+export component StudioLinksDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 560px;
+    min-width: max(420px, root.body-min-width);
+    in property <string> note;
+    in-out property <[LinkRow]> rows;
+    in property <string> ok-text;
+    in property <string> cancel-text;
+    // 勾選改了（第幾列、勾了沒）
+    callback toggled(int, bool);
+    callback ok();
+    callback cancel();
+
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.cancel();
+                return accept;
+            }
+            if (e.text == Key.Return) {
+                root.ok();
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            padding: 12px;
+            spacing: Kit.gap;
+            alignment: start;
+            Text { text: root.note; wrap: word-wrap; }
+            for r[i] in root.rows: VerticalLayout {
+                spacing: 0px;
+                CheckBox {
+                    // 藍圖的列高（標準勾選框預設比較高，五列加起來會把按鈕擠出 330 px）
+                    height: 26px;
+                    text: r.text;
+                    checked: r.checked;
+                    enabled: r.tone != 2;
+                    toggled => {
+                        root.toggled(i, self.checked);
+                    }
+                }
+                HorizontalLayout {
+                    // 和勾選的文字對齊（標準勾選框的方框＋間距，出圖量過：30 px）
+                    padding-left: 30px;
+                    spacing: 4px;
+                    if r.tone == 2: KGlyph { name: "warn"; width: 14px; height: 14px; size: 14px; }
+                    Text {
+                        text: r.status;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                        opacity: r.tone == 2 ? 0.9 : 0.65;
+                    }
+                }
+            }
+            if root.rows.length == 0: KEmpty { height: 3 * Kit.row; }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                alignment: end;
+                padding-top: 4px;
+                KButton { text: root.ok-text; primary: true; clicked => { root.ok(); } }
+                KButton { text: root.cancel-text; clicked => { root.cancel(); } }
+            }
+        }
+    }
+}

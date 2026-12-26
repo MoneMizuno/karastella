@@ -1,0 +1,292 @@
+// Studio 的「歌詞 ▸ 軌 ▸ 新增翻譯軌／羅馬字軌／同時歌詞軌…」與「軌設定…」（studio-ui §1.9、design/dialogs §6；
+// Qt 版 apps/karastella_studio/tracks.py 的 TrackDialog）。
+// 欄位的字、清單與警示由 Rust（src/studio_tracks.rs）給；這裡只畫、把改動與按鈕交回 Rust。
+//
+//   ┌ 新增軌 ───────────────────────────────────────────┐
+//   │ 名稱： [（空白＝依種類自動命名） ] │
+//   │ 語言： [例：ja、zh-Hant、en ] │
+//   │ 種類： [翻譯 ▾] │
+//   │ 拼寫系統： [hepburn ▾] │ ← 只有羅馬字出現
+//   │ 預設聲部： [無 ▾] │
+//   │ 排序（第幾條）： [ 2 ]▴▾ │ ← 主軌沒有這一列
+//   │ 預設聲部：這條軌上沒標聲部的單位，……（說明） │
+//   │ ⚠ 語言要寫成像 ja、zh-Hant、en 這樣的語言標籤。 │ ← 有問題時才出現
+//   │ [取消] [新增] │
+//   └─────────────────────────────────────────────────┘
+//
+// 照 Qt 版改：拼寫系統是可以打字的下拉（KEditCombo，預設空白＝不指定；PV-400 撤）、
+// 新增時種類也能換（只有主軌固定）、欄位跟著視窗伸展。主軌的種類下拉停用（Qt 版 setEnabled(False)，同一種做法）。
+import { ComboBox, LineEdit, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KButton, KNumber, KGlyph, KEditCombo, KBuddy } from "kit.slint";
+
+// 「歌詞 ▸ 配對到行…」（studio-ui §2.2、design/dialogs §6；Qt 版 tracks.py 的 PairDialog）。
+// 選了一行非主軌的行（只選一行）時可用；清單是「不配對」＋主歌詞的歌詞行。
+//
+//   ┌ 配對到行 ───────────────────────────────────────┐
+//   │ 配對到主歌詞： [第 3 行：… ▾] │
+//   │ 這條軌上原本配對到這一行主歌詞的 #2 會改成不配對。 │
+//   │ [取消] [套用] │
+//   └────────────────────────────────────────────────┘
+export struct PairText { title: string, target: string, cancel: string, apply: string }
+
+export component StudioPairDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <PairText> text;
+    title: root.text.title;
+    preferred-width: 560px;
+    min-width: max(440px, root.body-min-width);
+    in property <[string]> lines;
+    in-out property <int> target-index;
+    in property <string> note;
+    in property <bool> can-apply: true;
+    callback changed();
+    callback apply();
+    callback cancel();
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        alignment: start;
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KBuddy {
+                text: root.text.target;
+                buddy-focused: target-box.has-focus;
+                jump => { target-box.focus(); }
+            }
+            target-box := ComboBox {
+                // 行的文字可能很長：這一個下拉比別的寬，跟著視窗伸縮（固定寬的話，視窗縮到最小寬時右邊會被切掉）
+                horizontal-stretch: 1;
+                min-width: 200px;
+                height: Kit.row;
+                model: root.lines;
+                current-index <=> root.target-index;
+                selected => { root.changed(); }
+            }
+        }
+        if root.note != "": Text { text: root.note; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            padding-top: Kit.gap;
+            Rectangle { horizontal-stretch: 1; }
+            KButton { text: root.text.cancel; clicked => { root.cancel(); } }
+            KButton {
+                text: root.text.apply;
+                primary: true;
+                enabled: root.can-apply;
+                clicked => { root.apply(); }
+            }
+        }
+    }
+}
+
+// 「軌 ▸ 刪除目前軌…」的確認（design/dialogs §6：不另開影響預覽；預設按鈕是「取消」）。
+//
+//   ┌ 刪除目前軌 ───────────────────────────────────┐
+//   │ 刪除「翻譯 1」：12 行，其中 8 行有自己的時間。 │
+//   │ 可以用 Ctrl+Z 復原。 │
+//   │ [取消] [刪除（含 23 個時間）] │
+//   └─────────────────────────────────────────────┘
+export struct TrackDeleteText { title: string, cancel: string }
+
+export component StudioTrackDeleteDialog inherits KDialog {
+    confirm-guard: true;
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <TrackDeleteText> text;
+    title: root.text.title;
+    preferred-width: 480px;
+    min-width: max(400px, root.body-min-width);
+    in property <string> message;
+    // 「刪除」按鈕的字（有時間時寫明幾個）
+    in property <string> ok;
+    callback remove();
+    callback cancel();
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        alignment: start;
+        Text { text: root.message; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            padding-top: Kit.gap;
+            Rectangle { horizontal-stretch: 1; }
+            // 預設按鈕是「取消」（刪整條軌：不讓 Enter 直接刪）
+            KButton { text: root.text.cancel; primary: true; clicked => { root.cancel(); } }
+            KButton { text: root.ok; clicked => { root.remove(); } }
+        }
+    }
+}
+
+export struct TrackText {
+    title: string,
+    name: string,
+    name-hint: string,
+    lang: string,
+    lang-hint: string,
+    role: string,
+    scheme: string,
+    part: string,
+    order: string,
+    note: string,
+    cancel: string,
+    apply: string,
+}
+
+export component StudioTrackDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <TrackText> text;
+    title: root.text.title;
+    preferred-width: 560px;
+    min-width: max(480px, root.body-min-width);
+    in-out property <string> name;
+    in-out property <string> lang;
+    in property <[string]> roles;
+    in-out property <int> role-index;
+    in property <bool> role-enabled: true;
+    in property <[string]> schemes;
+    in-out property <string> scheme;
+    in property <bool> show-scheme;
+    in property <[string]> parts;
+    in-out property <int> part-index;
+    in-out property <int> order: 1;
+    in property <int> order-max: 1;
+    in property <bool> show-order;
+    in property <string> warn;
+    in property <bool> can-apply: true;
+    // 任一欄位改了：Rust 重算警示、套用按鈕的字與能不能按
+    callback edited();
+    callback apply();
+    callback cancel();
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        alignment: start;
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KBuddy {
+                width: Kit.form-label;
+                text: root.text.name;
+                buddy-focused: name-edit.has-focus;
+                jump => { name-edit.focus(); }
+            }
+            name-edit := LineEdit {
+                horizontal-stretch: 1;
+                height: Kit.row;
+                placeholder-text: root.text.name-hint;
+                text <=> root.name;
+                edited => { root.edited(); }
+            }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KBuddy {
+                width: Kit.form-label;
+                text: root.text.lang;
+                buddy-focused: lang-edit.has-focus;
+                jump => { lang-edit.focus(); }
+            }
+            lang-edit := LineEdit {
+                horizontal-stretch: 1;
+                height: Kit.row;
+                placeholder-text: root.text.lang-hint;
+                text <=> root.lang;
+                edited => { root.edited(); }
+            }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KBuddy {
+                width: Kit.form-label;
+                text: root.text.role;
+                buddy-focused: role-box.has-focus;
+                jump => { role-box.focus(); }
+            }
+            role-box := ComboBox {
+                horizontal-stretch: 1;
+                height: Kit.row;
+                enabled: root.role-enabled;
+                model: root.roles;
+                current-index <=> root.role-index;
+                selected => { root.edited(); }
+            }
+        }
+        if root.show-scheme: HorizontalLayout {
+            spacing: Kit.gap;
+            KBuddy {
+                width: Kit.form-label;
+                text: root.text.scheme;
+                buddy-focused: scheme-box.editing;
+                jump => { scheme-box.focus(); }
+            }
+            scheme-box := KEditCombo {
+                horizontal-stretch: 1;
+                model: root.schemes;
+                text <=> root.scheme;
+                edited => { root.edited(); }
+            }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KBuddy {
+                width: Kit.form-label;
+                text: root.text.part;
+                buddy-focused: part-box.has-focus;
+                jump => { part-box.focus(); }
+            }
+            part-box := ComboBox {
+                horizontal-stretch: 1;
+                height: Kit.row;
+                model: root.parts;
+                current-index <=> root.part-index;
+                selected => { root.edited(); }
+            }
+        }
+        if root.show-order: HorizontalLayout {
+            spacing: Kit.gap;
+            alignment: start;
+            KBuddy {
+                width: Kit.form-label;
+                text: root.text.order;
+                buddy-focused: order-box.editing;
+                jump => { order-box.focus(); }
+            }
+            order-box := KNumber {
+                value: root.order;
+                minimum: 1;
+                maximum: root.order-max;
+                step: 1;
+                edited(v) => {
+                    root.order = v;
+                    root.edited();
+                }
+            }
+        }
+        Text {
+            text: root.text.note;
+            wrap: word-wrap;
+            color: Palette.foreground;
+            opacity: 0.75;
+        }
+        if root.warn != "": HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            // 警示圖示用畫的（不靠字型的 ⚠）
+            KGlyph { name: "warn"; width: 16px; height: 18px; }
+            Text { text: root.warn; wrap: word-wrap; horizontal-stretch: 1; }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            padding-top: Kit.gap;
+            Rectangle { horizontal-stretch: 1; }
+            KButton { text: root.text.cancel; clicked => { root.cancel(); } }
+            KButton {
+                text: root.text.apply;
+                primary: true;
+                enabled: root.can-apply;
+                clicked => { root.apply(); }
+            }
+        }
+    }
+}

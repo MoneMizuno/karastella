@@ -1,0 +1,365 @@
+// Studio Rust 版的「影響預覽」（design/dialogs §2 的共用樣式；Qt 版 apps/karastella_studio/impact.py 的 ImpactPreview）。
+// 會改到你已經做好的東西之前，先列出改哪幾行、改前改後、會丟什麼。字由 Rust 照 Qt 版的翻譯填。
+// 版面：按鈕 32 px、四邊 16 px；結果欄的「會丟」「要你選」前面畫向量圖示（不靠字型的 ⚠ ◆）。
+//   ┌ 分割行（預覽） ──────────────────────────────────────────────────────┐
+//   │ 影響 2 行；會丟 1 個時間                                ☐ 只看會丟的   │
+//   │ 行     位置     改前          改後          結果      丟什麼      你的選擇 │
+//   │ 3      分割     你好世界      你好          ⚠ 會丟   時間 00:03.00  —      │
+//   │ —      新增     —             世界          修改      —           —      │
+//   │ 按兩下一列跳至位置；套用後可用 Ctrl+Z 復原                                │
+//   │                                          [取消]  [套用（會丟 1 個時間）]  │
+//   └────────────────────────────────────────────────────────────────┘
+// 清單上：↑↓ 移動、Enter 跳至位置、空白鍵切換勾選或換下一個選項；右鍵、選單鍵開選單（dialogs §2 的共用樣式）。
+import { CheckBox, ComboBox, ListView, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KButton, KGlyph, KEmpty, KCheck, KPress } from "kit.slint";
+
+export struct ImpactRow {
+    // 在全部的列裡是第幾列（跳至位置用；「只看會丟的」時清單換成另一份）
+    index: int,
+    line: string,
+    place: string,
+    before: string,
+    after: string,
+    result: string,
+    loses: bool,
+    choose: bool,
+    lost: string,
+    choice: string,
+    // 你的選擇：0＝只顯示、1＝勾選（choice 是勾選框的字）、2＝下拉（options、option-index）
+    pick: int,
+    checked: bool,
+    options: [string],
+    option-index: int,
+    // 選留哪一個聲部與強調的那一列：合成之後的單位（識別碼；0＝不是這種列）
+    attr: int,
+    // 跳至位置的目標（行的識別碼，0＝沒有；第幾個單位，-1＝行頭）
+    jump-line: int,
+    jump-unit: int,
+}
+
+export component StudioImpactDialog inherits KDialog {
+    confirm-guard: true;
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    in property <string> summary;
+    in property <string> only-text;
+    in-out property <bool> only-losses;
+    // 欄名：行、位置、改前、改後、結果、捨棄項目、您的選擇
+    in property <[string]> headers: ["行", "位置", "改前", "改後", "結果", "捨棄項目", "您的選擇"];
+    in property <[ImpactRow]> rows;
+    // 只有會丟的那幾列（「只看會丟的」勾著時顯示這一份）
+    in property <[ImpactRow]> loss-rows;
+    in property <string> hint;
+    // 指令自己的選項（例：依規則重切的「手動調整過的行也重切」）；空的＝沒有。改了交給 Rust 重算、換內容
+    in property <string> option-text;
+    in-out property <bool> option-checked;
+    callback option-toggled(bool);
+    in property <string> apply-text;
+    in property <string> cancel-text;
+    in property <bool> can-apply;
+    // 多一顆按鈕（空的＝沒有）；`alt-default`：它是預設（主要）按鈕
+    in property <string> alt-text;
+    in property <bool> alt-default;
+    callback alt();
+    callback apply();
+    callback cancel();
+    callback jump(int);
+    // 你的選擇改了（列在全部裡的序號）：交給 Rust 重算、換內容
+    callback row-checked(int, bool);
+    // 全部勾選、全部取消勾選（一次算完）
+    callback all-checked(bool);
+    callback row-option(int, int);
+    // 選單的字：跳至位置、選值、全部勾選、全部取消勾選、只看將捨棄的、複製、複製清單
+    in property <[string]> menu-text: ["", "", "", "", "", "", ""];
+    // 清單裡有勾選、下拉（每一列都高一點）；有勾選
+    in property <bool> tall;
+    in property <bool> any-check;
+    // 複製看得到的第幾列（-1＝全部，第一行是欄名）
+    callback copy(int);
+    property <length> row-h: root.tall ? 32px : 28px;
+    property <[ImpactRow]> shown: root.only-losses ? root.loss-rows : root.rows;
+    // 鍵盤與選單作用的那一列：看得到的第幾列；換內容、切換「只看將捨棄的」之後照 current-id（全部裡的序號）找回同一列
+    in-out property <int> current: -1;
+    in-out property <int> current-id: -1;
+    callback relocate();
+    property <ImpactRow> cur: root.current >= 0 && root.current < root.shown.length ? root.shown[root.current] : { index: -1 };
+    // 測試用：讓清單拿到鍵盤焦點
+    public function focus-list() {
+        list-keys.focus();
+    }
+    function move-to(r: int) {
+        if (root.shown.length == 0) {
+            return;
+        }
+        root.current = max(0, min(root.shown.length - 1, r));
+        root.current-id = root.shown[root.current].index;
+        // 捲到看得到
+        let top = root.current * root.row-h;
+        if (top + lv.content-y < 0) {
+            lv.content-y = -top;
+        }
+        if (top + root.row-h + lv.content-y > lv.visible-height) {
+            lv.content-y = lv.visible-height - top - root.row-h;
+        }
+    }
+    function toggle-current() {
+        if (root.cur.index >= 0 && root.cur.pick == 1) {
+            root.row-checked(root.cur.index, !root.cur.checked);
+        } else if (root.cur.index >= 0 && root.cur.pick == 2 && root.cur.options.length > 0) {
+            root.row-option(root.cur.index, mod(root.cur.option-index + 1, root.cur.options.length));
+        }
+    }
+    function key-menu() {
+        if (root.current < 0) {
+            root.move-to(0);
+        }
+        ctx.show({
+            x: list-keys.absolute-position.x + 24px,
+            y: list-keys.absolute-position.y + max(0, root.current + 1) * root.row-h + lv.content-y,
+        });
+    }
+    preferred-width: 860px;
+    preferred-height: 440px;
+    min-width: 690px;
+    min-height: max(300px, root.body-min-height);
+    // 「改前」「改後」的寬：其他欄（含最後一欄至少 120）、間距與留白以外的平分；窄的畫面收窄，不把右邊的按鈕擠出去，
+    // 寬的畫面放寬，連「位置」一起，字才不會被截短。
+    // 大小變了再指定、不寫成綁定：照視窗的寬綁定的話，會和排版互相依賴
+    property <length> place-w: 90px;
+    property <length> text-w: 150px;
+    property <length> room: root.body-width;
+    function fit-columns() {
+        root.place-w = max(90px, min(150px, 90px + (root.room - 860px) / 3));
+        root.text-w = root.room <= 0px ? 150px : max(60px, min(320px, (root.room - 472px - root.place-w) / 2));
+    }
+    changed room => { root.fit-columns(); }
+    init => { root.fit-columns(); }
+    // 欄寬（最後一欄撐滿）
+    pure function col-width(i: int) -> length {
+        return [56px, root.place-w, root.text-w, root.text-w, 90px, 120px, 0px][i];
+    }
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        if root.option-text != "": KCheck {
+            text: root.option-text;
+            checked <=> root.option-checked;
+            toggled => { root.option-toggled(self.checked); }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            Text {
+                text: root.summary;
+                wrap: word-wrap;
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+            }
+            KCheck {
+                text: root.only-text;
+                checked <=> root.only-losses;
+                toggled => { root.relocate(); }
+            }
+        }
+        // 表格：外框＋表頭＋分隔線，框內捲動（Qt 版 QTreeWidget；Studio 總覽 #18、#72）
+        Rectangle {
+            vertical-stretch: 1;
+            border-width: 1px;
+            border-color: Palette.border;
+            background: Palette.control-background;
+            VerticalLayout {
+                padding: 1px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    padding-left: 4px;
+                    height: 24px;
+                    for i in 6: Text {
+                        text: root.headers[i];
+                        width: root.col-width(i);
+                        font-weight: 700;
+                        color: Palette.alternate-foreground;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    // 最後一欄撐開：整排都寫死寬度的話，視窗的最大寬也跟著寫死、拉不寬
+                    Text {
+                        text: root.headers[6];
+                        min-width: 120px;
+                        horizontal-stretch: 1;
+                        font-weight: 700;
+                        color: Palette.alternate-foreground;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
+                Rectangle { height: 1px; background: Palette.border; }
+                if root.shown.length == 0: KEmpty { height: 3 * Kit.row; }
+                list-keys := FocusScope {
+                    vertical-stretch: 1;
+                    key-pressed(e) => {
+                        if (e.text == Key.UpArrow) { root.move-to(root.current < 0 ? 0 : root.current - 1); return accept; }
+                        if (e.text == Key.DownArrow) { root.move-to(root.current + 1); return accept; }
+                        if (e.text == Key.Home) { root.move-to(0); return accept; }
+                        if (e.text == Key.End) { root.move-to(root.shown.length - 1); return accept; }
+                        if (e.text == Key.PageUp) { root.move-to(root.current - max(1, floor(lv.visible-height / root.row-h) - 1)); return accept; }
+                        if (e.text == Key.PageDown) { root.move-to(max(0, root.current) + max(1, floor(lv.visible-height / root.row-h) - 1)); return accept; }
+                        // Enter 在清單上是「跳至位置」，不按到套用（dialogs §2）
+                        if (e.text == Key.Return) {
+                            if (root.cur.index >= 0) { root.jump(root.cur.index); }
+                            return accept;
+                        }
+                        if (e.text == Key.Space) { root.toggle-current(); return accept; }
+                        if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) { root.key-menu(); return accept; }
+                        reject
+                    }
+                lv := ListView {
+                    for r[i] in root.shown: Rectangle {
+                        height: root.row-h;
+                        background: i == root.current ? Palette.selection-background.with-alpha(list-keys.has-focus ? 0.28 : 0.14)
+                            : ta.has-hover ? Palette.alternate-background : transparent;
+                        border-width: i == root.current && list-keys.has-focus ? 1px : 0px;
+                        border-color: Palette.selection-background;
+                        // 在勾選框、下拉的下面：按它們照舊；按一下這一列＝換目前這一列，按兩下跳至位置，右鍵＝選單
+                        ta := KPress {
+                            pointer-event(e) => {
+                                if (e.kind == PointerEventKind.down) {
+                                    root.current = i;
+                                    root.current-id = r.index;
+                                    list-keys.focus();
+                                    if (e.button == PointerEventButton.right) {
+                                        ctx.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                                    }
+                                }
+                            }
+                            double-clicked => { root.jump(r.index); }
+                        }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            padding-left: 4px;
+                            Text { text: r.line; width: root.col-width(0); vertical-alignment: center; overflow: elide; }
+                            Text { text: r.place; width: root.col-width(1); vertical-alignment: center; overflow: elide; }
+                            Text { text: r.before; width: root.col-width(2); vertical-alignment: center; overflow: elide; }
+                            Text { text: r.after; width: root.col-width(3); vertical-alignment: center; overflow: elide; }
+                            HorizontalLayout {
+                                width: root.col-width(4);
+                                spacing: 4px;
+                                if r.loses || r.choose: KGlyph {
+                                    width: 16px;
+                                    name: r.loses ? "warn" : "diamond";
+                                    size: 13px;
+                                    tint: Palette.accent-background;
+                                }
+                                Text { text: r.result; vertical-alignment: center; overflow: elide; }
+                            }
+                            Text { text: r.lost; width: root.col-width(5); vertical-alignment: center; overflow: elide; }
+                            if r.pick == 0: Text { text: r.choice; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                            if r.pick == 1: KCheck {
+                                horizontal-stretch: 1;
+                                text: r.choice;
+                                checked: r.checked;
+                                toggled => { root.row-checked(r.index, self.checked); }
+                            }
+                            if r.pick == 2: ComboBox {
+                                horizontal-stretch: 1;
+                                model: r.options;
+                                current-index: r.option-index;
+                                selected => { root.row-option(r.index, self.current-index); }
+                            }
+                        }
+                    }
+                }
+                }
+            }
+        }
+        Text {
+            text: root.hint;
+            color: Palette.alternate-foreground;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: Kit.gap;
+            // 預設按鈕是「取消」（dialogs §1）；有另一顆預設按鈕時讓給它
+            KButton {
+                text: root.cancel-text;
+                primary: !root.alt-default;
+                clicked => { root.cancel(); }
+            }
+            if root.alt-text != "": KButton {
+                text: root.alt-text;
+                primary: root.alt-default;
+                clicked => { root.alt(); }
+            }
+            KButton {
+                text: root.apply-text;
+                enabled: root.can-apply;
+                clicked => { root.apply(); }
+            }
+        }
+    }
+    // 這一列的選單（D1）
+    ctx := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem {
+                title: root.menu-text[0];
+                enabled: root.cur.index >= 0;
+                activated => { root.jump(root.cur.index); }
+            }
+            if root.cur.index >= 0 && root.cur.pick != 0: MenuSeparator {}
+            if root.cur.index >= 0 && root.cur.pick == 1: MenuItem {
+                title: root.cur.choice;
+                checkable: true;
+                property <bool> want: root.cur.checked;
+                checked: self.want;
+                changed want => { self.checked = self.want; }
+                activated => { root.toggle-current(); }
+            }
+            if root.cur.index >= 0 && root.cur.pick == 2: Menu {
+                title: root.menu-text[1];
+                for o[k] in root.cur.options: MenuItem {
+                    title: o;
+                    activated => { root.row-option(root.cur.index, k); }
+                }
+            }
+            if root.any-check: MenuSeparator {}
+            if root.any-check: MenuItem {
+                title: root.menu-text[2];
+                activated => { root.all-checked(true); }
+            }
+            if root.any-check: MenuItem {
+                title: root.menu-text[3];
+                activated => { root.all-checked(false); }
+            }
+            MenuSeparator {}
+            MenuItem {
+                title: root.menu-text[4];
+                checkable: true;
+                property <bool> want: root.only-losses;
+                checked: self.want;
+                changed want => { self.checked = self.want; }
+                activated => {
+                    root.only-losses = !root.only-losses;
+                    root.relocate();
+                }
+            }
+            MenuSeparator {}
+            MenuItem {
+                title: root.menu-text[5];
+                enabled: root.cur.index >= 0;
+                activated => { root.copy(root.current); }
+            }
+            MenuItem {
+                title: root.menu-text[6];
+                enabled: root.shown.length > 0;
+                activated => { root.copy(-1); }
+            }
+        }
+    }
+}

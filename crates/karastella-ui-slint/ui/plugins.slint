@@ -1,0 +1,392 @@
+// Studio 的「工具 ▸ 擴充外掛…」（design/dialogs §9、§11 D5、D6；Qt 版 apps/karastella_studio/pluginsdlg.py）。
+// 版面照 Qt 版——
+// 上面外掛清單（名稱｜格式｜版本｜狀態｜所在位置，表格和管理演唱者同一套框線）、下面一排啟用／停用、重試、開啟所在資料夾；
+// 再下面搜尋路徑清單與新增…、移除、上移、下移；說明一行；關閉靠右。Rust 版不放助記符。內容由 Rust 給。
+//
+//   ┌ 擴充外掛 ─────────────────────────────────────────────────┐
+//   │ 外掛： │
+//   │ ┌ 名稱 │ 格式 │ 版本 │ 狀態 │ 所在位置 ──────────────────┐ │
+//   │ │ … │ │
+//   │ └──────────────────────────────────────────────────────┘ │
+//   │ [停用] [重試] [開啟所在資料夾] │
+//   │ 搜尋路徑（排前面的優先；相對路徑以程式資料夾為準）： │
+//   │ ┌──────────────────────────────────────────────────────┐ │
+//   │ └──────────────────────────────────────────────────────┘ │
+//   │ [新增…] [移除] [上移] [下移] │
+//   │ （說明：停用清單改了，重新啟動 Studio 後生效） │
+//   │ [關閉] │
+//   └───────────────────────────────────────────────────────────┘
+import { ListView, Palette } from "std-widgets.slint";
+import { KPress, KDialog, Kit, KButton, KBuddy, KEmpty, Mn } from "kit.slint";
+
+export struct PluginRow {
+    name: string,
+    formats: string,
+    version: string,
+    state: string,
+    folder: string,
+}
+
+export struct PluginsText {
+    title: string,
+    list: string,
+    h-name: string,
+    h-formats: string,
+    h-version: string,
+    h-state: string,
+    h-folder: string,
+    toggle: string,
+    retry: string,
+    open: string,
+    paths: string,
+    add: string,
+    remove: string,
+    up: string,
+    down: string,
+    close: string,
+    // 右鍵選單（D5）的「複製資訊」
+    copy: string,
+}
+
+component PluginCell inherits HorizontalLayout {
+    in property <string> text;
+    in property <bool> head;
+    in property <bool> on;
+    padding-left: 6px;
+    padding-right: 6px;
+    Text {
+        text: root.text;
+        vertical-alignment: center;
+        horizontal-alignment: root.head ? center : left;
+        overflow: elide;
+        font-weight: root.head ? 600 : 400;
+        color: root.on ? Palette.accent-foreground : Palette.foreground;
+    }
+}
+
+component PluginRule inherits Rectangle {
+    width: 1px;
+    background: Palette.border;
+}
+
+export component StudioPluginsDialog inherits KDialog {
+    escape-first => {
+        if (root.asking) {
+            root.ask-answer(false);
+            return true;
+        }
+        return false;
+    }
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <PluginsText> text;
+    title: root.text.title;
+    preferred-width: 820px;
+    preferred-height: 520px;
+    min-width: max(640px, root.body-min-width);
+    min-height: max(420px, root.body-min-height);
+    in property <[PluginRow]> rows;
+    in-out property <int> current: -1;
+    in property <bool> toggle-enabled;
+    in property <bool> retry-enabled;
+    in property <[string]> paths;
+    in-out property <int> path-current: -1;
+    in property <string> note;
+    // 搜尋路徑最多 16 個（到了就停用「新增…」）
+    in property <bool> add-enabled: true;
+    // Rust 版 Studio 不載入外掛（沒有外掛的執行環境）：寫在對話框下面
+    in property <string> runtime-note;
+    // 新增搜尋路徑前的提醒（PV-416：Rust 版在對話框裡問，Qt 版是跳出的詢問框）
+    in property <bool> asking;
+    in property <string> ask-text;
+    in property <string> ask-yes;
+    in property <string> ask-no;
+    out property <length> w-name: 140px;
+    out property <length> w-formats: 160px;
+    out property <length> w-version: 64px;
+    out property <length> w-state: 240px;
+    callback pick(int);
+    callback pick-path(int);
+    callback toggle();
+    callback retry();
+    callback open-folder();
+    callback add-path();
+    callback remove-path();
+    callback move-path(int);
+    callback closed();
+    callback copy-info();
+    callback ask-answer(bool);
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        // 包一層：照字寬的標籤直接放在直的排版裡，整個視窗的最大寬會被它卡住（拉不寬、右邊的欄看不到）
+        HorizontalLayout {
+            alignment: start;
+            KBuddy {
+                natural: true;
+                text: root.text.list;
+                buddy-focused: plist.has-focus;
+                jump => {
+                    plist.focus();
+                    if (root.current < 0 && root.rows.length > 0) { root.pick(0); }
+                }
+            }
+        }
+        Rectangle {
+            vertical-stretch: 2;
+            border-width: 1px;
+            border-color: Palette.border;
+            background: Palette.background;
+            clip: true;
+            VerticalLayout {
+                padding: 1px;
+                spacing: 0;
+                Rectangle {
+                    height: Kit.row;
+                    background: Palette.alternate-background;
+                    HorizontalLayout {
+                        spacing: 0;
+                        PluginCell { width: root.w-name; text: root.text.h-name; head: true; }
+                        PluginRule { }
+                        PluginCell { width: root.w-formats; text: root.text.h-formats; head: true; }
+                        PluginRule { }
+                        PluginCell { width: root.w-version; text: root.text.h-version; head: true; }
+                        PluginRule { }
+                        PluginCell { width: root.w-state; text: root.text.h-state; head: true; }
+                        PluginRule { }
+                        PluginCell { horizontal-stretch: 1; text: root.text.h-folder; head: true; }
+                    }
+                }
+                Rectangle { height: 1px; background: Palette.border; }
+                if root.rows.length == 0: KEmpty { height: 3 * Kit.row; }
+                ListView {
+                    vertical-stretch: 1;
+                    for row[i] in root.rows: Rectangle {
+                        height: Kit.row + 1px;
+                        background: i == root.current ? Palette.accent-background : transparent;
+                        KPress {
+                            clicked => {
+                                root.pick(i);
+                                plist.focus();
+                            }
+                            pointer-event(e) => {
+                                if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                    root.pick(i);
+                                    list-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                                }
+                            }
+                        }
+                        VerticalLayout {
+                            spacing: 0;
+                            HorizontalLayout {
+                                spacing: 0;
+                                height: Kit.row;
+                                PluginCell { width: root.w-name; text: row.name; on: i == root.current; }
+                                PluginRule { }
+                                PluginCell { width: root.w-formats; text: row.formats; on: i == root.current; }
+                                PluginRule { }
+                                PluginCell { width: root.w-version; text: row.version; on: i == root.current; }
+                                PluginRule { }
+                                PluginCell { width: root.w-state; text: row.state; on: i == root.current; }
+                                PluginRule { }
+                                PluginCell { horizontal-stretch: 1; text: row.folder; on: i == root.current; }
+                            }
+                            Rectangle { height: 1px; background: Palette.border; }
+                        }
+                    }
+                }
+            }
+            // 鍵盤（PV-502：標籤 Alt＋字母把焦點移到這裡）：↑／↓ 換選的列，Home／End 到頭尾。疊在清單上面、不吃滑鼠
+            plist := FocusScope {
+                width: parent.width;
+                height: parent.height;
+                key-pressed(e) => {
+                    if (root.rows.length == 0) { return reject; }
+                    if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) {
+                        if (root.current < 0) { root.pick(0); }
+                        list-menu.show({ x: self.absolute-position.x + 24px, y: self.absolute-position.y + min((root.current + 2) * (Kit.row + 1px), self.height - 8px) });
+                        return accept;
+                    }
+                    if (e.text == Key.DownArrow) {
+                        root.pick(min(root.current + 1, root.rows.length - 1));
+                        return accept;
+                    }
+                    if (e.text == Key.UpArrow) {
+                        root.pick(max(root.current - 1, 0));
+                        return accept;
+                    }
+                    if (e.text == Key.Home) {
+                        root.pick(0);
+                        return accept;
+                    }
+                    if (e.text == Key.End) {
+                        root.pick(root.rows.length - 1);
+                        return accept;
+                    }
+                    reject
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            alignment: start;
+            KButton { text: root.text.toggle; enabled: root.toggle-enabled; clicked => { root.toggle(); } }
+            KButton { text: root.text.retry; enabled: root.retry-enabled; clicked => { root.retry(); } }
+            KButton { text: root.text.open; enabled: root.current >= 0; clicked => { root.open-folder(); } }
+        }
+        // 長的標籤照舊整行、太長換行（KBuddy 是固定寬的標籤欄）；字母由清單框裡那個看不見的 KBuddy 接
+        Text { text: Mn.shown(root.text.paths); wrap: word-wrap; }
+        Rectangle {
+            vertical-stretch: 1;
+            border-width: 1px;
+            border-color: Palette.border;
+            background: Palette.background;
+            clip: true;
+            if root.paths.length == 0: KEmpty { width: parent.width; height: parent.height; }
+            ListView {
+                for p[i] in root.paths: Rectangle {
+                    height: Kit.row;
+                    background: i == root.path-current ? Palette.accent-background : transparent;
+                    KPress {
+                        clicked => {
+                            root.pick-path(i);
+                            pathlist.focus();
+                        }
+                        pointer-event(e) => {
+                            if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                root.pick-path(i);
+                                path-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                            }
+                        }
+                    }
+                    HorizontalLayout {
+                        padding-left: 6px;
+                        Text {
+                            text: p;
+                            vertical-alignment: center;
+                            overflow: elide;
+                            color: i == root.path-current ? Palette.accent-foreground : Palette.foreground;
+                        }
+                    }
+                }
+            }
+            // 「搜尋路徑(P)」的 Alt＋P（PV-502）：看得見的字在上面那一行；這個不佔位置、只接字母（框不是排版，不推動別的東西）
+            KBuddy {
+                x: 0;
+                y: 0;
+                width: 0;
+                height: 0;
+                min-height: 0;
+                opacity: 0;
+                text: root.text.paths;
+                buddy-focused: pathlist.has-focus;
+                jump => {
+                    pathlist.focus();
+                    if (root.path-current < 0 && root.paths.length > 0) { root.pick-path(0); }
+                }
+            }
+            // 鍵盤（PV-502：標籤 Alt＋字母把焦點移到這裡）：↑／↓ 換選的列，Home／End 到頭尾。疊在清單上面、不吃滑鼠
+            pathlist := FocusScope {
+                width: parent.width;
+                height: parent.height;
+                key-pressed(e) => {
+                    if (root.paths.length == 0) { return reject; }
+                    if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) {
+                        if (root.path-current < 0) { root.pick-path(0); }
+                        path-menu.show({ x: self.absolute-position.x + 24px, y: self.absolute-position.y + min((root.path-current + 1) * Kit.row, self.height - 8px) });
+                        return accept;
+                    }
+                    if (e.text == Key.DownArrow) {
+                        root.pick-path(min(root.path-current + 1, root.paths.length - 1));
+                        return accept;
+                    }
+                    if (e.text == Key.UpArrow) {
+                        root.pick-path(max(root.path-current - 1, 0));
+                        return accept;
+                    }
+                    if (e.text == Key.Home) {
+                        root.pick-path(0);
+                        return accept;
+                    }
+                    if (e.text == Key.End) {
+                        root.pick-path(root.paths.length - 1);
+                        return accept;
+                    }
+                    reject
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            alignment: start;
+            KButton { text: root.text.add; enabled: root.add-enabled && !root.asking; clicked => { root.add-path(); } }
+            KButton { text: root.text.remove; enabled: root.path-current >= 0; clicked => { root.remove-path(); } }
+            KButton { text: root.text.up; enabled: root.path-current > 0; clicked => { root.move-path(-1); } }
+            KButton {
+                text: root.text.down;
+                enabled: root.path-current >= 0 && root.path-current < root.paths.length - 1;
+                clicked => { root.move-path(1); }
+            }
+        }
+        if root.asking: Rectangle {
+            border-width: 1px;
+            border-color: Palette.border;
+            background: Palette.alternate-background;
+            VerticalLayout {
+                padding: Kit.gap;
+                spacing: Kit.gap;
+                Text { text: root.ask-text; wrap: word-wrap; }
+                HorizontalLayout {
+                    spacing: Kit.gap;
+                    alignment: end;
+                    KButton { text: root.ask-yes; clicked => { root.ask-answer(true); } }
+                    KButton { text: root.ask-no; primary: true; clicked => { root.ask-answer(false); } }
+                }
+            }
+        }
+        if root.note != "": Text { text: root.note; wrap: word-wrap; }
+        if root.runtime-note != "": Text {
+            text: root.runtime-note;
+            wrap: word-wrap;
+            color: Palette.foreground.with-alpha(0.65);
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            Rectangle { horizontal-stretch: 1; }
+            KButton { text: root.text.close; primary: !root.asking; clicked => { root.closed(); } }
+        }
+    }
+    // 外掛清單的選單（D5）：啟用／停用 ― 開啟所在資料夾 ― 複製資訊
+    list-menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem { title: Mn.shown(root.text.toggle); enabled: root.toggle-enabled; activated => { root.toggle(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.open); enabled: root.current >= 0; activated => { root.open-folder(); } }
+            MenuItem { title: Mn.shown(root.text.copy); enabled: root.current >= 0; activated => { root.copy-info(); } }
+        }
+    }
+    // 搜尋路徑的選單（D6）：新增…／移除 ― 上移／下移
+    path-menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem { title: Mn.shown(root.text.add); enabled: root.add-enabled && !root.asking; activated => { root.add-path(); } }
+            MenuItem { title: Mn.shown(root.text.remove); enabled: root.path-current >= 0; activated => { root.remove-path(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.up); enabled: root.path-current > 0; activated => { root.move-path(-1); } }
+            MenuItem {
+                title: root.text.down;
+                enabled: root.path-current >= 0 && root.path-current < root.paths.length - 1;
+                activated => { root.move-path(1); }
+            }
+        }
+    }
+}

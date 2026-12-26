@@ -1,0 +1,413 @@
+// Studio Rust 版的「工具 ▸ 批次轉換…」（design/dialogs §9.1、§11 D2；Qt 版 apps/karastella_studio/batch.py）。
+// 清單、選項的值、能不能按由 Rust（src/studio_batch.rs）給；這裡只畫、把點選與按鈕交回 Rust。
+//
+// ┌ 批次轉換 ──────────────────────────────────────────────────────┐
+// │ 來源（唯讀讀取）：[加入檔案…(F)] [加入資料夾…(D)] ☐ 含子資料夾(U)             │
+// │ ┌ 檔案 ──────── 狀態 ──────── 說明 ───────────────────────┐ │
+// │ │ a.lrc        ✓ 成功        → a.lrc                         │ │  ← ✓ ⚠ ✗ 是畫的（不靠字型）
+// │ │ c.lrc        ✗             無法辨識格式                     │ │
+// │ └──────────────────────────────────────────────────┘ │
+// │ [移除(R)] [重試(T)] [指定編碼…(E)][utf-8 ▾] [開啟來源所在資料夾(S)] [開啟輸出所在資料夾(O)] [複製結果(C)] │
+// │      輸出格式(M)：[A2 LRC ▾]                                                │
+// │          編碼(E)：[照原檔與設定 ▾] [BOM：照原檔與設定 ▾] [換行：照原檔與設定 ▾]  │
+// │ 輸出位置(O)：工作目錄／[批次輸出        ]                                    │
+// │    檔名相同時(N)：[加上編號另存 ▾]                                          │
+// │                  ☐ 使用這首記住的設定(R)（…）                               │
+// │ ██████████░░░░░░  13／24                                                   │
+// │ 結果：成功 12（其中有損 3）、失敗 1。                                          │
+// │                                                   [關閉(C)] [開始(T)／停止(T)] │
+// └─────────────────────────────────────────────────────────┘
+// 整理模式（meta-mode；工具 ▸ 批次整理曲目資訊…，Qt 版 metabatch.py）：清單下面多一格唯讀的預覽（選一個檔時列出會改什麼）；
+// 輸出格式、編碼、照這首記住的設定三列換成冒號、[ti] 大小寫、兩個勾選；沒有重試與指定編碼（D15）。
+// 和 Qt 版不同（簡化，PV-367）：清單的右鍵選單改成清單下面一排按鈕；指定編碼是按鈕旁的下拉（Qt 版是另一個小對話框）。
+import { ComboBox, LineEdit, CheckBox, ListView, ProgressIndicator, TextEdit, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KLabel, KButton, KGlyph, KEmpty, KCheck, KBuddy, KPress, KListKeys, Mn } from "kit.slint";
+
+export struct BatchRow { name: string, tip: string, icon: int, state: string, detail: string, selected: bool }
+
+// 狀態的圖示：1 ✓（綠勾）、2 ⚠（黃三角）、3 ✗（紅叉）
+component StateIcon inherits Rectangle {
+    in property <int> kind;
+    width: 16px;
+    height: 16px;
+    if root.kind == 1: Path {
+        width: 16px;
+        height: 16px;
+        viewbox-width: 16;
+        viewbox-height: 16;
+        commands: "M 3 8.5 L 6.5 12 L 13 4";
+        stroke: #2e9d40;
+        stroke-width: 2px;
+    }
+    if root.kind == 2: KGlyph { name: "warn"; width: 16px; height: 16px; }
+    if root.kind == 3: Path {
+        width: 16px;
+        height: 16px;
+        viewbox-width: 16;
+        viewbox-height: 16;
+        commands: "M 4 4 L 12 12 M 12 4 L 4 12";
+        stroke: #d03030;
+        stroke-width: 2px;
+    }
+}
+
+// 一列：右對齊的標籤＋內容
+// 標籤帶助記符：Alt＋字母＝jump()（用的地方接到那一列的第一個欄位；同 Qt 的 setBuddy，PV-502）
+component FormRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <bool> enabled: true;
+    in property <bool> buddy-focused;
+    callback jump();
+    spacing: Kit.gap;
+    alignment: start;
+    KBuddy {
+        width: 180px;
+        align: TextHorizontalAlignment.right;
+        text: root.label;
+        enabled: root.enabled;
+        buddy-focused: root.buddy-focused;
+        jump => { root.jump(); }
+    }
+    @children
+}
+
+export component StudioBatchDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 760px;
+    // 平板：欄位高，照 PC 的高度清單只剩兩列；給到畫面放得下為止（KDialog 會夾住）
+    preferred-height: Kit.touch ? 700px : 560px;
+    min-width: max(560px, root.body-min-width);
+    min-height: max(420px, root.body-min-height);
+
+    in property <string> source-label;
+    in property <string> add-files-text;
+    in property <string> add-folder-text;
+    in property <string> subfolders-text;
+    in-out property <bool> subfolders;
+    in property <[string]> headers;
+    in property <[BatchRow]> rows;
+    in property <string> format-label;
+    in property <[string]> formats;
+    in-out property <int> format-index;
+    in property <string> encoding-label;
+    in property <[string]> encodings;
+    in-out property <int> encoding-index;
+    in property <[string]> boms;
+    in-out property <int> bom-index;
+    in property <[string]> newlines;
+    in-out property <int> newline-index;
+    in property <string> folder-label;
+    in-out property <string> folder;
+    in property <string> collision-label;
+    in property <[string]> collisions;
+    in-out property <int> collision-index;
+    in property <string> records-text;
+    in-out property <bool> records;
+    in property <string> remove-text;
+    in property <string> retry-text;
+    in property <string> encoding-button-text;
+    in property <[string]> pick-encodings;
+    in-out property <int> pick-encoding-index;
+    in property <string> open-source-text;
+    in property <string> open-output-text;
+    in property <string> copy-text;
+    in property <string> start-text;
+    in property <string> stop-text;
+    in property <string> close-text;
+    in-out property <string> status;
+    in property <int> progress;
+    in property <int> progress-max;
+    in property <bool> running;
+    // 正在背景列資料夾（還不知道有幾個檔）：進度列畫成進行中
+    in property <bool> listing;
+    in property <bool> can-start;
+    in property <bool> can-remove;
+    in property <bool> can-retry;
+    in property <bool> can-encoding;
+    in property <bool> can-open-source;
+    in property <bool> can-open-output;
+    in property <bool> can-copy;
+    // 整理模式
+    in property <bool> meta-mode;
+    in property <string> colon-label;
+    in property <[string]> colons;
+    in-out property <int> colon-index;
+    in property <string> case-label;
+    in property <[string]> cases;
+    in-out property <int> case-index;
+    in property <string> labels-text;
+    in-out property <bool> labels;
+    in property <string> artists-text;
+    in-out property <bool> artists;
+    in property <string> preview;
+    in property <string> preview-placeholder;
+    callback meta-changed();
+
+    callback add-files();
+    callback add-folder();
+    callback row-clicked(int, bool, bool);
+    callback start-or-stop();
+    callback close-clicked();
+    callback escape();
+    callback remove();
+    callback retry();
+    callback set-encoding(int);
+    callback open-source();
+    callback open-output();
+    callback copy();
+
+    property <length> row-h: 22px;
+    // 鍵盤停在第幾列（最後點的、或方向鍵走到的）
+    property <int> key-row: -1;
+    property <length> name-w: 200px;
+    property <length> state-w: 120px;
+
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.escape();
+                return accept;
+            }
+            if (e.text == "c" && e.modifiers.control) {
+                root.copy();
+                return accept;
+            }
+            if (e.text == Key.Delete && root.can-remove) {
+                root.remove();
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            padding: 8px;
+            spacing: Kit.gap;
+            HorizontalLayout {
+                spacing: Kit.gap;
+                alignment: start;
+                KLabel { text: root.source-label; }
+                KButton { text: root.add-files-text; enabled: !root.running; clicked => { root.add-files(); } }
+                KButton { text: root.add-folder-text; enabled: !root.running; clicked => { root.add-folder(); } }
+                KCheck { height: Kit.row; text: root.subfolders-text; enabled: !root.running; checked <=> root.subfolders; }
+            }
+            Rectangle {
+                vertical-stretch: 1;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.control-background;
+                VerticalLayout {
+                    padding: 1px;
+                    HorizontalLayout {
+                        height: 24px;
+                        spacing: Kit.gap;
+                        padding-left: 6px;
+                        Text { width: root.name-w; text: root.headers[0]; font-weight: 700; vertical-alignment: center; }
+                        Text { width: root.state-w; text: root.headers[1]; font-weight: 700; vertical-alignment: center; }
+                        Text { horizontal-stretch: 1; text: root.headers[2]; font-weight: 700; vertical-alignment: center; }
+                    }
+                    Rectangle { height: 1px; background: Palette.border; }
+                    // 只建看得到的列（來源的個數沒有上限）。空的時候留給提示字；平板的畫面矮，只留一列，不把下面的按鈕擠到畫面外
+                    lv := ListView {
+                        vertical-stretch: 1;
+                        min-height: root.rows.length == 0 ? (Kit.touch ? Kit.row : 3 * Kit.row) : 0px;
+                        horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                        for r[i] in root.rows: Rectangle {
+                            height: root.row-h;
+                            background: r.selected ? Palette.selection-background : transparent;
+                            HorizontalLayout {
+                                spacing: Kit.gap;
+                                padding-left: 6px;
+                                padding-right: 6px;
+                                Text {
+                                    width: root.name-w;
+                                    text: r.name;
+                                    color: r.selected ? Palette.selection-foreground : Palette.foreground;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+                                HorizontalLayout {
+                                    width: root.state-w;
+                                    spacing: 4px;
+                                    alignment: start;
+                                    if r.icon != 0: StateIcon { kind: r.icon; y: (root.row-h - 16px) / 2; }
+                                    Text {
+                                        text: r.state;
+                                        color: r.selected ? Palette.selection-foreground : Palette.foreground;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+                                }
+                                Text {
+                                    horizontal-stretch: 1;
+                                    text: r.detail;
+                                    color: r.selected ? Palette.selection-foreground : Palette.foreground;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+                            }
+                            KPress {
+                                pointer-event(e) => {
+                                    if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                                        root.key-row = i;
+                                        row-keys.focus();
+                                        root.row-clicked(i, e.modifiers.shift, e.modifiers.control);
+                                    }
+                                    // 右鍵：按在沒選到的列上先改選它；已經選了好幾列時照選取的那幾列
+                                    if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                        root.key-row = i;
+                                        row-keys.focus();
+                                        if (!r.selected) { root.row-clicked(i, false, false); }
+                                        row-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                row-keys := KListKeys {
+                    width: parent.width;
+                    height: parent.height;
+                    current: min(root.key-row, root.rows.length - 1);
+                    count: root.rows.length;
+                    row-size: root.row-h;
+                    scroll <=> lv.content-y;
+                    view: lv.visible-height;
+                    go(i, shift) => {
+                        root.key-row = i;
+                        root.row-clicked(i, shift, false);
+                    }
+                    menu => { row-menu.show({ x: self.absolute-position.x + 24px, y: self.absolute-position.y + 48px }); }
+                    remove => { if (root.can-remove) { root.remove(); } }
+                }
+                if root.rows.length == 0: KEmpty {
+                    y: 26px;
+                    width: parent.width;
+                    height: Kit.touch ? max(0px, parent.height - 26px) : 3 * Kit.row;
+                    min-height: 0px;
+                }
+            }
+            if root.meta-mode: TextEdit {
+                height: Kit.touch ? 96px : 120px;
+                read-only: true;
+                wrap: word-wrap;
+                text: root.preview != "" ? root.preview : root.preview-placeholder;
+            }
+            // 放不下時換行（平板直放、字比較長的語言）
+            FlexboxLayout {
+                spacing: Kit.gap;
+                KButton { text: root.remove-text; enabled: root.can-remove; clicked => { root.remove(); } }
+                if !root.meta-mode: KButton { text: root.retry-text; enabled: root.can-retry; clicked => { root.retry(); } }
+                if !root.meta-mode: KButton { text: root.encoding-button-text; enabled: root.can-encoding; clicked => { root.set-encoding(root.pick-encoding-index); } }
+                if !root.meta-mode: ComboBox {
+                    width: 120px;
+                    height: Kit.row;
+                    model: root.pick-encodings;
+                    enabled: root.can-encoding;
+                    current-index <=> root.pick-encoding-index;
+                }
+                KButton { text: root.open-source-text; enabled: root.can-open-source; clicked => { root.open-source(); } }
+                KButton { text: root.open-output-text; enabled: root.can-open-output; clicked => { root.open-output(); } }
+                KButton { text: root.copy-text; enabled: root.can-copy; clicked => { root.copy(); } }
+            }
+            if root.meta-mode: FormRow {
+                label: root.colon-label;
+                enabled: !root.running;
+                buddy-focused: colon-box.has-focus;
+                jump => { colon-box.focus(); }
+                colon-box := ComboBox { width: Kit.combo; height: Kit.row; model: root.colons; enabled: !root.running; current-index <=> root.colon-index; selected => { root.meta-changed(); } }
+            }
+            if root.meta-mode: FormRow {
+                label: root.case-label;
+                enabled: !root.running;
+                buddy-focused: case-box.has-focus;
+                jump => { case-box.focus(); }
+                case-box := ComboBox { width: Kit.combo; height: Kit.row; model: root.cases; enabled: !root.running; current-index <=> root.case-index; selected => { root.meta-changed(); } }
+            }
+            if root.meta-mode: FormRow {
+                label: "";
+                KCheck { height: Kit.row; text: root.labels-text; enabled: !root.running; checked <=> root.labels; toggled => { root.meta-changed(); } }
+            }
+            if root.meta-mode: FormRow {
+                label: "";
+                KCheck { height: Kit.row; text: root.artists-text; enabled: !root.running; checked <=> root.artists; toggled => { root.meta-changed(); } }
+            }
+            if !root.meta-mode: FormRow {
+                label: root.format-label;
+                enabled: !root.running;
+                buddy-focused: format-box.has-focus;
+                jump => { format-box.focus(); }
+                format-box := ComboBox { width: Kit.combo; height: Kit.row; model: root.formats; enabled: !root.running; current-index <=> root.format-index; }
+            }
+            if !root.meta-mode: FormRow {
+                label: root.encoding-label;
+                enabled: !root.running;
+                buddy-focused: encoding-box.has-focus;
+                jump => { encoding-box.focus(); }
+                encoding-box := ComboBox { width: 150px; height: Kit.row; model: root.encodings; enabled: !root.running; current-index <=> root.encoding-index; }
+                ComboBox { width: 170px; height: Kit.row; model: root.boms; enabled: !root.running; current-index <=> root.bom-index; }
+                ComboBox { width: 170px; height: Kit.row; model: root.newlines; enabled: !root.running; current-index <=> root.newline-index; }
+            }
+            FormRow {
+                label: root.folder-label;
+                enabled: !root.running;
+                buddy-focused: folder-edit.has-focus;
+                jump => { folder-edit.focus(); }
+                folder-edit := LineEdit { width: 260px; height: Kit.row; enabled: !root.running; text <=> root.folder; }
+            }
+            FormRow {
+                label: root.collision-label;
+                enabled: !root.running;
+                buddy-focused: collision-box.has-focus;
+                jump => { collision-box.focus(); }
+                collision-box := ComboBox { width: Kit.combo; height: Kit.row; model: root.collisions; enabled: !root.running; current-index <=> root.collision-index; }
+            }
+            if !root.meta-mode: FormRow {
+                label: "";
+                KCheck { height: Kit.row; text: root.records-text; enabled: !root.running; checked <=> root.records; }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                ProgressIndicator {
+                    horizontal-stretch: 1;
+                    height: 8px;
+                    y: (Kit.row - 8px) / 2;
+                    progress: root.progress-max > 0 ? root.progress / root.progress-max : 0;
+                    indeterminate: root.listing;
+                }
+                if !root.listing: KLabel { text: root.progress + "／" + root.progress-max; }
+            }
+            Text {
+                text: root.status;
+                wrap: word-wrap;
+                min-height: max(Kit.row, self.preferred-height);
+                vertical-alignment: center;
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                alignment: end;
+                KButton { text: root.close-text; clicked => { root.close-clicked(); } }
+                KButton { text: root.running ? root.stop-text : root.start-text; enabled: root.can-start; clicked => { root.start-or-stop(); } }
+            }
+        }
+    }
+    // 清單的選單（D2）：移除 ― 重試、指定編碼 ― 開啟來源／輸出所在資料夾 ― 複製結果（和下面那一排按鈕同一組動作）
+    row-menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem { title: Mn.shown(root.remove-text); enabled: root.can-remove; activated => { root.remove(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.retry-text); enabled: root.can-retry; activated => { root.retry(); } }
+            MenuItem { title: Mn.shown(root.encoding-button-text); enabled: root.can-encoding; activated => { root.set-encoding(root.pick-encoding-index); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.open-source-text); enabled: root.can-open-source; activated => { root.open-source(); } }
+            MenuItem { title: Mn.shown(root.open-output-text); enabled: root.can-open-output; activated => { root.open-output(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.copy-text); enabled: root.can-copy; activated => { root.copy(); } }
+        }
+    }
+}

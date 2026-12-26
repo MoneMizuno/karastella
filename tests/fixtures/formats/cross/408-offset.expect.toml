@@ -1,0 +1,9 @@
+format = "simple"
+read_as = "a2"
+[[write]]
+id = "spec"
+to = "spec"
+[[write]]
+id = "apply"
+to = "a2"
+offset = "apply"

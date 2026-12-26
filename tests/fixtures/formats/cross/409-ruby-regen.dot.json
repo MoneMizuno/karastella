@@ -1,0 +1,17 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.reading_clamped",
+      "count": 1,
+      "positions": [
+        {
+          "line": 21,
+          "track": 1,
+          "word": 22
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

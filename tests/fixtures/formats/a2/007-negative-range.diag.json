@@ -1,0 +1,42 @@
+[
+  {
+    "at": {
+      "line": 2,
+      "src_col": 1,
+      "src_line": 1
+    },
+    "code": "time.negative",
+    "severity": "error"
+  },
+  {
+    "args": {
+      "form": "negative_sign"
+    },
+    "at": {
+      "line": 4,
+      "src_col": 1,
+      "src_line": 2
+    },
+    "code": "time.nonstandard_tag",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 6,
+      "src_col": 11,
+      "src_line": 3,
+      "word": 7
+    },
+    "code": "time.negative",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 8,
+      "src_col": 1,
+      "src_line": 4
+    },
+    "code": "time.out_of_range",
+    "severity": "error"
+  }
+]

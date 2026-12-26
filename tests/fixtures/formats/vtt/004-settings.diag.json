@@ -1,0 +1,14 @@
+[
+  {
+    "args": {
+      "form": "spaces"
+    },
+    "at": {
+      "line": 6,
+      "src_col": 1,
+      "src_line": 9
+    },
+    "code": "time.nonstandard_tag",
+    "severity": "info"
+  }
+]

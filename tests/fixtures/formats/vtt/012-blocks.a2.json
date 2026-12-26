@@ -1,0 +1,43 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.line_break",
+      "count": 1,
+      "positions": [
+        {
+          "line": 4,
+          "track": 1,
+          "word": 5
+        }
+      ]
+    },
+    {
+      "code": "loss.passthrough",
+      "count": 5,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        },
+        {
+          "line": 3,
+          "track": 1
+        },
+        {
+          "line": 8,
+          "track": 1
+        },
+        {
+          "line": 9,
+          "track": 1
+        },
+        {
+          "line": 10,
+          "track": 1
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

@@ -1,0 +1,32 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.meta",
+      "count": 2,
+      "positions": [
+        {
+          "tag": 0
+        },
+        {
+          "tag": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.passthrough",
+      "count": 2,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        },
+        {
+          "line": 6,
+          "track": 1
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

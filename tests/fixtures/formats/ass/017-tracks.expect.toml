@@ -1,0 +1,22 @@
+# 017 翻譯、羅馬字、同時歌詞寫成 ASS（ass §7.6、README §10.3），用 IR 當來源（新文件，本工具的樣式組）：
+# 預設各自一個事件——翻譯、羅馬字接在 L 之後（自己沒有時間的借 L 的）、沒有配對的翻譯照開始插在組之間、
+# 同時歌詞行各自一個事件；樣式 Translation／Romaji 照 §7.2；ASS-6：沒有逐字時間的主行與羅馬字行寫整行 \kf，
+# 翻譯不寫。layout = "same" 時用 \N 接在 L 的事件裡（L 的卡拉 OK 比事件早結束時 \N 前面補 \k 區塊）。
+format = "ass"
+[[write]]
+id = "separate"
+to = "ass"
+[[write]]
+id = "same"
+to = "ass"
+layout = "same"
+# 翻譯輸出＝另存（README §8.2；ass §7.11、srt §9：同一種格式、同樣的規則）：主檔不放翻譯與羅馬字；每條軌另一個檔，
+# 自己沒有時間的行借配對主行的時間；沒有配對的行照自己的時間。檔名後綴是語言碼（羅馬字軌沒有語言 → tr1）。
+[[write]]
+id = "files"
+to = "ass"
+translation = "separate"
+[[write]]
+id = "files-srt"
+to = "srt"
+translation = "separate"

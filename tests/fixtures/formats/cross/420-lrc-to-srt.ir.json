@@ -1,0 +1,102 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "offset": {
+      "ms": -100,
+      "origin": "lrc",
+      "raw": "+100"
+    },
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:Cross]",
+        "value": "Cross"
+      },
+      {
+        "key": "Ruby1",
+        "origin": "spec",
+        "raw": "@Ruby1=漢字,かんじ",
+        "value": "漢字,かんじ"
+      },
+      {
+        "key": "offset",
+        "origin": "lrc",
+        "raw": "[offset:+100]",
+        "value": "+100"
+      }
+    ],
+    "title": "Cross"
+  },
+  "next_id": 10,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2000,
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>漢<00:01.50>字<00:02.00>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "span": 2,
+                  "text": "かんじ"
+                }
+              ],
+              "start": 1000,
+              "text": "漢"
+            },
+            {
+              "id": 4,
+              "start": 1500,
+              "text": "字"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "raw": "[00:03.00]明日",
+          "start": 3000,
+          "words": [
+            {
+              "id": 6,
+              "text": "明日"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "raw": "[00:20.00]long gap",
+          "start": 20000,
+          "words": [
+            {
+              "id": 8,
+              "text": "long gap"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "raw": "[00:30.00]",
+          "start": 30000
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

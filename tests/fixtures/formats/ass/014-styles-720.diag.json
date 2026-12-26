@@ -1,0 +1,10 @@
+[
+  {
+    "at": {
+      "line": 10,
+      "src_line": 12
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  }
+]

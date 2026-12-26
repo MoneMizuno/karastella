@@ -1,0 +1,98 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 10,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "ass",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "[Events]"
+        },
+        {
+          "id": 3,
+          "kind": "passthrough",
+          "raw": "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+        },
+        {
+          "end": 3000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k100}春{\\k100}風",
+            "ass.style": "Default"
+          },
+          "id": 4,
+          "raw": "Dialogue: 0,0:00:01.00,0:00:03.00,Default,,0,0,0,,{\\k100}春{\\k100}風",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 5,
+              "text": "春"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 6,
+              "start": 2000,
+              "text": "風"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k100}夏{\\k100}空",
+            "ass.style": "Default"
+          },
+          "id": 7,
+          "raw": "Dialogue: 0,0:00:04.00,0:00:06.00,Default,,0,0,0,,{\\k100}夏{\\k100}空",
+          "seg_manual": true,
+          "start": 4000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 8,
+              "text": "夏"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 9,
+              "start": 5000,
+              "text": "空"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

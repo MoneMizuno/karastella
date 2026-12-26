@@ -1,0 +1,261 @@
+{
+ "sources": [
+  {
+   "id": "shanggu-serif",
+   "name": "尙古明體（可變字型）",
+   "version": "1.028",
+   "for": ["studio", "check", "release", "android", "data"],
+   "license": "SIL OFL 1.1",
+   "url": "https://github.com/GuiWonder/Shanggu/releases/download/1.028/ShangguSerifVF_OTFs.7z",
+   "sha256": "88eb9a4b21aeb78e609b1ad18575c2809a29ae5c3b8193ebe2c872dc5019208e",
+   "bytes": 12944288,
+   "path": ".toolchain/downloads/fonts/shanggu-1.028/ShangguSerifVF_OTFs.7z"
+  },
+  {
+   "id": "genyo-min",
+   "name": "源樣明體 2",
+   "version": "2.100",
+   "for": ["studio", "check", "release", "android", "data"],
+   "license": "SIL OFL 1.1",
+   "url": "https://github.com/ButTaiwan/genyo-font/releases/download/v2.100/GenYoMin2-ttc.zip",
+   "sha256": "292b3af4232d070483e2fa6f09b56a328a4d47da04b4e9d354a6d6d15f2c1f73",
+   "bytes": 64808201,
+   "path": ".toolchain/downloads/genyo-2.100/GenYoMin2-ttc.zip"
+  },
+  {
+   "id": "source-han-serif-kr",
+   "name": "思源宋體（韓文子集）",
+   "version": "2.003R",
+   "for": ["studio", "check", "release", "android", "data"],
+   "license": "SIL OFL 1.1",
+   "url": "https://github.com/adobe-fonts/source-han-serif/releases/download/2.003R/13_SourceHanSerifKR.zip",
+   "sha256": "56a58a46812a73e2eca541ac57bca08e0c9047710bfb63ba150bedd48b2fadea",
+   "bytes": 39752343,
+   "path": ".toolchain/downloads/fonts/source-han-serif-2.003R/13_SourceHanSerifKR.zip"
+  },
+  {
+   "id": "shanggu-sans",
+   "name": "尙古黑體（可變字型）",
+   "version": "1.028",
+   "for": ["studio", "check", "release", "data"],
+   "license": "SIL OFL 1.1",
+   "url": "https://github.com/GuiWonder/Shanggu/releases/download/1.028/ShangguSansVF_OTFs.7z",
+   "sha256": "e7f6eab28a8aac2d89a68b89263be9ef1011d265a38a98e95f03b1a2b5d8374a",
+   "bytes": 10165343,
+   "path": ".toolchain/downloads/fonts/shanggu-1.028/ShangguSansVF_OTFs.7z"
+  },
+  {
+   "id": "genyo-gothic",
+   "name": "源樣黑體 2",
+   "version": "2.100",
+   "for": ["studio", "check", "release", "data"],
+   "license": "SIL OFL 1.1",
+   "url": "https://github.com/ButTaiwan/genyog-font/releases/download/v2.100/GenYoGothic2-ttc.zip",
+   "sha256": "770cff05d612a400f9cc27bb11998d73225d80669bf23d6423545252178a7ffe",
+   "bytes": 45486574,
+   "path": ".toolchain/downloads/genyo-2.100/GenYoGothic2-ttc.zip"
+  },
+  {
+   "id": "source-han-sans-kr",
+   "name": "思源黑體（韓文子集）",
+   "version": "2.005R",
+   "for": ["studio", "check", "release", "data"],
+   "license": "SIL OFL 1.1",
+   "url": "https://github.com/adobe-fonts/source-han-sans/releases/download/2.005R/18_SourceHanSansKR.zip",
+   "sha256": "ada0398122ebfebcae9efc1c6bb1dc5512c03b8f54035a8f527cd82a3c0441ac",
+   "bytes": 26022476,
+   "path": ".toolchain/downloads/fonts/source-han-sans-2.005R/18_SourceHanSansKR.zip"
+  },
+  {
+   "id": "ipadic",
+   "name": "IPADIC（MeCab 官方發行）",
+   "version": "2.7.0",
+   "for": ["studio", "check", "release", "android", "data"],
+   "license": "IPADIC 的授權（COPYING）",
+   "url": "https://downloads.sourceforge.net/project/mecab/mecab-ipadic/2.7.0-20070801/mecab-ipadic-2.7.0-20070801.tar.gz",
+   "sha256": "b62f527d881c504576baed9c6ef6561554658b175ce6ae0096a60307e49e3523",
+   "bytes": 12208105,
+   "path": ".toolchain/downloads/ipadic-2.7.0/mecab-ipadic-2.7.0-20070801.tar.gz"
+  },
+  {
+   "id": "jmdict-furigana",
+   "name": "JmdictFurigana",
+   "version": "2.3.1",
+   "for": ["studio", "check", "release", "android", "data"],
+   "license": "CC BY-SA 4.0",
+   "url": "https://github.com/Doublevil/JmdictFurigana/releases/download/2.3.1%2B2026-10-25/JmdictFurigana.txt",
+   "sha256": "71000ff6af8d6522e99db863f09b2eb715d880e16bd5f3dd3335e5cde410f7ea",
+   "bytes": 12191096,
+   "path": ".toolchain/downloads/jmdictfurigana-2.3.1/JmdictFurigana.txt"
+  },
+  {
+   "id": "rustup-init",
+   "name": "rustup 的安裝程式（Windows）",
+   "version": "1.29.1",
+   "for": ["studio", "check", "release"],
+   "license": "MIT 或 Apache-2.0",
+   "url": "https://static.rust-lang.org/rustup/archive/1.29.1/x86_64-pc-windows-gnu/rustup-init.exe",
+   "sha256": "6d5b5709addc0122c916d8c810da8d8a7b086a5d64fa805ef404d506392aadc8",
+   "bytes": 14686353,
+   "path": ".toolchain/downloads/rustup-init.exe"
+  },
+  {
+   "id": "mingw-w64",
+   "name": "MinGW-w64（WinLibs，GCC 16.2.0、UCRT）",
+   "version": "14.0.0-r2",
+   "for": ["studio", "check", "release"],
+   "license": "GPLv3（附 GCC 執行階段程式庫例外）等，見壓縮檔內的授權檔",
+   "url": "https://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-14.0.0-ucrt-r2/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r2.zip",
+   "sha256": "d5dbafc4a170e762ca6143151ec918fb9e2c72736fb14cd704abebc6bdd5276a",
+   "bytes": 273613326,
+   "path": ".toolchain/downloads/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r2.zip",
+   "unpack": {"to": ".toolchain/mingw", "top": "mingw64"}
+  },
+  {
+   "id": "cpython",
+   "name": "CPython 獨立版（Windows）",
+   "version": "3.13.18+20261026",
+   "for": ["studio", "check", "release"],
+   "license": "PSF 授權等，見壓縮檔內的授權檔",
+   "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261026/cpython-3.13.18%2B20261026-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+   "sha256": "7369f7a35f261222a6ac8b3a87c1c88eeebee8af945d85346202591a64038dd3",
+   "bytes": 22023022,
+   "path": ".toolchain/downloads/cpython-3.13.18+20261026-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+   "unpack": {"to": ".toolchain/python", "top": "python"}
+  },
+  {
+   "id": "wasi-sdk",
+   "name": "wasi-sdk（Windows）",
+   "version": "34.0",
+   "for": ["check"],
+   "license": "Apache-2.0（附 LLVM 例外）",
+   "url": "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-x86_64-windows.tar.gz",
+   "sha256": "cccb5c323a9b34f0349a9b09e8804a0a7632c68c3310f4b5f437ed57d7e71d8f",
+   "bytes": 619003408,
+   "path": ".toolchain/downloads/wasi-sdk-34.0-x86_64-windows.tar.gz",
+   "unpack": {"to": ".toolchain/wasi-sdk-34.0-x86_64-windows", "top": "wasi-sdk-34.0-x86_64-windows"}
+  },
+  {
+   "id": "vlc-src",
+   "name": "VLC 的原始碼（建置外掛只用標頭）",
+   "version": "3.0.24",
+   "for": ["release"],
+   "license": "GPLv2 以上、LGPLv2.1 以上（依各檔的標示）",
+   "url": "https://download.videolan.org/pub/videolan/vlc/3.0.24/vlc-3.0.24.tar.xz",
+   "sha256": "e7cab503d1d7d5849b89d2cf0e1ee60d0ef6d012407791b644b9cfc0cc225fdf",
+   "bytes": 27620304,
+   "path": ".toolchain/downloads/vlc-3.0.24.tar.xz",
+   "unpack": {"to": ".toolchain/sdk/vlc/vlc-3.0.24", "top": "vlc-3.0.24"}
+  },
+  {
+   "id": "vlc",
+   "name": "VLC（外掛連結其中的 libvlccore.dll）",
+   "version": "3.0.24",
+   "for": ["release"],
+   "license": "GPLv2 以上",
+   "url": "https://download.videolan.org/pub/videolan/vlc/3.0.24/win64/vlc-3.0.24-win64.zip",
+   "sha256": "fcf30850371ad10c9373cc4f0f4501e7dee49e3e9ae9f20c72fb2661a1ca6323",
+   "bytes": 82765861,
+   "path": ".toolchain/downloads/vlc-3.0.24-win64.zip",
+   "unpack": {"to": ".toolchain/players/vlc", "top": "vlc-3.0.24"}
+  },
+  {
+   "id": "foobar2000-sdk",
+   "name": "foobar2000 SDK",
+   "version": "2026-10-01",
+   "for": ["release"],
+   "license": "foobar2000 SDK 的授權條款（sdk-license.txt）",
+   "manual": "從 https://www.foobar2000.org/SDK 下載 SDK-2026-10-01.7z（SHA-256 d4c55077336fae81bf8df0259b5b2748fa45ea84132c656ead93eb123cbcdc26），解開至 .toolchain/sdk/foobar2000/（其中有 foobar2000、libPPUI、pfc 三個資料夾）",
+   "present": ".toolchain/sdk/foobar2000/foobar2000"
+  },
+  {
+   "id": "winamp-sdk",
+   "name": "Winamp SDK",
+   "version": "5.55",
+   "for": ["release"],
+   "license": "各標頭檔開頭的條款",
+   "manual": "下載 https://download.nullsoft.com/winamp/plugin-dev/WA5.55_SDK.exe（SHA-256 d88abbb9882add625e6286dc68fb7598645862a191d63577be84b72ef0870370），以 7-Zip 解開至 .toolchain/sdk/winamp/（其中有 Winamp 資料夾）",
+   "present": ".toolchain/sdk/winamp/Winamp"
+  },
+  {
+   "id": "aimp-sdk",
+   "name": "AIMP SDK",
+   "version": "5.40",
+   "for": ["release"],
+   "license": "AIMP 的使用者授權協議",
+   "manual": "從 https://www.aimp.ru/ 的開發者頁面下載 aimp_sdk_540.zip（SHA-256 aa449fed93b93af7880a5580d71265231d048115e837b8d79f0c32aec59537a7），解開至 .toolchain/sdk/aimp/（其中有 Sources 資料夾）",
+   "present": ".toolchain/sdk/aimp/Sources"
+  },
+  {
+   "id": "msvc",
+   "name": "Visual Studio Build Tools 2022（MSVC v143，x64 與 x86）",
+   "version": "17",
+   "for": ["release"],
+   "license": "Microsoft 軟體授權條款",
+   "manual": "安裝 Visual Studio 2022 或 Build Tools 2022 的「使用 C++ 的桌面開發」；較新的版本請另外勾選個別元件「MSVC v143 - VS 2022 C++ x64/x86 建置工具」（https://visualstudio.microsoft.com/visual-cpp-build-tools/）。建置 foobar2000、Winamp、AIMP 的外掛使用"
+  },
+  {
+   "id": "qtbase-src",
+   "name": "Qt 的原始碼（qtbase）",
+   "version": "6.11.2",
+   "for": ["distribute"],
+   "license": "LGPLv3／GPLv2／GPLv3（依各檔的標示）",
+   "url": "https://download.qt.io/official_releases/qt/6.11/6.11.2/submodules/qtbase-everywhere-src-6.11.2.tar.xz",
+   "sha256": "5b2e00eccaf5a4d8c14134ffa0ea8dfd0a35ae1ffc7f8d87fa4305a1ed23cf22",
+   "bytes": 50582668,
+   "path": ".toolchain/downloads/qt-src-6.11.2/qtbase-everywhere-src-6.11.2.tar.xz"
+  },
+  {
+   "id": "qtdeclarative-src",
+   "name": "Qt 的原始碼（qtdeclarative）",
+   "version": "6.11.2",
+   "for": ["distribute"],
+   "license": "LGPLv3／GPLv2／GPLv3（依各檔的標示）",
+   "url": "https://download.qt.io/official_releases/qt/6.11/6.11.2/submodules/qtdeclarative-everywhere-src-6.11.2.tar.xz",
+   "sha256": "215b7b70517e380123eabc6b92243f3c47b6f016a91d126057dbe53551c6b430",
+   "bytes": 38780392,
+   "path": ".toolchain/downloads/qt-src-6.11.2/qtdeclarative-everywhere-src-6.11.2.tar.xz"
+  },
+  {
+   "id": "qttranslations-src",
+   "name": "Qt 的原始碼（qttranslations）",
+   "version": "6.11.2",
+   "for": ["distribute"],
+   "license": "LGPLv3／GPLv2／GPLv3（依各檔的標示）",
+   "url": "https://download.qt.io/official_releases/qt/6.11/6.11.2/submodules/qttranslations-everywhere-src-6.11.2.tar.xz",
+   "sha256": "021684c1a7937a9fabc3b056a6698ad5978794caf9ac190fd6cc11399e67c014",
+   "bytes": 1691056,
+   "path": ".toolchain/downloads/qt-src-6.11.2/qttranslations-everywhere-src-6.11.2.tar.xz"
+  },
+  {
+   "id": "pyside-src",
+   "name": "Qt for Python 的原始碼",
+   "version": "6.11.2",
+   "for": ["distribute"],
+   "license": "LGPLv3／GPLv2／GPLv3（依各檔的標示）",
+   "url": "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.11.2-src/pyside-setup-everywhere-src-6.11.2.tar.xz",
+   "sha256": "cba47efbaad1bedd529725cbc14e21f156c7a19366f07b3edfbb076ffd7afdf8",
+   "bytes": 18053248,
+   "path": ".toolchain/downloads/qt-src-6.11.2/pyside-setup-everywhere-src-6.11.2.tar.xz"
+  },
+  {
+   "id": "inno-setup",
+   "name": "Inno Setup（安裝程式的製作工具）",
+   "version": "6.7.4",
+   "for": ["distribute"],
+   "license": "Inno Setup License",
+   "url": "https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe",
+   "sha256": "a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c",
+   "bytes": 10604576,
+   "path": ".toolchain/downloads/innosetup-6.7.4.exe"
+  },
+  {
+   "id": "android-sdk",
+   "name": "Android SDK 與 NDK",
+   "version": "platform 35、build-tools 35.0.0、NDK 30.0.16248370",
+   "for": ["android"],
+   "license": "Android SDK 授權條款（下載前要先同意）",
+   "manual": "以 Android 官方的 cmdline-tools（https://developer.android.com/studio#command-line-tools-only）安裝：sdkmanager \"platforms;android-35\" \"build-tools;35.0.0\" \"ndk;30.0.16248370\""
+  }
+ ]
+}

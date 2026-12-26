@@ -1,0 +1,9 @@
+# 018 各自一個 cue 的假名行（辨識後 reading_raw 是整個 cue 的形狀）：照原檔的排法寫回時以 reading_raw 當模板
+# （webvtt §6.3「各自一個 cue 時」、§6.4 第 8 點）；改過時間（shift）時照模板換時間戳。
+format = "vtt"
+recognize = ["split"]
+roundtrip = "lossless"
+[[write]]
+id = "shift"
+to = "vtt"
+shift = 250

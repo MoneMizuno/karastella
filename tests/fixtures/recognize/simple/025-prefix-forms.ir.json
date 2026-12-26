@@ -1,0 +1,238 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 33,
+  "singers": [
+    {
+      "id": 28,
+      "name": "春風"
+    },
+    {
+      "id": 29,
+      "name": "星川"
+    },
+    {
+      "id": 30,
+      "name": "DJ-NOVA"
+    },
+    {
+      "id": 31,
+      "name": "男"
+    },
+    {
+      "id": 32,
+      "kind": "all",
+      "name": "合"
+    }
+  ],
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "simple",
+    "newline": "lf"
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[00:01.00]春風：朝の光",
+          "singer_prefix": "春風：",
+          "singers": [
+            28
+          ],
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "朝の光"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "raw": "[00:02.00]春風、星川：昼の風",
+          "singer_prefix": "春風、星川：",
+          "singers": [
+            28,
+            29
+          ],
+          "start": 2000,
+          "words": [
+            {
+              "id": 5,
+              "text": "昼の風"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "raw": "[00:03.00]【星川】夜の月",
+          "singer_prefix": "【星川】",
+          "singers": [
+            29
+          ],
+          "start": 3000,
+          "words": [
+            {
+              "id": 7,
+              "text": "夜の月"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "raw": "[00:04.00]DJ-NOVA（RAP）：走る",
+          "singer_prefix": "DJ-NOVA（RAP）：",
+          "singers": [
+            30
+          ],
+          "start": 4000,
+          "words": [
+            {
+              "id": 9,
+              "text": "走る"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "raw": "[00:05.00]春風・DJ-NOVA：空へ",
+          "singer_prefix": "春風・DJ-NOVA：",
+          "singers": [
+            28,
+            30
+          ],
+          "start": 5000,
+          "words": [
+            {
+              "id": 11,
+              "text": "空へ"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "raw": "[00:06.00]男：海へ",
+          "singer_prefix": "男：",
+          "singers": [
+            31
+          ],
+          "start": 6000,
+          "words": [
+            {
+              "id": 13,
+              "text": "海へ"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "raw": "[00:07.00]山へ",
+          "singers": [
+            31
+          ],
+          "start": 7000,
+          "words": [
+            {
+              "id": 15,
+              "text": "山へ"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "raw": "[00:08.00]合：街へ",
+          "singer_prefix": "合：",
+          "singers": [
+            32
+          ],
+          "start": 8000,
+          "words": [
+            {
+              "id": 17,
+              "text": "街へ"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "raw": "[00:09.00](oh) 遠くへ",
+          "singers": [
+            32
+          ],
+          "start": 9000,
+          "words": [
+            {
+              "id": 19,
+              "text": "(oh) 遠くへ"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "raw": "[00:10.00]窓、開けた：さよなら",
+          "singers": [
+            32
+          ],
+          "start": 10000,
+          "words": [
+            {
+              "id": 21,
+              "text": "窓、開けた：さよなら"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "marks": {
+            "info": true
+          },
+          "raw": "[00:11.00][Verse 2: 春風 & 星川]",
+          "start": 11000,
+          "words": [
+            {
+              "id": 23,
+              "text": "[Verse 2: 春風 & 星川]"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "raw": "[00:12.00]もう一度",
+          "singers": [
+            28,
+            29
+          ],
+          "start": 12000,
+          "words": [
+            {
+              "id": 25,
+              "text": "もう一度"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "raw": "[00:13.00]ALL：ひかる空",
+          "singer_prefix": "ALL：",
+          "singers": [
+            32
+          ],
+          "start": 13000,
+          "words": [
+            {
+              "id": 27,
+              "text": "ひかる空"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

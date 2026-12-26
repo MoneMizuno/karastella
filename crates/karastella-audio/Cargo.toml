@@ -1,0 +1,22 @@
+[package]
+name = "karastella-audio"
+description = "Karastella 的音訊：解碼、播放與時鐘（stamp）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cpal = "0.18.2"
+karastella-stretch = { path = "../karastella-stretch" }
+# 音檔與裝置取樣率不同時，整首預先轉換（tech-stack §1）
+rubato = "5.0.1"
+# 解碼（tech-stack §1；MPL-2.0 只開給這一族，deny.toml）
+symphonia = { version = "0.6.1", default-features = false, features = ["aac", "flac", "isomp4", "mp3", "ogg", "pcm", "vorbis", "wav"] }
+# MP3 的 ID3v2（曲名、演出者、封面）：只給讀歌曲資訊的探測器（tags.rs）。不開 symphonia 的 id3v2——
+# 那會把它登記進播放也用的預設探測器，標籤壞掉的檔整個探測失敗、播不了（同一族、已在 Cargo.lock）
+symphonia-metadata = { version = "0.6.1", default-features = false, features = ["id3v2"] }

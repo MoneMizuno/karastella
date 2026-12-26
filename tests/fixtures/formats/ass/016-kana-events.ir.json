@@ -1,0 +1,322 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "after_line": 2,
+        "key": "ScriptType",
+        "origin": "ass",
+        "raw": "ScriptType: v4.00+",
+        "value": "v4.00+"
+      },
+      {
+        "after_line": 2,
+        "key": "PlayResX",
+        "origin": "ass",
+        "raw": "PlayResX: 1920",
+        "value": "1920"
+      },
+      {
+        "after_line": 2,
+        "key": "PlayResY",
+        "origin": "ass",
+        "raw": "PlayResY: 1080",
+        "value": "1080"
+      }
+    ]
+  },
+  "next_id": 43,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "ass",
+    "newline": "lf",
+    "options": {
+      "recognize.dual_line": "on",
+      "recognize.subtitle_layout": "separate"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "[Script Info]"
+        },
+        {
+          "id": 3,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 4,
+          "kind": "passthrough",
+          "raw": "[V4+ Styles]"
+        },
+        {
+          "id": 5,
+          "kind": "passthrough",
+          "raw": "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding"
+        },
+        {
+          "id": 6,
+          "kind": "passthrough",
+          "raw": "Style: JP,Arial,64,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,0,2,20,20,20,1"
+        },
+        {
+          "id": 7,
+          "kind": "passthrough",
+          "raw": "Style: Kana,Arial,32,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,1,0,2,20,20,80,1"
+        },
+        {
+          "id": 8,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 9,
+          "kind": "passthrough",
+          "raw": "[Events]"
+        },
+        {
+          "id": 10,
+          "kind": "passthrough",
+          "raw": "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+        },
+        {
+          "end": 3000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k50}海{\\k50}を{\\k100}見る",
+            "ass.style": "JP",
+            "reading_raw": "Dialogue: 1,0:00:01.00,0:00:03.00,Kana,,0,0,0,,{\\fad(100,100)\\k50}うみ{\\k50}を{\\k100}みる",
+            "reading_raw_basis": "1:cce056a3b364a9497de49c55ff1f9c50ec4169a9df2fdf391e23ea331f28f071"
+          },
+          "id": 11,
+          "raw": "Dialogue: 0,0:00:01.00,0:00:03.00,JP,,0,0,0,,{\\k50}海{\\k50}を{\\k100}見る",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 12,
+              "readings": [
+                {
+                  "text": "うみ"
+                }
+              ],
+              "text": "海"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 13,
+              "start": 1500,
+              "text": "を"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 14,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "み"
+                }
+              ],
+              "start": 2000,
+              "text": "見る"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k50}山{\\k50}に{\\k100}登る",
+            "ass.style": "JP",
+            "reading_raw": "Dialogue: 1,0:00:04.00,0:00:06.00,Kana,,0,0,0,,{\\fad(100,100)\\k50}やま{\\k50}に{\\k100}のぼる",
+            "reading_raw_basis": "1:0b0f759548634d11ce7c3342bf2c8e87070a00588085b6e0c0824484caeb2700"
+          },
+          "id": 19,
+          "raw": "Dialogue: 0,0:00:04.00,0:00:06.00,JP,,0,0,0,,{\\k50}山{\\k50}に{\\k100}登る",
+          "seg_manual": true,
+          "start": 4000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 20,
+              "readings": [
+                {
+                  "text": "やま"
+                }
+              ],
+              "text": "山"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 21,
+              "start": 4500,
+              "text": "に"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 22,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "のぼ"
+                }
+              ],
+              "start": 5000,
+              "text": "登る"
+            }
+          ]
+        },
+        {
+          "end": 9000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k50}空{\\k50}が{\\k100}青い",
+            "ass.style": "JP",
+            "reading_raw": "Dialogue: 1,0:00:07.00,0:00:09.00,Kana,,0,0,0,,{\\fad(100,100)\\k50}そら{\\k50}が{\\k100}あおい",
+            "reading_raw_basis": "1:6ea786740dedbfe80e90a94a30ad9bb5027b07eec14019abed5a454235036dd8"
+          },
+          "id": 27,
+          "raw": "Dialogue: 0,0:00:07.00,0:00:09.00,JP,,0,0,0,,{\\k50}空{\\k50}が{\\k100}青い",
+          "seg_manual": true,
+          "start": 7000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 28,
+              "readings": [
+                {
+                  "text": "そら"
+                }
+              ],
+              "text": "空"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 29,
+              "start": 7500,
+              "text": "が"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 30,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "あお"
+                }
+              ],
+              "start": 8000,
+              "text": "青い"
+            }
+          ]
+        },
+        {
+          "end": 12000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k50}風{\\k50}が{\\k100}吹く",
+            "ass.style": "JP",
+            "reading_raw": "Dialogue: 1,0:00:10.00,0:00:12.00,Kana,,0,0,0,,{\\fad(100,100)\\k50}かぜ{\\k50}が{\\k100}ふく",
+            "reading_raw_basis": "1:305b968e55f809f5b2fd0bf4225970d1be51926f6a14d2fbe09b0f11b4392b05"
+          },
+          "id": 35,
+          "raw": "Dialogue: 0,0:00:10.00,0:00:12.00,JP,,0,0,0,,{\\k50}風{\\k50}が{\\k100}吹く",
+          "seg_manual": true,
+          "start": 10000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 36,
+              "readings": [
+                {
+                  "text": "かぜ"
+                }
+              ],
+              "text": "風"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 37,
+              "start": 10500,
+              "text": "が"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 38,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "ふ"
+                }
+              ],
+              "start": 11000,
+              "text": "吹く"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

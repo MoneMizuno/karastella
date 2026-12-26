@@ -1,0 +1,81 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 10,
+  "source": {
+    "bom": false,
+    "decimals": 3,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "dot",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 1009,
+          "id": 2,
+          "raw": "[00:01.004]漢[00:01.006]字[00:01.009]",
+          "seg_manual": true,
+          "start": 1004,
+          "words": [
+            {
+              "id": 3,
+              "text": "漢"
+            },
+            {
+              "id": 4,
+              "start": 1006,
+              "text": "字"
+            }
+          ]
+        },
+        {
+          "end": 1020,
+          "id": 5,
+          "raw": "[00:01.009]明[00:01.012]日[00:01.020]",
+          "seg_manual": true,
+          "start": 1009,
+          "words": [
+            {
+              "id": 6,
+              "text": "明"
+            },
+            {
+              "id": 7,
+              "start": 1012,
+              "text": "日"
+            }
+          ]
+        },
+        {
+          "end": 2444,
+          "id": 8,
+          "raw": "[00:02.000]空[00:02.444]",
+          "start": 2000,
+          "words": [
+            {
+              "id": 9,
+              "text": "空"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

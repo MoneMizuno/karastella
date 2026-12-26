@@ -1,0 +1,188 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "tracks": [
+    {
+      "id": 1,
+      "role": "main",
+      "lines": [
+        {
+          "id": 2,
+          "start": 1000,
+          "end": 2500,
+          "words": [
+            {
+              "id": 3,
+              "text": "海",
+              "readings": [
+                {
+                  "text": "うみ"
+                }
+              ]
+            },
+            {
+              "id": 4,
+              "text": "を"
+            },
+            {
+              "id": 5,
+              "text": "見る",
+              "readings": [
+                {
+                  "text": "み",
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "start": 3000,
+          "end": 4500,
+          "reading_timing": "independent",
+          "reading_end": 4400,
+          "words": [
+            {
+              "id": 7,
+              "text": "山",
+              "readings": [
+                {
+                  "text": "やま",
+                  "segments": [
+                    {
+                      "text": "やま",
+                      "start": 3100
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 8,
+              "text": "に"
+            },
+            {
+              "id": 9,
+              "text": "登る",
+              "readings": [
+                {
+                  "text": "のぼ",
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "start": 5000,
+          "words": []
+        },
+        {
+          "id": 11,
+          "start": 6500,
+          "words": []
+        },
+        {
+          "id": 12,
+          "words": [
+            {
+              "id": 13,
+              "text": "未定"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "start": 7000,
+          "end": 8000,
+          "words": [
+            {
+              "id": 15,
+              "text": "空が青い"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "role": "translation",
+      "lang": "zh-Hant",
+      "lines": [
+        {
+          "id": 16,
+          "pair": 2,
+          "words": [
+            {
+              "id": 17,
+              "text": "看見大海"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "pair": 6,
+          "words": [
+            {
+              "id": 19,
+              "text": "攀登高山"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "pair": 11,
+          "words": [
+            {
+              "id": 21,
+              "text": "孤獨的夜晚"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "pair": 14,
+          "words": [
+            {
+              "id": 23,
+              "text": "天空很藍"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "role": "simultaneous",
+      "lines": [
+        {
+          "id": 24,
+          "pair": 6,
+          "start": 3500,
+          "end": 4200,
+          "words": [
+            {
+              "id": 25,
+              "text": "ラララ"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "source": {
+    "format": "srt",
+    "encoding": "utf-8",
+    "bom": false,
+    "newline": "lf"
+  },
+  "next_id": 28
+}

@@ -1,0 +1,13 @@
+# 017 寫出（webvtt §6.3），用 IR 當來源（讀入來源是 WebVTT、沒有模板 → 重新產生）：
+# 1 時間順序限制（倒退的「え」不寫：loss.word_time；和 cue 開始同值的第一個開始不寫）；明寫結束早於下一個開始照寫；
+#   vtt.lang 包整個 cue，同一個 cue 的翻譯行讀入來源是 WebVTT 時不另外加 <lang>
+# 2 明寫結束後面的單位沒有開始（loss.word_end、loss.unit_boundary）  3 重疊的明寫結束（loss.word_end）
+# 4 最後一個單位的明寫結束早於 cue 結束（照寫）  5 跨單位的讀音：<rt> 排在範圍裡的時間戳之後，
+#   不晚於最後一個寫出的時間戳的讀音段寫不出（loss.reading_time）  6 independent 的等效條件（讀回來 shared，效果相同）
+# 7 強調（emphasis_bold）  8 好幾位演唱者（「・」接成一位：loss.singer）  9 名字正規化（loss.singer）
+# 10 逐單位的 vtt.voice 和演唱者相同 → 分段的 <v>  11 跨 <v> 交界的讀音
+format = "vtt"
+[[write]]
+id = "vtt"
+to = "vtt"
+emphasis_bold = true

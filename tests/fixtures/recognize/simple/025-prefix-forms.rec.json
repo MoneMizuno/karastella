@@ -1,0 +1,124 @@
+{
+  "diagnostics": [],
+  "items": [
+    {
+      "item": "singer_added",
+      "singer": 28
+    },
+    {
+      "item": "prefix",
+      "line": 2,
+      "prefix": "春風：",
+      "singers": [
+        28
+      ]
+    },
+    {
+      "item": "singer_added",
+      "singer": 29
+    },
+    {
+      "item": "prefix",
+      "line": 4,
+      "prefix": "春風、星川：",
+      "singers": [
+        28,
+        29
+      ]
+    },
+    {
+      "item": "prefix",
+      "line": 6,
+      "prefix": "【星川】",
+      "singers": [
+        29
+      ]
+    },
+    {
+      "item": "singer_added",
+      "singer": 30
+    },
+    {
+      "item": "prefix",
+      "line": 8,
+      "prefix": "DJ-NOVA（RAP）：",
+      "singers": [
+        30
+      ]
+    },
+    {
+      "item": "prefix",
+      "line": 10,
+      "prefix": "春風・DJ-NOVA：",
+      "singers": [
+        28,
+        30
+      ]
+    },
+    {
+      "item": "singer_added",
+      "singer": 31
+    },
+    {
+      "item": "prefix",
+      "line": 12,
+      "prefix": "男：",
+      "singers": [
+        31
+      ]
+    },
+    {
+      "item": "continued",
+      "line": 14,
+      "singers": [
+        31
+      ]
+    },
+    {
+      "item": "singer_added",
+      "singer": 32
+    },
+    {
+      "item": "prefix",
+      "line": 16,
+      "prefix": "合：",
+      "singers": [
+        32
+      ]
+    },
+    {
+      "item": "continued",
+      "line": 18,
+      "singers": [
+        32
+      ]
+    },
+    {
+      "item": "continued",
+      "line": 20,
+      "singers": [
+        32
+      ]
+    },
+    {
+      "item": "info_line",
+      "line": 22
+    },
+    {
+      "item": "continued",
+      "line": 24,
+      "singers": [
+        28,
+        29
+      ]
+    },
+    {
+      "item": "prefix",
+      "line": 26,
+      "prefix": "ALL：",
+      "singers": [
+        32
+      ]
+    }
+  ]
+}

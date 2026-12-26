@@ -1,0 +1,151 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "after_line": 3,
+        "key": "ScriptType",
+        "origin": "ass",
+        "raw": "ScriptType: v4.00+",
+        "value": "v4.00+"
+      },
+      {
+        "after_line": 3,
+        "key": "scripttype",
+        "origin": "ass",
+        "raw": "scripttype: v4.00+",
+        "value": "v4.00+"
+      },
+      {
+        "after_line": 3,
+        "key": "Title",
+        "origin": "ass",
+        "raw": "Title: First",
+        "value": "First"
+      },
+      {
+        "after_line": 3,
+        "key": "Title",
+        "origin": "ass",
+        "raw": "Title: Second",
+        "value": "Second"
+      },
+      {
+        "after_line": 6,
+        "key": "Style",
+        "origin": "ass",
+        "raw": "Style: Odd,Arial,20,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,1,0,2,10,10,10,1",
+        "value": "Odd,Arial,20,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,1,0,2,10,10,10,1"
+      }
+    ],
+    "title": "First"
+  },
+  "next_id": 18,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "ass",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "; leading comment"
+        },
+        {
+          "id": 3,
+          "kind": "passthrough",
+          "raw": "[script info]"
+        },
+        {
+          "id": 4,
+          "kind": "passthrough",
+          "raw": "Dialogue: 0,0:00:00.10,0:00:00.20,Default,,0,0,0,,stray"
+        },
+        {
+          "id": 5,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 6,
+          "kind": "passthrough",
+          "raw": "[V4 Styles+]"
+        },
+        {
+          "id": 7,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 8,
+          "kind": "passthrough",
+          "raw": "[Events] trailing words"
+        },
+        {
+          "id": 9,
+          "kind": "passthrough",
+          "raw": "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+        },
+        {
+          "id": 10,
+          "kind": "passthrough",
+          "raw": "[Unknown Section]"
+        },
+        {
+          "end": 2000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.style": "Odd"
+          },
+          "id": 11,
+          "raw": "Dialogue: 0,0:00:01.00,0:00:02.00,Odd,,0,0,0,,after unknown header",
+          "start": 1000,
+          "words": [
+            {
+              "id": 12,
+              "text": "after unknown header"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 14,
+          "kind": "passthrough",
+          "raw": "[Fonts]\nfontname: sample.ttf\n!!!!\"\"##$$%%&&''(())**++\n[EVENTS]\n"
+        },
+        {
+          "id": 15,
+          "kind": "passthrough",
+          "raw": "[Aegisub Project Garbage]"
+        },
+        {
+          "id": 16,
+          "kind": "passthrough",
+          "raw": "Active Line: 1"
+        },
+        {
+          "id": 17,
+          "kind": "passthrough",
+          "raw": "Dialogue: 0,0:00:03.00,0:00:04.00,Default,,0,0,0,,late event"
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

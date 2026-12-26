@@ -1,0 +1,22 @@
+# 018 寫出（webvtt §6.3、§6.7），用 IR 當來源：
+# 同一個 cue（same）：第 1 行 L 沒寫時間戳 → 假名行在掃光點寫時間戳（shared）；第 2 行 L 有時間戳 → 假名行沒有時間
+# （loss.reading_time）；第 3 行 independent、L 沒寫時間戳 → 假名行寫讀音段的開始，reading_end 寫不出（loss.reading_time）。
+# 各自一個 cue（separate）：第 4 行好幾位演唱者 → 假名行的 cue 不寫 <v>；第 5 行一位 → 寫同樣的 <v>。
+# 兩者（both）：<ruby> 加雙行。第 6、7 行重複的識別碼只寫第一個（loss.format_attrs）；
+# 第 8 行跳脫（&lt; &gt; &amp;）、U+0000 → U+FFFD（loss.encoding）、U+000D → 半形空白（loss.line_break）。
+format = "vtt"
+[[write]]
+id = "same"
+to = "vtt"
+reading = "dual_line"
+layout = "same"
+[[write]]
+id = "separate"
+to = "vtt"
+reading = "dual_line"
+layout = "separate"
+[[write]]
+id = "both"
+to = "vtt"
+reading = "both"
+layout = "same"

@@ -1,0 +1,55 @@
+793a
+    Ok(())
+}
+
+/// Karastella: the "done" key of the input method, as the Enter key. It is queued the same way as
+/// [`callback_update_text`], so the text committed just before is always in place.
+fn callback_press_enter<'local>(
+    _env: &mut Env<'local>,
+    _class: JClass<'local>,
+) -> Result<(), jni::errors::Error> {
+    // Karastella: the event loop may be gone already while the app is closing
+    let _ = i_slint_core::api::invoke_from_event_loop(move || {
+        if let Some(adaptor) = CURRENT_WINDOW.with_borrow(|x| x.upgrade()) {
+            let text = SharedString::from(Key::Return);
+            adaptor.window.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+            adaptor.window.dispatch_event(WindowEvent::KeyReleased { text });
+        }
+    });
+.
+760,761c
+    });
+.
+758a
+            if let Some(props) = adaptor.ime_echo.release()
+                && crate::ime_echo::from_focused(&adaptor.window, &props)
+            {
+                adaptor.send_imm_data(&props);
+            }
+.
+721,757c
+            // Karastella: Slint reports back once per step while it applies the event; Android gets the result only.
+            adaptor.ime_echo.hold();
+            // Karastella: replace what changed only, not the whole text (see ime_change.rs)
+            let event = adaptor.ime_change.event(
+                &adaptor.window,
+                crate::ime_change::Update {
+                    text: &text,
+                    cursor: cursor_position,
+                    anchor: anchor_position,
+                    compose: preedit_start..preedit_end.max(preedit_start),
+                },
+            );
+.
+718c
+    // Karastella: the event loop may be gone already while the app is closing
+    let _ = i_slint_core::api::invoke_from_event_loop(move || {
+.
+189a
+        },
+        // Karastella: the "done" key of the input method (see SlintAndroidJavaHelper.pressEnter)
+        pub static fn press_enter {
+            sig = () -> (),
+            fn = callback_press_enter,
+.
+19d

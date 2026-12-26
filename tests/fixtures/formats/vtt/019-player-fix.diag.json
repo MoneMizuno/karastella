@@ -1,0 +1,14 @@
+[
+  {
+    "args": {
+      "form": "fraction_digits"
+    },
+    "at": {
+      "line": 2,
+      "src_col": 1,
+      "src_line": 3
+    },
+    "code": "time.player_mismatch",
+    "severity": "warning"
+  }
+]

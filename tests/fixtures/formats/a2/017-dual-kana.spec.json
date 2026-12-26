@@ -1,0 +1,13 @@
+{
+  "ext": "kra",
+  "losses": [],
+  "notices": [
+    {
+      "args": {
+        "count": 8
+      },
+      "code": "export.readback_split",
+      "severity": "info"
+    }
+  ]
+}

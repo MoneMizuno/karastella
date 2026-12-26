@@ -1,0 +1,123 @@
+# 模糊測試：獨立的 workspace（要 nightly 與 libFuzzer；不是主 workspace 的成員）。
+# 在 Linux 跑：cargo +nightly fuzz run <目標> -- -max_total_time=60（短跑）；抓到的崩潰輸入搬進 regressions/<目標>/。
+[package]
+name = "karastella-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+members = ["."]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+karastella-core = { path = "../crates/karastella-core" }
+serde_json = "1"
+
+[profile.release]
+debug = 1
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "read_vtt"
+path = "fuzz_targets/read_vtt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "read_ass"
+path = "fuzz_targets/read_ass.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "read_srt"
+path = "fuzz_targets/read_srt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "read_a2"
+path = "fuzz_targets/read_a2.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "read_dot"
+path = "fuzz_targets/read_dot.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "read_spec"
+path = "fuzz_targets/read_spec.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "read_simple"
+path = "fuzz_targets/read_simple.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sniff"
+path = "fuzz_targets/sniff.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "encoding"
+path = "fuzz_targets/encoding.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "project"
+path = "fuzz_targets/project.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "skin_toml"
+path = "fuzz_targets/skin_toml.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "font_scan"
+path = "fuzz_targets/font_scan.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "bridge"
+path = "fuzz_targets/bridge.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "plugin_output"
+path = "fuzz_targets/plugin_output.rs"
+test = false
+doc = false
+bench = false

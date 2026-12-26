@@ -1,0 +1,48 @@
+{
+  "diagnostics": [],
+  "items": [
+    {
+      "item": "title_display",
+      "line": 2
+    },
+    {
+      "item": "credit_added",
+      "line": 4,
+      "role": "lyrics"
+    },
+    {
+      "item": "credit_added",
+      "line": 6,
+      "role": "music"
+    },
+    {
+      "item": "credit_added",
+      "line": 8,
+      "role": "other"
+    },
+    {
+      "item": "info_line",
+      "line": 2
+    },
+    {
+      "item": "info_line",
+      "line": 4
+    },
+    {
+      "item": "info_line",
+      "line": 6
+    },
+    {
+      "item": "info_line",
+      "line": 8
+    },
+    {
+      "item": "info_line",
+      "line": 16
+    },
+    {
+      "item": "end_mark",
+      "line": 14
+    }
+  ]
+}

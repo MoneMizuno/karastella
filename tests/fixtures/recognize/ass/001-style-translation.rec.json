@@ -1,0 +1,29 @@
+{
+  "diagnostics": [],
+  "items": [
+    {
+      "item": "moved",
+      "line": 14,
+      "pair": 12,
+      "track": 28
+    },
+    {
+      "item": "moved",
+      "line": 18,
+      "pair": 16,
+      "track": 28
+    },
+    {
+      "item": "moved",
+      "line": 22,
+      "pair": 20,
+      "track": 28
+    },
+    {
+      "item": "moved",
+      "line": 26,
+      "pair": null,
+      "track": 28
+    }
+  ]
+}

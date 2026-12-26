@@ -1,0 +1,423 @@
+// 字型管理庫的藍圖樣稿（docs/design/font-library.md §3）：只畫版面、假資料，不接任何邏輯。
+// 桌面與 Android 共用同一個畫面（Android 用觸控尺寸）。
+//   ┌ 字型管理庫 ─────────────────────────────────────────────────────┐
+//   │ [搜尋字型家族… ] 來源 [全部 ▾] 文字系統 [全部 ▾] ☐ 只看使用中 │
+//   │ ┌ 字型家族 ───────────── 來源 ──── 字重 ─────── 文字系統 ──── 狀態 ┐ ┌ 預覽 ┐ │
+//   │ │ … │ │ │ │
+//   │ └──────────────────────────────────────────────────────┘ └────┘ │
+//   │ [加入字型…] [開啟資料夾] [停用] [改用這一份] [重新掃描] [關閉] │
+//   └────────────────────────────────────────────────────────────┘
+import { Palette } from "std-widgets.slint";
+
+export struct BpFontRow {
+    family: string,
+    source: string,
+    weights: string,
+    scripts: string,
+    state: string,
+    // 0＝一般、1＝使用中、2＝被蓋過／略過（淡）、3＝無法讀取（警示）
+    tone: int,
+    selected: bool,
+}
+
+component FlBtn inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary;
+    height: 32px;
+    width: t.preferred-width + 28px;
+    border-radius: 4px;
+    border-width: root.primary ? 0 : 1px;
+    border-color: Palette.border;
+    background: root.primary ? Palette.accent-background : Palette.control-background;
+    t := Text { text: root.text; font-size: 13px; color: root.primary ? Palette.accent-foreground : Palette.foreground; horizontal-alignment: center; vertical-alignment: center; width: parent.width; height: parent.height; }
+}
+
+component FlCombo inherits Rectangle {
+    in property <string> text;
+    height: 32px;
+    width: 140px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: Palette.border;
+    background: Palette.control-background;
+    Text { x: 10px; text: root.text; font-size: 13px; vertical-alignment: center; height: parent.height; }
+    Path { x: parent.width - 20px; y: 14px; width: 9px; height: 5px; viewbox-width: 8; viewbox-height: 5; commands: "M 0 0 L 4 5 L 8 0"; stroke: Palette.foreground; stroke-width: 1.2px; fill: transparent; }
+}
+
+export component BpFontLibrary inherits Window {
+    width: 1000px;
+    height: 640px;
+    background: Palette.background;
+    in property <[BpFontRow]> rows;
+    in property <[string]> t;
+    in property <string> sample1;
+    in property <string> sample2;
+    in property <string> sample3;
+    in property <string> sample-ruby;
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+        // 篩選列
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            Rectangle {
+                width: 260px;
+                height: 32px;
+                border-radius: 4px;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.control-background;
+                Text { x: 10px; text: root.t[0]; font-size: 13px; opacity: 0.5; vertical-alignment: center; height: parent.height; }
+            }
+            Text { text: root.t[1]; font-size: 13px; vertical-alignment: center; }
+            FlCombo { text: root.t[2]; }
+            Text { text: root.t[3]; font-size: 13px; vertical-alignment: center; }
+            FlCombo { text: root.t[2]; }
+            Rectangle {
+                width: 16px;
+                height: 16px;
+                y: 8px;
+                border-radius: 3px;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.control-background;
+            }
+            Text { text: root.t[4]; font-size: 13px; vertical-alignment: center; }
+        }
+        HorizontalLayout {
+            spacing: 12px;
+            vertical-stretch: 1;
+            // 清單
+            Rectangle {
+                horizontal-stretch: 1;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.control-background;
+                clip: true;
+                VerticalLayout {
+                    // 表頭
+                    Rectangle {
+                        height: 28px;
+                        background: Palette.alternate-background;
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            spacing: 0;
+                            for h[i] in [root.t[5], root.t[6], root.t[7], root.t[8], root.t[9]]: Text {
+                                text: h;
+                                width: i == 0 ? 210px : i == 1 ? 120px : i == 2 ? 110px : i == 3 ? 110px : 200px;
+                                horizontal-stretch: i == 4 ? 1 : 0;
+                                font-size: 12px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+                        }
+                        Rectangle { x: 0; y: parent.height - 1px; height: 1px; background: Palette.border; }
+                    }
+                    for r in root.rows: Rectangle {
+                        height: 34px;
+                        background: r.selected ? Palette.selection-background.transparentize(0.75) : transparent;
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            spacing: 0;
+                            Text { text: r.family; width: 210px; font-size: 14px; vertical-alignment: center; overflow: elide; opacity: r.tone == 2 ? 0.5 : 1.0; }
+                            Text { text: r.source; width: 120px; font-size: 12px; vertical-alignment: center; opacity: 0.8; }
+                            Text { text: r.weights; width: 110px; font-size: 12px; vertical-alignment: center; font-family: "Consolas"; opacity: 0.8; }
+                            Text { text: r.scripts; width: 110px; font-size: 12px; vertical-alignment: center; opacity: 0.8; }
+                            HorizontalLayout {
+                                horizontal-stretch: 1;
+                                spacing: 6px;
+                                if r.tone == 3: Path { width: 14px; height: 14px; y: 10px; viewbox-width: 16; viewbox-height: 16; commands: "M 8 1 L 15.5 14.5 L 0.5 14.5 Z"; fill: #e0a000; }
+                                if r.tone == 1: Rectangle { width: 8px; height: 8px; y: 13px; border-radius: 4px; background: Palette.accent-background; }
+                                Text { text: r.state; font-size: 12px; vertical-alignment: center; opacity: r.tone == 2 ? 0.6 : 1.0; }
+                            }
+                        }
+                        Rectangle { x: 0; y: parent.height - 1px; height: 1px; background: Palette.border; opacity: 0.5; }
+                    }
+                    Rectangle { vertical-stretch: 1; }
+                }
+            }
+            // 預覽
+            Rectangle {
+                width: 300px;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: #101418;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 10px;
+                    alignment: start;
+                    Text { text: root.t[10]; color: #ffffff; opacity: 0.6; font-size: 12px; }
+                    Text { text: root.sample-ruby; color: #ffffff; opacity: 0.75; font-size: 12px; }
+                    Text { text: root.sample1; color: #ffffff; font-size: 26px; font-weight: 700; }
+                    Text { text: root.sample2; color: #5ab4ff; font-size: 22px; }
+                    Text { text: root.sample3; color: #ffffff; font-size: 18px; }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        alignment: start;
+                        for wt[i] in ["400", "500", "900"]: Rectangle {
+                            width: 44px;
+                            height: 26px;
+                            border-radius: 13px;
+                            background: i == 2 ? #5ab4ff : #ffffff;
+                            opacity: i == 2 ? 1.0 : 0.2;
+                            Text { text: wt; color: #101418; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; width: parent.width; height: parent.height; }
+                        }
+                    }
+                }
+            }
+        }
+        Text { text: root.t[11]; font-size: 12px; opacity: 0.7; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: 8px;
+            FlBtn { text: root.t[12]; primary: true; }
+            FlBtn { text: root.t[13]; }
+            FlBtn { text: root.t[14]; }
+            FlBtn { text: root.t[15]; }
+            FlBtn { text: root.t[16]; }
+            Rectangle { horizontal-stretch: 1; }
+            FlBtn { text: root.t[17]; }
+        }
+    }
+}
+
+// 「我的讀音表」管理對話框的藍圖樣稿（docs/design/auto-reading.md §2.4、§5 第 4 條）：只畫版面、假資料。
+//   ┌ 我的讀音表 ──────────────────────────────────────────────┐
+//   │ [搜尋寫法或讀音… ] 怎麼來的 [全部 ▾] 128 筆（上限 20,000） │
+//   │ ┌ 寫法 ──── 讀音 ──── 怎麼來的 ──── 用在 ──── 最後一次 ┐ │
+//   │ └──────────────────────────────────────────┘ │
+//   │ 說明 │
+//   │ [新增…] [編輯…] [刪除] [匯入…] [匯出…] [關閉] │
+//   └──────────────────────────────────────────────────────┘
+export struct BpReadingRow {
+    surface: string,
+    reading: string,
+    how: string,
+    used: string,
+    last: string,
+    selected: bool,
+}
+
+export component BpReadingTable inherits Window {
+    width: 860px;
+    height: 560px;
+    background: Palette.background;
+    in property <[BpReadingRow]> rows;
+    in property <[string]> t;
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+        HorizontalLayout {
+            spacing: 8px;
+            Rectangle {
+                width: 260px;
+                height: 32px;
+                border-radius: 4px;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.control-background;
+                Text { x: 10px; text: root.t[0]; font-size: 13px; opacity: 0.5; vertical-alignment: center; height: parent.height; }
+            }
+            Text { text: root.t[1]; font-size: 13px; vertical-alignment: center; }
+            FlCombo { text: root.t[2]; }
+            Rectangle { horizontal-stretch: 1; }
+            Text { text: root.t[3]; font-size: 13px; vertical-alignment: center; opacity: 0.8; }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            border-width: 1px;
+            border-color: Palette.border;
+            background: Palette.control-background;
+            clip: true;
+            VerticalLayout {
+                Rectangle {
+                    height: 28px;
+                    background: Palette.alternate-background;
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        spacing: 0;
+                        for h[i] in [root.t[4], root.t[5], root.t[6], root.t[7], root.t[8]]: Text {
+                            text: h;
+                            width: i == 0 ? 170px : i == 1 ? 170px : i == 2 ? 170px : i == 3 ? 110px : 160px;
+                            horizontal-stretch: i == 4 ? 1 : 0;
+                            font-size: 12px;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                    Rectangle { x: 0; y: parent.height - 1px; height: 1px; background: Palette.border; }
+                }
+                for r in root.rows: Rectangle {
+                    height: 32px;
+                    background: r.selected ? Palette.selection-background.transparentize(0.75) : transparent;
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        spacing: 0;
+                        Text { text: r.surface; width: 170px; font-size: 15px; vertical-alignment: center; overflow: elide; }
+                        Text { text: r.reading; width: 170px; font-size: 15px; vertical-alignment: center; overflow: elide; }
+                        Text { text: r.how; width: 170px; font-size: 12px; vertical-alignment: center; opacity: 0.8; }
+                        Text { text: r.used; width: 110px; font-size: 12px; vertical-alignment: center; opacity: 0.8; }
+                        Text { text: r.last; horizontal-stretch: 1; font-size: 12px; vertical-alignment: center; font-family: "Consolas"; opacity: 0.8; }
+                    }
+                    Rectangle { x: 0; y: parent.height - 1px; height: 1px; background: Palette.border; opacity: 0.5; }
+                }
+                Rectangle { vertical-stretch: 1; }
+            }
+        }
+        Text { text: root.t[9]; font-size: 12px; opacity: 0.7; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: 8px;
+            FlBtn { text: root.t[10]; }
+            FlBtn { text: root.t[11]; }
+            FlBtn { text: root.t[12]; }
+            FlBtn { text: root.t[13]; }
+            FlBtn { text: root.t[14]; }
+            Rectangle { horizontal-stretch: 1; }
+            FlBtn { text: root.t[15]; primary: true; }
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 藍圖：歌詞內製作資訊的「專屬名牌」（假資料，不接邏輯）。
+// 一張名牌＝圖示（照種類，SVG 線條）＋標籤字（照歌詞原文）＋內容；兩種候選樣式並排：
+//   A：沿用演唱者名牌（淺色圓角底＋深字），圖示放在名牌左邊
+//   B：字幕式（標籤是彩色小膠囊，內容白字黑框，和歌詞同一種字）
+// 例子都是合成的名字（不是真實的歌、歌手）。
+export struct BpCredit {
+    icon: string,
+    label: string,
+    name: string,
+    // 第二層小字（聲優、附註括號）；空的時候沒有
+    sub: string,
+}
+
+// 24×24 的線條圖示（stroke；照種類）
+component BpCreditIcon inherits Path {
+    in property <string> kind;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    stroke-width: 1.8px;
+    fill: transparent;
+    commands: root.kind == "mic" ? "M12 3 C13.7 3 15 4.3 15 6 L15 12 C15 13.7 13.7 15 12 15 C10.3 15 9 13.7 9 12 L9 6 C9 4.3 10.3 3 12 3 Z M6 11 C6 14.3 8.7 17 12 17 C15.3 17 18 14.3 18 11 M12 17 L12 21 M8 21 L16 21"
+        : root.kind == "pen" ? "M4 20 L8 19 L19 8 L16 5 L5 16 Z M14 7 L17 10"
+        : root.kind == "note" ? "M9 18 C9 19.4 7.9 20.5 6.5 20.5 C5.1 20.5 4 19.4 4 18 C4 16.6 5.1 15.5 6.5 15.5 C7.9 15.5 9 16.6 9 18 Z M9 18 L9 5 L19 3 L19 15 M19 15 C19 16.4 17.9 17.5 16.5 17.5 C15.1 17.5 14 16.4 14 15 C14 13.6 15.1 12.5 16.5 12.5 C17.9 12.5 19 13.6 19 15 Z"
+        : root.kind == "sliders" ? "M5 4 L5 20 M12 4 L12 20 M19 4 L19 20 M3 9 L7 9 M10 15 L14 15 M17 7 L21 7"
+        : root.kind == "disc" ? "M12 3 C17 3 21 7 21 12 C21 17 17 21 12 21 C7 21 3 17 3 12 C3 7 7 3 12 3 Z M12 9.5 C13.4 9.5 14.5 10.6 14.5 12 C14.5 13.4 13.4 14.5 12 14.5 C10.6 14.5 9.5 13.4 9.5 12 C9.5 10.6 10.6 9.5 12 9.5 Z"
+        : root.kind == "tv" ? "M3 7 L21 7 L21 18 L3 18 Z M8 3 L12 7 L16 3 M8 21 L16 21"
+        : root.kind == "phones" ? "M4 15 C4 10.6 7.6 7 12 7 C16.4 7 20 10.6 20 15 M4 15 L4 19 L7 19 L7 13 L4 13 M20 15 L20 19 L17 19 L17 13 L20 13"
+        : root.kind == "people" ? "M9 11 C10.7 11 12 9.7 12 8 C12 6.3 10.7 5 9 5 C7.3 5 6 6.3 6 8 C6 9.7 7.3 11 9 11 Z M3 20 C3 16.7 5.7 14 9 14 C12.3 14 15 16.7 15 20 M16 11 C17.4 11 18.5 9.9 18.5 8.5 C18.5 7.1 17.4 6 16 6 M16 14 C18.8 14.3 21 16.6 21 20"
+        : root.kind == "mask" ? "M4 5 L20 5 L20 11 C20 15.4 16.4 19 12 19 C7.6 19 4 15.4 4 11 Z M8 10 L10 10 M14 10 L16 10 M9 14 C11 15.5 13 15.5 15 14"
+        : root.kind == "star" ? "M12 3 L14.6 8.6 L20.6 9.3 L16.1 13.4 L17.3 19.4 L12 16.4 L6.7 19.4 L7.9 13.4 L3.4 9.3 L9.4 8.6 Z"
+        : root.kind == "globe" ? "M12 3 C17 3 21 7 21 12 C21 17 17 21 12 21 C7 21 3 17 3 12 C3 7 7 3 12 3 Z M3 12 L21 12 M12 3 C15 6 15 18 12 21 C9 18 9 6 12 3"
+        : root.kind == "sleeve" ? "M4 4 L20 4 L20 20 L4 20 Z M8 9 L16 9 M8 13 L13 13"
+        : root.kind == "copy" ? "M12 3 C17 3 21 7 21 12 C21 17 17 21 12 21 C7 21 3 17 3 12 C3 7 7 3 12 3 Z M15 9.5 C14.3 8.6 13.2 8 12 8 C9.8 8 8 9.8 8 12 C8 14.2 9.8 16 12 16 C13.2 16 14.3 15.4 15 14.5"
+        : "M12 3 C17 3 21 7 21 12 C21 17 17 21 12 21 C7 21 3 17 3 12 C3 7 7 3 12 3 Z M12 8 L12 8.5 M12 11 L12 16";
+}
+
+// 樣式 A：演唱者名牌的圓角淺底＋深字，左邊是圖示
+component BpCreditPlateA inherits Rectangle {
+    in property <BpCredit> c;
+    in property <length> fs: 22px;
+    height: root.fs * 2.2;
+    width: row.preferred-width + root.fs * 0.9;
+    border-radius: root.height * 0.3;
+    background: #f2f2f2;
+    border-width: 1.5px;
+    border-color: #202020;
+    row := HorizontalLayout {
+        x: root.fs * 0.45;
+        spacing: root.fs * 0.35;
+        alignment: start;
+        BpCreditIcon {
+            kind: root.c.icon;
+            width: root.fs * 1.1;
+            height: root.fs * 1.1;
+            y: (root.height - self.height) / 2;
+            stroke: #303030;
+        }
+        Text {
+            text: root.c.label;
+            font-size: root.fs * 0.7;
+            font-weight: 700;
+            color: #606060;
+            vertical-alignment: center;
+        }
+        VerticalLayout {
+            alignment: center;
+            Text { text: root.c.name; font-size: root.fs; font-weight: 900; color: #141414; }
+            if root.c.sub != "": Text { text: root.c.sub; font-size: root.fs * 0.55; color: #505050; }
+        }
+    }
+}
+
+// 樣式 B：字幕式（標籤是彩色小膠囊，內容白字＋黑框）
+component BpCreditPlateB inherits HorizontalLayout {
+    in property <BpCredit> c;
+    in property <length> fs: 22px;
+    in property <color> tone: #F4511E;
+    spacing: root.fs * 0.4;
+    alignment: start;
+    Rectangle {
+        y: (root.fs * 2.2 - self.height) / 2;
+        height: root.fs * 1.3;
+        width: tag.preferred-width + root.fs * 0.6;
+        border-radius: self.height / 2;
+        background: root.tone;
+        tag := HorizontalLayout {
+            x: root.fs * 0.3;
+            spacing: root.fs * 0.2;
+            BpCreditIcon {
+                kind: root.c.icon;
+                width: root.fs * 0.9;
+                height: root.fs * 0.9;
+                y: (root.fs * 1.3 - self.height) / 2;
+                stroke: white;
+            }
+            Text { text: root.c.label; font-size: root.fs * 0.65; font-weight: 700; color: white; vertical-alignment: center; }
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        height: root.fs * 2.2;
+        Text { text: root.c.name; font-size: root.fs; font-weight: 900; color: white; stroke: #202020; stroke-width: 3px; }
+        if root.c.sub != "": Text { text: root.c.sub; font-size: root.fs * 0.55; color: #e0e0e0; stroke: #202020; stroke-width: 2px; }
+    }
+}
+
+export component BpCreditPlates inherits Window {
+    in property <[BpCredit]> items;
+    in property <string> title-a: "A：沿用演唱者名牌（圓角淺底＋深字，左邊圖示）";
+    in property <string> title-b: "B：字幕式（彩色標籤＋白字黑框）";
+    in property <string> title-icons: "圖示（照種類，SVG 線條；標籤字照歌詞原文）";
+    background: #2a2d33;
+    preferred-width: 1500px;
+    preferred-height: 980px;
+    HorizontalLayout {
+        padding: 24px;
+        spacing: 40px;
+        VerticalLayout {
+            spacing: 10px;
+            alignment: start;
+            Text { text: root.title-a; color: #d8d8d8; font-size: 16px; font-weight: 700; }
+            for c in root.items: HorizontalLayout { alignment: start; BpCreditPlateA { c: c; } }
+        }
+        VerticalLayout {
+            spacing: 10px;
+            alignment: start;
+            Text { text: root.title-b; color: #d8d8d8; font-size: 16px; font-weight: 700; }
+            for c in root.items: BpCreditPlateB { c: c; }
+        }
+        VerticalLayout {
+            spacing: 8px;
+            alignment: start;
+            Text { text: root.title-icons; color: #d8d8d8; font-size: 16px; font-weight: 700; wrap: word-wrap; width: 300px; }
+            for k in [["mic", "演唱"], ["people", "合作"], ["mask", "角色與聲優"], ["pen", "作詞"], ["note", "作曲"], ["sliders", "編曲"], ["star", "製作"], ["phones", "混音／母帶"], ["globe", "翻譯"], ["sleeve", "曲名"], ["disc", "專輯"], ["tv", "出處／主題曲"], ["copy", "版權"], ["info", "其他"]]: HorizontalLayout {
+                spacing: 10px;
+                alignment: start;
+                BpCreditIcon { kind: k[0]; width: 28px; height: 28px; stroke: #f0f0f0; }
+                Text { text: k[1]; color: #f0f0f0; font-size: 15px; vertical-alignment: center; }
+            }
+        }
+    }
+}

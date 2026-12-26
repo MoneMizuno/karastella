@@ -1,0 +1,65 @@
+[
+  {
+    "at": {
+      "line": 10,
+      "src_line": 13
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 10,
+      "src_col": 52,
+      "src_line": 13
+    },
+    "code": "ass.k_no_param",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "form": "k_fraction"
+    },
+    "at": {
+      "line": 10,
+      "src_col": 57,
+      "src_line": 13
+    },
+    "code": "time.player_mismatch",
+    "severity": "warning"
+  },
+  {
+    "at": {
+      "line": 10,
+      "src_col": 66,
+      "src_line": 13
+    },
+    "code": "ass.k_negative",
+    "severity": "warning"
+  },
+  {
+    "at": {
+      "line": 10,
+      "src_col": 74,
+      "src_line": 13
+    },
+    "code": "ass.k_bad_param",
+    "severity": "warning"
+  },
+  {
+    "at": {
+      "line": 17,
+      "src_line": 14
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 23,
+      "src_line": 15
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  }
+]

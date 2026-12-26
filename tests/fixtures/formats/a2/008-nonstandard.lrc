@@ -1,0 +1,11 @@
+[0:01.00]minute
+[00:02,00]comma
+[00:03.0000]fraction
+[00:04:00]colon
+[00:00:05.00]hours
+[00: 06.00]spaces
+[00:07.]empty
+[-00:00.-800]negative
+[00:09.00]x[00:09.50]bracket
+[00:70.00]over
+[00:1.00]seconddigits

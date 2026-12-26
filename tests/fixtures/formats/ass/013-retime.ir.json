@@ -1,0 +1,296 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "after_line": 2,
+        "key": "Title",
+        "origin": "ass",
+        "raw": "Title: Sample",
+        "value": "Sample"
+      },
+      {
+        "after_line": 2,
+        "key": "ScriptType",
+        "origin": "ass",
+        "raw": "ScriptType: v4.00+",
+        "value": "v4.00+"
+      },
+      {
+        "after_line": 2,
+        "key": "PlayResX",
+        "origin": "ass",
+        "raw": "PlayResX: 1920",
+        "value": "1920"
+      },
+      {
+        "after_line": 2,
+        "key": "PlayResY",
+        "origin": "ass",
+        "raw": "PlayResY: 1080",
+        "value": "1080"
+      }
+    ],
+    "title": "Sample"
+  },
+  "next_id": 29,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "ass",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "[Script Info]"
+        },
+        {
+          "id": 3,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 4,
+          "kind": "passthrough",
+          "raw": "[V4+ Styles]"
+        },
+        {
+          "id": 5,
+          "kind": "passthrough",
+          "raw": "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding"
+        },
+        {
+          "id": 6,
+          "kind": "passthrough",
+          "raw": "Style: Default,Arial,72,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,2,20,20,20,1"
+        },
+        {
+          "id": 7,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 8,
+          "kind": "passthrough",
+          "raw": "[Events]"
+        },
+        {
+          "id": 9,
+          "kind": "passthrough",
+          "raw": "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+        },
+        {
+          "end": 3000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\fad(200,200)\\k50}今{\\t(0,500,\\fscx120)\\k50}日{\\k50}は",
+            "ass.style": "Default"
+          },
+          "id": 10,
+          "raw": "Dialogue: 0,0:00:01.00,0:00:03.00,Default,,0,0,0,,{\\fad(200,200)\\k50}今{\\t(0,500,\\fscx120)\\k50}日{\\k50}は",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 11,
+              "text": "今"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 12,
+              "start": 1500,
+              "text": "日"
+            },
+            {
+              "end": 2500,
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 13,
+              "start": 2000,
+              "text": "は"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k50}あ{\\k30}#{\\k40}い",
+            "ass.style": "Default"
+          },
+          "id": 14,
+          "raw": "Dialogue: 0,0:00:04.00,0:00:06.00,Default,,0,0,0,,{\\k50}あ{\\k30}#{\\k40}い",
+          "seg_manual": true,
+          "start": 4000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 15,
+              "text": "あ"
+            },
+            {
+              "end": 5200,
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 16,
+              "start": 4800,
+              "text": "い"
+            }
+          ]
+        },
+        {
+          "end": 9000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k50}か{\\k50}き{\\k30}",
+            "ass.style": "Default"
+          },
+          "id": 17,
+          "raw": "Dialogue: 0,0:00:07.00,0:00:09.00,Default,,0,0,0,,{\\k50}か{\\k50}き{\\k30}",
+          "seg_manual": true,
+          "start": 7000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 18,
+              "text": "か"
+            },
+            {
+              "end": 8000,
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 19,
+              "start": 7500,
+              "text": "き"
+            }
+          ]
+        },
+        {
+          "end": 12000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\an8}序{\\k50}破{\\k50}急",
+            "ass.style": "Default"
+          },
+          "id": 20,
+          "raw": "Dialogue: 0,0:00:10.00,0:00:12.00,Default,,0,0,0,,{\\an8}序{\\k50}破{\\k50}急",
+          "seg_manual": true,
+          "start": 10000,
+          "words": [
+            {
+              "id": 21,
+              "text": "序"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 22,
+              "start": 10000,
+              "text": "破"
+            },
+            {
+              "end": 11000,
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 23,
+              "start": 10500,
+              "text": "急"
+            }
+          ]
+        },
+        {
+          "end": 15000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\i1}ひらがな",
+            "ass.style": "Default"
+          },
+          "id": 24,
+          "raw": "Dialogue: 0,0:00:13.00,0:00:15.00,Default,,0,0,0,,{\\i1}ひらがな",
+          "start": 13000,
+          "words": [
+            {
+              "id": 25,
+              "text": "ひらがな"
+            }
+          ]
+        },
+        {
+          "end": 18000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k50}a{\\kt100}b",
+            "ass.style": "Default"
+          },
+          "id": 26,
+          "raw": "Dialogue: 0,0:00:16.00,0:00:18.00,Default,,0,0,0,,{\\k50}a{\\kt100}b",
+          "seg_manual": true,
+          "start": 16000,
+          "words": [
+            {
+              "end": 16500,
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 27,
+              "text": "a"
+            },
+            {
+              "end": 17000,
+              "id": 28,
+              "start": 17000,
+              "text": "b"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

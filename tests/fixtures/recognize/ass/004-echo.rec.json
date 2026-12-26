@@ -1,0 +1,38 @@
+{
+  "diagnostics": [
+    {
+      "args": {
+        "reason": "same_class"
+      },
+      "at": {
+        "line": 14,
+        "track": 1
+      },
+      "code": "recognize.suggest_simultaneous",
+      "severity": "info"
+    },
+    {
+      "args": {
+        "reason": "same_class"
+      },
+      "at": {
+        "line": 18,
+        "track": 1
+      },
+      "code": "recognize.suggest_simultaneous",
+      "severity": "info"
+    },
+    {
+      "args": {
+        "reason": "same_class"
+      },
+      "at": {
+        "line": 22,
+        "track": 1
+      },
+      "code": "recognize.suggest_simultaneous",
+      "severity": "info"
+    }
+  ],
+  "items": []
+}

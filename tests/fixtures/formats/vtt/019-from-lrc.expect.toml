@@ -1,0 +1,5 @@
+# 019 從 LRC 來的原樣行（webvtt §6.1、formats/README §10.3）：註解不寫（loss.passthrough），空行不列；檔頭標籤列 loss.meta。
+format = "a2"
+[[write]]
+id = "vtt"
+to = "vtt"

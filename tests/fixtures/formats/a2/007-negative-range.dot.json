@@ -1,0 +1,14 @@
+{
+  "ext": "lrc",
+  "losses": [],
+  "notices": [
+    {
+      "args": {
+        "file": 0,
+        "format": "simple"
+      },
+      "code": "export.reopen_other_format",
+      "severity": "info"
+    }
+  ]
+}

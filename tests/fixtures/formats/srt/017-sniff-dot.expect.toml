@@ -1,0 +1,2 @@
+# 017 sniffer（srt §9）：用點、沒有 WEBVTT 簽章：不是合法的 WebVTT，交給 SRT（規則 4）→ 0.8
+format = "srt"

@@ -1,0 +1,10 @@
+# 014 寫出（srt §6.2、§6.3、§6.6；formats/README §10.3、§10.12 S-7），用 IR 當來源：
+# 第 1 行 結束不晚於開始 → 行尾不寫、照推算（沒有逐字時間 → 推到下一行的開始，不套上限；loss.line_end）；
+# 第 2 行 有逐字時間、下一行很遠 → 套最後一個字的上限（loss.duration_cap）；
+# 第 3 行 文字是時間行的樣子、第 4 行 前一行只有數字＋時間行、第 5 行 像標記的文字 → loss.text_as_tag；
+# 第 6 行 文字裡的空行與結尾的換行 → 換行的整理（loss.line_break）；
+# 第 8 行 最後一行沒有結束 → 推不出來，用上限（loss.duration_cap）。
+format = "srt"
+[[write]]
+id = "srt"
+to = "srt"

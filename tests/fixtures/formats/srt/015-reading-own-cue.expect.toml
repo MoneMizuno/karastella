@@ -1,0 +1,13 @@
+# 015 來源是各自一個 cue 的假名行（reading_raw 是整個 cue 的形狀，srt §4.1）：照原檔的排法照原樣寫（default）；
+# 改成同一個 cue（same：形狀不同，照讀音重寫）。摺疊在 015-fold。
+format = "srt"
+recognize = ["split"]
+roundtrip = "lossless"
+[[write]]
+id = "default"
+to = "srt"
+[[write]]
+id = "same"
+to = "srt"
+reading = "dual_line"
+layout = "same"

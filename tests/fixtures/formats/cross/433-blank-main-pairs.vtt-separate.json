@@ -1,0 +1,56 @@
+{
+  "ext": "vtt",
+  "losses": [
+    {
+      "code": "loss.track",
+      "count": 2,
+      "positions": [
+        {
+          "line": 20,
+          "track": 26
+        },
+        {
+          "line": 24,
+          "track": 27
+        }
+      ]
+    },
+    {
+      "code": "loss.unit_boundary",
+      "count": 4,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 4
+        },
+        {
+          "line": 2,
+          "track": 1,
+          "word": 5
+        },
+        {
+          "line": 6,
+          "track": 1,
+          "word": 8
+        },
+        {
+          "line": 6,
+          "track": 1,
+          "word": 9
+        }
+      ]
+    },
+    {
+      "code": "loss.untimed",
+      "count": 1,
+      "positions": [
+        {
+          "line": 12,
+          "track": 1
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

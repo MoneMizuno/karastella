@@ -1,0 +1,7 @@
+# 014 PlayRes 都沒寫（ass §7.2，照 libass）：當 384×288 → 補上的樣式照 ×288÷1080 換算。
+format = "ass"
+roundtrip = "lossless"
+[[write]]
+id = "tool"
+to = "ass"
+ass_styles = "tool"

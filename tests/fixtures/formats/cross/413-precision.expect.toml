@@ -1,0 +1,8 @@
+format = "dot"
+[[write]]
+id = "a2-2"
+to = "a2"
+decimals = 2
+[[write]]
+id = "spec"
+to = "spec"

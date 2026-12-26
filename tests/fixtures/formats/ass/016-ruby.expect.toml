@@ -1,0 +1,43 @@
+# 016 ルビ寫成振假名語法（ass §7.5、§12 ASS-2），用 IR 當來源（新文件，本工具的樣式組）：
+# 第 1 行 讀音蓋住整個單位、第二段有開始 → 接續音節 #|段
+# 第 2 行 只蓋住開頭、沒有切分的時間 → 讀音段拿整個長度、後段 \kf0（export.ass_partial_ruby）
+# 第 3 行 只蓋住中間、第一段有開始 → 前段到那個時間（切分的時間）、讀音段到單位結束、後段 \kf0
+# 第 4 行 跨兩個單位 → 併成一個音節（被併的單位的開始 loss.word_time、邊界 loss.unit_boundary）
+# 第 5 行 independent、等效條件成立 → 不列；第 6 行 不成立 → loss.reading_time
+# 第 7 行 沒有逐字時間的行寫不出ルビ（loss.reading）
+# 讀回來單位多出的切分點不算失去（§7.10），往返比對照原本的單位併回去比。
+format = "ass"
+[[write]]
+id = "ruby"
+to = "ass"
+reading = "ruby"
+[[write]]
+id = "dual"
+to = "ass"
+reading = "dual_line"
+# 讀音以括號內嵌（README §10.4；--reading-bracket）：讀音在範圍最後一個字之後緊接「（讀音）」，是音節文字的一部分；
+# 讀音都列入 loss.reading（有逐字時間的另列 loss.reading_time）；跨單位的讀音不併單位。WebVTT 同樣的規則（不寫 <ruby>）。
+[[write]]
+id = "bracket"
+to = "ass"
+reading = "ruby"
+reading_bracket = true
+[[write]]
+id = "bracket-vtt"
+to = "vtt"
+reading = "ruby"
+reading_bracket = true
+# 強調輸出成粗體＋只蓋住一部分的讀音（WebVTT）：<b> 包整個單位、<ruby> 在 <b> 裡；括號內嵌時「（讀音）」在 </b> 之後。
+[[write]]
+id = "bold-vtt"
+to = "vtt"
+reading = "ruby"
+emphasis_bold = true
+set_emphasis = [[2, 0]]
+[[write]]
+id = "bold-bracket-vtt"
+to = "vtt"
+reading = "ruby"
+reading_bracket = true
+emphasis_bold = true
+set_emphasis = [[2, 0]]

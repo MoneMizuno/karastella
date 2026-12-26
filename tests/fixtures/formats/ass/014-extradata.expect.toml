@@ -1,0 +1,8 @@
+# 014 事件一律寫在事件區段裡（ass §7.1）：原檔事件區段之後有 [Aegisub Extradata]；寫成雙行時新增的假名行事件
+# 接在 L 之後、仍在事件區段裡，不落進 [Aegisub Extradata]；補上的 Default-kana 樣式在最後一個 Style: 之後。
+format = "ass"
+roundtrip = "lossless"
+[[write]]
+id = "dual"
+to = "ass"
+reading = "dual_line"

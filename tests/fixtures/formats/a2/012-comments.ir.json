@@ -1,0 +1,94 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "album": "End",
+    "artists": [
+      "Middle"
+    ],
+    "tags": [
+      {
+        "after_line": 2,
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:Title]",
+        "value": "Title"
+      },
+      {
+        "after_line": 6,
+        "key": "ar",
+        "origin": "lrc",
+        "raw": "[ar:Middle]",
+        "value": "Middle"
+      },
+      {
+        "after_line": 9,
+        "key": "al",
+        "origin": "lrc",
+        "raw": "[al:End]",
+        "value": "End"
+      }
+    ],
+    "title": "Title"
+  },
+  "next_id": 10,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "[# header comment]"
+        },
+        {
+          "id": 3,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 4,
+          "raw": "[00:01.00]a",
+          "start": 1000,
+          "words": [
+            {
+              "id": 5,
+              "text": "a"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "kind": "passthrough",
+          "raw": "[# middle]"
+        },
+        {
+          "id": 7,
+          "raw": "[00:02.00]b",
+          "start": 2000,
+          "words": [
+            {
+              "id": 8,
+              "text": "b"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "kind": "passthrough",
+          "raw": ""
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

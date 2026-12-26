@@ -1,0 +1,11 @@
+# 205 `@Offset`：正、負、空值、帶 `+`（lrc-family §5、§7.8；ir-reference §5.4）。
+# 採用同族第一個讀得出的；保留為標籤時照原樣寫回，換算進時間時不寫偏移標籤。
+format = "spec"
+roundtrip = "lossless"
+[[write]]
+id = "apply"
+to = "spec"
+offset = "apply"
+[[write]]
+id = "a2"
+to = "a2"

@@ -1,0 +1,42 @@
+[
+  {
+    "args": {
+      "key": "ti"
+    },
+    "at": {
+      "src_line": 2,
+      "tag": 1
+    },
+    "code": "meta.duplicate_tag",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "key": "xx"
+    },
+    "at": {
+      "src_line": 12,
+      "tag": 11
+    },
+    "code": "meta.unknown_tag",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 13
+    },
+    "code": "meta.multiple_tags_in_line",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "key": "ti"
+    },
+    "at": {
+      "src_line": 14,
+      "tag": 12
+    },
+    "code": "meta.duplicate_tag",
+    "severity": "info"
+  }
+]

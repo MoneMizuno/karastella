@@ -1,0 +1,18 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.offset_tag",
+      "count": 2,
+      "positions": [
+        {
+          "tag": 2
+        },
+        {
+          "tag": 3
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

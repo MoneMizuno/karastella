@@ -1,0 +1,21 @@
+# 015 聲部與強調（ass §7.3、§7.4），讀入 ASS 之後模擬在 Studio 標聲部與強調（raw 清掉、模板留著）：
+# 第 1 個事件 「の」伴唱＋強調 → 和前面的空檔同一個區塊：{\rDefault-backing\b1\k20\k40}；回到主唱寫 \r（\r 重設粗體，不再寫 \b0）
+# 第 2 個 整行都是伴唱 → 事件的 Style 改 Default-backing，不寫 \r
+# 第 3 個 即興兩字＋主唱一字都強調 → \r 之後重寫 \b1
+# 第 4 個 底樣式 Heavy 本身是粗體 → 強調看不出來，不寫 \b，列 loss.emphasis
+# 第 5 個 有聲部的行不照模板（§7.7 第 4 點）→ 重新產生，模板的 \an8 列 loss.format_attrs
+# 用到的衍生樣式（Default-backing、Default-adlib 斜體、Default-chorus）補在最後一個 Style: 之後（§7.2）。
+# 不輸出粗體（plain）：強調列 loss.emphasis；聲部照樣寫成樣式（讀回來不反推，不列會失去，README §10.11）。
+format = "ass"
+roundtrip = "lossless"
+[[write]]
+id = "bold"
+to = "ass"
+emphasis_bold = true
+set_part = [[9, 1, "backing"], [10, 0, "backing"], [10, 1, "backing"], [11, 0, "adlib"], [11, 1, "adlib"], [13, 1, "chorus"]]
+set_emphasis = [[9, 1], [11, 0], [11, 1], [11, 2], [12, 1]]
+[[write]]
+id = "plain"
+to = "ass"
+set_part = [[9, 1, "backing"], [10, 0, "backing"], [10, 1, "backing"], [11, 0, "adlib"], [11, 1, "adlib"], [13, 1, "chorus"]]
+set_emphasis = [[9, 1], [11, 0], [11, 1], [11, 2], [12, 1]]

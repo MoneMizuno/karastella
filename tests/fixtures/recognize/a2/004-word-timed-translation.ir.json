@@ -1,0 +1,123 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 17,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[00:01.00]海を見る",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "海を見る"
+            }
+          ]
+        },
+        {
+          "end": 2000,
+          "id": 4,
+          "raw": "[00:01.00]<00:01.00>看見<00:01.50>大海<00:02.00>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 5,
+              "start": 1000,
+              "text": "看見"
+            },
+            {
+              "id": 6,
+              "start": 1500,
+              "text": "大海"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "raw": "[00:04.00]山に登る",
+          "start": 4000,
+          "words": [
+            {
+              "id": 8,
+              "text": "山に登る"
+            }
+          ]
+        },
+        {
+          "end": 5000,
+          "id": 9,
+          "raw": "[00:04.00]<00:04.00>攀登<00:04.50>高山<00:05.00>",
+          "seg_manual": true,
+          "start": 4000,
+          "words": [
+            {
+              "id": 10,
+              "start": 4000,
+              "text": "攀登"
+            },
+            {
+              "id": 11,
+              "start": 4500,
+              "text": "高山"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "raw": "[00:07.00]空が青い",
+          "start": 7000,
+          "words": [
+            {
+              "id": 13,
+              "text": "空が青い"
+            }
+          ]
+        },
+        {
+          "end": 8000,
+          "id": 14,
+          "raw": "[00:07.00]<00:07.00>天空<00:07.50>很藍<00:08.00>",
+          "seg_manual": true,
+          "start": 7000,
+          "words": [
+            {
+              "id": 15,
+              "start": 7000,
+              "text": "天空"
+            },
+            {
+              "id": 16,
+              "start": 7500,
+              "text": "很藍"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

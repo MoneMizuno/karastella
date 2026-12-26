@@ -1,0 +1,13 @@
+# 004 小數一位、兩位、四位、沒有小數（srt §3.2；README §10.12 S-2）：照「秒的小數」讀（,5＝500、,05＝50、,0985＝99）；
+# 不是剛好三位的給 time.player_mismatch（fraction_digits；FFmpeg、VLC 當整數毫秒）。寫回時照原文；勾了「修正播放器讀不了的寫法」時
+# 照 raw、只把時間換成標準寫法（srt §6.4）；重新產生寫標準寫法。
+format = "srt"
+roundtrip = "lossless"
+[[write]]
+id = "regen"
+to = "srt"
+shift = 0
+[[write]]
+id = "fix"
+to = "srt"
+fix_player = true

@@ -1,0 +1,26 @@
+[
+  {
+    "at": {
+      "line": 15,
+      "src_line": 14
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 18,
+      "src_line": 15
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 20,
+      "src_line": 16
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  }
+]

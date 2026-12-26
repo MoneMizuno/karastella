@@ -1,0 +1,14 @@
+format = "a2"
+recognize = ["split"]
+roundtrip = "lossless"
+canonical = true
+via = ["spec", "dot", "simple"]
+[[write]]
+id = "spec"
+to = "spec"
+[[write]]
+id = "dot"
+to = "dot"
+[[write]]
+id = "simple"
+to = "simple"

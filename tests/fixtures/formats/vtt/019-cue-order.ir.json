@@ -1,0 +1,74 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "WEBVTT",
+        "origin": "vtt",
+        "raw": "WEBVTT",
+        "value": ""
+      }
+    ]
+  },
+  "next_id": 9,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "final_newline": true,
+    "format": "vtt",
+    "newline": "lf",
+    "options": {
+      "vtt.hours": "omit"
+    },
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2000,
+          "id": 2,
+          "raw": "00:01.000 --> 00:02.000\na",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "a"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "passthrough",
+          "raw": "NOTE about b"
+        },
+        {
+          "end": 4000,
+          "id": 5,
+          "raw": "00:03.000 --> 00:04.000\nb",
+          "start": 3000,
+          "words": [
+            {
+              "id": 6,
+              "text": "b"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "id": 7,
+          "raw": "00:05.000 --> 00:06.000\nc",
+          "start": 5000,
+          "words": [
+            {
+              "id": 8,
+              "text": "c"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

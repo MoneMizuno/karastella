@@ -1,0 +1,20 @@
+[
+  {
+    "at": {
+      "src_line": 1
+    },
+    "code": "ass.stray_event",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 2
+    },
+    "code": "ass.stray_event",
+    "severity": "info"
+  },
+  {
+    "code": "ass.missing_script_type",
+    "severity": "info"
+  }
+]

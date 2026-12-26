@@ -1,0 +1,25 @@
+# 404 讀音輸出（lrc-family §7.4）——來源是雙行的假名行（自動分軌併成讀音）：
+# 第 2 組的假名行行尾和主行不同 → independent，第一段和行頭同值、其餘的邊界剛好和錨點同值；
+# 第 1 組的假名行有單位中間的時間（讀音段）。
+# 寫成ルビ（ruby：independent 的行讀回來是 shared，行尾不同 → loss.reading_time）、兩者（both）、
+# 不輸出（none）；整份重新產生的雙行（regen：不照 reading_raw，independent 的第一段照寫 `[行頭]<開始>`）。
+format = "a2"
+recognize = ["split"]
+roundtrip = "lossless"
+[[write]]
+id = "ruby"
+to = "a2"
+reading = "ruby"
+[[write]]
+id = "both"
+to = "a2"
+reading = "both"
+[[write]]
+id = "none"
+to = "a2"
+reading = "none"
+[[write]]
+id = "regen"
+to = "a2"
+reading = "dual_line"
+shift = 0

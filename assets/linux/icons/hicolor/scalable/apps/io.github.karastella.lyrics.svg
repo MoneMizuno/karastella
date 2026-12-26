@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- E 星空掃光：夜空裡一顆掃到一半的星——左半已唱、右半未唱；桌面歌詞：圓角方形夜空＋一條掃到一半的歌詞 -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1f4a"/>
+      <stop offset="0.65" stop-color="#3a3f8f"/>
+      <stop offset="1" stop-color="#7a5aa8"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="13" fill="url(#sky)"/>
+  <path d="M32.00,12.00 L36.06,22.42 L47.22,23.06 L38.56,30.13 L41.40,40.94 L32.00,34.90 L22.60,40.94 L25.44,30.13 L16.78,23.06 L27.94,22.42 Z" fill="#f7c948"/>
+  <path d="M30.00,36.19 L22.60,40.94 L25.44,30.13 L16.78,23.06 L27.94,22.42 L30.00,17.14 Z" fill="#ef4f78"/>
+  <path d="M32.00,12.00 L36.06,22.42 L47.22,23.06 L38.56,30.13 L41.40,40.94 L32.00,34.90 L22.60,40.94 L25.44,30.13 L16.78,23.06 L27.94,22.42 Z" fill="none" stroke="#fff4d6" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M13 11.2 L13.784 13.216 L15.8 14 L13.784 14.784 L13 16.8 L12.216 14.784 L10.2 14 L12.216 13.216 Z" fill="#ffffff"/>
+  <path d="M51 10.8 L51.616 12.384 L53.2 13 L51.616 13.616 L51 15.2 L50.384 13.616 L48.8 13 L50.384 12.384 Z" fill="#ffffff"/>
+  <path d="M52 34.2 L52.504 35.496 L53.8 36 L52.504 36.504 L52 37.8 L51.496 36.504 L50.2 36 L51.496 35.496 Z" fill="#ffe7a3"/>
+  <rect x="10" y="50" width="44" height="5" rx="2.5" fill="#c9ccd6"/>
+  <rect x="10" y="50" width="24" height="5" rx="2.5" fill="#ef4f78"/>
+</svg>

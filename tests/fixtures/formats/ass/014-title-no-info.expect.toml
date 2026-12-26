@@ -1,0 +1,7 @@
+# 014 原檔完全沒有 [Script Info]，在曲目資訊加了標題 → 在檔首加一個 [Script Info]（ass §7.1）。
+format = "ass"
+roundtrip = "lossless"
+[[write]]
+id = "new"
+to = "ass"
+set_title = "Sample"

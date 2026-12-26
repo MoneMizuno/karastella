@@ -1,0 +1,14 @@
+format = "ass"
+recognize = ["split"]
+roundtrip = "lossless"
+[[write]]
+id = "ass"
+to = "ass"
+[[write]]
+id = "same"
+to = "ass"
+layout = "same"
+[[write]]
+id = "tool"
+to = "ass"
+ass_styles = "tool"

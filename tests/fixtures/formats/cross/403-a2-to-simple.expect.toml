@@ -1,0 +1,8 @@
+# 403 A2 → Simple LRC：會失去的清單（lrc-family §7.3 Simple LRC 第 3 點）——
+# 單位的開始（和行頭同值的第一個單位除外）loss.word_time、明寫結束 loss.word_end、行尾 loss.line_end、
+# 單位的邊界 loss.unit_boundary。
+format = "a2"
+via = ["simple"]
+[[write]]
+id = "simple"
+to = "simple"

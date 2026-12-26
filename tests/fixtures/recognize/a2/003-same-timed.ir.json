@@ -1,0 +1,130 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 19,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "options": {
+      "recognize.dual_line": "on",
+      "recognize.subtitle_layout": "separate"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "format_attrs": {
+            "reading_raw": "[00:01.00]<00:01.00>さよう<00:01.80>なら<00:02.50>",
+            "reading_raw_basis": "1:ed66980af857058239b3f443bb66b1db9b9896dd2b914b71a6cc19c2bd634b35"
+          },
+          "id": 2,
+          "raw": "[00:01.00]さようなら",
+          "reading_end": 2500,
+          "reading_timing": "independent",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "segments": [
+                    {
+                      "start": 1000,
+                      "text": "さよう"
+                    },
+                    {
+                      "start": 1800,
+                      "text": "なら"
+                    }
+                  ],
+                  "text": "さようなら"
+                }
+              ],
+              "text": "さようなら"
+            }
+          ]
+        },
+        {
+          "end": 5500,
+          "format_attrs": {
+            "reading_raw": "[00:04.00]<00:04.00>かんじ<00:04.50>の<00:05.00>ほん<00:05.50>",
+            "reading_raw_basis": "1:45f4b439ca064cdf1f4eb1e6b9981f551307fd04b9b8f5ae7b959acef5bb1c93"
+          },
+          "id": 7,
+          "raw": "[00:04.00]<00:04.00>漢字<00:04.50>の<00:05.00>本<00:05.50>",
+          "seg_manual": true,
+          "start": 4000,
+          "words": [
+            {
+              "id": 8,
+              "readings": [
+                {
+                  "text": "かんじ"
+                }
+              ],
+              "start": 4000,
+              "text": "漢字"
+            },
+            {
+              "id": 9,
+              "start": 4500,
+              "text": "の"
+            },
+            {
+              "id": 10,
+              "readings": [
+                {
+                  "text": "ほん"
+                }
+              ],
+              "start": 5000,
+              "text": "本"
+            }
+          ]
+        },
+        {
+          "end": 5600,
+          "id": 15,
+          "raw": "[00:04.00]<00:04.10>漢字<00:04.60>の<00:05.10>本<00:05.60>",
+          "seg_manual": true,
+          "start": 4000,
+          "words": [
+            {
+              "id": 16,
+              "start": 4100,
+              "text": "漢字"
+            },
+            {
+              "id": 17,
+              "start": 4600,
+              "text": "の"
+            },
+            {
+              "id": 18,
+              "start": 5100,
+              "text": "本"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

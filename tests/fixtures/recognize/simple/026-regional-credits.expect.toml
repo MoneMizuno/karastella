@@ -1,0 +1,5 @@
+# 026 各地的製作資訊：檔頭與檔尾的資訊區塊認得各地的標籤、「by」的寫法、一行好幾個角色、
+# 只寫聲優的角色表與作品的整句 → 資訊行，補進 credits。歌詞中間的「Guitar: …」不是製作資訊。只加標記，寫回位元組不變。
+format = "simple"
+recognize = ["info"]
+roundtrip = "lossless"

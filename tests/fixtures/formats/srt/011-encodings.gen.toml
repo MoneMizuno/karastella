@@ -1,0 +1,76 @@
+# 011 編碼（srt §10）：UTF-8 有無 BOM、UTF-16、Windows-1252、Shift_JIS；三種換行與混用；檔尾沒有空行。
+# 位元組由樣本測試照這份配方產生（formats/README §9）；文字是自造的。
+ext = "srt"
+
+[[variant]]
+id = "utf8"
+pieces = [{ s = "1\n00:00:01,000 --> 00:00:02,000\n漢字\n\n2\n00:00:03,000 --> 00:00:04,000\n明日の天気\n\n" }]
+[variant.expect]
+format = "srt"
+roundtrip = "lossless"
+
+[[variant]]
+id = "utf8-bom"
+bom = true
+pieces = [{ s = "1\n00:00:01,000 --> 00:00:02,000\n漢字\n\n2\n00:00:03,000 --> 00:00:04,000\n明日の天気\n\n" }]
+[variant.expect]
+format = "srt"
+roundtrip = "lossless"
+
+[[variant]]
+id = "utf16le-bom"
+encoding = "utf-16le"
+bom = true
+pieces = [{ s = "1\n00:00:01,000 --> 00:00:02,000\n漢字\n\n2\n00:00:03,000 --> 00:00:04,000\n明日の天気\n\n" }]
+[variant.expect]
+format = "srt"
+roundtrip = "lossless"
+
+[[variant]]
+id = "windows-1252"
+encoding = "windows-1252"
+pieces = [{ s = "1\n00:00:01,000 --> 00:00:02,000\nCafé crème\n\n2\n00:00:03,000 --> 00:00:04,000\nNaïve façade déjà\n\n" }]
+[variant.expect]
+format = "srt"
+roundtrip = "lossless"
+
+[[variant]]
+id = "sjis"
+encoding = "shift_jis"
+pieces = [{ s = "1\n00:00:01,000 --> 00:00:02,000\n漢字のテスト\n\n2\n00:00:03,000 --> 00:00:04,000\n明日の天気は晴れです\n\n" }]
+[variant.expect]
+format = "srt"
+roundtrip = "lossless"
+
+[[variant]]
+id = "crlf"
+newline = "crlf"
+pieces = [{ s = "1\n00:00:01,000 --> 00:00:02,000\n漢字\n\n2\n00:00:03,000 --> 00:00:04,000\n明日の天気\n\n" }]
+[variant.expect]
+format = "srt"
+roundtrip = "lossless"
+
+[[variant]]
+id = "cr"
+newline = "cr"
+pieces = [{ s = "1\n00:00:01,000 --> 00:00:02,000\n漢字\n\n2\n00:00:03,000 --> 00:00:04,000\n明日の天気\n\n" }]
+[variant.expect]
+format = "srt"
+roundtrip = "lossless"
+
+[[variant]]
+id = "mixed"
+newline = "mixed"
+pieces = [{ s = "1\n00:00:01,000 --> 00:00:02,000\n漢字\n\n2\n00:00:03,000 --> 00:00:04,000\n明日の天気\n\n" }]
+[variant.expect]
+format = "srt"
+# 換行混用：寫回統一成一種（README §8.1）
+roundtrip = "semantic"
+
+# 檔尾沒有空行：寫回剛好一個空行（srt §6.6，否）
+[[variant]]
+id = "no-final-blank"
+pieces = [{ s = "1\n00:00:01,000 --> 00:00:02,000\n漢字\n\n2\n00:00:03,000 --> 00:00:04,000\n明日の天気\n" }]
+[variant.expect]
+format = "srt"
+roundtrip = "semantic"

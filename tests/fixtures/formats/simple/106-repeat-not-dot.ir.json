@@ -1,0 +1,78 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 12,
+  "source": {
+    "bom": false,
+    "decimals": 3,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "simple",
+    "newline": "lf",
+    "options": {
+      "lrc.repeat_lines": "2"
+    },
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 4,
+          "start": 1000,
+          "words": [
+            {
+              "id": 5,
+              "text": "漢字"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "start": 2000,
+          "words": [
+            {
+              "id": 9,
+              "text": "明日"
+            }
+          ]
+        },
+        {
+          "end": 3500,
+          "id": 2,
+          "raw": "[00:03.00]空[00:03.50]",
+          "start": 3000,
+          "words": [
+            {
+              "id": 3,
+              "text": "空"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "start": 5000,
+          "words": [
+            {
+              "id": 7,
+              "text": "漢字"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "start": 6000,
+          "words": [
+            {
+              "id": 11,
+              "text": "明日"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

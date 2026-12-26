@@ -1,0 +1,16 @@
+# 404 讀音輸出（lrc-family §7.4）——來源是 `@Ruby`（跨單位、內嵌時間）：
+# 寫成雙行（dual_line）、兩者（both）、不輸出（none：loss.reading、loss.reading_time）。
+format = "a2"
+roundtrip = "lossless"
+[[write]]
+id = "dual"
+to = "a2"
+reading = "dual_line"
+[[write]]
+id = "both"
+to = "a2"
+reading = "both"
+[[write]]
+id = "none"
+to = "a2"
+reading = "none"

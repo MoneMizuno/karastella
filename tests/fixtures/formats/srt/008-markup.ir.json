@@ -1,0 +1,79 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 10,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "srt",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2000,
+          "format_attrs": {
+            "srt.markup": "<i>italic</i> and <B>bold</B>"
+          },
+          "id": 2,
+          "raw": "00:00:01,000 --> 00:00:02,000\n<i>italic</i> and <B>bold</B>",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "italic and bold"
+            }
+          ]
+        },
+        {
+          "end": 4000,
+          "format_attrs": {
+            "srt.markup": "{\\an8}<font color=\"#ff0000\">red</font>\\Nnext\\hline"
+          },
+          "id": 4,
+          "raw": "00:00:03,000 --> 00:00:04,000\n{\\an8}<font color=\"#ff0000\">red</font>\\Nnext\\hline",
+          "start": 3000,
+          "words": [
+            {
+              "id": 5,
+              "text": "red\nnext line"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "format_attrs": {
+            "srt.markup": "<u>open<br/>broken"
+          },
+          "id": 6,
+          "raw": "00:00:05,000 --> 00:00:06,000\n<u>open<br/>broken",
+          "start": 5000,
+          "words": [
+            {
+              "id": 7,
+              "text": "open\nbroken"
+            }
+          ]
+        },
+        {
+          "end": 8000,
+          "id": 8,
+          "raw": "00:00:07,000 --> 00:00:08,000\n<xyz> &amp; \\n {\\no end",
+          "start": 7000,
+          "words": [
+            {
+              "id": 9,
+              "text": "<xyz> &amp; \\n {\\no end"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

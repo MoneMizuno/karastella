@@ -1,0 +1,3 @@
+# 412 sniffer 規則 1 的負例（lrc-family §10）：第一個不是空白的行以 WEBVTT 開頭 → LRC 系列四種都是 0，
+# 即使內容是 A2 的寫法、副檔名是 .lrc；判成 WebVTT。
+format = "vtt"

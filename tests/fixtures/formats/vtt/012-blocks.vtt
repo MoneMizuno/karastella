@@ -1,0 +1,21 @@
+WEBVTT
+
+STYLE
+::cue { color: lime }
+
+NOTE a comment
+spanning lines
+
+00:01.000 --> 00:02.000
+a
+next-id
+00:03.000 --> 00:04.000
+b
+
+REGION
+id:r1
+
+just some words
+
+lonely
+00:05.000 --> ??

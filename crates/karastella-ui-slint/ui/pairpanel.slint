@@ -1,0 +1,201 @@
+// Studio 的「翻譯」面板（studio-ui §1.4、§1.9；Qt 版 apps/karastella_studio/translation_panel.py）。
+// 列與軌清單由 Rust（src/studio_translation.rs）給；這裡只畫、把改動交回 Rust。
+//
+// 收進主視窗右欄的「翻譯」分頁（藍圖 bp-studio-main-zh-tab-translation，PV-406）：
+// 資料經 StudioPairTab 給。380 寬：軌的下拉＋三欄（行 40｜主歌詞｜這條軌，兩欄等寬、太長省略；沒有配對的格子「—」淡色）。
+// 選到的那一列（主視窗的選取）淡強調底；能編輯時那一列的格子是文字框，其他列是字（藍圖的樣子）。歌詞用歌詞字型（PV-408）。
+//
+//   ┌ 翻譯 ───────────────────────────────────────────────┐
+//   │ 軌：[翻譯 1 ▾] │
+//   │ ┌──────┬────────────────┬────────────────┐ │
+//   │ │ 行 │ 主歌詞 │ 翻譯 1 │ │
+//   │ ├──────┼────────────────┼────────────────┤ │
+//   │ │ 1 │ （主歌詞的文字） │ （這條軌的文字） │ │
+//   │ │ 未配對 │ │ （沒有配對的行） │ │
+//   │ └──────┴────────────────┴────────────────┘ │
+//   │ 這一份還沒有翻譯、羅馬字或同時歌詞軌……（沒有軌時的說明）│
+//   └────────────────────────────────────────────────────┘
+//
+// - 點一列＝跳至那一行（主視窗的選取跟著動；那一列的格子變成文字框）。
+// - 空格子打字＝新增配對到那一行主歌詞的行；已有的格子打字＝原地改字；清空＝刪除那一行。
+//   Enter 或離開格子才提交（`committed`），打字中只回報目前的字（`edited`）。
+// - 打點模式中不能編輯（`editable` 為 false 時格子是唯讀的字）。
+import { ComboBox, LineEdit, ListView, Palette } from "std-widgets.slint";
+import { KPress, Kit, KEmpty, KBuddy, Mn } from "kit.slint";
+
+export struct PairPanelRow {
+    // 主歌詞是第幾行（未配對的列是「未配對」）
+    number: string,
+    main: string,
+    text: string,
+    // 這一列能不能編輯（打點模式中、或沒有主歌詞行可配對時 false）
+    editable: bool,
+}
+
+export struct PairPanelText { title: string, track: string, number: string, main: string, column: string }
+
+export global StudioPairTab {
+    in property <PairPanelText> text;
+    in property <[string]> tracks;
+    in-out property <int> track-index;
+    in property <[PairPanelRow]> rows;
+    // 目前在哪一列（主視窗的選取；-1＝不在這條軌上）
+    in property <int> current: -1;
+    // 沒有非主軌時的說明（有軌時空字串）
+    in property <string> note;
+    // 主歌詞欄與這條軌的字型（PV-408；空＝介面預設）
+    in property <string> main-font;
+    in property <string> font;
+    // 文字大小（檢視 ▸ 文字大小；表上 Ctrl＋滾輪）；有沒有焦點在這一頁
+    in property <float> scale: 1.0;
+    callback zoom-wheel(length);
+    in-out property <bool> focused;
+    callback track-changed();
+    callback row-clicked(int);
+    callback edited(int, string);
+    callback committed(int, string);
+}
+
+export component StudioPairPane inherits VerticalLayout {
+    padding: 12px;
+    spacing: 8px;
+    // 軌的選單（S17；主視窗開）：在「軌」那一列的標籤或空白處按右鍵、下拉有焦點時按 Shift+F10 或選單鍵。
+    // Slint 的下拉自己吃掉右鍵，所以按在下拉上不開（和 Qt 版不同，PV-409）
+    callback track-menu(Point);
+    // 下拉有焦點時按 Del＝刪除那一條軌（先確認；studio-ui §3.3）
+    callback track-delete();
+    track-row := Rectangle {
+        height: 28px;
+        KPress {
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                    root.track-menu({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                }
+            }
+        }
+        FocusScope {
+            // 下拉不接的鍵往上傳到這裡
+            key-pressed(e) => {
+                if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) {
+                    root.track-menu({ x: track-row.absolute-position.x + 40px, y: track-row.absolute-position.y + track-row.height });
+                    return accept;
+                }
+                if (e.text == Key.Delete && track-box.has-focus) {
+                    root.track-delete();
+                    return accept;
+                }
+                reject
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                // 「軌(K)」：字照舊；Alt＋K 由不佔位置的 KBuddy 接，把焦點移到軌的下拉（PV-502）
+                Rectangle {
+                    width: track-lbl.preferred-width;
+                    track-lbl := Text { height: 100%; text: Mn.shown(StudioPairTab.text.track); font-size: 12px; opacity: 0.75; vertical-alignment: center; }
+                    KBuddy {
+                        x: 0;
+                        y: 0;
+                        width: 0;
+                        height: 0;
+                        min-height: 0;
+                        opacity: 0;
+                        text: StudioPairTab.text.track;
+                        enabled: StudioPairTab.tracks.length > 0;
+                        buddy-focused: track-box.has-focus;
+                        jump => { track-box.focus(); }
+                    }
+                }
+                track-box := ComboBox {
+                    horizontal-stretch: 1;
+                    model: StudioPairTab.tracks;
+                    current-index <=> StudioPairTab.track-index;
+                    enabled: StudioPairTab.tracks.length > 0;
+                    selected => { StudioPairTab.track-changed(); }
+                }
+            }
+        }
+    }
+    if StudioPairTab.note != "": Text { text: StudioPairTab.note; font-size: 12px; wrap: word-wrap; }
+    if StudioPairTab.note == "": Rectangle {
+        vertical-stretch: 1;
+        border-width: 1px;
+        border-color: Palette.border;
+        background: Palette.control-background;
+        VerticalLayout {
+            padding: 1px;
+            Rectangle {
+                height: 24px;
+                background: Palette.alternate-background;
+                HorizontalLayout {
+                    padding-left: 6px;
+                    padding-right: 6px;
+                    spacing: 6px;
+                    Text { width: 40px; text: StudioPairTab.text.number; font-size: 11px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+                    Text { horizontal-stretch: 1; preferred-width: 1px; text: StudioPairTab.text.main; font-size: 11px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+                    Text { horizontal-stretch: 1; preferred-width: 1px; text: StudioPairTab.text.column; font-size: 11px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+                }
+            }
+            if StudioPairTab.rows.length == 0: KEmpty { height: 3 * Kit.row; }
+            ListView {
+                vertical-stretch: 1;
+                for row[i] in StudioPairTab.rows: Rectangle {
+                    height: 26px * StudioPairTab.scale;
+                    background: i == StudioPairTab.current ? Palette.selection-background.transparentize(0.8) : transparent;
+                    TouchArea {
+                        clicked => { StudioPairTab.row-clicked(i); }
+                        scroll-event(e) => {
+                            if (e.modifiers.control) {
+                                StudioPairTab.zoom-wheel(e.delta-y);
+                                return accept;
+                            }
+                            reject
+                        }
+                    }
+                    HorizontalLayout {
+                        padding-left: 6px;
+                        padding-right: 6px;
+                        spacing: 6px;
+                        Text { width: 40px; text: row.number; font-size: 12px * StudioPairTab.scale; vertical-alignment: center; opacity: 0.75; overflow: elide; }
+                        Text {
+                            horizontal-stretch: 1;
+                            preferred-width: 1px;
+                            text: row.main;
+                            font-size: 12px * StudioPairTab.scale;
+                            font-family: StudioPairTab.main-font;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        // 這條軌的格子：選到的那一列能編輯時是文字框（Enter 或離開才提交），其他列是字
+                        if row.editable && i == StudioPairTab.current: LineEdit {
+                            horizontal-stretch: 1;
+                            preferred-width: 1px;
+                            height: 24px * StudioPairTab.scale;
+                            font-size: 12px * StudioPairTab.scale;
+                            font-family: StudioPairTab.font;
+                            text: row.text;
+                            edited(s) => { StudioPairTab.edited(i, s); }
+                            accepted(s) => { StudioPairTab.committed(i, s); }
+                            changed has-focus => {
+                                StudioPairTab.focused = self.has-focus;
+                                if !self.has-focus {
+                                    StudioPairTab.committed(i, self.text);
+                                }
+                            }
+                        }
+                        if !(row.editable && i == StudioPairTab.current): Text {
+                            horizontal-stretch: 1;
+                            preferred-width: 1px;
+                            text: row.text == "" ? "—" : row.text;
+                            opacity: row.text == "" ? 0.45 : 1;
+                            font-size: 12px * StudioPairTab.scale;
+                            font-family: StudioPairTab.font;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+                    Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; opacity: 0.5; }
+                }
+            }
+        }
+    }
+}

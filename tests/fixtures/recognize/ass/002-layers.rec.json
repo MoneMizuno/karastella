@@ -1,0 +1,42 @@
+{
+  "diagnostics": [
+    {
+      "args": {
+        "count": 1
+      },
+      "at": {
+        "line": 13,
+        "track": 1
+      },
+      "code": "recognize.layer_copy",
+      "severity": "info"
+    },
+    {
+      "args": {
+        "count": 1
+      },
+      "at": {
+        "line": 18,
+        "track": 1
+      },
+      "code": "recognize.layer_copy",
+      "severity": "info"
+    }
+  ],
+  "items": [
+    {
+      "copies": [
+        11
+      ],
+      "item": "layer_copy",
+      "line": 13
+    },
+    {
+      "copies": [
+        16
+      ],
+      "item": "layer_copy",
+      "line": 18
+    }
+  ]
+}

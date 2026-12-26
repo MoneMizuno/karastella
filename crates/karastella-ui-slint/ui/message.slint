@@ -1,0 +1,190 @@
+// 畫面上的訊息框（design/tablet-adaptation §9 A-3b；版面照藍圖）。只在 Android 疊在單一視窗上用；
+// PC 照舊用作業系統的訊息框（shell.rs）。
+//   ┌ 標題 ─────────────────────── ✕ ┐ ← KDialog 疊上來的標題列
+//   │ (!) 內文（太長時這一塊自己捲） │
+//   │ [取消] [不儲存] [儲存] │ ← 靠右、主要動作在最右；窄的畫面直向疊、主要動作在最上
+//   └──────────────────────────────┘
+// 返回鍵與 ✕＝取消（Rust 端的關閉處理）；點背景不關（KDialog 的底圖吃掉點擊）。接實體鍵盤時 Enter＝預設按鈕、Esc＝取消；
+// Tab、方向鍵走到別的按鈕（走過才畫框），Enter、空白鍵按它。剛出現的半秒與按住連發不算（KDialog 的 confirm-guard）。
+import { Palette } from "std-widgets.slint";
+import { KDialog, Kit, KStack } from "kit.slint";
+
+// 圖示：0 問題、1 警告、2 錯誤、3 說明（向量畫，不靠字型）
+export component MsgIcon inherits Rectangle {
+    in property <int> kind;
+    width: 40px;
+    height: 40px;
+    property <color> tone: root.kind == 1 ? #e0a100 : root.kind == 2 ? #d93025 : Palette.accent-background;
+    if root.kind != 1: Path {
+        width: 40px;
+        height: 40px;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        commands: "M 12 1 A 11 11 0 1 1 11.99 1 Z";
+        fill: root.tone;
+    }
+    if root.kind == 1: Path {
+        width: 40px;
+        height: 40px;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        commands: "M 12 1.5 L 23 21.5 L 1 21.5 Z";
+        fill: root.tone;
+    }
+    Path {
+        width: 40px;
+        height: 40px;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: white;
+        stroke-width: 2.4px;
+        fill: transparent;
+        commands: root.kind == 0 ? "M 8.6 9 A 3.4 3.4 0 1 1 13.6 12 C 12.4 12.7 12 13.3 12 14.6 M 12 17.2 L 12 18.4"
+            : root.kind == 1 ? "M 12 8 L 12 14.5 M 12 17 L 12 18.4"
+            : root.kind == 2 ? "M 8 8 L 16 16 M 16 8 L 8 16"
+            : "M 12 10.5 L 12 17.5 M 12 6.4 L 12 7.8";
+    }
+}
+
+// 按鈕：觸控尺寸（最小 48 高、88 寬）；主要動作用強調色，破壞性的主要動作用警告色
+export component MsgBtn inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary;
+    in property <bool> danger;
+    in property <bool> fill-width;
+    // 鍵盤走到這一個
+    in property <bool> marked;
+    callback clicked();
+    min-height: 48px;
+    min-width: 88px;
+    preferred-width: max(88px, label.preferred-width + 32px);
+    horizontal-stretch: root.fill-width ? 1 : 0;
+    Rectangle {
+        y: (parent.height - 44px) / 2;
+        height: 44px;
+        border-radius: 8px;
+        background: root.primary ? (root.danger ? #d93025 : Palette.accent-background) : Palette.control-background;
+        border-width: root.marked ? 3px : root.primary ? 0px : 1px;
+        border-color: root.marked ? Palette.foreground : Palette.border;
+        opacity: ta.pressed ? 0.75 : 1;
+        label := Text {
+            text: root.text;
+            font-size: 15px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            color: root.primary ? (root.danger ? white : Palette.accent-foreground) : Palette.foreground;
+        }
+        ta := TouchArea {
+            clicked => { root.clicked(); }
+        }
+    }
+}
+
+export component StudioMessage inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    in property <int> kind;
+    in property <string> body;
+    // 按鈕由左到右（窄的畫面反過來由上到下：主要動作在最上）；第 0 個是取消那一類
+    in property <[string]> buttons;
+    // 主要動作（強調色）與 Enter 的預設按鈕；破壞性確認的預設是取消（dialogs §1）
+    in property <int> primary;
+    in property <int> default-index;
+    in property <bool> danger;
+    // 按了第幾個；Esc＝第 0 個
+    callback chosen(int);
+    confirm-guard: true;
+    // 鍵盤走到第幾個；還沒走過時是 -1（Enter 按預設的那一個）
+    property <int> at: -1;
+    function walk(step: int) {
+        let n = root.buttons.length;
+        root.at = Math.mod((root.at < 0 ? root.default-index : root.at) + step + n, n);
+    }
+    property <bool> narrow: KStack.stacked ? root.host-width < 600px : false;
+    preferred-width: 560px;
+    min-width: max(320px, root.body-min-width);
+    fs := FocusScope {
+        key-pressed(e) => {
+            if e.text == Key.Escape {
+                if !e.repeat {
+                    root.chosen(0);
+                }
+                return accept;
+            }
+            // 有修飾鍵的（Ctrl＋Enter 這類）不是「按下按鈕」
+            if (e.text == Key.Return || e.text == " ")
+                && !e.modifiers.control && !e.modifiers.alt && !e.modifiers.shift && !e.modifiers.meta {
+                if !e.repeat {
+                    root.chosen(root.at < 0 ? root.default-index : root.at);
+                }
+                return accept;
+            }
+            // 窄的畫面由上往下是倒著排的：往下＝前一個
+            if e.text == Key.Backtab || (e.text == Key.Tab && e.modifiers.shift) || e.text == Key.LeftArrow || e.text == Key.UpArrow {
+                root.walk(root.narrow ? 1 : -1);
+                return accept;
+            }
+            if e.text == Key.Tab || e.text == Key.RightArrow || e.text == Key.DownArrow {
+                root.walk(root.narrow ? -1 : 1);
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            alignment: start;
+            HorizontalLayout {
+                padding: 20px;
+                spacing: 16px;
+                VerticalLayout {
+                    alignment: start;
+                    MsgIcon { kind: root.kind; }
+                }
+                // 內文太長時這一塊自己捲（按鈕列永遠看得到）
+                Flickable {
+                    min-height: min(body-text.preferred-height, root.host-height - 64px - Kit.row - 40px - (root.narrow ? 56px * root.buttons.length : 76px));
+                    preferred-height: body-text.preferred-height;
+                    content-height: body-text.preferred-height;
+                    body-text := Text {
+                        width: parent.width;
+                        text: root.body;
+                        font-size: 16px;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+            if !root.narrow: HorizontalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-bottom: 16px;
+                spacing: 12px;
+                alignment: end;
+                for t[i] in root.buttons: MsgBtn {
+                    text: t;
+                    marked: i == root.at;
+                    primary: i == root.primary;
+                    danger: root.danger;
+                    clicked => { root.chosen(i); }
+                }
+            }
+            if root.narrow: VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-bottom: 16px;
+                spacing: 8px;
+                for t[i] in root.buttons: MsgBtn {
+                    text: root.buttons[root.buttons.length - 1 - i];
+                    marked: root.buttons.length - 1 - i == root.at;
+                    primary: root.buttons.length - 1 - i == root.primary;
+                    danger: root.danger;
+                    fill-width: true;
+                    clicked => { root.chosen(root.buttons.length - 1 - i); }
+                }
+            }
+        }
+    }
+    // 疊上去之後才拿焦點（建好時設的焦點，換上單一視窗時會丟掉；Rust 端在 window_stack::show 之後叫）
+    public function take-focus() {
+        fs.focus();
+    }
+}

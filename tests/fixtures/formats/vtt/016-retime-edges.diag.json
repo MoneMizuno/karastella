@@ -1,0 +1,29 @@
+[
+  {
+    "at": {
+      "line": 2,
+      "src_col": 1,
+      "src_line": 4
+    },
+    "code": "vtt.ignored_tag",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 2,
+      "src_col": 5,
+      "src_line": 4
+    },
+    "code": "vtt.ignored_tag",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 2,
+      "src_col": 30,
+      "src_line": 4
+    },
+    "code": "vtt.unclosed_tag",
+    "severity": "warning"
+  }
+]

@@ -1,0 +1,80 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 12,
+  "source": {
+    "bom": false,
+    "decimals": 3,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[00:00.-200]a",
+          "start": 0,
+          "words": [
+            {
+              "id": 3,
+              "text": "a"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "raw": "[-00:00.-200]b",
+          "start": 200,
+          "words": [
+            {
+              "id": 5,
+              "text": "b"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "raw": "[00:01.00]<00:00.-100>c",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 7,
+              "start": 0,
+              "text": "c"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "raw": "[6000000:00.00]d",
+          "start": 359999999,
+          "words": [
+            {
+              "id": 9,
+              "text": "d"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "raw": "[100:00.00]e",
+          "start": 6000000,
+          "words": [
+            {
+              "id": 11,
+              "text": "e"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

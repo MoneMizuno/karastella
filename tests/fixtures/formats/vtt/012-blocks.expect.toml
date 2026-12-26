@@ -1,0 +1,12 @@
+format = "vtt"
+roundtrip = "semantic"
+[[write]]
+id = "vtt"
+to = "vtt"
+[[write]]
+id = "fix"
+to = "vtt"
+fix_player = true
+[[write]]
+id = "a2"
+to = "a2"

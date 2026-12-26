@@ -1,0 +1,26 @@
+{app} privacy notice
+
+[No network access]
+{studio}, {lyrics} and the karastella command-line tool never connect to any server: they do not check for updates, send usage data or download anything. The player plug-ins talk only to {lyrics} on this computer (a Windows named pipe), never to the network.
+
+[What {app} itself writes]
+1. Your working folder (the folder you choose): saved files, exports, autosaves, skins, and log files when logging is turned on (size-limited and rotated). Files outside the working folder are only ever read.
+2. The settings folder: %LOCALAPPDATA%\Karastella\ for the installed version, or settings\ in the program folder for the portable version. It holds the settings file karastella.toml; remembered choices (lyrics chosen for an audio file and how its kanji are treated, settings remembered for a lyrics file, the encoding you picked when opening a file, recently opened files); a list of the folders read while looking for lyrics (folder paths, the names of the files and subfolders in them, and tags such as song titles; it speeds up the next search, and the cache folder can be deleted at any time); the readings (dictionary folder) and fonts (fonts folder) you added; window and panel layouts; and a "running" marker used to offer recovery after the program did not exit normally.
+3. The program folder: written only by Setup. If you select player plug-ins in Setup, it also keeps a list, installed-adapters.json, used to remove them when uninstalling.
+4. A player's plug-in folder: a plug-in is copied only when you select that player in Setup; foobar2000 installs its component itself.
+
+[What Windows records on its own ({app} cannot prevent this)]
+- The system file dialog remembers recent folders and its window size (registry HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32, LastVisitedPidlMRU and CIDSizeMRU; recorded per executable name, which is runtime\python.exe for the released version). {app} asks not to add files to Recent items.
+- When you open a file through a file association (double-clicking it), File Explorer records it in Recent and AutomaticDestinations and remembers your choice in FileExts.
+- Per-app volume settings (Audio\PolicyConfig\PropertyStore, which records the path of runtime\python.exe).
+- Start menu tiles and jump lists (recorded under Karastella.Studio and Karastella.Lyrics).
+- The shader cache that the graphics driver keeps for every program that draws with Direct3D (for example NVIDIA's DXCache).
+
+[Development statistics in test (alpha) builds]
+Only test builds count things in the interface state in the settings folder: which commands you used, which dialogs opened, how many taps, and the codes of warnings and errors. Dates are kept per day, for the last 120 days only. No lyrics, file names, paths or song titles are recorded, and nothing is sent anywhere. Help > Development Statistics shows, copies or resets them. Release builds do not have this feature.
+
+[Uninstalling]
+Uninstalling removes the program folder, shortcuts and file type registrations, and removes the player plug-ins it installed according to the list (files that you or a player replaced are kept). It asks whether to delete the settings folder too (No by default). Your working folder and lyric files are never deleted.
+
+[macOS and Linux]
+Only the Windows version is released for now. This notice will list the locations for macOS and Linux when those versions are released.

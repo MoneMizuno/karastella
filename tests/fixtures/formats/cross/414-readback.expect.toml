@@ -1,0 +1,14 @@
+# 414 會失去的模擬讀回（formats/README §8.4；lrc-family §7.5、§7.4），用 IR 當來源：
+# - 只翻了一句的行內翻譯（第 1 行）：翻譯欄湊不成（authoring-conventions §6.6 第 8 步），讀回來回不到翻譯軌 → loss.track
+# - 主行沒有單位（第 4 行）而有配對的翻譯：讀回來主客對調 → 照規則列 loss.track（§7.5，模擬不重複列）
+# - 摺疊關（dual_fold = false）時和主行相同、沒有自己時間的假名行（第 5 行）：讀回來的去處由模擬判斷
+# - 第 6 行的 raw 有臨時記號、IR 的文字已經清掉：raw 讀回來和 IR 不同，不照 raw 寫（lrc-family §7.9）
+format = "a2"
+[[write]]
+id = "inline"
+to = "a2"
+[[write]]
+id = "nofold"
+to = "a2"
+reading = "dual_line"
+dual_fold = false

@@ -1,0 +1,132 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "after_line": 2,
+        "key": "ScriptType",
+        "origin": "ass",
+        "raw": "ScriptType: v4.00+",
+        "value": "v4.00+"
+      },
+      {
+        "after_line": 2,
+        "key": "PlayResY",
+        "origin": "ass",
+        "raw": "PlayResY: 1080",
+        "value": "1080"
+      }
+    ]
+  },
+  "next_id": 16,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "ass",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "[Script Info]"
+        },
+        {
+          "id": 3,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 4,
+          "kind": "passthrough",
+          "raw": "[V4+ Styles]"
+        },
+        {
+          "id": 5,
+          "kind": "passthrough",
+          "raw": "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding"
+        },
+        {
+          "id": 6,
+          "kind": "passthrough",
+          "raw": "Style: Default,Arial,72,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,2,20,20,20,1"
+        },
+        {
+          "id": 7,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 8,
+          "kind": "passthrough",
+          "raw": "[Events]"
+        },
+        {
+          "id": 9,
+          "kind": "passthrough",
+          "raw": "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+        },
+        {
+          "end": 3000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k100}明|あした{\\k100}日",
+            "ass.style": "Default"
+          },
+          "id": 10,
+          "raw": "Dialogue: 0,0:00:01.00,0:00:03.00,Default,,0,0,0,,{\\k100}明|あした{\\k100}日",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 11,
+              "readings": [
+                {
+                  "text": "あした"
+                }
+              ],
+              "text": "明"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 12,
+              "start": 2000,
+              "text": "日"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 14,
+          "kind": "passthrough",
+          "raw": "[Aegisub Extradata]"
+        },
+        {
+          "id": 15,
+          "kind": "passthrough",
+          "raw": "Data: 1,abc,e1234"
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

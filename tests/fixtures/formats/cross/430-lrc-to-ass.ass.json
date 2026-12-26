@@ -1,0 +1,62 @@
+{
+  "ext": "ass",
+  "losses": [
+    {
+      "code": "loss.duration_cap",
+      "count": 1,
+      "positions": [
+        {
+          "line": 7,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.meta",
+      "count": 1,
+      "positions": [
+        {
+          "tag": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.reading",
+      "count": 1,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 3
+        }
+      ]
+    },
+    {
+      "code": "loss.reading_time",
+      "count": 1,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 3
+        }
+      ]
+    },
+    {
+      "code": "loss.track",
+      "count": 1,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        }
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "code": "export.ass_no_bom",
+      "severity": "info"
+    }
+  ]
+}

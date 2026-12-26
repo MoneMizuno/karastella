@@ -1,0 +1,158 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 26,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "options": {
+      "recognize.dual_line": "on",
+      "recognize.subtitle_layout": "separate"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2500,
+          "format_attrs": {
+            "reading_raw": "[00:01.00]<00:01.00>かんじ<00:01.50>の<00:02.00>ほん<00:02.50>",
+            "reading_raw_basis": "1:45f4b439ca064cdf1f4eb1e6b9981f551307fd04b9b8f5ae7b959acef5bb1c93"
+          },
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>漢字<00:01.50>の<00:02.00>本<00:02.50>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "text": "かんじ"
+                }
+              ],
+              "start": 1000,
+              "text": "漢字"
+            },
+            {
+              "id": 4,
+              "start": 1500,
+              "text": "の"
+            },
+            {
+              "id": 5,
+              "readings": [
+                {
+                  "text": "ほん"
+                }
+              ],
+              "start": 2000,
+              "text": "本"
+            }
+          ]
+        },
+        {
+          "end": 4500,
+          "format_attrs": {
+            "reading_raw": "[00:03.00]<00:03.00>はな<00:03.40>が<00:03.80>さく<00:04.50>",
+            "reading_raw_basis": "1:b234de4a17a256d86cf57b6686cc4c94f26b9f50811f02bb7db2dd4dd265ff69"
+          },
+          "id": 10,
+          "raw": "[00:03.00]<00:03.00>花<00:03.40>が<00:03.80>咲く<00:04.50>",
+          "seg_manual": true,
+          "start": 3000,
+          "words": [
+            {
+              "id": 11,
+              "readings": [
+                {
+                  "text": "はな"
+                }
+              ],
+              "start": 3000,
+              "text": "花"
+            },
+            {
+              "id": 12,
+              "start": 3400,
+              "text": "が"
+            },
+            {
+              "id": 13,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "さ"
+                }
+              ],
+              "start": 3800,
+              "text": "咲く"
+            }
+          ]
+        },
+        {
+          "end": 6800,
+          "format_attrs": {
+            "reading_raw": "[00:05.00]<00:05.00>そら<00:05.50>を<00:06.00>みる<00:06.80>",
+            "reading_raw_basis": "1:8c333e36498ed83bd20ac430abd52d7b043a2eb826980ec83984335c6cd67d57"
+          },
+          "id": 18,
+          "raw": "[00:05.00]<00:05.00>空<00:05.50>を<00:06.00>見る<00:06.80>",
+          "seg_manual": true,
+          "start": 5000,
+          "words": [
+            {
+              "id": 19,
+              "readings": [
+                {
+                  "text": "そら"
+                }
+              ],
+              "start": 5000,
+              "text": "空"
+            },
+            {
+              "id": 20,
+              "start": 5500,
+              "text": "を"
+            },
+            {
+              "id": 21,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "み"
+                }
+              ],
+              "start": 6000,
+              "text": "見る"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

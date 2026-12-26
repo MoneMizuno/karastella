@@ -1,0 +1,280 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 41,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "options": {
+      "recognize.dual_line": "on",
+      "recognize.subtitle_layout": "separate",
+      "recognize.translation": "inline"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2500,
+          "format_attrs": {
+            "reading_raw": "[00:01.00]<00:01.00>かんじ<00:01.50>の<00:02.00>ほん<00:02.50>",
+            "reading_raw_basis": "1:45f4b439ca064cdf1f4eb1e6b9981f551307fd04b9b8f5ae7b959acef5bb1c93"
+          },
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>漢字<00:01.50>の<00:02.00>本<00:02.50>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "text": "かんじ"
+                }
+              ],
+              "start": 1000,
+              "text": "漢字"
+            },
+            {
+              "id": 4,
+              "start": 1500,
+              "text": "の"
+            },
+            {
+              "id": 5,
+              "readings": [
+                {
+                  "text": "ほん"
+                }
+              ],
+              "start": 2000,
+              "text": "本"
+            }
+          ]
+        },
+        {
+          "end": 4500,
+          "format_attrs": {
+            "reading_raw": "[00:03.00]<00:03.10>はな<00:03.40>が<00:03.80>さく<00:04.40>",
+            "reading_raw_basis": "1:edcc488218125748726d57fb9611e72a3d16271ff68ae704c7ea952b86f1ed50"
+          },
+          "id": 12,
+          "raw": "[00:03.00]<00:03.00>花<00:03.40>が<00:03.80>咲く<00:04.50>",
+          "reading_end": 4400,
+          "reading_timing": "independent",
+          "seg_manual": true,
+          "start": 3000,
+          "words": [
+            {
+              "id": 13,
+              "readings": [
+                {
+                  "segments": [
+                    {
+                      "start": 3100,
+                      "text": "はな"
+                    }
+                  ],
+                  "text": "はな"
+                }
+              ],
+              "start": 3000,
+              "text": "花"
+            },
+            {
+              "id": 14,
+              "readings": [
+                {
+                  "segments": [
+                    {
+                      "start": 3400,
+                      "text": "が"
+                    }
+                  ],
+                  "text": "が"
+                }
+              ],
+              "start": 3400,
+              "text": "が"
+            },
+            {
+              "id": 15,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "segments": [
+                    {
+                      "start": 3800,
+                      "text": "さ"
+                    }
+                  ],
+                  "text": "さ"
+                }
+              ],
+              "start": 3800,
+              "text": "咲く"
+            }
+          ]
+        },
+        {
+          "end": 6800,
+          "format_attrs": {
+            "reading_raw": "[00:05.00]そらをみるよ",
+            "reading_raw_basis": "1:01a99d227fc99c3e66d08f1e2d050ece2e77264e75fd1de01dffee46417799ff"
+          },
+          "id": 22,
+          "raw": "[00:05.00]<00:05.00>空<00:05.50>を<00:06.00>見る<00:06.80>",
+          "reading_timing": "independent",
+          "reading_unaligned": {
+            "text": "そらをみるよ"
+          },
+          "seg_manual": true,
+          "start": 5000,
+          "words": [
+            {
+              "id": 23,
+              "readings": [
+                {
+                  "text": "そら"
+                }
+              ],
+              "start": 5000,
+              "text": "空"
+            },
+            {
+              "id": 24,
+              "start": 5500,
+              "text": "を"
+            },
+            {
+              "id": 25,
+              "start": 6000,
+              "text": "見る"
+            }
+          ]
+        },
+        {
+          "end": 8500,
+          "format_attrs": {
+            "reading_raw": "[00:07.00]<00:07.00>漢じ<00:07.50>を<00:08.00>かく<00:08.50>",
+            "reading_raw_basis": "1:c7c5c4b4198ccbcb0a78844114523f550f0d4f90804d26b97d33a47f104f3d5c"
+          },
+          "id": 30,
+          "raw": "[00:07.00]<00:07.00>漢字<00:07.50>を<00:08.00>書く<00:08.50>",
+          "seg_manual": true,
+          "start": 7000,
+          "words": [
+            {
+              "id": 31,
+              "readings": [
+                {
+                  "base": {
+                    "from": 1,
+                    "to": 2
+                  },
+                  "text": "じ"
+                }
+              ],
+              "start": 7000,
+              "text": "漢字"
+            },
+            {
+              "id": 32,
+              "start": 7500,
+              "text": "を"
+            },
+            {
+              "id": 33,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "か"
+                }
+              ],
+              "start": 8000,
+              "text": "書く"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    },
+    {
+      "id": 40,
+      "lang": "zh-Hant",
+      "lines": [
+        {
+          "id": 10,
+          "pair": 2,
+          "raw": "[00:01.00]書的漢字",
+          "start": 1000,
+          "words": [
+            {
+              "id": 11,
+              "text": "書的漢字"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "pair": 12,
+          "raw": "[00:03.00]花開了",
+          "start": 3000,
+          "words": [
+            {
+              "id": 21,
+              "text": "花開了"
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "pair": 22,
+          "raw": "[00:05.00]看天空",
+          "start": 5000,
+          "words": [
+            {
+              "id": 29,
+              "text": "看天空"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "pair": 30,
+          "raw": "[00:07.00]寫漢字",
+          "start": 7000,
+          "words": [
+            {
+              "id": 39,
+              "text": "寫漢字"
+            }
+          ]
+        }
+      ],
+      "role": "translation"
+    }
+  ]
+}

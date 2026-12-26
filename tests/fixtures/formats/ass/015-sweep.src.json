@@ -1,0 +1,113 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "singers": [
+    {
+      "id": 1,
+      "name": "Ann"
+    },
+    {
+      "id": 2,
+      "name": "Bob, Jr."
+    },
+    {
+      "id": 3,
+      "name": "Cy"
+    }
+  ],
+  "tracks": [
+    {
+      "id": 4,
+      "role": "main",
+      "lines": [
+        {
+          "id": 6,
+          "start": 1000,
+          "singers": [
+            1,
+            3
+          ],
+          "words": [
+            {
+              "id": 5,
+              "text": "明日は"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "start": 12000,
+          "end": 15000,
+          "singers": [
+            2
+          ],
+          "words": [
+            {
+              "id": 7,
+              "text": "今日も",
+              "end": 13000
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "start": 40000,
+          "end": 41500,
+          "singers": [
+            1
+          ],
+          "words": [
+            {
+              "id": 9,
+              "text": "また",
+              "start": 40000
+            },
+            {
+              "id": 10,
+              "text": "ね",
+              "start": 40500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "role": "translation",
+      "lang": "zh-Hant",
+      "lines": [
+        {
+          "id": 14,
+          "pair": 6,
+          "words": [
+            {
+              "id": 13,
+              "text": "明天"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "pair": 8,
+          "words": [
+            {
+              "id": 15,
+              "text": "今天"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "pair": 11,
+          "words": [
+            {
+              "id": 17,
+              "text": "再見"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "next_id": 19
+}

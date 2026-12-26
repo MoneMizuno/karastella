@@ -1,0 +1,37 @@
+{
+  "diagnostics": [],
+  "items": [
+    {
+      "item": "group_skipped",
+      "lines": [
+        18,
+        20
+      ],
+      "why": "neutral_first"
+    },
+    {
+      "item": "moved",
+      "line": 4,
+      "pair": 2,
+      "track": 22
+    },
+    {
+      "item": "moved",
+      "line": 8,
+      "pair": 6,
+      "track": 22
+    },
+    {
+      "item": "moved",
+      "line": 12,
+      "pair": 10,
+      "track": 22
+    },
+    {
+      "item": "moved",
+      "line": 16,
+      "pair": 14,
+      "track": 22
+    }
+  ]
+}

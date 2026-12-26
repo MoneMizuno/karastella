@@ -1,0 +1,23 @@
+# 建置產物
+/target/
+/dist/
+node_modules/
+
+# 開發用的工具鏈與下載的相依
+/.toolchain/
+
+# 模糊測試的種子、產物與建置（回歸庫 fuzz/regressions/ 進版本控制）
+fuzz/artifacts/
+fuzz/corpus/
+fuzz/target/
+
+# 工具的快取
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+*.stackdump
+
+# 作業系統與編輯器
+*~
+.DS_Store
+Thumbs.db

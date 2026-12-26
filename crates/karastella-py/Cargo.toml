@@ -1,0 +1,42 @@
+[package]
+name = "karastella-py"
+description = "Karastella 核心的 Python 綁定（PyO3，abi3）：`karastella` 模組"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "karastella"
+crate-type = ["cdylib", "rlib"]
+
+# 不繼承 workspace 的 lints：PyO3 的巨集會產生 unsafe（FFI 邊界）。
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unwrap_used = "warn"
+
+[dependencies]
+# 版本鎖定（tech-stack §1：PyO3 還在 1.0 前，改版常有破壞性變更）；abi3 從 Python 3.10 起
+pyo3 = { version = "=0.30.1", features = ["extension-module", "abi3-py310"] }
+karastella-audio = { path = "../karastella-audio" }
+karastella-core = { path = "../karastella-core" }
+karastella-plugin-runtime = { path = "../karastella-plugin-runtime" }
+karastella-shell = { path = "../karastella-shell" }
+# 打點頁的檢視資料與排法（和 Rust 版同一份）
+karastella-view = { path = "../karastella-view" }
+serde_json = "1"
+
+[features]
+# 量測用的類別（tech-stack §6 的 SP2、SP4）；發行版不含
+spike = []
+# 測試用的對話框按鈕（karastella-shell 的 testing）；發行版不含
+testing = ["karastella-shell/testing"]
+
+# SP2 對量測視窗送按鍵（PostMessage）
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }

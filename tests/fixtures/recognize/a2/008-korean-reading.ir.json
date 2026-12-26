@@ -1,0 +1,189 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 26,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "options": {
+      "recognize.dual_line": "on",
+      "recognize.subtitle_layout": "separate"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2800,
+          "format_attrs": {
+            "reading_raw": "[00:01.00]<00:01.00>パダルル<00:01.80> ボロ<00:02.20> カンダ<00:02.80>",
+            "reading_raw_basis": "1:3bc71c1c4bf49568ac33ecc76c5995c96a036be26b19f1f33983c813f1776c13"
+          },
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>바다를<00:01.80> 보러<00:02.20> 간다<00:02.80>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "text": "パダルル"
+                }
+              ],
+              "start": 1000,
+              "text": "바다를"
+            },
+            {
+              "id": 4,
+              "readings": [
+                {
+                  "base": {
+                    "from": 1,
+                    "to": 3
+                  },
+                  "text": "ボロ"
+                }
+              ],
+              "start": 1800,
+              "text": " 보러"
+            },
+            {
+              "id": 5,
+              "readings": [
+                {
+                  "base": {
+                    "from": 1,
+                    "to": 3
+                  },
+                  "text": "カンダ"
+                }
+              ],
+              "start": 2200,
+              "text": " 간다"
+            }
+          ]
+        },
+        {
+          "end": 4500,
+          "format_attrs": {
+            "reading_raw": "[00:03.00]<00:03.00>サネ<00:03.60> オルロ<00:04.00> カンダ<00:04.50>",
+            "reading_raw_basis": "1:a5c000418376654826728b4e5b9f880aca61a35b35263df2665b92af15784fbb"
+          },
+          "id": 10,
+          "raw": "[00:03.00]<00:03.00>산에<00:03.60> 오르러<00:04.00> 간다<00:04.50>",
+          "seg_manual": true,
+          "start": 3000,
+          "words": [
+            {
+              "id": 11,
+              "readings": [
+                {
+                  "text": "サネ"
+                }
+              ],
+              "start": 3000,
+              "text": "산에"
+            },
+            {
+              "id": 12,
+              "readings": [
+                {
+                  "base": {
+                    "from": 1,
+                    "to": 4
+                  },
+                  "text": "オルロ"
+                }
+              ],
+              "start": 3600,
+              "text": " 오르러"
+            },
+            {
+              "id": 13,
+              "readings": [
+                {
+                  "base": {
+                    "from": 1,
+                    "to": 3
+                  },
+                  "text": "カンダ"
+                }
+              ],
+              "start": 4000,
+              "text": " 간다"
+            }
+          ]
+        },
+        {
+          "end": 6500,
+          "format_attrs": {
+            "reading_raw": "[00:05.00]<00:05.00>ハヌリ<00:05.70> チョンマル<00:06.10> パラッタ<00:06.50>",
+            "reading_raw_basis": "1:d24e122ccf0466981e9135a0e60eef689e27900820ed76caa15c4b2766e002f4"
+          },
+          "id": 18,
+          "raw": "[00:05.00]<00:05.00>하늘이<00:05.70> 정말<00:06.10> 파랗다<00:06.50>",
+          "seg_manual": true,
+          "start": 5000,
+          "words": [
+            {
+              "id": 19,
+              "readings": [
+                {
+                  "text": "ハヌリ"
+                }
+              ],
+              "start": 5000,
+              "text": "하늘이"
+            },
+            {
+              "id": 20,
+              "readings": [
+                {
+                  "base": {
+                    "from": 1,
+                    "to": 3
+                  },
+                  "text": "チョンマル"
+                }
+              ],
+              "start": 5700,
+              "text": " 정말"
+            },
+            {
+              "id": 21,
+              "readings": [
+                {
+                  "base": {
+                    "from": 1,
+                    "to": 4
+                  },
+                  "text": "パラッタ"
+                }
+              ],
+              "start": 6100,
+              "text": " 파랗다"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

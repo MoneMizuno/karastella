@@ -1,0 +1,122 @@
+// Studio Rust 版的「讀音」分頁（右欄；檢視 ▸ 面板 ▸ 讀音；studio-ui §1.4；Qt 版 apps/karastella_studio/panels.py 的 ReadingPanel）。
+// 原文行、試算、能不能按由 Rust（src/studio_readingpanel.rs）經 StudioReadingTab 給；這裡只畫。
+//
+// 收進主視窗右欄的「讀音」分頁（藍圖 bp-studio-main-zh-tab-reading，PV-406）：
+// ┌ 讀音 ─────────────────────────┐
+// │ 原文行 │ ← 標籤放在欄位上面（380 寬放不下標籤＋長的整行假名）
+// │ [ 日本の歌 ]（唯讀）│
+// │ 整行假名(K) │
+// │ [ にほんのうた ] │ ← 打字即時試算；Enter＝套用
+// │ 日本（にほん）｜の｜歌（うた） │ ← 每個單位對到的假名
+// │ 1 處沒有讀音。 │ ← 試算的說明（有丟失時另一句、警示色）
+// │ [套用(A)] [輸入ルビ…] │ ← 四顆按鈕分兩排；後三個和選單同一個指令（啟用跟著）
+// │ [自動對齊假名] [假名行時間…] │
+// └────────────────────────────────┘
+// 原文與假名用這首歌詞的字型（PV-408：日文給日文字型，不吃介面預設）。
+// 右鍵＝S16：在整行假名的欄位上是「復原、剪下…」＋讀音 ▸，空白處只有讀音 ▸。
+// 和 Qt 版不同（簡化，PV-373）：Qt 版是停靠面板。
+import { LineEdit, Palette } from "std-widgets.slint";
+import { Kit, KButton, KBuddy, Mn } from "kit.slint";
+import { PlainField } from "plainedit.slint";
+
+export global StudioReadingTab {
+    in property <string> original-label;
+    in property <string> kana-label;
+    in property <string> original;
+    in-out property <string> kana;
+    in property <bool> kana-enabled;
+    in property <string> units;
+    in property <string> note;
+    in property <string> warn;
+    in property <string> apply-text;
+    in property <bool> can-apply;
+    // 三個工具按鈕（和選單同一個指令）：字與能不能按
+    in property <[string]> tool-texts;
+    in property <[bool]> tool-enabled;
+    // 歌詞的字型（PV-408；空＝介面預設）
+    in property <string> font;
+    callback edited(string);
+    callback apply();
+    callback tool(int);
+}
+
+export component StudioReadingPane inherits VerticalLayout {
+    // 在整行假名的欄位上按右鍵（視窗座標）
+    callback context(Point);
+    padding: 12px;
+    spacing: 6px;
+    alignment: start;
+    Text { text: StudioReadingTab.original-label; font-size: 12px; opacity: 0.75; }
+    LineEdit {
+        height: Kit.row;
+        read-only: true;
+        text: StudioReadingTab.original;
+        font-family: StudioReadingTab.font;
+        font-size: 14px;
+    }
+    // 「整行假名(K)」：字照舊（小一號、淡一點）；Alt＋K 由疊在上面、不佔位置的 KBuddy 接，把焦點移到整行假名的欄位
+    // （PV-502；主視窗的 Alt＋字母見 studio.slint 的 mn-keys）
+    Rectangle {
+        min-height: kana-lbl.preferred-height;
+        kana-lbl := Text { width: 100%; text: Mn.shown(StudioReadingTab.kana-label); font-size: 12px; opacity: 0.75; }
+        KBuddy {
+            x: 0;
+            y: 0;
+            width: 0;
+            height: 0;
+            min-height: 0;
+            opacity: 0;
+            text: StudioReadingTab.kana-label;
+            enabled: StudioReadingTab.kana-enabled;
+            buddy-focused: kana-edit.editing;
+            jump => { kana-edit.take-focus(); }
+        }
+    }
+    kana-edit := PlainField {
+        area: "S16";
+        label: Mn.shown(StudioReadingTab.kana-label);
+        enabled: StudioReadingTab.kana-enabled;
+        text <=> StudioReadingTab.kana;
+        font-family: StudioReadingTab.font;
+        font-size: 13px;
+        edited(t) => { StudioReadingTab.edited(t); }
+        context(p) => { root.context(p); }
+        accepted => {
+            if (StudioReadingTab.can-apply) {
+                StudioReadingTab.apply();
+            }
+        }
+    }
+    if StudioReadingTab.units != "": Text { text: StudioReadingTab.units; wrap: word-wrap; font-size: 13px; font-family: StudioReadingTab.font; }
+    if StudioReadingTab.note != "": Text { text: StudioReadingTab.note; wrap: word-wrap; font-size: 12px; opacity: 0.75; }
+    if StudioReadingTab.warn != "": Text { text: StudioReadingTab.warn; wrap: word-wrap; color: #c0392b; }
+    HorizontalLayout {
+        spacing: Kit.gap;
+        alignment: start;
+        KButton {
+            text: StudioReadingTab.apply-text;
+            enabled: StudioReadingTab.can-apply;
+            primary: true;
+            clicked => { StudioReadingTab.apply(); }
+        }
+        if StudioReadingTab.tool-texts.length > 0: KButton {
+            text: StudioReadingTab.tool-texts[0];
+            enabled: StudioReadingTab.tool-enabled[0];
+            clicked => { StudioReadingTab.tool(0); }
+        }
+    }
+    HorizontalLayout {
+        spacing: Kit.gap;
+        alignment: start;
+        if StudioReadingTab.tool-texts.length > 1: KButton {
+            text: StudioReadingTab.tool-texts[1];
+            enabled: StudioReadingTab.tool-enabled[1];
+            clicked => { StudioReadingTab.tool(1); }
+        }
+        if StudioReadingTab.tool-texts.length > 2: KButton {
+            text: StudioReadingTab.tool-texts[2];
+            enabled: StudioReadingTab.tool-enabled[2];
+            clicked => { StudioReadingTab.tool(2); }
+        }
+    }
+}

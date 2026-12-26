@@ -1,0 +1,73 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 9,
+  "source": {
+    "bom": false,
+    "decimals": 3,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "dot",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2000,
+          "id": 2,
+          "raw": "[00:01.062]a[00:01.500]b[00:02.000]",
+          "seg_manual": true,
+          "start": 1062,
+          "words": [
+            {
+              "id": 3,
+              "text": "a"
+            },
+            {
+              "id": 4,
+              "start": 1500,
+              "text": "b"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "raw": "[00:01.062]c",
+          "start": 1062,
+          "words": [
+            {
+              "id": 6,
+              "text": "c"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "raw": "[00:03.000]d",
+          "start": 3000,
+          "words": [
+            {
+              "id": 8,
+              "text": "d"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

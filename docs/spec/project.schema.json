@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kotonoha:project:1",
+  "title": "Karastella project.json (format_version 1)",
+  "description": "專案檔 .kstproj（改名前的副檔名 .ktnproj 也照樣開啟）裡 project.json 的 Schema（project-format §2）。lyric 是 IR，照 ir.schema.json（$id urn:kotonoha:ir:1；識別字沿用開發代號，以維持相容）。頂層與 work、reading、history、work.view 允許看不懂的鍵：較新版本存的鍵要原樣保留、寫回（ir-reference §11、§12 IR-8）。手寫（照 crates/karastella-core/src/project/mod.rs 的穩定型別），由核心的測試驗證寫出的專案都通過。",
+  "type": "object",
+  "required": ["format", "format_version", "lyric"],
+  "properties": {
+    "format": { "enum": ["karastella-project", "kotonoha-project"], "description": "寫一律 karastella-project；kotonoha-project 是改名前的識別字，讀時照樣認" },
+    "format_version": { "type": "integer", "minimum": 1 },
+    "lyric": { "$ref": "urn:kotonoha:ir:1" },
+    "audio": {
+      "description": "音檔的參照（project-format §2）。看不懂的鍵原樣保留。",
+      "type": "object",
+      "properties": {
+        "path": { "description": "相對於專案檔所在資料夾（/ 分隔）；寫出時照目的檔的位置重算", "type": "string" },
+        "absolute": { "description": "絕對路徑（備援）", "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "embedded": { "type": "boolean", "default": false }
+      }
+    },
+    "reading": {
+      "type": "object",
+      "properties": {
+        "display": { "enum": ["none", "ruby", "dual_line"], "default": "ruby" }
+      }
+    },
+    "settings": {
+      "description": "本專案覆寫（settings §4；JSON 的表示法照 TOML 的表格巢狀）。",
+      "type": "object"
+    },
+    "history": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": false }
+      }
+    },
+    "work": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "type": "object",
+          "properties": {
+            "hidden": {
+              "description": "不顯示的非主軌（「顯示翻譯軌」「顯示同時歌詞軌」取消勾選的；studio-ui §1.9）。",
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "integer", "minimum": 1 },
+              "uniqueItems": true
+            }
+          }
+        },
+        "quick_export": { "type": "object" },
+        "last_export": {
+          "description": "這個專案上次匯出的選擇（design/dialogs §3.1；匯出對話框一開始帶入的第一層）：格式 id 與寫檔選項。不寫進歌詞檔。",
+          "type": "object",
+          "properties": {
+            "format": { "type": "string" },
+            "options": { "type": "object" },
+            "word_time_lost": { "type": "boolean" }
+          }
+        },
+        "suggestions": {},
+        "singers_by_list": { "type": "boolean" },
+        "interlude": {
+          "description": "這一首的間奏設定：另外設的門檻與空白行的「是／不是間奏」。不寫進歌詞檔。",
+          "type": "object",
+          "properties": {
+            "gap_ms": { "type": "integer", "minimum": 1000, "maximum": 600000 },
+            "marks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["line", "interlude"],
+                "properties": {
+                  "line": { "type": "integer", "minimum": 1 },
+                  "interlude": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "recognition": {
+          "description": "開檔時的辨識結果（project-format §3）；有自己的版本號。版本較新的照原樣保留，不檢查內容。",
+          "type": "object",
+          "required": ["version"],
+          "properties": {
+            "version": { "type": "integer", "minimum": 1 },
+            "items": { "type": "array" },
+            "diagnostics": { "type": "array" }
+          }
+        }
+      }
+    }
+  }
+}

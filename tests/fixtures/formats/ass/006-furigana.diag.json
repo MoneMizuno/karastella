@@ -1,0 +1,50 @@
+[
+  {
+    "at": {
+      "line": 10,
+      "src_line": 13
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 13,
+      "src_line": 14
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "reason": "base"
+    },
+    "at": {
+      "line": 16,
+      "src_col": 61,
+      "src_line": 15
+    },
+    "code": "reading.ruby_invalid",
+    "severity": "error"
+  },
+  {
+    "args": {
+      "reason": "reading"
+    },
+    "at": {
+      "line": 16,
+      "src_col": 73,
+      "src_line": 15
+    },
+    "code": "reading.ruby_invalid",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 21,
+      "src_line": 16
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  }
+]

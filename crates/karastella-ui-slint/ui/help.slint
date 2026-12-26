@@ -1,0 +1,389 @@
+// Studio Rust 版的「說明」選單的視窗（studio-ui §2.2「說明」；design/dialogs §10；Qt 版 helpmenu.py、licenses.py）。
+// 內容由 Rust（src/studio_help.rs）給；這裡只畫。
+//
+// 說明視窗（快速上手、快捷鍵一覽、平台、隱私、開發用統計共用）：
+// ┌ 鍵盤快捷鍵一覽 ─────────────────────────────┐
+// │ 依作用範圍分組。「指令面」的鍵只在…               │  ← 說明一句（沒有時不出現）
+// │ ┌ 動作 ─────────────── 按鍵 ───────────┐ │
+// │ │ 全域                                       │ │  ← 群組列粗體
+// │ │   開啟…               Ctrl+O               │ │
+// │ └──────────────────────────────┘ │  ← 純文字時換成唯讀文字框
+// │            [鍵盤快捷鍵一覽…(K)] [複製(C)] [關閉] │  ← 第一個只在快速上手（那一頁沒有複製，同 Qt 版）
+// └──────────────────────────────────┘
+// 授權視窗：說明一句＋左邊清單（名稱 版本 — 授權）＋右邊全文＋複製、關閉。
+// 關於視窗：Karastella Studio 的版本（關於 Slint 時沒有）＋ Slint 的署名元件 AboutSlint（免版稅授權 2.0 的條件）＋關閉。
+// 和 Qt 版不同（簡化，PV-369）：清單的右鍵選單（複製）改成「複製」按鈕。
+import { ScrollView, TextEdit, AboutSlint, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KButton, KEmpty, KGlyph, KPress, Mn } from "kit.slint";
+
+// mark：第 2 格前面的符號（0 沒有、1 綠勾、2 警示；用畫的，字型裡常沒有 ⚠）
+export struct HelpRow { cells: [string], group: bool, bold: bool, mark: int }
+// 快速上手的一節：標題粗體、內文
+export struct HelpSection { title: string, body: string }
+
+// 清單的一格：文字，前面可以有符號
+component HelpCell inherits HorizontalLayout {
+    in property <string> text;
+    in property <bool> bold;
+    in property <int> mark;
+    spacing: 4px;
+    if root.mark != 0: VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: 16px;
+            height: 16px;
+            if root.mark == 1: Path {
+                width: 16px;
+                height: 16px;
+                viewbox-width: 16;
+                viewbox-height: 16;
+                commands: "M 3 8.5 L 6.5 12 L 13 4";
+                stroke: #2e9d40;
+                stroke-width: 2px;
+            }
+            if root.mark == 2: KGlyph { name: "warn"; width: 16px; height: 16px; }
+        }
+    }
+    Text {
+        horizontal-stretch: 1;
+        min-width: 0px;
+        text: root.text;
+        font-weight: root.bold ? 700 : 400;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+export component StudioHelpWindow inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 720px;
+    preferred-height: 540px;
+    min-width: max(420px, root.body-min-width);
+    min-height: max(300px, root.body-min-height);
+    in property <string> name;
+    in property <string> intro;
+    in property <bool> list-mode;
+    in property <[string]> headers;
+    in property <[HelpRow]> rows;
+    // 各欄的寬度比例（沒給的欄算 1）
+    in property <[float]> weights;
+    in property <string> text;
+    // 有節的時候畫節（標題粗體），不用文字框
+    in property <[HelpSection]> sections;
+    in property <string> copy-text;
+    in property <string> close-text;
+    in property <string> extra-text;
+    pure function weight(i: int) -> float { return i < root.weights.length ? root.weights[i] : 1; }
+    function scroll(d: length) {
+        sec.content-y = min(0px, max(sec.visible-height - sec.content-height, sec.content-y + d));
+    }
+    callback copy();
+    callback close-clicked();
+    callback extra();
+    property <length> row-h: 22px;
+
+    FocusScope {
+        key-pressed(e) => {
+            // 按住不放的重複不算：不然一次關掉兩層
+            if (e.text == Key.Escape) {
+                if (!e.repeat) { root.close-clicked(); }
+                return accept;
+            }
+            if (e.text == "c" && e.modifiers.control && root.list-mode) {
+                root.copy();
+                return accept;
+            }
+            if (root.sections.length > 0) {
+                if (e.text == Key.DownArrow) { root.scroll(-40px); return accept; }
+                if (e.text == Key.UpArrow) { root.scroll(40px); return accept; }
+                if (e.text == Key.PageDown || e.text == " ") { root.scroll(-0.9 * sec.visible-height); return accept; }
+                if (e.text == Key.PageUp) { root.scroll(0.9 * sec.visible-height); return accept; }
+                if (e.text == Key.Home) { root.scroll(sec.content-height); return accept; }
+                if (e.text == Key.End) { root.scroll(-sec.content-height); return accept; }
+            }
+            reject
+        }
+        VerticalLayout {
+            padding: 8px;
+            spacing: Kit.gap;
+            if root.intro != "": Text { text: root.intro; wrap: word-wrap; }
+            if root.list-mode: Rectangle {
+                vertical-stretch: 1;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.control-background;
+                VerticalLayout {
+                    padding: 1px;
+                    // 表頭與資料列同一個左邊距；每格偏好寬度 0、伸展 1＝欄平分（照字寬分配會忽左忽中）
+                    HorizontalLayout {
+                        height: 24px;
+                        padding-left: 20px;
+                        padding-right: 6px;
+                        spacing: Kit.gap;
+                        for h[i] in root.headers: Text {
+                            horizontal-stretch: root.weight(i);
+                            preferred-width: 0px;
+                            min-width: 0px;
+                            text: h;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                        }
+                    }
+                    Rectangle { height: 1px; background: Palette.border; }
+                    sv := ScrollView {
+                        content-width: self.visible-width;
+                        vertical-stretch: 1;
+                        horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                        VerticalLayout {
+                            width: sv.visible-width;
+                            alignment: start;
+                            for r in root.rows: HorizontalLayout {
+                                height: root.row-h;
+                                padding-left: r.group ? 6px : 20px;
+                                padding-right: 6px;
+                                spacing: Kit.gap;
+                                for c[i] in r.cells: HelpCell {
+                                    horizontal-stretch: root.weight(i);
+                                    preferred-width: 0px;
+                                    min-width: 0px;
+                                    text: c;
+                                    bold: r.bold;
+                                    mark: i == 1 ? r.mark : 0;
+                                }
+                            }
+                            if root.rows.length == 0: KEmpty { height: 3 * Kit.row; }
+                        }
+                    }
+                }
+            }
+            if !root.list-mode && root.sections.length == 0: TextEdit {
+                vertical-stretch: 1;
+                read-only: true;
+                wrap: word-wrap;
+                text: root.text;
+            }
+            // 節（快速上手）：框與清單同一個樣子。一直都在、沒有節時收成 0 高（捲動的按鍵要指得到它）
+            Rectangle {
+                visible: root.sections.length > 0;
+                vertical-stretch: root.sections.length > 0 ? 1 : 0;
+                max-height: root.sections.length > 0 ? 100000px : 0px;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.control-background;
+                sec := ScrollView {
+                    content-width: self.visible-width;
+                    x: 1px;
+                    y: 1px;
+                    width: parent.width - 2px;
+                    height: max(0px, parent.height - 2px);
+                    horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                    VerticalLayout {
+                        width: sec.visible-width;
+                        alignment: start;
+                        padding: 12px;
+                        padding-right: 20px;
+                        spacing: 14px;
+                        for s in root.sections: VerticalLayout {
+                            spacing: 2px;
+                            if s.title != "": Text {
+                                text: s.title;
+                                font-size: 1.15rem;
+                                font-weight: 700;
+                                wrap: word-wrap;
+                            }
+                            Text { text: s.body; wrap: word-wrap; }
+                        }
+                    }
+                }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                alignment: end;
+                if root.extra-text != "": KButton { text: root.extra-text; clicked => { root.extra(); } }
+                if root.sections.length == 0: KButton { text: root.copy-text; clicked => { root.copy(); } }
+                KButton { text: root.close-text; clicked => { root.close-clicked(); } }
+            }
+        }
+    }
+}
+
+export component StudioLicensesWindow inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 900px;
+    preferred-height: 600px;
+    min-width: max(560px, root.body-min-width);
+    min-height: max(360px, root.body-min-height);
+    in property <string> intro;
+    in property <[string]> entries;
+    in property <int> current;
+    in property <string> text;
+    in property <string> copy-text;
+    in property <string> close-text;
+    callback select(int);
+    callback copy();
+    callback close-clicked();
+
+    FocusScope {
+        key-pressed(e) => {
+            // 按住不放的重複不算：不然一次關掉兩層
+            if (e.text == Key.Escape) {
+                if (!e.repeat) { root.close-clicked(); }
+                return accept;
+            }
+            if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) {
+                if (root.entries.length > 0) {
+                    entry-menu.show({ x: lsv.absolute-position.x + 24px, y: lsv.absolute-position.y + min((root.current + 1) * 22px + lsv.content-y, lsv.height - 8px) });
+                }
+                return accept;
+            }
+            if (e.text == Key.DownArrow && root.current + 1 < root.entries.length) {
+                root.select(root.current + 1);
+                return accept;
+            }
+            if (e.text == Key.UpArrow && root.current > 0) {
+                root.select(root.current - 1);
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            padding: 8px;
+            spacing: Kit.gap;
+            Text { text: root.intro; wrap: word-wrap; }
+            HorizontalLayout {
+                vertical-stretch: 1;
+                spacing: Kit.gap;
+                Rectangle {
+                    width: 280px;
+                    border-width: 1px;
+                    border-color: Palette.border;
+                    background: Palette.control-background;
+                    lsv := ScrollView {
+                        content-width: self.visible-width;
+                        x: 1px;
+                        y: 1px;
+                        width: parent.width - 2px;
+                        height: parent.height - 2px;
+                        horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                        VerticalLayout {
+                            width: lsv.visible-width;
+                            alignment: start;
+                            for e[i] in root.entries: Rectangle {
+                                height: 22px;
+                                background: i == root.current ? Palette.selection-background : transparent;
+                                Text {
+                                    x: 6px;
+                                    width: parent.width - 12px;
+                                    text: e;
+                                    color: i == root.current ? Palette.selection-foreground : Palette.foreground;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+                                KPress {
+                                    clicked => { root.select(i); }
+                                    pointer-event(e) => {
+                                        if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                            root.select(i);
+                                            entry-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                                        }
+                                    }
+                                }
+                            }
+                            if root.entries.length == 0: KEmpty { height: 3 * Kit.row; }
+                        }
+                    }
+                }
+                TextEdit {
+                    horizontal-stretch: 1;
+                    read-only: true;
+                    wrap: word-wrap;
+                    text: root.text;
+                }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                alignment: end;
+                KButton { text: root.copy-text; clicked => { root.copy(); } }
+                KButton { text: root.close-text; clicked => { root.close-clicked(); } }
+            }
+        }
+    }
+    // 清單的選單：複製（右邊的全文）
+    entry-menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem { title: Mn.shown(root.copy-text); enabled: true; activated => { root.copy(); } }
+        }
+    }
+}
+
+export component StudioAboutWindow inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 420px;
+    min-width: max(360px, root.body-min-width);
+    // 名稱（第一行，大字）與其餘說明；「關於 Slint」時兩個都是空的
+    in property <string> heading;
+    in property <string> body;
+    in property <string> close-text;
+    // 第三方授權、隱私說明（Qt 版 about.py 的兩顆鈕；開的是說明選單的同一個畫面）
+    in property <string> licenses-text;
+    in property <string> privacy-text;
+    // 內容剛好的高（出圖用；視窗打開時也是這個高，標示下面不留白）
+    out property <length> fit-height: box.preferred-height;
+    callback close-clicked();
+    callback licenses-clicked();
+    callback privacy-clicked();
+
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape || e.text == Key.Return) {
+                if (!e.repeat) { root.close-clicked(); }
+                return accept;
+            }
+            reject
+        }
+        box := VerticalLayout {
+            padding: 16px;
+            spacing: 12px;
+            // 圖示＋名稱（粗體大字）＋其餘說明（Qt 版 about.py 的排法；branding §5）
+            if root.heading != "": HorizontalLayout {
+                spacing: 16px;
+                Image {
+                    source: @image-url("../../../assets/icons/studio.svg");
+                    width: 64px;
+                    height: 64px;
+                }
+                VerticalLayout {
+                    spacing: 4px;
+                    alignment: start;
+                    Text { text: root.heading; font-size: 18px; font-weight: 700; wrap: word-wrap; }
+                    Text { text: root.body; wrap: word-wrap; }
+                }
+            }
+            // Slint 的標示（授權要求放在「關於」裡；沒有規定大小）：不撐滿整個寬，固定 200 px 置中（Studio 總覽 #60）
+            HorizontalLayout {
+                alignment: center;
+                // 高度也固定（標誌＋兩行字）：它自己的理想高度是 100%，不固定會把視窗多的高全部吃掉、下面空一大塊
+                AboutSlint { width: 200px; height: 142px; }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                // 「關於 Slint」（沒有名稱）時不放這兩顆
+                if root.heading != "": KButton { text: root.licenses-text; clicked => { root.licenses-clicked(); } }
+                if root.heading != "": KButton { text: root.privacy-text; clicked => { root.privacy-clicked(); } }
+                Rectangle { horizontal-stretch: 1; }
+                KButton { text: root.close-text; clicked => { root.close-clicked(); } }
+            }
+        }
+    }
+}

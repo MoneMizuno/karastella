@@ -1,0 +1,213 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "offset": {
+      "ms": -100,
+      "origin": "lrc",
+      "raw": "+100"
+    },
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      },
+      {
+        "after_line": 24,
+        "key": "offset",
+        "origin": "lrc",
+        "raw": "[offset:+100]",
+        "value": "+100"
+      },
+      {
+        "after_line": 24,
+        "key": "Author",
+        "origin": "spec",
+        "raw": "@Author=someone",
+        "value": "someone"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 28,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "options": {
+      "recognize.subtitle_layout": "separate",
+      "recognize.translation": "inline"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2500,
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>海<00:01.50>を<00:02.00>見る<00:02.50>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "start": 1000,
+              "text": "海"
+            },
+            {
+              "id": 4,
+              "start": 1500,
+              "text": "を"
+            },
+            {
+              "id": 5,
+              "start": 2000,
+              "text": "見る"
+            }
+          ]
+        },
+        {
+          "end": 4500,
+          "id": 10,
+          "raw": "[00:03.00]<00:03.00>山<00:03.40>に<00:03.80>登る<00:04.50>",
+          "seg_manual": true,
+          "start": 3000,
+          "words": [
+            {
+              "id": 11,
+              "start": 3000,
+              "text": "山"
+            },
+            {
+              "id": 12,
+              "start": 3400,
+              "text": "に"
+            },
+            {
+              "id": 13,
+              "start": 3800,
+              "text": "登る"
+            }
+          ]
+        },
+        {
+          "end": 6800,
+          "id": 18,
+          "raw": "[00:05.00]<00:05.00>空<00:05.50>が<00:06.00>青い<00:06.80>",
+          "seg_manual": true,
+          "start": 5000,
+          "words": [
+            {
+              "id": 19,
+              "start": 5000,
+              "text": "空"
+            },
+            {
+              "id": 20,
+              "start": 5500,
+              "text": "が"
+            },
+            {
+              "id": 21,
+              "start": 6000,
+              "text": "青い"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    },
+    {
+      "id": 26,
+      "lang": "zh-Hant",
+      "lines": [
+        {
+          "id": 6,
+          "pair": 2,
+          "raw": "[00:01.00]看見大海",
+          "start": 1000,
+          "words": [
+            {
+              "id": 7,
+              "text": "看見大海"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "pair": 10,
+          "raw": "[00:03.00]攀登高山",
+          "start": 3000,
+          "words": [
+            {
+              "id": 15,
+              "text": "攀登高山"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "pair": 18,
+          "raw": "[00:05.00]天空很藍",
+          "start": 5000,
+          "words": [
+            {
+              "id": 23,
+              "text": "天空很藍"
+            }
+          ]
+        }
+      ],
+      "role": "translation"
+    },
+    {
+      "id": 27,
+      "lang": "zh-Hant",
+      "lines": [
+        {
+          "id": 8,
+          "pair": 2,
+          "raw": "[00:01.00]望向大海",
+          "start": 1000,
+          "words": [
+            {
+              "id": 9,
+              "text": "望向大海"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "pair": 10,
+          "raw": "[00:03.00]爬上高山",
+          "start": 3000,
+          "words": [
+            {
+              "id": 17,
+              "text": "爬上高山"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "pair": 18,
+          "raw": "[00:05.00]天空湛藍",
+          "start": 5000,
+          "words": [
+            {
+              "id": 25,
+              "text": "天空湛藍"
+            }
+          ]
+        }
+      ],
+      "role": "translation"
+    }
+  ]
+}

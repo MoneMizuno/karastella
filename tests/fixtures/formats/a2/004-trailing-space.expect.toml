@@ -1,0 +1,7 @@
+format = "a2"
+roundtrip = "lossless"
+canonical = true
+[[write]]
+id = "no-guard"
+to = "a2"
+guard_space = false

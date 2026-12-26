@@ -1,0 +1,150 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 25,
+  "source": {
+    "bom": false,
+    "decimals": 3,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[0:01.00]minute",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "minute"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "raw": "[00:02,00]comma",
+          "start": 2000,
+          "words": [
+            {
+              "id": 5,
+              "text": "comma"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "raw": "[00:03.0000]fraction",
+          "start": 3000,
+          "words": [
+            {
+              "id": 7,
+              "text": "fraction"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "raw": "[00:04:00]colon",
+          "start": 4000,
+          "words": [
+            {
+              "id": 9,
+              "text": "colon"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "raw": "[00:00:05.00]hours",
+          "start": 5000,
+          "words": [
+            {
+              "id": 11,
+              "text": "hours"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "raw": "[00: 06.00]spaces",
+          "start": 6000,
+          "words": [
+            {
+              "id": 13,
+              "text": "spaces"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "raw": "[00:07.]empty",
+          "start": 7000,
+          "words": [
+            {
+              "id": 15,
+              "text": "empty"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "raw": "[-00:00.-800]negative",
+          "start": 800,
+          "words": [
+            {
+              "id": 17,
+              "text": "negative"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "raw": "[00:09.00]x[00:09.50]bracket",
+          "seg_manual": true,
+          "start": 9000,
+          "words": [
+            {
+              "id": 19,
+              "text": "x"
+            },
+            {
+              "id": 20,
+              "start": 9500,
+              "text": "bracket"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "raw": "[00:70.00]over",
+          "start": 70000,
+          "words": [
+            {
+              "id": 22,
+              "text": "over"
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "raw": "[00:1.00]seconddigits",
+          "start": 1000,
+          "words": [
+            {
+              "id": 24,
+              "text": "seconddigits"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

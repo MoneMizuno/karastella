@@ -1,0 +1,26 @@
+{
+  "diagnostics": [],
+  "items": [
+    {
+      "basis": "c",
+      "host": 2,
+      "item": "reading",
+      "line": 6
+    },
+    {
+      "count": 1,
+      "item": "lost_times",
+      "line": 6
+    },
+    {
+      "item": "made_independent",
+      "line": 2
+    },
+    {
+      "from": 6,
+      "item": "reanchored",
+      "tag": 1,
+      "to": 2
+    }
+  ]
+}

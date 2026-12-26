@@ -1,0 +1,26 @@
+[
+  {
+    "args": {
+      "form": "fraction_digits"
+    },
+    "at": {
+      "line": 2,
+      "src_col": 1,
+      "src_line": 2
+    },
+    "code": "time.player_mismatch",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "form": "fraction_digits"
+    },
+    "at": {
+      "line": 4,
+      "src_col": 1,
+      "src_line": 6
+    },
+    "code": "time.player_mismatch",
+    "severity": "warning"
+  }
+]

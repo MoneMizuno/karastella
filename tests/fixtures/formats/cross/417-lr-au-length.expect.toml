@@ -1,0 +1,8 @@
+format = "simple"
+read_as = "a2"
+[[write]]
+id = "dot"
+to = "dot"
+[[write]]
+id = "spec"
+to = "spec"

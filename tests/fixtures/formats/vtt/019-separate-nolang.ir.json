@@ -1,0 +1,128 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "WEBVTT",
+        "origin": "vtt",
+        "raw": "WEBVTT",
+        "value": ""
+      }
+    ]
+  },
+  "next_id": 19,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "final_newline": true,
+    "format": "vtt",
+    "newline": "lf",
+    "options": {
+      "recognize.subtitle_layout": "same",
+      "recognize.translation": "inline"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 3000,
+          "id": 2,
+          "raw": "00:00:01.000 --> 00:00:03.000\n春の風が吹く\n春風吹拂",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "春の風が吹く"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "id": 4,
+          "raw": "00:00:04.000 --> 00:00:06.000\n夏の空は青い\n夏日天空湛藍",
+          "start": 4000,
+          "words": [
+            {
+              "id": 5,
+              "text": "夏の空は青い"
+            }
+          ]
+        },
+        {
+          "end": 9000,
+          "id": 6,
+          "raw": "00:00:07.000 --> 00:00:09.000\n秋の月を見る\n欣賞秋月",
+          "start": 7000,
+          "words": [
+            {
+              "id": 7,
+              "text": "秋の月を見る"
+            }
+          ]
+        },
+        {
+          "end": 12000,
+          "id": 8,
+          "raw": "00:00:10.000 --> 00:00:12.000\n冬の雪が降る\n冬雪飄落",
+          "start": 10000,
+          "words": [
+            {
+              "id": 9,
+              "text": "冬の雪が降る"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    },
+    {
+      "id": 18,
+      "lang": "zh-Hant",
+      "lines": [
+        {
+          "id": 11,
+          "pair": 2,
+          "words": [
+            {
+              "id": 10,
+              "text": "春風吹拂"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "pair": 4,
+          "words": [
+            {
+              "id": 12,
+              "text": "夏日天空湛藍"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "pair": 6,
+          "words": [
+            {
+              "id": 14,
+              "text": "欣賞秋月"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "pair": 8,
+          "words": [
+            {
+              "id": 16,
+              "text": "冬雪飄落"
+            }
+          ]
+        }
+      ],
+      "role": "translation"
+    }
+  ]
+}

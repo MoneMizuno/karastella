@@ -1,0 +1,14 @@
+# 019 另存的翻譯檔（webvtt §6.8）：主檔有 Language: → 翻譯檔的 Language: 換成翻譯軌的 lang；
+# 勾了「寫出語言標記」（tags）→ 翻譯檔每個 cue 用翻譯軌的 lang 包 <lang>（另存檔是新檔），主檔照原檔。
+format = "vtt"
+recognize = ["split"]
+roundtrip = "lossless"
+[[write]]
+id = "sep"
+to = "vtt"
+translation = "separate"
+[[write]]
+id = "tags"
+to = "vtt"
+translation = "separate"
+lang_tags = true

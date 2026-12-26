@@ -1,0 +1,6 @@
+# 014 的反例：英文行有自己的逐字時間（不和主行同值）→ 多半是另一個聲部，照舊留在主軌（認不出）
+format = "a2"
+recognize = ["split"]
+roundtrip = "lossless"
+canonical = false
+via = ["spec", "dot"]

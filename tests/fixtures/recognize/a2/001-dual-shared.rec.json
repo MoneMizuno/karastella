@@ -1,0 +1,23 @@
+{
+  "diagnostics": [],
+  "items": [
+    {
+      "basis": "a_or_b",
+      "host": 2,
+      "item": "reading",
+      "line": 6
+    },
+    {
+      "basis": "a_and_b",
+      "host": 10,
+      "item": "reading",
+      "line": 14
+    },
+    {
+      "basis": "a_and_b",
+      "host": 18,
+      "item": "reading",
+      "line": 22
+    }
+  ]
+}

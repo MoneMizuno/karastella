@@ -1,0 +1,8 @@
+# 019 cue 的順序（webvtt §11 VTT-1 選 C）：原檔照開始時間排好 → 改了時間造成的倒序也排好；
+# 夾在 cue 之間的 NOTE 跟著緊接在它後面的 cue 走（第 2 個 cue 改到 7.00：NOTE 跟著它移到最後）。
+format = "vtt"
+roundtrip = "lossless"
+[[write]]
+id = "moved"
+to = "vtt"
+set_head = [[2, 7000]]

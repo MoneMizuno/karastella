@@ -1,0 +1,13 @@
+[
+  {
+    "args": {
+      "encoding": "windows-1252",
+      "reason": "low_evidence"
+    },
+    "at": {
+      "src_line": 1
+    },
+    "code": "text.encoding_uncertain",
+    "severity": "warning"
+  }
+]

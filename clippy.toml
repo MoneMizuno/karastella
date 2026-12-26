@@ -1,0 +1,23 @@
+# 核心不准繞過沙箱閘門直接碰檔案系統（sandbox-paths §6.2）；閘門模組與 xtask 以 #[allow] 開例外
+disallowed-types = [
+  { path = "std::fs::File", reason = "檔案 I/O 一律經過 sandbox 閘門" },
+  { path = "std::fs::OpenOptions", reason = "檔案 I/O 一律經過 sandbox 閘門" },
+  { path = "std::net::TcpStream", reason = "產品不連網（robustness-and-safety §5：無遙測、離線）" },
+  { path = "std::net::TcpListener", reason = "產品不連網（robustness-and-safety §5：無遙測、離線）" },
+  { path = "std::net::UdpSocket", reason = "產品不連網（robustness-and-safety §5：無遙測、離線）" },
+]
+disallowed-methods = [
+  { path = "std::fs::read", reason = "檔案 I/O 一律經過 sandbox 閘門" },
+  { path = "std::fs::read_to_string", reason = "檔案 I/O 一律經過 sandbox 閘門" },
+  { path = "std::fs::write", reason = "檔案 I/O 一律經過 sandbox 閘門" },
+  { path = "std::fs::copy", reason = "檔案 I/O 一律經過 sandbox 閘門" },
+  { path = "std::fs::rename", reason = "檔案 I/O 一律經過 sandbox 閘門" },
+  { path = "std::fs::remove_file", reason = "檔案 I/O 一律經過 sandbox 閘門" },
+  { path = "std::fs::remove_dir_all", reason = "檔案 I/O 一律經過 sandbox 閘門" },
+  { path = "std::fs::create_dir_all", reason = "檔案 I/O 一律經過 sandbox 閘門" },
+  { path = "std::fs::create_dir", reason = "檔案 I/O 一律經過 sandbox 閘門" },
+  { path = "std::fs::remove_dir", reason = "檔案 I/O 一律經過 sandbox 閘門" },
+  { path = "std::fs::hard_link", reason = "檔案 I/O 一律經過 sandbox 閘門" },
+  { path = "std::fs::set_permissions", reason = "檔案 I/O 一律經過 sandbox 閘門" },
+  { path = "std::env::temp_dir", reason = "測試與程式都不用系統暫存資料夾" },
+]

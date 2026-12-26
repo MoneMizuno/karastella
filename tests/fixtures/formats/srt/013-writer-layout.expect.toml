@@ -1,0 +1,16 @@
+# 013 寫出的排法（formats/README §10.3；srt §6），用 IR 當來源：
+# 兩種排法——同一個 cue（same）與各自一個 cue（separate）；讀音寫成雙行（假名行）：shared 的行（第 1 行）、
+# independent 的行（第 2 行：各自一個 cue 時結束用 reading_end）；同時歌詞行各自一個 cue、照開始插在組之間；
+# 清空畫面的空行（第 3 行）不寫、不列；主行沒有單位而有翻譯（第 4 行）→ cue 只寫翻譯，loss.track；
+# 沒有時間的行（第 5 行）→ loss.untimed。
+format = "srt"
+[[write]]
+id = "same"
+to = "srt"
+layout = "same"
+reading = "dual_line"
+[[write]]
+id = "separate"
+to = "srt"
+layout = "separate"
+reading = "dual_line"

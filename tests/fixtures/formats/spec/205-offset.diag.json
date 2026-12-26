@@ -1,0 +1,46 @@
+[
+  {
+    "args": {
+      "key": "Offset"
+    },
+    "at": {
+      "src_line": 3,
+      "tag": 2
+    },
+    "code": "meta.duplicate_tag",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "key": "Offset"
+    },
+    "at": {
+      "src_line": 4,
+      "tag": 3
+    },
+    "code": "meta.duplicate_tag",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "key": "Offset"
+    },
+    "at": {
+      "src_line": 4,
+      "tag": 3
+    },
+    "code": "meta.offset_invalid",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "key": "Offset"
+    },
+    "at": {
+      "src_line": 5,
+      "tag": 4
+    },
+    "code": "meta.duplicate_tag",
+    "severity": "info"
+  }
+]

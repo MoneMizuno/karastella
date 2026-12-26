@@ -1,0 +1,10 @@
+# 206 `@Ruby`（lrc-family §6.1、§6.2）：範圍只寫開始（1）、只寫結束（2）、兩端相等（3）、內嵌時間（4）、
+# 取消只作用在親文字相同的條目（5 取消 6；6 套不到）、缺號與前導 0（7 缺、09 → reading.ruby_numbering）、
+# 重疊（09「山」先套，10「山川」重疊 → reading.ruby_overlap）、套不到（11 → reading.ruby_unused）、
+# 欄位不對（12：超過四欄）、讀み只有標籤（13）→ reading.ruby_invalid。
+# 寫回仕様書：沒改過照原字典；寫成 A2：換了格式，字典重新產生，沒套用的條目列 loss.meta（§6.3）。
+format = "spec"
+roundtrip = "lossless"
+[[write]]
+id = "a2"
+to = "a2"

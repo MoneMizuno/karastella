@@ -1,0 +1,5 @@
+# 106 一行多個時間（兩位與三位小數）不得判成點毫秒；其中一行夾了點小數方括號標籤時也一樣
+# （sniffer 規則 4：SD＝1 不大於 R＝2 → 規則 6 → simple；lrc-family §10）。
+# 第三行行尾的方括號標籤在 Simple LRC 是非標準（bracket），讀成行尾。
+format = "simple"
+roundtrip = "semantic"

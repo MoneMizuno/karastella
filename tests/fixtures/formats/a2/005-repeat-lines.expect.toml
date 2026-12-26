@@ -1,0 +1,5 @@
+format = "a2"
+roundtrip = "lossy"
+[[write]]
+id = "a2"
+to = "a2"

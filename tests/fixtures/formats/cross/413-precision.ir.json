@@ -1,0 +1,41 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 5,
+  "source": {
+    "bom": false,
+    "decimals": 3,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "dot",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 1006,
+          "id": 2,
+          "raw": "[00:01.001]a[00:01.004]b[00:01.006]",
+          "seg_manual": true,
+          "start": 1001,
+          "words": [
+            {
+              "id": 3,
+              "text": "a"
+            },
+            {
+              "id": 4,
+              "start": 1004,
+              "text": "b"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

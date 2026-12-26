@@ -1,0 +1,20 @@
+# 405 翻譯（lrc-family §7.5）：自動分軌分出兩條同名（zh-Hant）的翻譯軌；
+# 行內（inline）；另存（separate：每條軌一個檔，檔頭＝主檔的檔頭標籤、偏移只寫採用的那一個，
+# 同名的第二條加序號 → `.zh-Hant`、`.zh-Hant.2`）；不輸出（none：loss.unpaired_line）。
+# 偏移標籤與 @ 標籤在檔尾。「主行只有標點或沒有單位時整組不分、主客對調」「沒有配對的翻譯行」
+# 只能從 IR 造出來（自動分軌不會這樣配對），不在這份。
+format = "a2"
+recognize = ["split"]
+roundtrip = "lossless"
+[[write]]
+id = "inline"
+to = "a2"
+translation = "inline"
+[[write]]
+id = "separate"
+to = "a2"
+translation = "separate"
+[[write]]
+id = "none"
+to = "a2"
+translation = "none"

@@ -1,0 +1,77 @@
+// Studio 的「時間標籤 ▸ 全曲偏移（@Offset）…」（design/dialogs §8；Qt 版 apps/karastella_studio/tidy.py 的 OffsetDialog）。
+// 數字與說明由 Rust（src/studio_tidy.rs）給；這裡只畫、把新值與按鈕交回 Rust。
+//
+// ┌ 全曲偏移（@Offset） ─────────────────────────────┐
+// │ 目前值：           +500 ms                          │
+// │ 新值（正值＝歌詞延後）：[  500 ]▴▾ ms               │
+// │ 檔案裡寫成 [offset:-500]                             │
+// │ ⚠ 3 個時間套用偏移後是負值（有才出現）               │
+// │ 僅變更偏移值，不變更任何時間標籤；……（說明）          │
+// │ 套用後可用 Ctrl+Z 復原                               │
+// │                                  [取消]  [套用]     │
+// └────────────────────────────────────────────────┘
+import { Palette } from "std-widgets.slint";
+import { KDialog, Kit, KLabel, KBuddy, KButton, KNumber, KGlyph } from "kit.slint";
+
+export struct OffsetText { title: string, current: string, value: string, unit: string, note: string, hint: string, cancel: string, apply: string }
+
+export component StudioOffsetDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <OffsetText> text;
+    title: root.text.title;
+    preferred-width: 520px;
+    min-width: max(440px, root.body-min-width);
+    in property <string> current;
+    in property <int> value;
+    in property <string> written;
+    in property <string> warn;
+    in property <bool> can-apply;
+    callback edited(int);
+    callback apply();
+    callback cancel();
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        alignment: start;
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KLabel { text: root.text.current; }
+            Text { text: root.current; vertical-alignment: center; }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KBuddy {
+                text: root.text.value;
+                buddy-focused: value-box.editing;
+                jump => { value-box.focus(); }
+            }
+            value-box := KNumber {
+                value: root.value;
+                minimum: -86400000;
+                maximum: 86400000;
+                step: 10;
+                suffix: root.text.unit;
+                edited(v) => { root.edited(v); }
+            }
+        }
+        Text { text: root.written; wrap: word-wrap; }
+        if root.warn != "": HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            // 警示圖示用畫的（不靠字型的 ⚠）
+            KGlyph { name: "warn"; width: 16px; height: 18px; }
+            Text { text: root.warn; wrap: word-wrap; horizontal-stretch: 1; }
+        }
+        Text { text: root.text.note; wrap: word-wrap; color: Palette.foreground; }
+        Text { text: root.text.hint; wrap: word-wrap; opacity: 0.75; }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            padding-top: Kit.gap;
+            Rectangle { horizontal-stretch: 1; }
+            // 預設按鈕是「取消」（dialogs §2 的共通規則：改時間的對話框不讓 Enter 直接套用）
+            KButton { text: root.text.cancel; primary: true; clicked => { root.cancel(); } }
+            KButton { text: root.text.apply; enabled: root.can-apply; clicked => { root.apply(); } }
+        }
+    }
+}

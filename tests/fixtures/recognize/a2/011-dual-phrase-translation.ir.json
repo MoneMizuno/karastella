@@ -1,0 +1,230 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 36,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "options": {
+      "recognize.dual_line": "on",
+      "recognize.subtitle_layout": "separate",
+      "recognize.translation": "inline"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2500,
+          "format_attrs": {
+            "reading_raw": "[00:01.00]<00:01.00>うみ<00:01.50>を<00:02.00>みる<00:02.50>",
+            "reading_raw_basis": "1:cce056a3b364a9497de49c55ff1f9c50ec4169a9df2fdf391e23ea331f28f071"
+          },
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>海<00:01.50>を<00:02.00>見る<00:02.50>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "text": "うみ"
+                }
+              ],
+              "start": 1000,
+              "text": "海"
+            },
+            {
+              "id": 4,
+              "start": 1500,
+              "text": "を"
+            },
+            {
+              "id": 5,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "み"
+                }
+              ],
+              "start": 2000,
+              "text": "見る"
+            }
+          ]
+        },
+        {
+          "end": 4500,
+          "format_attrs": {
+            "reading_raw": "[00:03.00]<00:03.00>やま<00:03.40>に<00:03.80>のぼる<00:04.50>",
+            "reading_raw_basis": "1:0b0f759548634d11ce7c3342bf2c8e87070a00588085b6e0c0824484caeb2700"
+          },
+          "id": 13,
+          "raw": "[00:03.00]<00:03.00>山<00:03.40>に<00:03.80>登る<00:04.50>",
+          "seg_manual": true,
+          "start": 3000,
+          "words": [
+            {
+              "id": 14,
+              "readings": [
+                {
+                  "text": "やま"
+                }
+              ],
+              "start": 3000,
+              "text": "山"
+            },
+            {
+              "id": 15,
+              "start": 3400,
+              "text": "に"
+            },
+            {
+              "id": 16,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "のぼ"
+                }
+              ],
+              "start": 3800,
+              "text": "登る"
+            }
+          ]
+        },
+        {
+          "end": 6800,
+          "format_attrs": {
+            "reading_raw": "[00:05.00]<00:05.00>そら<00:05.50>が<00:06.00>あおい<00:06.80>",
+            "reading_raw_basis": "1:6ea786740dedbfe80e90a94a30ad9bb5027b07eec14019abed5a454235036dd8"
+          },
+          "id": 24,
+          "raw": "[00:05.00]<00:05.00>空<00:05.50>が<00:06.00>青い<00:06.80>",
+          "seg_manual": true,
+          "start": 5000,
+          "words": [
+            {
+              "id": 25,
+              "readings": [
+                {
+                  "text": "そら"
+                }
+              ],
+              "start": 5000,
+              "text": "空"
+            },
+            {
+              "id": 26,
+              "start": 5500,
+              "text": "が"
+            },
+            {
+              "id": 27,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "あお"
+                }
+              ],
+              "start": 6000,
+              "text": "青い"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    },
+    {
+      "id": 35,
+      "lang": "zh-Hant",
+      "lines": [
+        {
+          "end": 2500,
+          "id": 10,
+          "pair": 2,
+          "raw": "[00:01.00]<00:01.00>看見<00:02.00>大海<00:02.50>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 11,
+              "start": 1000,
+              "text": "看見"
+            },
+            {
+              "id": 12,
+              "start": 2000,
+              "text": "大海"
+            }
+          ]
+        },
+        {
+          "end": 4500,
+          "id": 21,
+          "pair": 13,
+          "raw": "[00:03.00]<00:03.00>攀登<00:03.80>高山<00:04.50>",
+          "seg_manual": true,
+          "start": 3000,
+          "words": [
+            {
+              "id": 22,
+              "start": 3000,
+              "text": "攀登"
+            },
+            {
+              "id": 23,
+              "start": 3800,
+              "text": "高山"
+            }
+          ]
+        },
+        {
+          "end": 6800,
+          "id": 32,
+          "pair": 24,
+          "raw": "[00:05.00]<00:05.00>天空<00:06.00>很藍<00:06.80>",
+          "seg_manual": true,
+          "start": 5000,
+          "words": [
+            {
+              "id": 33,
+              "start": 5000,
+              "text": "天空"
+            },
+            {
+              "id": 34,
+              "start": 6000,
+              "text": "很藍"
+            }
+          ]
+        }
+      ],
+      "role": "translation"
+    }
+  ]
+}

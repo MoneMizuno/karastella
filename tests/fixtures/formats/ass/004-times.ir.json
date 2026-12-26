@@ -1,0 +1,253 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "after_line": 2,
+        "key": "Title",
+        "origin": "ass",
+        "raw": "Title: Sample",
+        "value": "Sample"
+      },
+      {
+        "after_line": 2,
+        "key": "ScriptType",
+        "origin": "ass",
+        "raw": "ScriptType: v4.00+",
+        "value": "v4.00+"
+      },
+      {
+        "after_line": 2,
+        "key": "PlayResX",
+        "origin": "ass",
+        "raw": "PlayResX: 1920",
+        "value": "1920"
+      },
+      {
+        "after_line": 2,
+        "key": "PlayResY",
+        "origin": "ass",
+        "raw": "PlayResY: 1080",
+        "value": "1080"
+      }
+    ],
+    "title": "Sample"
+  },
+  "next_id": 26,
+  "singers": [
+    {
+      "id": 12,
+      "name": "Default"
+    }
+  ],
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "ass",
+    "newline": "lf",
+    "options": {
+      "subtitle.player_mismatch": "on"
+    },
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "[Script Info]"
+        },
+        {
+          "id": 3,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 4,
+          "kind": "passthrough",
+          "raw": "[V4+ Styles]"
+        },
+        {
+          "id": 5,
+          "kind": "passthrough",
+          "raw": "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding"
+        },
+        {
+          "id": 6,
+          "kind": "passthrough",
+          "raw": "Style: Default,Arial,72,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,2,20,20,20,1"
+        },
+        {
+          "id": 7,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 8,
+          "kind": "passthrough",
+          "raw": "[Events]"
+        },
+        {
+          "id": 9,
+          "kind": "passthrough",
+          "raw": "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+        },
+        {
+          "format_attrs": {
+            "ass.effect": "0",
+            "ass.layer": "0",
+            "ass.margin_l": "",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.style": "0:00:02.00"
+          },
+          "id": 10,
+          "raw": "Dialogue: 0,0:00:01,00,0:00:02.00,Default,,0,0,0,,comma",
+          "singers": [
+            12
+          ],
+          "start": 1000,
+          "words": [
+            {
+              "id": 11,
+              "text": ",comma"
+            }
+          ]
+        },
+        {
+          "end": 4000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.style": "Default"
+          },
+          "id": 13,
+          "raw": "Dialogue: 0,00:03.00,0:00:04.00,Default,,0,0,0,,no hours",
+          "start": 3000,
+          "words": [
+            {
+              "id": 14,
+              "text": "no hours"
+            }
+          ]
+        },
+        {
+          "end": 6500,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.style": "Default"
+          },
+          "id": 15,
+          "raw": "Dialogue: 0,0:00:05.5,0:00:06.500,Default,,0,0,0,,fraction",
+          "start": 5500,
+          "words": [
+            {
+              "id": 16,
+              "text": "fraction"
+            }
+          ]
+        },
+        {
+          "end": 3608000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.style": "Default"
+          },
+          "id": 17,
+          "raw": "Dialogue: 0,01:00:07.00,01:00:08.00,Default,,0,0,0,,padded hour",
+          "start": 3607000,
+          "words": [
+            {
+              "id": 18,
+              "text": "padded hour"
+            }
+          ]
+        },
+        {
+          "end": 76000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.style": "Default"
+          },
+          "id": 19,
+          "raw": "Dialogue: 0,0:00:75.00,0:00:76.00,Default,,0,0,0,,over",
+          "start": 75000,
+          "words": [
+            {
+              "id": 20,
+              "text": "over"
+            }
+          ]
+        },
+        {
+          "end": 10000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.style": "Default"
+          },
+          "id": 21,
+          "raw": "Dialogue: 0, 0:00:09.00 ,0:00:10.00,Default,,0,0,0,,spaces",
+          "start": 9000,
+          "words": [
+            {
+              "id": 22,
+              "text": "spaces"
+            }
+          ]
+        },
+        {
+          "end": 12000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k50}bad start",
+            "ass.style": "Default"
+          },
+          "id": 23,
+          "raw": "Dialogue: 0,oops,0:00:12.00,Default,,0,0,0,,{\\k50}bad start",
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 24,
+              "text": "bad start"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "kind": "passthrough",
+          "raw": "Dialogue: 0,oops,nope,Default,,0,0,0,,"
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

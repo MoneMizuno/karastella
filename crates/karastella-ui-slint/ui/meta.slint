@@ -1,0 +1,392 @@
+// Studio 的「歌詞 ▸ 曲目資訊 ▸ 編輯曲目資訊…」（studio-ui §2.2；design/dialogs §6；
+// Qt 版 apps/karastella_studio/metainfo.py 的 MetaDialog）。
+// 值與對照用的資訊區塊顯示行由 Rust（src/studio_meta.rs）給；這裡只畫、把改動與按鈕交回 Rust。
+// 照 Qt 版改成左右兩欄、全曲偏移在表單裡、製作資訊是有欄名的表格＋「新增一列」「刪除這一列」。
+//
+//   ┌ 編輯曲目資訊 ──────────────────────────────────────────────────────┐
+//   │ 標題： [ ] │ 資訊區塊的顯示行： │
+//   │ 顯示標題： [ ] │ ┌────────────────────────┐ │
+//   │ 演唱者（一行一位）：[ ] │ │ （顯示行） │ │
+//   │ [ ] │ │ │ │
+//   │ 專輯： [ ] │ │ │ │
+//   │ 全曲偏移： +500 ms（改用「…」） │ │ │ │
+//   │ 製作資訊： │ │ │ │
+//   │ ┌ 角色 ─┬ 標籤 ──┬ 值 ─────────┐ │ │ │ │
+//   │ │ 作詞 ▾ │ │ │ │ │ │ │
+//   │ └───────┴───────┴──────────────┘ │ │ │ │
+//   │ [新增一列] [刪除這一列] │ │ │ │
+//   │ [取消] [套用] │ └────────────────────────┘ │
+//   │ │ ☐ 一併更新顯示行 │
+//   └──────────────────────────────────────────────────────────────────┘
+//
+// 製作資訊的右鍵選單和 Qt 版一樣（新增 ― 刪除 ― 上移／下移）。文字框上按右鍵是文字框自己的選單，所以「上移」「下移」另外放成按鈕（PV-404）。
+import { ComboBox, LineEdit, ListView, Palette, ScrollView, TextEdit } from "std-widgets.slint";
+import { KDialog, Kit, KButton, KCheck, KFormLabel, KEmpty, KBuddy, KListKeys, KPress, KTipBody, Mn } from "kit.slint";
+
+export struct CreditRow {
+    // 角色（在 roles 裡第幾個）
+    role: int,
+    label: string,
+    value: string,
+}
+
+export struct MetaText {
+    title: string,
+    name: string,
+    display: string,
+    artists: string,
+    album: string,
+    offset-label: string,
+    credits: string,
+    up: string,
+    down: string,
+    menu-add: string,
+    menu-remove: string,
+    col-role: string,
+    col-label: string,
+    col-value: string,
+    remove: string,
+    add: string,
+    info: string,
+    update: string,
+    update-tip: string,
+    cancel: string,
+    apply: string,
+}
+
+export component StudioMetaDialog inherits KDialog {
+    multi-line: artists-edit.has-focus;
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <MetaText> text;
+    title: root.text.title;
+    preferred-width: 860px;
+    preferred-height: 560px;
+    // 最長的日文四顆按鈕（約 403 點）要排得進左欄
+    min-width: 730px;
+    min-height: max(440px, root.body-min-height);
+    in-out property <string> name;
+    in-out property <string> display;
+    // 演唱者：一行一位
+    in-out property <string> artists;
+    in-out property <string> album;
+    in property <[string]> roles;
+    in property <[CreditRow]> credits;
+    // 製作資訊選著的那一列（-1＝沒選）
+    in-out property <int> selected: -1;
+    // 資訊區塊的顯示行（唯讀的對照）；勾了「一併更新顯示行」時，套用會跟著改它們（先預覽）
+    in property <[string]> info-lines;
+    in property <bool> can-update;
+    in-out property <bool> update-lines;
+    // 全曲偏移（只顯示）
+    in property <string> offset;
+    in property <bool> can-apply: true;
+    callback edited();
+    // 第幾列的角色、標籤、值改了
+    // 標籤的 Alt＋C 加一＝選的那一列的角色下拉拿焦點；credit-focused＝那個下拉有焦點（PV-502）
+    property <int> credit-want;
+    property <bool> credit-focused;
+    callback credit-role(int, int);
+    callback credit-label(int, string);
+    callback credit-value(int, string);
+    callback credit-removed(int);
+    callback credit-added();
+    // 把第幾列往上（-1）或往下（1）換一格
+    callback credit-moved(int, int);
+    function move-credit(delta: int) {
+        root.credit-moved(root.selected, delta);
+        root.selected += delta;
+    }
+    function add-credit() {
+        root.credit-added();
+        root.selected = root.credits.length - 1;
+    }
+    function remove-credit() {
+        root.credit-removed(root.selected);
+        root.selected = -1;
+    }
+    property <bool> has-selected: root.selected >= 0 && root.selected < root.credits.length;
+    property <bool> can-up: root.has-selected && root.selected > 0;
+    property <bool> can-down: root.has-selected && root.selected < root.credits.length - 1;
+    callback apply();
+    callback cancel();
+
+    own-min-height: page.min-height;
+    page := HorizontalLayout {
+        // 位置與大小直接給：左欄寬度照視窗算，不能再讓這一層反過來決定視窗的大小
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        padding: 16px;
+        spacing: Kit.group-gap;
+        // 左欄：表單、製作資訊、按鈕（Qt 版 3：2；寬度直接算，只寫伸縮比例會照內容長短分）
+        VerticalLayout {
+            width: (root.body-width - 2 * 16px - Kit.group-gap) * 3 / 5;
+            spacing: Kit.gap;
+            HorizontalLayout {
+                spacing: Kit.gap;
+                KBuddy {
+                    width: Kit.form-label;
+                    text: root.text.name;
+                    buddy-focused: name-edit.has-focus;
+                    jump => { name-edit.focus(); }
+                }
+                name-edit := LineEdit {
+                    horizontal-stretch: 1;
+                    height: Kit.row;
+                    text <=> root.name;
+                    edited => { root.edited(); }
+                }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                KBuddy {
+                    width: Kit.form-label;
+                    text: root.text.display;
+                    buddy-focused: display-edit.has-focus;
+                    jump => { display-edit.focus(); }
+                }
+                display-edit := LineEdit {
+                    horizontal-stretch: 1;
+                    height: Kit.row;
+                    text <=> root.display;
+                    edited => { root.edited(); }
+                }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                KBuddy {
+                    width: Kit.form-label;
+                    text: root.text.artists;
+                    top: true;
+                    buddy-focused: artists-edit.has-focus;
+                    jump => { artists-edit.focus(); }
+                }
+                artists-edit := TextEdit {
+                    horizontal-stretch: 1;
+                    height: 84px;
+                    text <=> root.artists;
+                    edited => { root.edited(); }
+                }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                KBuddy {
+                    width: Kit.form-label;
+                    text: root.text.album;
+                    buddy-focused: album-edit.has-focus;
+                    jump => { album-edit.focus(); }
+                }
+                album-edit := LineEdit {
+                    horizontal-stretch: 1;
+                    height: Kit.row;
+                    text <=> root.album;
+                    edited => { root.edited(); }
+                }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                KFormLabel { text: root.text.offset-label; }
+                Text {
+                    text: root.offset;
+                    horizontal-stretch: 1;
+                    vertical-alignment: center;
+                    wrap: word-wrap;
+                }
+            }
+            // 「製作資訊(C)」：Alt＋C 把焦點移到表格（選的那一列、沒選時第一列的角色下拉；同 Qt 的標籤配表格，PV-502）
+            KBuddy {
+                natural: true;
+                text: root.text.credits;
+                enabled: root.credits.length > 0;
+                buddy-focused: root.credit-focused;
+                jump => {
+                    if (root.selected < 0) { root.selected = 0; }
+                    root.credit-want += 1;
+                }
+            }
+            // 製作資訊：有欄名的表格（角色｜標籤｜值），點一列選它
+            Rectangle {
+                vertical-stretch: 1;
+                min-height: 120px;
+                border-width: 1px;
+                border-color: Palette.border;
+                VerticalLayout {
+                    padding: 1px;
+                    Rectangle {
+                        height: Kit.row;
+                        background: Palette.alternate-background;
+                        HorizontalLayout {
+                            spacing: Kit.gap;
+                            padding-left: 6px;
+                            padding-right: 6px;
+                            Text { text: root.text.col-role; width: 120px; vertical-alignment: center; font-weight: 700; }
+                            Text { text: root.text.col-label; width: 120px; vertical-alignment: center; font-weight: 700; }
+                            Text { text: root.text.col-value; horizontal-stretch: 1; vertical-alignment: center; font-weight: 700; }
+                        }
+                    }
+                    if root.credits.length == 0: KEmpty { height: 3 * Kit.row; }
+                    clv := ListView {
+                        vertical-stretch: 1;
+                        for row[i] in root.credits: Rectangle {
+                            height: Kit.row + 4px;
+                            background: root.selected == i ? Palette.selection-background
+                                : Math.mod(i, 2) == 1 ? Palette.alternate-background : transparent;
+                            KPress {
+                                clicked => { root.selected = i; credit-keys.focus(); }
+                                pointer-event(e) => {
+                                    if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                        root.selected = i;
+                                        credit-keys.focus();
+                                        row-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                                    }
+                                }
+                            }
+                            HorizontalLayout {
+                                spacing: Kit.gap;
+                                padding-left: 6px;
+                                padding-right: 6px;
+                                padding-top: 2px;
+                                padding-bottom: 2px;
+                                ComboBox {
+                                    width: 120px;
+                                    property <int> want: root.credit-want;
+                                    changed want => {
+                                        if (i == root.selected) { self.focus(); }
+                                    }
+                                    changed has-focus => { root.credit-focused = self.has-focus; }
+                                    model: root.roles;
+                                    current-index: row.role;
+                                    selected(_) => {
+                                        root.selected = i;
+                                        root.credit-role(i, self.current-index);
+                                    }
+                                }
+                                LineEdit {
+                                    width: 120px;
+                                    text: row.label;
+                                    edited(s) => {
+                                        root.selected = i;
+                                        root.credit-label(i, s);
+                                    }
+                                }
+                                LineEdit {
+                                    horizontal-stretch: 1;
+                                    min-width: 80px;
+                                    preferred-width: 80px;
+                                    text: row.value;
+                                    edited(s) => {
+                                        root.selected = i;
+                                        root.credit-value(i, s);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                // 鍵盤：Tab 停在表格上，↑／↓ 換列、F2 改值、Del 移除、選單鍵叫出右鍵選單
+                credit-keys := KListKeys {
+                    width: parent.width;
+                    height: parent.height;
+                    current: root.selected;
+                    count: root.credits.length;
+                    row-size: Kit.row + 4px;
+                    scroll <=> clv.content-y;
+                    view: clv.visible-height;
+                    go(i, _shift) => { root.selected = i; }
+                    edit => { root.credit-want += 1; }
+                    remove => { if (root.has-selected) { root.remove-credit(); } }
+                    menu => {
+                        if (root.selected < 0) { root.selected = 0; }
+                        row-menu.show({ x: self.absolute-position.x + 24px, y: self.absolute-position.y + min(Kit.row + (root.selected + 1) * (Kit.row + 4px) + clv.content-y, self.height - 8px) });
+                    }
+                }
+            }
+            // 放不下時換行（平板直放、字比較長的語言）
+            FlexboxLayout {
+                spacing: Kit.gap;
+                KButton {
+                    text: root.text.add;
+                    clicked => { root.add-credit(); }
+                }
+                KButton {
+                    text: root.text.remove;
+                    enabled: root.has-selected;
+                    clicked => { root.remove-credit(); }
+                }
+                KButton {
+                    text: root.text.up;
+                    enabled: root.can-up;
+                    clicked => { root.move-credit(-1); }
+                }
+                KButton {
+                    text: root.text.down;
+                    enabled: root.can-down;
+                    clicked => { root.move-credit(1); }
+                }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                padding-top: Kit.gap;
+                Rectangle { horizontal-stretch: 1; }
+                KButton { text: root.text.cancel; clicked => { root.cancel(); } }
+                KButton {
+                    text: root.text.apply;
+                    primary: true;
+                    enabled: root.can-apply;
+                    clicked => { root.apply(); }
+                }
+            }
+        }
+        // 右欄：資訊區塊的顯示行（唯讀的對照，整欄高）
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: Kit.gap;
+            Text { text: root.text.info; wrap: word-wrap; }
+            Rectangle {
+                vertical-stretch: 1;
+                border-width: 1px;
+                border-color: Palette.border;
+                ScrollView {
+                    VerticalLayout {
+                        padding: 4px;
+                        spacing: 0px;
+                        alignment: start;
+                        for line in root.info-lines: Text {
+                            text: line;
+                            height: 22px;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        if root.info-lines.length == 0: KEmpty { height: 3 * Kit.row; }
+                    }
+                }
+            }
+            Rectangle {
+                VerticalLayout {
+                    KCheck {
+                        text: root.text.update;
+                        checked <=> root.update-lines;
+                        enabled: root.can-update;
+                    }
+                }
+                if !Kit.touch: Tooltip { KTipBody { text: root.text.update-tip; } }
+            }
+        }
+    }
+    row-menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem { title: Mn.shown(root.text.menu-add); activated => { root.add-credit(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.menu-remove); enabled: root.has-selected; activated => { root.remove-credit(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.up); enabled: root.can-up; activated => { root.move-credit(-1); } }
+            MenuItem { title: Mn.shown(root.text.down); enabled: root.can-down; activated => { root.move-credit(1); } }
+        }
+    }
+}

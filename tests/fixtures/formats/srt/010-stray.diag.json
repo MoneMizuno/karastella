@@ -1,0 +1,9 @@
+[
+  {
+    "at": {
+      "src_line": 1
+    },
+    "code": "cue.stray_text",
+    "severity": "info"
+  }
+]

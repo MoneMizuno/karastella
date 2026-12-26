@@ -1,0 +1,99 @@
+{
+  "diagnostics": [],
+  "items": [
+    {
+      "item": "singer_added",
+      "singer": 23
+    },
+    {
+      "item": "prefix",
+      "line": 2,
+      "prefix": "A：",
+      "singers": [
+        23
+      ]
+    },
+    {
+      "item": "singer_added",
+      "singer": 24
+    },
+    {
+      "item": "singer_added",
+      "singer": 25
+    },
+    {
+      "item": "prefix",
+      "line": 6,
+      "prefix": "B・C：",
+      "singers": [
+        24,
+        25
+      ]
+    },
+    {
+      "count": 1,
+      "item": "lost_times",
+      "line": 6
+    },
+    {
+      "item": "singer_added",
+      "singer": 26
+    },
+    {
+      "item": "prefix",
+      "line": 9,
+      "prefix": "全員：",
+      "singers": [
+        26
+      ]
+    },
+    {
+      "item": "singer_added",
+      "singer": 27
+    },
+    {
+      "item": "prefix",
+      "line": 11,
+      "prefix": "M:",
+      "singers": [
+        27
+      ]
+    },
+    {
+      "item": "continued",
+      "line": 13,
+      "singers": [
+        27
+      ]
+    },
+    {
+      "item": "singer_added",
+      "singer": 28
+    },
+    {
+      "item": "prefix",
+      "line": 15,
+      "prefix": "D:",
+      "singers": [
+        27,
+        28
+      ]
+    },
+    {
+      "item": "continued",
+      "line": 17,
+      "singers": [
+        27,
+        28
+      ]
+    },
+    {
+      "item": "prefix",
+      "line": 21,
+      "prefix": "B：",
+      "singers": [
+        24
+      ]
+    }
+  ]
+}

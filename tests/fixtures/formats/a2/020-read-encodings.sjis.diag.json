@@ -1,0 +1,14 @@
+[
+  {
+    "args": {
+      "basis": "statistics",
+      "encoding": "shift_jis",
+      "level": "probable"
+    },
+    "at": {
+      "src_line": 1
+    },
+    "code": "text.encoding_guessed",
+    "severity": "info"
+  }
+]

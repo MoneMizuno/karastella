@@ -1,0 +1,23 @@
+# 015 雙行冗餘摺疊（formats/README §10.4）：第 1 行（全是假名、沒有讀音）的假名行和主行文字相同、沒有自己的時間
+# （「只存時間的讀音」算有自己的時間，ir-reference §9，所以這一行不帶讀音）。
+# 同一個 cue 一律摺（same-fold-off：選項關也摺）；各自一個 cue 照選項（separate-fold：開 → 不寫；
+# separate-nofold：關 → 寫成自己的 cue）。第 2 行一般的讀音照寫。
+format = "srt"
+[[write]]
+id = "same-fold-off"
+to = "srt"
+reading = "dual_line"
+layout = "same"
+dual_fold = false
+[[write]]
+id = "separate-fold"
+to = "srt"
+reading = "dual_line"
+layout = "separate"
+dual_fold = true
+[[write]]
+id = "separate-nofold"
+to = "srt"
+reading = "dual_line"
+layout = "separate"
+dual_fold = false

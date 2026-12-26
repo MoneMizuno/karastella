@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "args": {
+        "reason": "same_class"
+      },
+      "at": {
+        "line": 6,
+        "track": 1
+      },
+      "code": "recognize.suggest_simultaneous",
+      "severity": "info"
+    }
+  ],
+  "items": [
+    {
+      "basis": "a_and_b",
+      "host": 6,
+      "item": "reading",
+      "line": 10
+    }
+  ]
+}

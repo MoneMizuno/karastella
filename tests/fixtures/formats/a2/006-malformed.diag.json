@@ -1,0 +1,49 @@
+[
+  {
+    "at": {
+      "line": 2,
+      "src_col": 12,
+      "src_line": 1,
+      "word": 4
+    },
+    "code": "time.malformed_tag",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 2,
+      "src_col": 17,
+      "src_line": 1,
+      "word": 5
+    },
+    "code": "time.malformed_tag",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 2,
+      "src_col": 20,
+      "src_line": 1,
+      "word": 6
+    },
+    "code": "time.malformed_tag",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "src_col": 25,
+      "src_line": 2
+    },
+    "code": "time.tag_like_text",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 9,
+      "src_col": 1,
+      "src_line": 3
+    },
+    "code": "time.malformed_tag",
+    "severity": "error"
+  }
+]

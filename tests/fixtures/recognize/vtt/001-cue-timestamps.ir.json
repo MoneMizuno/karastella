@@ -1,0 +1,139 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "WEBVTT",
+        "origin": "vtt",
+        "raw": "WEBVTT",
+        "value": ""
+      }
+    ]
+  },
+  "next_id": 21,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "final_newline": true,
+    "format": "vtt",
+    "newline": "lf",
+    "options": {
+      "recognize.subtitle_layout": "same",
+      "recognize.translation": "inline"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 3000,
+          "format_attrs": {
+            "vtt.markup": "海を<00:00:02.000>見る<00:00:02.500>\n看見大海"
+          },
+          "id": 2,
+          "raw": "00:00:01.000 --> 00:00:03.000\n海を<00:00:02.000>見る<00:00:02.500>\n看見大海",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "海を"
+            },
+            {
+              "end": 2500,
+              "id": 4,
+              "start": 2000,
+              "text": "見る"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "format_attrs": {
+            "vtt.markup": "山に<00:00:05.000>登る<00:00:05.500>\n攀登高山"
+          },
+          "id": 6,
+          "raw": "00:00:04.000 --> 00:00:06.000\n山に<00:00:05.000>登る<00:00:05.500>\n攀登高山",
+          "seg_manual": true,
+          "start": 4000,
+          "words": [
+            {
+              "id": 7,
+              "text": "山に"
+            },
+            {
+              "end": 5500,
+              "id": 8,
+              "start": 5000,
+              "text": "登る"
+            }
+          ]
+        },
+        {
+          "end": 9000,
+          "format_attrs": {
+            "vtt.markup": "空が<00:00:08.000>青い<00:00:08.500>\n天空很藍"
+          },
+          "id": 10,
+          "raw": "00:00:07.000 --> 00:00:09.000\n空が<00:00:08.000>青い<00:00:08.500>\n天空很藍",
+          "seg_manual": true,
+          "start": 7000,
+          "words": [
+            {
+              "id": 11,
+              "text": "空が"
+            },
+            {
+              "end": 8500,
+              "id": 12,
+              "start": 8000,
+              "text": "青い"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    },
+    {
+      "id": 20,
+      "lang": "zh-Hant",
+      "lines": [
+        {
+          "id": 15,
+          "pair": 2,
+          "seg_manual": true,
+          "words": [
+            {
+              "id": 14,
+              "text": "看見大海"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "pair": 6,
+          "seg_manual": true,
+          "words": [
+            {
+              "id": 16,
+              "text": "攀登高山"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "pair": 10,
+          "seg_manual": true,
+          "words": [
+            {
+              "id": 18,
+              "text": "天空很藍"
+            }
+          ]
+        }
+      ],
+      "role": "translation"
+    }
+  ]
+}

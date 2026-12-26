@@ -1,0 +1,216 @@
+// Studio 的「工具 ▸ 鍵盤快捷鍵…」（design/dialogs §9、§11 D7；studio-ui §4；Qt 版 apps/karastella_studio/shortcuts.py）。
+//
+// ┌ 鍵盤快捷鍵 ──────────────────────────────────────────────┐
+// │ 動作                     按鍵               衝突              │
+// │ 全域（組標題，粗體、不能選）                                    │
+// │   匯出歌詞…              Ctrl+Shift+E                          │
+// │ 指令面（歌詞表、時間軸）                                        │
+// │   合併單位               M                  M 和「…」重複      │
+// │ 打點模式中                                                      │
+// │   打點鍵 1（實體鍵位）   F                                      │
+// │ 狀態（錄製中的說明、衝突的項目）                                  │
+// │ [錄製] [還原這一項] [清除] [重設為預設] [全部重設]                │
+// │                                          [取消] [確定]         │
+// └────────────────────────────────────────────────────────────┘
+//
+// 清單與狀態由 Rust（studio_shortcuts.rs）給；這裡只照表畫、把按鈕與錄到的按鍵交回 Rust。
+import { ScrollView, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KButton, KEmpty, KPress, KListKeys, Mn } from "kit.slint";
+
+export struct ShortcutRow { group: bool, name: string, keys: string, problem: string, selected: bool }
+
+export struct ShortcutsText { title: string, action: string, keys: string, conflict: string, record: string, undo: string, clear: string, reset: string, reset-all: string, cancel: string, ok: string }
+
+export component StudioShortcutsDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <ShortcutsText> text;
+    title: root.text.title;
+    preferred-width: 760px;
+    preferred-height: 560px;
+    min-width: max(640px, root.body-min-width);
+    min-height: max(420px, root.body-min-height);
+    in property <[ShortcutRow]> rows;
+    in property <string> status;
+    in property <bool> ok-enabled: true;
+    in property <bool> can-record;
+    in property <bool> can-undo;
+    in property <bool> can-clear;
+    in property <bool> can-reset;
+    // 錄製中：鍵盤全部交給錄製（包括 Esc、Enter、Tab）
+    in property <bool> recording;
+    callback row-clicked(int);
+    callback record();
+    callback undo();
+    callback clear();
+    callback reset();
+    callback reset-all();
+    callback ok();
+    callback cancel();
+    // 錄到一個鍵：Slint 的字、Ctrl、Alt、Shift、Meta
+    callback key-recorded(string, bool, bool, bool, bool);
+    public function focus-recorder() {
+        recorder.focus();
+    }
+    // 選到的那一行要看得到（程式選的、或清單還沒排好時先記著，排好再捲；Qt 版 scrollToItem）
+    in-out property <int> reveal-row: -1;
+    property <length> row-h: 22px;
+    public function show-row(i: int) {
+        root.reveal-row = i;
+        if (i < 0 || sv.visible-height <= 0px) {
+            return;
+        }
+        let top = i * root.row-h;
+        if (top < -sv.content-y || top + root.row-h > -sv.content-y + sv.visible-height) {
+            sv.content-y = -max(0px, min(top - (sv.visible-height - root.row-h) / 2, root.rows.length * root.row-h - sv.visible-height));
+        }
+    }
+
+    recorder := FocusScope {
+        width: 0px;
+        height: 0px;
+        key-pressed(e) => {
+            if (root.recording) {
+                root.key-recorded(e.text, e.modifiers.control, e.modifiers.alt, e.modifiers.shift, e.modifiers.meta);
+                return accept;
+            }
+            reject
+        }
+    }
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        // 清單（和 Qt 版的樹狀清單一樣有外框、欄名列）
+        Rectangle {
+            vertical-stretch: 1;
+            border-width: 1px;
+            border-color: Palette.border;
+            background: Palette.control-background;
+            VerticalLayout {
+                padding: 1px;
+        HorizontalLayout {
+            height: 24px;
+            spacing: Kit.gap;
+            padding-left: 6px;
+            Text { width: 280px; text: root.text.action; font-weight: 700; vertical-alignment: center; }
+            Text { width: 180px; text: root.text.keys; font-weight: 700; vertical-alignment: center; }
+            Text { horizontal-stretch: 1; text: root.text.conflict; font-weight: 700; vertical-alignment: center; }
+        }
+        Rectangle {
+            height: 1px;
+            background: Palette.border;
+        }
+        Rectangle {
+        vertical-stretch: 1;
+        sv := ScrollView {
+            content-width: self.visible-width;
+            width: parent.width;
+            height: parent.height;
+            horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+            changed visible-height => {
+                root.show-row(root.reveal-row);
+            }
+            VerticalLayout {
+                width: sv.visible-width;
+                alignment: start;
+                for r[i] in root.rows: Rectangle {
+                    height: root.row-h;
+                    background: r.selected ? Palette.selection-background : transparent;
+                    HorizontalLayout {
+                        spacing: Kit.gap;
+                        padding-left: r.group ? 6px : 22px;
+                        padding-right: 6px;
+                        Text {
+                            width: r.group ? 280px + 16px : 280px - 16px;
+                            text: r.name;
+                            font-weight: r.group ? 700 : 400;
+                            color: r.selected ? Palette.selection-foreground : Palette.foreground;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        Text {
+                            width: 180px;
+                            text: r.keys;
+                            color: r.selected ? Palette.selection-foreground : Palette.foreground;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        Text {
+                            horizontal-stretch: 1;
+                            text: r.problem;
+                            color: r.selected ? Palette.selection-foreground : Palette.foreground;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+                    if !r.group: KPress {
+                        clicked => { row-keys.focus(); root.row-clicked(i); }
+                        pointer-event(e) => {
+                            if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                row-keys.focus();
+                                root.row-clicked(i);
+                                row-menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                            }
+                        }
+                    }
+                }
+                if root.rows.length == 0: KEmpty { height: 3 * Kit.row; }
+            }
+        }
+        // 鍵盤：組的標題列選不了，跳過（頭一列是標題時往下找）
+        row-keys := KListKeys {
+            width: parent.width;
+            height: parent.height;
+            enabled: !root.recording;
+            current: root.reveal-row;
+            count: root.rows.length;
+            go(i, shift) => {
+                let step = i > root.reveal-row || i == 0 ? 1 : -1;
+                let n = root.rows[i].group ? i + step : i;
+                if (n >= 0 && n < root.rows.length && !root.rows[n].group) { root.row-clicked(n); }
+            }
+            menu => {
+                if (root.reveal-row >= 0) {
+                    row-menu.show({ x: self.absolute-position.x + 24px, y: self.absolute-position.y + max(0px, min(sv.visible-height - root.row-h, (root.reveal-row + 1) * root.row-h + sv.content-y)) });
+                }
+            }
+        }
+        }
+            }
+        }
+        if root.status != "": Text {
+            text: root.status;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            alignment: start;
+            KButton { text: root.text.record; enabled: root.can-record && !root.recording; clicked => { root.record(); } }
+            KButton { text: root.text.undo; enabled: root.can-undo; clicked => { root.undo(); } }
+            KButton { text: root.text.clear; enabled: root.can-clear; clicked => { root.clear(); } }
+            KButton { text: root.text.reset; enabled: root.can-reset; clicked => { root.reset(); } }
+            KButton { text: root.text.reset-all; clicked => { root.reset-all(); } }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            Rectangle { horizontal-stretch: 1; }
+            KButton { text: root.text.cancel; clicked => { root.cancel(); } }
+            KButton { text: root.text.ok; primary: true; enabled: root.ok-enabled && !root.recording; clicked => { root.ok(); } }
+        }
+    }
+    // 清單的選單（D7）：錄製 ― 清除 ― 重設為預設
+    row-menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem { title: Mn.shown(root.text.record); enabled: root.can-record && !root.recording; activated => { root.record(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.clear); enabled: root.can-clear; activated => { root.clear(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.reset); enabled: root.can-reset; activated => { root.reset(); } }
+        }
+    }
+}

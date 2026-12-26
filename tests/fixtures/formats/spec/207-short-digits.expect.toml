@@ -1,0 +1,5 @@
+# 207 位數不足的標籤（照原規格不認，lrc-family §3.2）：冒號寫法三段都要兩位數；
+# 秒單位的分只有一位數也讀不出。讀不出的標籤 → time.malformed_tag。
+# 冒號寫法的行頭要多於只寫到秒的，才判成仕様書（sniffer 規則 6：HC ＞ HD＋HS）。
+format = "spec"
+roundtrip = "lossless"

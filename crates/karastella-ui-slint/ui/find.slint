@@ -1,0 +1,282 @@
+// Studio Rust 版的「尋找」「取代」「移至」（design/dialogs §4；studio-ui §2.2「編輯」；Qt 版 apps/karastella_studio/finding.py）。
+// 尋找與取代是同一個不強制回應的視窗（取代多一列「取代為」與兩顆按鈕）；狀態與動作在 Rust（src/studio_find.rs、bin/studio.rs），這裡只畫。
+//   ┌ 尋找 ─────────────────────────────────────────────┐
+//   │ 尋找：   [                                    ]       │
+//   │ 取代為： [                                    ]       │（只有取代）
+//   │ 範圍：   [全部                         ▾]             │
+//   │ ☐ 區分大小寫   ☐ 全半形視為相同                        │
+//   │ 第 3 行（共 5 處）；已從開頭繞回                        │
+//   │   [找下一個] [找上一個] [取代] [全部取代…] [關閉]       │
+//   └──────────────────────────────────────────────────┘
+// F3／Shift+F3 在視窗上也能用、Enter 找下一個、Esc 關閉。
+//   ┌ 移至 ───────────────────────────────────┐
+//   │ ○ 時間  [例：01:23.456 或 83.5        ]    │
+//   │ ● 行    [主歌詞            ▾] [  12 ]      │
+//   │ （看不懂這個時間…／這條軌沒有第 N 行。）    │
+//   │                        [取消]  [移至]      │
+//   └─────────────────────────────────────────┘
+import { CheckBox, ComboBox, LineEdit, SpinBox, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KLabel, KBuddy, KButton, KRadio, KCheck, Mn } from "kit.slint";
+
+export component StudioFindDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    in property <bool> replace-mode;
+    // 尋找、取代為、範圍、區分大小寫、全半形視為相同
+    in property <[string]> labels: ["尋找：", "取代為：", "範圍：", "區分大小寫", "全半形視為相同"];
+    // 找下一個、找上一個、取代、全部取代…、關閉
+    in property <[string]> buttons: ["找下一個", "找上一個", "取代", "全部取代…", "關閉"];
+    in property <[string]> scopes;
+    in-out property <int> scope-index;
+    // 原始碼模式中範圍不適用
+    in property <bool> scope-enabled: true;
+    in-out property <string> query;
+    in-out property <string> replacement;
+    in-out property <bool> case-sensitive;
+    in-out property <bool> width-insensitive;
+    in property <string> status;
+    // 打點模式中不能取代
+    in property <bool> can-replace: true;
+    callback changed();
+    callback find-next();
+    callback find-prev();
+    callback replace-one();
+    callback replace-all();
+    callback close-dialog();
+    public function focus-query() {
+        q.focus();
+        q.select-all();
+    }
+    preferred-width: 560px;
+    min-width: max(440px, root.body-min-width);
+    repeat-enter: true;
+    FocusScope {
+        // 只收往上冒的鍵：Tab 與遙控器的方向鍵不停在這裡（停了看不見）
+        focus-on-tab-navigation: false;
+        key-pressed(e) => {
+            if e.text == Key.F3 {
+                if e.modifiers.shift { root.find-prev(); } else { root.find-next(); }
+                return accept;
+            }
+            // 按住不放的重複不算：不然一次關掉兩層
+            if e.text == Key.Escape {
+                if !e.repeat { root.close-dialog(); }
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            alignment: start;
+            padding: 16px;
+            spacing: Kit.gap;
+            HorizontalLayout {
+                spacing: Kit.gap;
+                KBuddy {
+                    text: root.labels[0];
+                    min-width: 88px;
+                    buddy-focused: q.has-focus;
+                    jump => { q.focus(); }
+                }
+                q := LineEdit {
+                    height: Kit.row;
+                    horizontal-stretch: 1;
+                    text <=> root.query;
+                    edited => { root.changed(); }
+                    accepted => { root.press-default(); }
+                }
+            }
+            if root.replace-mode: HorizontalLayout {
+                spacing: Kit.gap;
+                KBuddy {
+                    text: root.labels[1];
+                    min-width: 88px;
+                    buddy-focused: rep.has-focus;
+                    jump => { rep.focus(); }
+                }
+                rep := LineEdit {
+                    height: Kit.row;
+                    horizontal-stretch: 1;
+                    text <=> root.replacement;
+                }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                alignment: start;
+                KBuddy {
+                    text: root.labels[2];
+                    min-width: 88px;
+                    buddy-focused: scope.has-focus;
+                    jump => { scope.focus(); }
+                }
+                scope := ComboBox {
+                    width: Kit.combo;
+                    height: Kit.row;
+                    model: root.scopes;
+                    enabled: root.scope-enabled;
+                    current-index <=> root.scope-index;
+                    selected => { root.changed(); }
+                }
+            }
+            HorizontalLayout {
+                spacing: 16px;
+                alignment: start;
+                KCheck {
+                    text: root.labels[3];
+                    checked <=> root.case-sensitive;
+                    toggled => { root.changed(); }
+                }
+                KCheck {
+                    text: root.labels[4];
+                    checked <=> root.width-insensitive;
+                    toggled => { root.changed(); }
+                }
+            }
+            Text {
+                text: root.status;
+                wrap: word-wrap;
+                min-height: max(20px, self.preferred-height);
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: Kit.gap;
+                KButton {
+                    text: root.buttons[0];
+                    primary: true;
+                    clicked => { root.find-next(); }
+                }
+                KButton {
+                    text: root.buttons[1];
+                    clicked => { root.find-prev(); }
+                }
+                if root.replace-mode: KButton {
+                    text: root.buttons[2];
+                    enabled: root.can-replace;
+                    clicked => { root.replace-one(); }
+                }
+                if root.replace-mode: KButton {
+                    text: root.buttons[3];
+                    enabled: root.can-replace;
+                    clicked => { root.replace-all(); }
+                }
+                KButton {
+                    text: root.buttons[4];
+                    clicked => { root.close-dialog(); }
+                }
+            }
+        }
+    }
+}
+
+export component StudioGotoDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    // 時間、行、時間的提示、取消、移至
+    in property <[string]> labels: ["時間", "行", "例：01:23.456 或 83.5", "取消", "移至"];
+    in-out property <bool> by-time;
+    in-out property <string> time-text;
+    in property <[string]> tracks;
+    in-out property <int> track-index;
+    in-out property <int> number: 1;
+    in property <string> status;
+    in property <bool> can-go;
+    callback changed();
+    callback go();
+    callback cancel();
+    preferred-width: 460px;
+    min-width: max(380px, root.body-min-width);
+    FocusScope {
+        // 只收往上冒的鍵：Tab 與遙控器的方向鍵不停在這裡（停了看不見）
+        focus-on-tab-navigation: false;
+        key-pressed(e) => {
+            // 按住不放的重複不算：不然一次關掉兩層
+            if e.text == Key.Escape {
+                if !e.repeat { root.cancel(); }
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            alignment: start;
+            padding: 16px;
+            spacing: Kit.gap;
+            HorizontalLayout {
+                spacing: Kit.gap;
+                KRadio {
+                    min-width: 80px;
+                    text: root.labels[0];
+                    checked: root.by-time;
+                    clicked => {
+                        root.by-time = true;
+                        root.changed();
+                    }
+                }
+                LineEdit {
+                    height: Kit.row;
+                    horizontal-stretch: 1;
+                    text <=> root.time-text;
+                    placeholder-text: root.labels[2];
+                    edited => {
+                        root.by-time = true;
+                        root.changed();
+                    }
+                    accepted => { root.press-default(); }
+                }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                KRadio {
+                    min-width: 80px;
+                    text: root.labels[1];
+                    checked: !root.by-time;
+                    clicked => {
+                        root.by-time = false;
+                        root.changed();
+                    }
+                }
+                ComboBox {
+                    height: Kit.row;
+                    horizontal-stretch: 1;
+                    model: root.tracks;
+                    current-index <=> root.track-index;
+                    selected => {
+                        root.by-time = false;
+                        root.changed();
+                    }
+                }
+                SpinBox {
+                    width: 120px;
+                    height: Kit.row;
+                    minimum: 1;
+                    maximum: 1000000;
+                    value <=> root.number;
+                    edited => {
+                        root.by-time = false;
+                        root.changed();
+                    }
+                }
+            }
+            Text {
+                text: root.status;
+                color: Palette.alternate-foreground;
+                wrap: word-wrap;
+                min-height: max(20px, self.preferred-height);
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: Kit.gap;
+                KButton {
+                    text: root.labels[3];
+                    clicked => { root.cancel(); }
+                }
+                KButton {
+                    text: root.labels[4];
+                    primary: true;
+                    enabled: root.can-go;
+                    clicked => { root.go(); }
+                }
+            }
+        }
+    }
+}

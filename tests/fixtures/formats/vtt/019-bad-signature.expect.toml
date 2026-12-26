@@ -1,0 +1,5 @@
+# 019 簽章錯（vtt.bad_signature）：寫回時一律寫標準的簽章，不走原檔位元組捷徑（webvtt §6.1；README §10.6）。
+format = "vtt"
+[[write]]
+id = "vtt"
+to = "vtt"

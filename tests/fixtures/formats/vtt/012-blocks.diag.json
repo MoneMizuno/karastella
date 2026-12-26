@@ -1,0 +1,34 @@
+[
+  {
+    "at": {
+      "src_line": 12
+    },
+    "code": "cue.missing_blank",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 15
+    },
+    "code": "vtt.late_block",
+    "severity": "warning"
+  },
+  {
+    "at": {
+      "src_line": 18
+    },
+    "code": "vtt.stray_block",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "missing": "both"
+    },
+    "at": {
+      "line": 10,
+      "src_line": 21
+    },
+    "code": "cue.bad_timing",
+    "severity": "error"
+  }
+]

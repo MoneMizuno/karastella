@@ -1,0 +1,74 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.line_end",
+      "count": 3,
+      "positions": [
+        {
+          "line": 4,
+          "track": 1
+        },
+        {
+          "line": 9,
+          "track": 1
+        },
+        {
+          "line": 14,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.unit_boundary",
+      "count": 3,
+      "positions": [
+        {
+          "line": 4,
+          "track": 1,
+          "word": 6
+        },
+        {
+          "line": 9,
+          "track": 1,
+          "word": 11
+        },
+        {
+          "line": 14,
+          "track": 1,
+          "word": 16
+        }
+      ]
+    },
+    {
+      "code": "loss.word_time",
+      "count": 3,
+      "positions": [
+        {
+          "line": 4,
+          "track": 1,
+          "word": 6
+        },
+        {
+          "line": 9,
+          "track": 1,
+          "word": 11
+        },
+        {
+          "line": 14,
+          "track": 1,
+          "word": 16
+        }
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "args": {
+        "count": 3
+      },
+      "code": "export.readback_split",
+      "severity": "info"
+    }
+  ]
+}

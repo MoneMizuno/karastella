@@ -1,0 +1,38 @@
+# 013 演唱者前綴（authoring-conventions §6.3、§6.9；ir-reference §9）：
+# 第 1 行 前綴單位的時間就是行頭 → 行頭照留，不丟；第 2 行 前綴單位另外存了開始、下一個單位有開始 → 丟掉，列在辨識結果；
+#   「B・C」→ 兩位演唱者（B 在最後一行單獨當過前綴，才分得開；singer-display §3.6）。第 3 行「全員」→ 種類「全員」（前綴上的讀音當演唱者的讀音，見 recognize/prefix.rs 的單元測試）。
+# 第 4～7 行男女合唱前綴：M 延續到下一行；D＝M、F 兩位，延續到下一行。第 8 行 拿掉前綴就沒有字 → 不拿（延續也不套用）。
+# 寫出：保留原前綴（keep）照原文；依目前演唱者重建（rebuild）把男女合唱前綴的寫法改成「名字：」；不輸出（none）→ 讀回來
+# 演唱者不同的行列 loss.singer（lrc-family §7.6）。
+format = "a2"
+# 第 2 行丟了前綴單位的時間，寫回不是逐位元組相同：讀回來（含前綴辨識）和辨識後的 IR 相同。
+recognize = ["prefix"]
+roundtrip = "semantic"
+[[write]]
+id = "keep"
+to = "a2"
+prefix = "keep"
+[[write]]
+id = "rebuild"
+to = "a2"
+prefix = "rebuild"
+[[write]]
+id = "none"
+to = "a2"
+prefix = "none"
+[[write]]
+id = "srt"
+to = "srt"
+prefix = "rebuild"
+# 男女合唱前綴延續的行改了人（lrc-family §7.6「會失去的」）：第 5 行（延續 M）改成 F，保留原前綴時這一行沒有前綴，
+# 讀回來照延續還是 M → loss.singer；依目前演唱者重建時寫成「F：」，讀回來是 F，不列。
+[[write]]
+id = "changed-keep"
+to = "a2"
+prefix = "keep"
+set_singers = [[4, ["F"]]]
+[[write]]
+id = "changed-rebuild"
+to = "a2"
+prefix = "rebuild"
+set_singers = [[4, ["F"]]]

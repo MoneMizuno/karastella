@@ -1,0 +1,8 @@
+# 208 卡拉 OK 型裡混了秒單位標籤與點小數標籤（lrc-family §3.2 的表）：照讀，給 time.nonstandard_tag
+# （seconds_only、dot_form）；重新產生時一律用拡張標籤（§7.2：卡拉 OK 型）。
+format = "spec"
+roundtrip = "lossless"
+[[write]]
+id = "regen"
+to = "spec"
+shift = 0

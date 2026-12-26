@@ -1,0 +1,72 @@
+// 原始碼模式的編輯區（spec/source-mode.md §1、§4；Qt 版 source_mode.py 的 QPlainTextEdit＋source_syntax.py）。
+//   ┌──────────────────────────────┐
+//   │[ti:…]                        │ ← 曲目資訊：淡
+//   │▓[00:01.00]▓<00:01.00>あ<…>い▓▓│ ← 目前那一行：強調色的淡底；時間標籤：強調色
+//   │[00:03:5x]う                  │ ← 有問題的行：選取色的淡底
+//   │@Ruby1=…                      │ ← 讀音那幾行、演唱者前綴：另一種顏色
+//   └──────────────────────────────┘
+// Slint 的文字框只有一種顏色：文字框的字設成透明，底下墊一份上了色的（同字型、同字級、同一套排版，每個字的位置相同）。
+// 輸入法組字中（preedit）墊的那一份還沒有那幾個字，這時文字框自己畫、先不上色。
+// 顏色都從 Palette 拿；Rust（studio_syntax.rs）照現在的配色做標記文字，換外觀時重做。
+import { Palette } from "std-widgets.slint";
+import { PlainEdit } from "plainedit.slint";
+// 標底色的一段（文字框座標）
+export struct SourceMark {
+    y: length,
+    h: length,
+    // 有問題的行；否則是目前那一行
+    problem: bool,
+}
+
+export global StudioSourceView {
+    // 上色的字；太長、或做不出來時 colored＝假，文字框自己畫
+    in property <bool> colored;
+    in property <styled-text> styled;
+    in property <[SourceMark]> marks;
+    // 上色要用的顏色
+    out property <color> time-color: Palette.accent-background;
+    out property <color> meta-color: Palette.foreground.mix(Palette.background, 55%);
+    out property <color> at-color: Palette.accent-background.mix(Palette.foreground, 60%);
+    callback colors-changed();
+    // 按住 Ctrl 點一下（文字框座標）：回 −1＝點在時間上、播放頭已經移過去；否則是文字游標要放的位置（第幾個位元組）
+    callback jump(length, length) -> int;
+}
+
+export component SourceEdit inherits PlainEdit {
+    private property <bool> colored: StudioSourceView.colored && !root.composing;
+    clear-ink: root.colored;
+    // Ctrl 按著時點時間標籤＝播放頭移過去，不動文字游標
+    ctrl-catch: true;
+    ctrl-cursor: pointer;
+    ctrl-clicked(x, y) => {
+        let at = StudioSourceView.jump(x, y);
+        if (at >= 0) {
+            root.place-cursor(at);
+        } else {
+            root.take-focus();
+        }
+    }
+    // 換外觀（淺色、深色、系統的強調色）：上色的字要重做
+    private property <color> look: StudioSourceView.time-color;
+    changed look => { StudioSourceView.colors-changed(); }
+    private property <color> look2: StudioSourceView.meta-color;
+    changed look2 => { StudioSourceView.colors-changed(); }
+    for m in StudioSourceView.marks: Rectangle {
+        x: 0px;
+        y: root.pad + m.y;
+        width: root.content-width;
+        height: m.h;
+        background: m.problem ? Palette.selection-background : Palette.accent-background;
+        opacity: m.problem ? 0.25 : 0.15;
+    }
+    if root.colored: StyledText {
+        x: root.pad;
+        y: root.pad;
+        // 不換行：給得夠寬
+        width: max(root.content-width, 4000px);
+        text: StudioSourceView.styled;
+        default-color: Palette.control-foreground;
+        default-font-family: root.font-family;
+        default-font-size: root.font-size;
+    }
+}

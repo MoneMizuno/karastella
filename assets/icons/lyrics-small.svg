@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- E 星空掃光：夜空裡一顆掃到一半的星——左半已唱、右半未唱；桌面歌詞 16～24 像素用 -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1f4a"/>
+      <stop offset="0.65" stop-color="#3a3f8f"/>
+      <stop offset="1" stop-color="#7a5aa8"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="12" fill="url(#sky)"/>
+  <path d="M32.00,7.00 L37.05,20.04 L51.02,20.82 L40.18,29.66 L43.76,43.18 L32.00,35.60 L20.24,43.18 L23.82,29.66 L12.98,20.82 L26.95,20.04 Z" fill="#f7c948"/>
+  <path d="M30.00,36.89 L20.24,43.18 L23.82,29.66 L12.98,20.82 L26.95,20.04 L30.00,12.16 Z" fill="#ef4f78"/>
+  <path d="M32.00,7.00 L37.05,20.04 L51.02,20.82 L40.18,29.66 L43.76,43.18 L32.00,35.60 L20.24,43.18 L23.82,29.66 L12.98,20.82 L26.95,20.04 Z" fill="none" stroke="#fff4d6" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="8" y="49" width="48" height="8" rx="4" fill="#c9ccd6"/>
+  <rect x="8" y="49" width="26" height="8" rx="4" fill="#ef4f78"/>
+</svg>

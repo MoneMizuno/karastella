@@ -1,0 +1,723 @@
+// 平板上打點的畫面。打點的規則在核心；這裡只畫歌詞清單、游標與按鈕，
+// 按下、點選都交給 Rust。和桌面歌詞示範同一個視窗（Android 只能有一個視窗），蓋在上面。
+// 介面文字照 src/tr_extra.rs 翻（情境 TapTablet）；配色照示範視窗的深色底。排法是暫定 PV-147。
+import { Big, KGlyph, KKeyCap, Kit } from "kit.slint";
+import { Palette } from "std-widgets.slint";
+// 新版（app-next）開著播放器時，打點畫面換成快速打點的排法（quick-tap.md）
+import { Player } from "player.slint";
+import { StampPads } from "stamp.slint";
+
+// 讀音的一段（單位上面的小字）
+export struct TSeg { text: string, timed: bool, cursor: bool }
+// 一個單位：timed＝已有時間；cursor＝游標在這個單位；ruby＝第一份讀音的各段；time＝寫在下面的時間（只有新版的歌詞帶用）
+export struct TUnit { text: string, timed: bool, cursor: bool, ruby: [TSeg], time: string }
+// 一列（長的行切成好幾列）：line／first＝這一列是第幾行、從那一行的第幾個單位開始（點字時交回 Rust）；
+// no＝行號；first-row／last-row＝那一行的第一列（畫行號、行頭）／最後一列（畫行尾）；current＝游標所在的行。
+// 只有新版的歌詞帶用：look＝哪一種（1 目前、2 下一行、3 前面的、4 再下面的）、text＝整列的字（目前這一行以外）、
+// time＝那一行的時間（接在字後面）、y／h＝位置與高
+export struct TLine { line: int, first: int, no: int, first-row: bool, last-row: bool, units: [TUnit], head-cursor: bool, end-cursor: bool, end-timed: bool, current: bool, look: int, text: string, time: string, y: length, h: length }
+// 新版的歌詞帶（Rust 的 tapping::band）：字級倍率、左右留白、小字一列的高、目前這一行的框（位置、高）、游標那一列、全部的高
+export struct TBand { scale: float, margin: length, small: length, y: length, h: length, cursor-y: length, cursor-h: length, total: length }
+
+// 按鈕上寫的按鍵（鍵盤或手把，看最後一次用的是哪一種）；空的＝不寫。平板與手機都不寫
+export struct THints { left: string, right: string, undo: string, redo: string, prev: string, next: string, back: string, forward: string, play: string, loop: string, speed: string, end: string }
+
+// 觸控用的按鈕（高 48 px）
+export component TButton inherits Rectangle {
+    in property <string> text;
+    // 字前面的向量圖示（KGlyph 的名字；空的＝沒有）
+    in property <string> icon;
+    in property <bool> on;
+    callback clicked();
+    height: 48px;
+    width: max(48px, row.preferred-width + 20px);
+    border-radius: 6px;
+    background: root.on ? #2f6fb0 : (ta.pressed ? #3a4450 : #262d36);
+    row := HorizontalLayout {
+        alignment: center;
+        spacing: root.icon != "" && root.text != "" ? 6px : 0px;
+        if root.icon != "": KGlyph {
+            width: 20px;
+            name: root.icon;
+            size: 18px;
+            tint: #ffffff;
+        }
+        Text {
+            text: root.text;
+            color: #ffffff;
+            font-size: 18px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+// 打點的歌詞清單（陽春版）：一列一列、游標、點字選站；游標換行時捲到它（置中，不超出頭尾）
+component TapList inherits Flickable {
+    in property <[TLine]> lines;
+    in property <int> current;
+    in property <length> row-h: 84px;
+    property <brush> cursor-color: #ffb000;
+    property <brush> done-color: #ffffff;
+    property <brush> todo-color: #6f7a86;
+    callback unit(int, int);
+    content-height: root.lines.length * root.row-h;
+    for line[li] in root.lines: Rectangle {
+        y: li * root.row-h;
+        height: root.row-h;
+        width: root.width;
+        background: line.current ? #1c2a38 : transparent;
+        HorizontalLayout {
+            padding-left: 8px;
+            spacing: 4px;
+            alignment: start;
+            Text {
+                text: line.first-row ? line.no : "";
+                width: 44px;
+                color: #7f8a96;
+                font-size: 16px;
+                vertical-alignment: center;
+            }
+            // 行頭的游標
+            Rectangle {
+                width: 8px;
+                height: root.row-h - 16px;
+                y: 8px;
+                border-radius: 3px;
+                background: line.head-cursor ? root.cursor-color : transparent;
+            }
+            for u[ui] in line.units: Rectangle {
+                width: max(ut.preferred-width, rb.preferred-width) + 10px;
+                // 讀音（上面一列小字，各段各自標游標）
+                rb := HorizontalLayout {
+                    y: 4px;
+                    height: 26px;
+                    alignment: center;
+                    spacing: 1px;
+                    for s in u.ruby: Rectangle {
+                        width: st.preferred-width + 4px;
+                        border-width: s.cursor ? 2px : 0px;
+                        border-color: root.cursor-color;
+                        border-radius: 3px;
+                        st := Text {
+                            text: s.text;
+                            font-size: 16px;
+                            color: s.timed ? root.done-color : root.todo-color;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+                Rectangle {
+                    y: 32px;
+                    height: parent.height - 36px;
+                    border-width: u.cursor ? 3px : 0px;
+                    border-color: root.cursor-color;
+                    border-radius: 4px;
+                    ut := Text {
+                        text: u.text;
+                        font-size: 28px;
+                        color: u.timed ? root.done-color : root.todo-color;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                TouchArea {
+                    clicked => { root.unit(line.line, line.first + ui); }
+                }
+            }
+            // 行尾的站（只在那一行的最後一列）
+            if line.last-row: Rectangle {
+                width: 22px;
+                border-width: line.end-cursor ? 3px : 0px;
+                border-color: root.cursor-color;
+                border-radius: 4px;
+                KGlyph {
+                    width: parent.width;
+                    height: parent.height;
+                    name: "enter";
+                    size: 16px;
+                    tint: line.end-timed ? root.done-color : root.todo-color;
+                }
+            }
+        }
+    }
+    changed current => {
+        // 整首打完（沒有目前的行）：停在原地
+        if (root.current < 0) { return; }
+        root.content-y = min(0px, max(root.height - root.content-height, root.height / 2 - (root.current + 0.5) * root.row-h));
+    }
+}
+
+// 這一頁按右鍵（視窗座標）：編輯器開右鍵選單（S27）；播放器沒有接，不做事
+export global TapCtx {
+    callback open(Point);
+}
+
+// 點得到的一塊；右鍵交給 TapCtx
+component TapArea inherits TouchArea {
+    in property <bool> button;
+    pointer-event(e) => {
+        if (root.button) {
+            Kit.pressing(e);
+        } else if (e.kind == PointerEventKind.down) {
+            Kit.on-button = false;
+        }
+        if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+            TapCtx.open({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+        }
+    }
+}
+
+// 新版的歌詞帶（quick-tap §1）：目前這一行放大、加框，蓋過的字變已唱色、下面寫時間；前面的行淡、下一行中字、再下面小字。
+// 目前這一行永遠停在上面三分之一的同一個位置，眼睛不必跟著找。各列的位置、高與切列由 Rust 照字級算好（tapping::band；
+// 這裡的數字和它一致：行號 32、行頭的站 8、行尾的站 22、間距 6、框裡左右 20，都乘倍率）。
+component TapBand inherits Flickable {
+    in property <[TLine]> lines;
+    in property <TBand> band;
+    // Rust 每次換資料加一：照新的位置捲過去（位置剛好一樣、只是手指捲開過的，也要回來）
+    in property <int> seq;
+    callback unit(int, int);
+    // 點沒有字的地方
+    callback blank();
+    property <float> s: max(0.1, root.band.scale);
+    property <length> small: max(1px, root.band.small);
+    // 目前這一行的框上面露出幾行：框（一列時高 150）的中間在上面三分之一，至少看得到前一行
+    property <length> top: max(1, floor((root.height / 3 - 75px * root.s) / root.small)) * root.small + 8px;
+    content-height: root.top + root.band.total + max(0px, root.height - root.band.h);
+    function follow() {
+        // 目前這一行切成很多列、游標那一列在畫面外時，再往下捲到看得到
+        root.content-y = min(0px, 0px - root.band.y - max(0px, root.top + root.band.cursor-y + root.band.cursor-h + 8px - root.band.y - root.height));
+    }
+    changed seq => { root.follow(); }
+    changed height => { root.follow(); }
+    init => { root.follow(); }
+    TapArea {
+        width: root.width;
+        height: root.content-height;
+        clicked => { root.blank(); }
+    }
+    if root.band.h > 0px: Rectangle {
+        x: root.band.margin;
+        y: root.top + root.band.y;
+        width: root.width - 2 * root.band.margin;
+        height: root.band.h;
+        border-radius: 12px;
+        border-width: 2px;
+        border-color: Palette.accent-background;
+        background: Palette.accent-background.with-alpha(0.08);
+    }
+    for line in root.lines: Rectangle {
+        y: root.top + line.y;
+        height: line.h;
+        width: root.width;
+        // 目前這一行以外：只寫字，點一下游標移過去
+        if line.look != 1: Rectangle {
+            HorizontalLayout {
+                padding-left: root.band.margin + 20px * root.s;
+                padding-right: root.band.margin;
+                spacing: 6px * root.s;
+                Text {
+                    text: line.first-row ? line.no : "";
+                    width: 32px * root.s;
+                    color: Palette.foreground.with-alpha(line.look == 2 ? 0.7 : 0.45);
+                    font-size: 15px * root.s;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: line.text;
+                    color: Palette.foreground.with-alpha(line.look == 2 ? 1 : line.look == 3 ? 0.45 : 0.6);
+                    font-size: (line.look == 2 ? 30px : 22px) * root.s;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                if line.time != "": Text {
+                    text: line.time;
+                    color: Palette.foreground.with-alpha(0.45);
+                    font-size: 15px * root.s;
+                    font-family: "monospace";
+                    vertical-alignment: center;
+                }
+                Rectangle { horizontal-stretch: 1; }
+            }
+            TapArea { clicked => { root.unit(line.line, line.first); } }
+        }
+        if line.look == 1: HorizontalLayout {
+            padding-left: root.band.margin + 20px * root.s;
+            spacing: 6px * root.s;
+            alignment: start;
+            Text {
+                text: line.first-row ? line.no : "";
+                width: 32px * root.s;
+                color: Palette.foreground.with-alpha(0.7);
+                font-size: 15px * root.s;
+                vertical-alignment: center;
+            }
+            // 行頭的站
+            Rectangle {
+                width: 8px * root.s;
+                Rectangle {
+                    y: 26px * root.s;
+                    height: 66px * root.s;
+                    border-radius: 3px;
+                    background: line.head-cursor ? Palette.accent-background : transparent;
+                }
+            }
+            for u[ui] in line.units: Rectangle {
+                width: max(64px * root.s, ut.preferred-width + 20px * root.s, rb.preferred-width + 8px * root.s);
+                border-radius: 8px;
+                border-width: u.cursor ? 3px : 0px;
+                border-color: Palette.accent-background;
+                background: u.cursor ? Palette.accent-background.with-alpha(0.2) : transparent;
+                rb := HorizontalLayout {
+                    y: 6px * root.s;
+                    height: 26px * root.s;
+                    alignment: center;
+                    spacing: 1px;
+                    for g in u.ruby: Rectangle {
+                        width: gt.preferred-width + 4px;
+                        border-width: g.cursor ? 2px : 0px;
+                        border-color: Palette.accent-background;
+                        border-radius: 3px;
+                        gt := Text {
+                            text: g.text;
+                            font-size: 20px * root.s;
+                            color: g.timed ? Palette.accent-background : Palette.foreground;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+                ut := Text {
+                    y: 32px * root.s;
+                    width: parent.width;
+                    height: 58px * root.s;
+                    text: u.text;
+                    font-size: 44px * root.s;
+                    color: u.timed ? Palette.accent-background : Palette.foreground;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                Text {
+                    y: 90px * root.s;
+                    width: parent.width;
+                    height: 20px * root.s;
+                    text: u.time;
+                    font-size: 14px * root.s;
+                    font-family: "monospace";
+                    color: u.timed ? Palette.accent-background : Palette.foreground.with-alpha(0.45);
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TapArea { clicked => { root.unit(line.line, line.first + ui); } }
+            }
+            // 行尾的站（只在這一行的最後一列）
+            if line.last-row: Rectangle {
+                width: 22px * root.s;
+                Rectangle {
+                    y: 26px * root.s;
+                    height: 66px * root.s;
+                    border-width: line.end-cursor ? 3px : 0px;
+                    border-color: Palette.accent-background;
+                    border-radius: 4px;
+                    KGlyph {
+                        width: parent.width;
+                        height: parent.height;
+                        name: "enter";
+                        size: 16px * root.s;
+                        tint: line.end-timed ? Palette.accent-background : Palette.foreground.with-alpha(0.45);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// 新版（快速打點）的按鈕：Kit 的觸控尺寸、系統配色
+component QButton inherits Rectangle {
+    in property <string> text;
+    in property <string> icon;
+    // 只有圖示的按鈕給螢幕朗讀用的名字
+    in property <string> label: root.text;
+    // 對應的按鍵，寫在字後面（淡）
+    in property <string> hint;
+    in property <bool> on;
+    in property <bool> primary;
+    callback clicked();
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    min-height: Big.button-height;
+    width: max(Big.button-height + 8px, row.preferred-width + 2 * Big.gap + 4px);
+    Rectangle {
+        y: (parent.height - Big.button-height) / 2;
+        height: Big.button-height;
+        border-radius: 8px;
+        background: root.primary ? Palette.accent-background : root.on ? Palette.accent-background.with-alpha(0.3) : (ta.pressed || (ta.has-hover && !Kit.touch) ? Palette.alternate-background : Palette.control-background);
+        border-width: root.primary ? 0px : 1px;
+        border-color: Palette.border;
+        row := HorizontalLayout {
+            alignment: center;
+            spacing: (root.icon != "" && root.text != "") || root.hint != "" ? 6px : 0px;
+            if root.icon != "": KGlyph {
+                width: 20px;
+                name: root.icon;
+                size: 18px;
+                tint: root.primary ? Palette.accent-foreground : Palette.foreground;
+            }
+            if root.text != "": Text {
+                text: root.text;
+                font-size: Big.text;
+                color: root.primary ? Palette.accent-foreground : Palette.foreground;
+                vertical-alignment: center;
+            }
+            if root.hint != "": KKeyCap {
+                text: root.hint;
+                size: Big.text * 0.8;
+                tint: root.primary ? Palette.accent-foreground : Palette.foreground;
+            }
+        }
+    }
+    ta := TapArea { button: true; clicked => { root.clicked(); } }
+}
+
+export component TapPanel inherits Rectangle {
+    // 用快速打點的排法（播放器、編輯器）；否則是示範視窗的陽春版
+    in property <bool> full: Player.on;
+    in property <[TLine]> lines;
+    // 游標所在的行（清單捲到它）
+    in property <int> current;
+    // 新版的歌詞帶
+    in property <TBand> band;
+    in property <int> seq;
+    in property <THints> hints;
+    // 打點對象（0 行頭、1 逐字、2 讀音、3 假名）
+    in property <int> target;
+    in property <string> status;
+    in property <string> title;
+    in property <string> clock;
+    in property <bool> playing;
+    // 有分享（Android）時才顯示「分享」鈕
+    in property <bool> can-share;
+    callback share();
+    // 延遲校正（tap-flow §4；暫定 PV-152）：校正中打點區改成「跟著滴答聲按」
+    in property <bool> calibrating;
+    callback calibrate();
+    // 循環目前行（tap-flow §2.4；L 鍵也可以）
+    in property <bool> looping;
+    callback toggle-loop();
+    // 播放速度（PV-154）：按鈕照 1.0 → 0.75 → 0.5 輪替
+    in property <string> speed: "1.0×";
+    callback cycle-speed();
+    // 接著自動存的進度開的（PV-153）：頂列多一顆「重來」
+    in property <bool> restored;
+    callback start-over();
+    // 打點區按下（Rust 的第一個動作就問播放器聽到的位置）
+    callback press();
+    callback set-target(int);
+    callback undo();
+    callback redo();
+    callback save();
+    callback play();
+    callback seek(bool);
+    // 倒退、前進按鈕上的字（編輯器照設定的步距）
+    in property <string> back-text: @tr("TapTablet" => "−5 秒");
+    in property <string> forward-text: @tr("TapTablet" => "+5 秒");
+    // 點了第幾行（清單的索引）第幾個單位：移游標
+    callback unit(int, int);
+    callback back();
+    // 寬度變了（轉向）：Rust 照新的寬度重新切列
+    callback relayout();
+    changed width => { root.relayout(); }
+    // 打點區的高度照畫面高（Slint 1.19 起，上限直接寫 root.height 會和排版互相依賴（綁定循環，以後可能在執行時當掉））
+    property <length> host-height;
+    init => { self.host-height = self.height; }
+    changed height => { self.host-height = self.height; }
+    // 手機橫放：高度讓給歌詞（按鈕排成一列、打點區矮一點），目前這一行才看得到全部
+    property <bool> short: root.host-height > 0px && root.host-height < 500px;
+    // 系統列的安全區（Android 的狀態列、手勢列、瀏海；由 LyricsView 照 Window 的 safe-area-insets 傳進來，桌面都是 0）：
+    // 底色照樣鋪滿，按鈕與清單不放到它們底下（Android 平板：頂列的「‹ 顯示」被狀態列蓋住）
+    in property <length> inset-top;
+    in property <length> inset-bottom;
+    in property <length> inset-left;
+    in property <length> inset-right;
+    property <length> row-h: 84px;
+    background: root.full ? Palette.background : #101418;
+    // 最底層：吃掉沒有按到東西的觸控（不讓下面桌面歌詞的「點一下暫停」收到）
+    TapArea { }
+    // 上一行／下一行：點那一行的第一個單位＝游標移過去，不蓋章（行號超出範圍時 Rust 端不動）
+    function go-line(d: int) {
+        if (root.current >= 0 && root.current < root.lines.length) {
+            root.unit(root.lines[root.current].line + d, 0);
+        } else if (d < 0 && root.lines.length > 0) {
+            // 整首打完之後的「上一行」是最後一行
+            root.unit(root.lines[root.lines.length - 1].line, 0);
+        }
+    }
+    if root.full: VerticalLayout {
+        padding-top: root.inset-top;
+        padding-bottom: root.inset-bottom;
+        padding-left: root.inset-left;
+        padding-right: root.inset-right;
+        // 頂列：結束與曲名一組、打點對象一組、時間與速度一組，再來是各個按鈕。放不下時（直放、手機、字比較長的語言）
+        // 整組換到下一列，不切掉兩端
+        Rectangle {
+            vertical-stretch: 0;
+            background: Palette.alternate-background;
+            FlexboxLayout {
+                alignment: stretch;
+                padding-left: Big.gap;
+                padding-right: Big.gap;
+                padding-top: 6px;
+                padding-bottom: 6px;
+                spacing-horizontal: Big.gap * 0.7;
+                spacing-vertical: 4px;
+                HorizontalLayout {
+                    horizontal-stretch: 1;
+                    spacing: Big.gap * 0.7;
+                    QButton { icon: "back"; text: @tr("QuickTap" => "結束"); hint: root.hints.end; clicked => { root.back(); } }
+                    Text {
+                        text: root.title;
+                        font-size: Big.text * 1.05;
+                        font-weight: 700;
+                        color: Palette.foreground;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        horizontal-stretch: 1;
+                        preferred-width: 160px;
+                    }
+                }
+                HorizontalLayout {
+                    spacing: Big.gap * 0.7;
+                    for name[i] in [@tr("TapTablet" => "行頭"), @tr("TapTablet" => "逐字"), @tr("TapTablet" => "讀音"), @tr("TapTablet" => "假名")]: QButton {
+                        text: name;
+                        on: i == root.target;
+                        clicked => { root.set-target(i); }
+                    }
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: Big.gap * 0.7;
+                    clock-text := Text {
+                        text: root.clock;
+                        font-size: Big.text;
+                        color: Palette.foreground;
+                        vertical-alignment: center;
+                    }
+                    QButton { text: root.speed; hint: root.hints.speed; on: root.speed != "1.0×"; clicked => { root.cycle-speed(); } }
+                }
+                QButton { text: @tr("TapTablet" => "存檔"); clicked => { root.save(); } }
+                if root.can-share: QButton { text: @tr("TapTablet" => "分享"); clicked => { root.share(); } }
+                if root.restored: QButton { text: @tr("TapTablet" => "重來"); clicked => { root.start-over(); } }
+            }
+        }
+        // 歌詞帶：點字移游標、點空白的地方播放或暫停、左右滑倒退或前進 5 秒（往右＝前進，和播放畫面相同）
+        SwipeGestureHandler {
+            vertical-stretch: 1;
+            handle-swipe-left: true;
+            handle-swipe-right: true;
+            swiped => {
+                if (abs(self.current-position.x - self.pressed-position.x) > 80px) {
+                    root.seek(self.current-position.x > self.pressed-position.x);
+                }
+            }
+            TapBand {
+                width: parent.width;
+                height: parent.height;
+                lines: root.lines;
+                band: root.band;
+                seq: root.seq;
+                unit(l, k) => { root.unit(l, k); }
+                blank => { root.play(); }
+            }
+        }
+        if root.status != "": HorizontalLayout {
+            padding-left: Big.gap * 1.5;
+            padding-right: Big.gap * 1.5;
+            Text {
+                text: root.status;
+                color: Palette.foreground.with-alpha(0.75);
+                font-size: Big.text;
+                wrap: word-wrap;
+            }
+        }
+        // 兩塊打點區（左右手輪流；兩指重疊時各算一下）
+        HorizontalLayout {
+            height: max(root.short ? 96px : 140px, root.host-height * 0.28);
+            padding: root.short ? Big.gap / 2 : Big.gap * 1.5;
+            spacing: Big.gap * 1.5;
+            StampPads {
+                left: root.calibrating ? @tr("TapTablet" => "請跟著滴答聲按此處") : @tr("QuickTap" => "打點（左手）");
+                right: root.calibrating ? @tr("TapTablet" => "請跟著滴答聲按此處") : @tr("QuickTap" => "打點（右手）");
+                left-hint: root.hints.left;
+                right-hint: root.hints.right;
+                key-caps: true;
+                big: true;
+                context(p) => { TapCtx.open(p); }
+                stamp => { root.press(); }
+            }
+        }
+        // 控制列：放不下時換行，每一個按鈕都看得到
+        Rectangle {
+            vertical-stretch: 0;
+            background: Palette.alternate-background;
+            FlexboxLayout {
+                alignment: center;
+                padding-left: Big.gap;
+                padding-right: Big.gap;
+                padding-top: root.short ? 6px : 12px;
+                padding-bottom: root.short ? 6px : 12px;
+                spacing-horizontal: root.short ? Big.gap / 2 : Big.gap;
+                spacing-vertical: 8px;
+                QButton { icon: "undo"; text: @tr("TapTablet" => "復原"); hint: root.hints.undo; clicked => { root.undo(); } }
+                QButton { icon: "redo"; label: @tr("TapTablet" => "重做"); hint: root.hints.redo; clicked => { root.redo(); } }
+                // 這一行重來：單位 −2 交給 Rust（tap_screen 的 RESTART_LINE；清掉這一行的時間、回到行頭）
+                QButton {
+                    text: @tr("QuickTap" => "這一行重來");
+                    clicked => {
+                        if (root.current >= 0 && root.current < root.lines.length) {
+                            root.unit(root.lines[root.current].line, -2);
+                        }
+                    }
+                }
+                QButton { icon: root.short ? "" : "home"; text: @tr("QuickTap" => "上一行"); hint: root.hints.prev; clicked => { root.go-line(-1); } }
+                QButton { text: root.back-text; hint: root.hints.back; clicked => { root.seek(false); } }
+                QButton {
+                    icon: root.playing ? "pause" : "play";
+                    text: root.playing ? @tr("TapTablet" => "暫停") : @tr("TapTablet" => "播放");
+                    hint: root.hints.play;
+                    primary: true;
+                    clicked => { root.play(); }
+                }
+                QButton { text: root.forward-text; hint: root.hints.forward; clicked => { root.seek(true); } }
+                QButton { icon: root.short ? "" : "next"; text: @tr("QuickTap" => "下一行"); hint: root.hints.next; clicked => { root.go-line(1); } }
+                QButton { icon: root.short ? "" : "loop"; text: @tr("QuickTap" => "循環這一行"); hint: root.hints.loop; on: root.looping; clicked => { root.toggle-loop(); } }
+                QButton { text: @tr("TapTablet" => "校正"); on: root.calibrating; clicked => { root.calibrate(); } }
+            }
+        }
+    }
+    if !root.full: VerticalLayout {
+        padding: 12px;
+        padding-top: 12px + root.inset-top;
+        padding-bottom: 12px + root.inset-bottom;
+        padding-left: 12px + root.inset-left;
+        padding-right: 12px + root.inset-right;
+        spacing: 8px;
+        HorizontalLayout {
+            spacing: 8px;
+            TButton {
+                icon: "back";
+                text: @tr("TapTablet" => "顯示");
+                clicked => { root.back(); }
+            }
+            Text {
+                text: root.title;
+                color: #c8d0d8;
+                font-size: 18px;
+                vertical-alignment: center;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+            if root.restored: TButton {
+                text: @tr("TapTablet" => "重來");
+                clicked => { root.start-over(); }
+            }
+            TButton {
+                text: @tr("TapTablet" => "校正");
+                on: root.calibrating;
+                clicked => { root.calibrate(); }
+            }
+            TButton {
+                text: @tr("TapTablet" => "存檔");
+                clicked => { root.save(); }
+            }
+            if root.can-share: TButton {
+                text: @tr("TapTablet" => "分享");
+                clicked => { root.share(); }
+            }
+            Text {
+                text: root.clock;
+                color: #ffffff;
+                font-size: 20px;
+                vertical-alignment: center;
+            }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            for name[i] in [@tr("TapTablet" => "行頭"), @tr("TapTablet" => "逐字"), @tr("TapTablet" => "讀音"), @tr("TapTablet" => "假名")]: TButton {
+                text: name;
+                on: i == root.target;
+                clicked => { root.set-target(i); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            TButton {
+                icon: "undo";
+                text: @tr("TapTablet" => "復原");
+                clicked => { root.undo(); }
+            }
+            TButton {
+                icon: "redo";
+                clicked => { root.redo(); }
+            }
+            TButton {
+                text: @tr("TapTablet" => "−5 秒");
+                clicked => { root.seek(false); }
+            }
+            TButton {
+                text: root.playing ? @tr("TapTablet" => "暫停") : @tr("TapTablet" => "播放");
+                on: root.playing;
+                clicked => { root.play(); }
+            }
+            TButton {
+                text: @tr("TapTablet" => "+5 秒");
+                clicked => { root.seek(true); }
+            }
+            TButton {
+                text: @tr("TapTablet" => "循環");
+                on: root.looping;
+                clicked => { root.toggle-loop(); }
+            }
+            TButton {
+                text: root.speed;
+                on: root.speed != "1.0×";
+                clicked => { root.cycle-speed(); }
+            }
+        }
+        TapList {
+            vertical-stretch: 1;
+            lines: root.lines;
+            current: root.current;
+            row-h: root.row-h;
+            unit(l, k) => { root.unit(l, k); }
+        }
+        Text {
+            text: root.status;
+            color: #ffd27a;
+            font-size: 18px;
+            wrap: word-wrap;
+        }
+        pad := Rectangle {
+            height: max(140px, root.host-height * 0.34);
+            border-radius: 12px;
+            background: pad-ta.pressed ? #2f6fb0 : #1b232c;
+            Text {
+                text: root.calibrating ? @tr("TapTablet" => "請跟著滴答聲按此處") : @tr("TapTablet" => "按此處打點（亦可使用 F／J）");
+                color: #c8d0d8;
+                font-size: 26px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            // 按下就蓋（不是放開；一次一根手指，暫定 PV-149）
+            pad-ta := TouchArea {
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.down) {
+                        root.press();
+                    }
+                }
+            }
+        }
+    }
+}

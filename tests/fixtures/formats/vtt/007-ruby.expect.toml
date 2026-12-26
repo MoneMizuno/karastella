@@ -1,0 +1,21 @@
+format = "vtt"
+roundtrip = "lossless"
+canonical = true
+[[write]]
+id = "a2"
+to = "a2"
+[[write]]
+id = "vtt-none"
+to = "vtt"
+reading = "none"
+[[write]]
+id = "shift"
+to = "vtt"
+shift = 250
+# 兩者（ルビ＋雙行）也照模板換時間：模板裡的 <ruby> 照留（webvtt §6.4 第 1 點：讀音輸出含ルビ）
+[[write]]
+id = "both-shift"
+to = "vtt"
+reading = "both"
+layout = "separate"
+shift = 250

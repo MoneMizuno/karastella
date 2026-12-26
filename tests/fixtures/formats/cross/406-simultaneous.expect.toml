@@ -1,0 +1,14 @@
+# 406 同時歌詞軌插成獨立的行（lrc-family §7.1 第 2 點之 1、5；§7.5）：寫出案例用 to_simultaneous 模擬 Studio 的
+# 「移到同時歌詞軌」——第 0 行（第一行之前、有時間 → 照時間插）、第 2 行（開始和 L 相同 → 跟著 L）、
+# 第 4 行（開始和 L 不同 → 照時間插在各組之間）、第 6 行（沒有逐字時間的英文）。
+# 每一行列 loss.track（讀回來不會回到同時歌詞軌，§7.5）；讀回來的去處由模擬讀回判斷（README §8.4）。
+format = "a2"
+roundtrip = "lossless"
+[[write]]
+id = "sim"
+to = "a2"
+to_simultaneous = [0, 2, 4, 6]
+[[write]]
+id = "srt"
+to = "srt"
+to_simultaneous = [0, 2, 4, 6]

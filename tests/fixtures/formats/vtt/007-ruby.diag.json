@@ -1,0 +1,35 @@
+[
+  {
+    "args": {
+      "reason": "base"
+    },
+    "at": {
+      "line": 9,
+      "src_col": 1,
+      "src_line": 13
+    },
+    "code": "reading.ruby_invalid",
+    "severity": "error"
+  },
+  {
+    "args": {
+      "reason": "reading"
+    },
+    "at": {
+      "line": 9,
+      "src_col": 1,
+      "src_line": 13
+    },
+    "code": "reading.ruby_invalid",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 11,
+      "src_col": 1,
+      "src_line": 16
+    },
+    "code": "reading.ruby_overlap",
+    "severity": "warning"
+  }
+]

@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = ["crates/karastella-core", "crates/karastella-view", "crates/karastella-cli", "crates/karastella-plugin-runtime", "crates/karastella-audio", "crates/karastella-stretch", "crates/karastella-py", "crates/karastella-shell", "crates/karastella-launcher", "crates/karastella-ui-slint", "xtask"]
+# fuzz/ 是獨立的 workspace（要 nightly 與 libFuzzer）；範例外掛（examples/）編成 Wasm，各自成 workspace
+exclude = ["fuzz", "examples"]
+
+# 開發版：相依套件只留行號的除錯資訊（自己的程式照舊帶完整的），測試執行檔小很多（
+# Rust 版畫面的測試執行檔把 Slint 整包連進去，一個約 0.9 GB）。發行版（release）不受影響；panic 的堆疊照樣有檔名與行號。
+[profile.dev.package."*"]
+debug = "line-tables-only"
+
+# 畫面全部在這一個套件、Slint 產生的程式碼很大：開發建置一份 rustc 要 15～17 GB。除錯資訊只留行號，
+# 省記憶體與編譯時間（調快完整檢查）
+[profile.dev.package.karastella-ui-slint]
+debug = "line-tables-only"
+# 執行檔與測試程式不帶符號與除錯資訊：一個從 850 MB 變 270 MB（一次要連結十幾個，硬碟會塞住）。
+# 要看當掉時的呼叫堆疊再暫時拿掉；panic 的檔名與行號不受影響
+strip = "symbols"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unwrap_used = "warn"

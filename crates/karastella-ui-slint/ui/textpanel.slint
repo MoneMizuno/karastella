@@ -1,0 +1,160 @@
+// Studio Rust 版的文字面板（studio-ui §1.4、§4.5；design/tap-flow §6.2；Qt 版 apps/karastella_studio/textpanel.py）。
+// 狀態與套用在 Rust（src/studio_textpanel.rs、studio_app.rs），經 StudioTextTab 給；這裡只畫。
+//
+// 收進主視窗右欄的上半部（藍圖 bp-studio-main-zh-textprep：
+// 文字面板在文字整備工作區佔右欄）：
+//   ┌ 文字 ─────────────────────── × ┐ ← 標題列（和預覽同一個元件；× ＝檢視 ▸ 面板 ▸ 文字）
+//   │ （⚠）主歌詞的文字，一行一行；改完按「套用…」… │
+//   │ ┌──────────────────────────────┐ │
+//   │ │ 一行 │ │ ← 歌詞的字型（PV-408）
+//   │ │ 二行 │ │
+//   │ └──────────────────────────────┘ │
+//   │ [捨棄] [套用…] │
+//   ├ 屬性｜讀音｜翻譯｜驗證 ─────────────┤ ← 下面接原本的分頁
+// Ctrl+Enter 套用（在編輯框裡也能用：先攔下，不讓它變成換行）。
+// 檢視 ▸ 空白可視化開著時，每個空白的位置疊一個記號（和歌詞表同一種；位置由 src/studio_spaces.rs 問文字框）。
+// 右鍵＝S15（復原、剪下…＋套用、捨棄＋空白可視化）；觸控長按是 Slint 內建的六項。
+// 和 Qt 版不同（簡化）：Qt 版是可以拖走的停靠面板。
+import { Palette } from "std-widgets.slint";
+import { KDialog, Kit, KButton, KGlyph } from "kit.slint";
+import { PlainEdit, SpaceMark } from "plainedit.slint";
+
+// 一個空白：中線的 x、那一行的上緣與高（文字的座標）
+export struct TextSpace {
+    x: length,
+    y: length,
+    h: length,
+}
+
+export global StudioTextTab {
+    in property <string> title: "文字";
+    in property <string> close-text;
+    in property <string> note;
+    // 說明前面畫警示（歌詞表在你打字之後改過了）
+    in property <bool> warn;
+    in-out property <string> text;
+    in property <bool> dirty;
+    in property <string> apply-text;
+    in property <string> discard-text;
+    // 歌詞的字型（PV-408；空＝介面預設）與文字大小（檢視 ▸ 文字大小）
+    in property <string> font;
+    in property <float> scale: 1.0;
+    // 空白可視化：記號的樣子（0 不畫、1 點、2 方框、3 底線）與看得到的那幾行的每個空白
+    in property <int> ws-style;
+    in property <[TextSpace]> spaces;
+    // 捲到哪裡、看得到多高（畫面寫進來；只算看得到的）
+    in-out property <length> view-y;
+    in-out property <length> view-h;
+    // 編輯框的位置與有沒有焦點（輸入法的候選視窗照它放）：拿到焦點、打字時由畫面寫進來
+    in-out property <length> edit-x;
+    in-out property <length> edit-y;
+    in-out property <length> edit-w;
+    in-out property <length> edit-h;
+    in-out property <bool> editing;
+    callback edited(string);
+    callback apply();
+    callback discard();
+    callback close();
+    // Ctrl＋滾輪：文字大小（和歌詞表、翻譯分頁同一套）
+    callback zoom-wheel(length);
+}
+
+export component StudioTextPane inherits FocusScope {
+    // Ctrl 按著（主視窗的按鍵那一層報）
+    in-out property <bool> ctrl;
+    // 按右鍵（視窗座標）
+    callback context(Point);
+    function mark() {
+        StudioTextTab.editing = edit.editing;
+        StudioTextTab.edit-x = edit.absolute-position.x;
+        StudioTextTab.edit-y = edit.absolute-position.y;
+        StudioTextTab.edit-w = edit.width;
+        StudioTextTab.edit-h = edit.height;
+    }
+    capture-key-pressed(e) => {
+        if (e.text == Key.Return && e.modifiers.control) {
+            if (StudioTextTab.dirty) { StudioTextTab.apply(); }
+            return accept;
+        }
+        reject
+    }
+    VerticalLayout {
+        padding: 8px;
+        spacing: Kit.gap;
+        HorizontalLayout {
+            spacing: 6px;
+            if StudioTextTab.warn: KGlyph {
+                width: 16px;
+                name: "warn";
+                size: 14px;
+                tint: Palette.accent-background;
+            }
+            Text {
+                text: StudioTextTab.note;
+                wrap: word-wrap;
+                horizontal-stretch: 1;
+                font-size: 12px;
+                color: Palette.alternate-foreground;
+            }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            edit := PlainEdit {
+                width: parent.width;
+                height: parent.height;
+                area: "S15";
+                font-size: 14px * StudioTextTab.scale;
+                font-family: StudioTextTab.font;
+                text <=> StudioTextTab.text;
+                ctrl <=> root.ctrl;
+                ctrl-zoom: true;
+                ctrl-wheel(d) => { StudioTextTab.zoom-wheel(d); }
+                init => {
+                    StudioTextTab.view-y = self.scroll-y;
+                    StudioTextTab.view-h = self.shown-height;
+                }
+                changed editing => { root.mark(); }
+                changed width => { root.mark(); }
+                changed height => { root.mark(); }
+                changed scroll-y => { StudioTextTab.view-y = self.scroll-y; }
+                changed shown-height => { StudioTextTab.view-h = self.shown-height; }
+                edited(t) => {
+                    root.mark();
+                    StudioTextTab.edited(t);
+                }
+                context(p) => { root.context(p); }
+                for s in StudioTextTab.spaces: mark := SpaceMark {
+                    x: edit.pad + s.x - self.width / 2;
+                    y: edit.pad + s.y + self.dy;
+                    k: StudioTextTab.scale;
+                    ws-style: StudioTextTab.ws-style;
+                    line: s.h;
+                }
+            }
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: Kit.gap;
+            KButton {
+                text: StudioTextTab.discard-text;
+                enabled: StudioTextTab.dirty;
+                clicked => { StudioTextTab.discard(); }
+            }
+            KButton {
+                text: StudioTextTab.apply-text;
+                enabled: StudioTextTab.dirty;
+                primary: true;
+                clicked => { StudioTextTab.apply(); }
+            }
+        }
+    }
+}
+
+// 只包這一段的視窗：留給出圖（textpanel）；主程式不用它
+export component StudioTextPanel inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    title: StudioTextTab.title;
+    preferred-width: 420px;
+    preferred-height: 560px;
+    StudioTextPane { }
+}

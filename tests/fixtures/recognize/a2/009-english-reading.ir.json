@@ -1,0 +1,138 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 18,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "options": {
+      "recognize.dual_line": "on",
+      "recognize.subtitle_layout": "separate"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2800,
+          "format_attrs": {
+            "reading_raw": "[00:01.00]<00:01.00>ハロー<00:01.60> マイ<00:02.00> フレンド<00:02.80>",
+            "reading_raw_basis": "1:d6bcf4d57e31a047a2e2a269c7c7421aa00182aa901b64c6d76e516c08515109"
+          },
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>hello<00:01.60> my<00:02.00> friend<00:02.80>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "text": "ハロー"
+                }
+              ],
+              "start": 1000,
+              "text": "hello"
+            },
+            {
+              "id": 4,
+              "readings": [
+                {
+                  "base": {
+                    "from": 1,
+                    "to": 3
+                  },
+                  "text": "マイ"
+                }
+              ],
+              "start": 1600,
+              "text": " my"
+            },
+            {
+              "id": 5,
+              "readings": [
+                {
+                  "base": {
+                    "from": 1,
+                    "to": 7
+                  },
+                  "text": "フレンド"
+                }
+              ],
+              "start": 2000,
+              "text": " friend"
+            }
+          ]
+        },
+        {
+          "end": 4800,
+          "format_attrs": {
+            "reading_raw": "[00:03.00]<00:03.00>ブルー<00:03.50> スカイ<00:04.00> アバブ<00:04.80>",
+            "reading_raw_basis": "1:07ce8f2bb1f0a133330ae77356dcc946f1063994aa2862b8ed515da32993737e"
+          },
+          "id": 10,
+          "raw": "[00:03.00]<00:03.00>blue<00:03.50> sky<00:04.00> above<00:04.80>",
+          "seg_manual": true,
+          "start": 3000,
+          "words": [
+            {
+              "id": 11,
+              "readings": [
+                {
+                  "text": "ブルー"
+                }
+              ],
+              "start": 3000,
+              "text": "blue"
+            },
+            {
+              "id": 12,
+              "readings": [
+                {
+                  "base": {
+                    "from": 1,
+                    "to": 4
+                  },
+                  "text": "スカイ"
+                }
+              ],
+              "start": 3500,
+              "text": " sky"
+            },
+            {
+              "id": 13,
+              "readings": [
+                {
+                  "base": {
+                    "from": 1,
+                    "to": 6
+                  },
+                  "text": "アバブ"
+                }
+              ],
+              "start": 4000,
+              "text": " above"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+# 104 只有檔頭標籤的檔（sniffer 規則 7）。
+format = "simple"
+roundtrip = "lossless"

@@ -1,0 +1,116 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "WEBVTT",
+        "origin": "vtt",
+        "raw": "WEBVTT",
+        "value": ""
+      }
+    ]
+  },
+  "next_id": 12,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "final_newline": true,
+    "format": "vtt",
+    "newline": "lf",
+    "options": {
+      "subtitle.player_mismatch": "on",
+      "vtt.hours": "omit"
+    },
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 4000,
+          "format_attrs": {
+            "vtt.markup": "<c.a>今</c><00:02.000><c.b>日</c><00:03.000>は"
+          },
+          "id": 2,
+          "raw": "00:01.000 --> 00:04.000\n<c.a>今</c><00:02.000><c.b>日</c><00:03.000>は",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "今"
+            },
+            {
+              "id": 4,
+              "start": 2000,
+              "text": "日"
+            },
+            {
+              "id": 5,
+              "start": 3000,
+              "text": "は"
+            }
+          ]
+        },
+        {
+          "end": 8000,
+          "format_attrs": {
+            "vtt.markup": "<ruby>明日<rt>あ<00:05.800>した</rt></ruby><00:06.500><i>は</i>"
+          },
+          "id": 6,
+          "raw": "00:05.000 --> 00:08.000\n<ruby>明日<rt>あ<00:05.800>した</rt></ruby><00:06.500><i>は</i>",
+          "seg_manual": true,
+          "start": 5000,
+          "words": [
+            {
+              "id": 7,
+              "readings": [
+                {
+                  "segments": [
+                    {
+                      "text": "あ"
+                    },
+                    {
+                      "start": 5800,
+                      "text": "した"
+                    }
+                  ],
+                  "text": "あした"
+                }
+              ],
+              "text": "明日"
+            },
+            {
+              "id": 8,
+              "start": 6500,
+              "text": "は"
+            }
+          ]
+        },
+        {
+          "end": 11000,
+          "format_attrs": {
+            "vtt.markup": "<b>あ</b>い<00:10.0>う"
+          },
+          "id": 9,
+          "raw": "00:09.000 --> 00:11.000\n<b>あ</b>い<00:10.0>う",
+          "seg_manual": true,
+          "start": 9000,
+          "words": [
+            {
+              "id": 10,
+              "text": "あい"
+            },
+            {
+              "id": 11,
+              "start": 10000,
+              "text": "う"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

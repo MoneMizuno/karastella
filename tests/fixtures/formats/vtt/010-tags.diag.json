@@ -1,0 +1,74 @@
+[
+  {
+    "at": {
+      "line": 4,
+      "src_col": 1,
+      "src_line": 7
+    },
+    "code": "vtt.ignored_tag",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 4,
+      "src_col": 18,
+      "src_line": 7
+    },
+    "code": "vtt.ignored_tag",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 4,
+      "src_col": 26,
+      "src_line": 7
+    },
+    "code": "vtt.ignored_tag",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 4,
+      "src_col": 30,
+      "src_line": 7
+    },
+    "code": "vtt.ignored_tag",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 4,
+      "src_col": 35,
+      "src_line": 7
+    },
+    "code": "vtt.ignored_tag",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 6,
+      "src_col": 1,
+      "src_line": 10
+    },
+    "code": "vtt.ignored_tag",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 6,
+      "src_col": 10,
+      "src_line": 10
+    },
+    "code": "vtt.ignored_tag",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 8,
+      "src_col": 3,
+      "src_line": 13
+    },
+    "code": "vtt.unclosed_tag",
+    "severity": "warning"
+  }
+]

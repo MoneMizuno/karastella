@@ -1,0 +1,96 @@
+# 021 資源上限（lrc-family §11；formats/README §5.3、§5.2）：單行太長、行數與單位數（含展開出來的行）、
+# 診斷數量上限與 `diag.truncated`。位元組由樣本測試照這份配方產生；文字是自造的。
+# 單行長度與行數用預設的上限（64 KB、10 萬行）；展開出來的行與單位、診斷數量用 `limits` 覆寫成小的上限，
+# 測的是同一套機制（預設值另由單元測試對照 README §5.3）。
+ext = "lrc"
+
+# 單行長度＝解碼後的 UTF-8 位元組：10＋3×21842＝65,536 剛好在上限
+[[variant]]
+id = "line-at-limit"
+pieces = [{ s = "[00:01.00]" }, { s = "あ", n = 21842 }, { s = "\n" }]
+[variant.expect]
+# 沒有逐字標籤：sniffer 照規格認成 Simple LRC；照 a2 讀
+format = "simple"
+read_as = "a2"
+check_ir = false
+
+[[variant]]
+id = "line-too-long"
+pieces = [{ s = "[00:01.00]" }, { s = "あ", n = 21842 }, { s = "a\n" }]
+[variant.expect]
+# 沒有逐字標籤：sniffer 照規格認成 Simple LRC；照 a2 讀
+format = "simple"
+read_as = "a2"
+read_error = "limit.line_length"
+
+# 行數：剛好 10 萬行可以讀，多一行就是 ReadError
+[[variant]]
+id = "lines-at-limit"
+pieces = [{ s = "[00:01.00]a\n", n = 100000 }]
+[variant.expect]
+# 沒有逐字標籤：sniffer 照規格認成 Simple LRC；照 a2 讀
+format = "simple"
+read_as = "a2"
+check_ir = false
+
+[[variant]]
+id = "too-many-lines"
+pieces = [{ s = "[00:01.00]a\n", n = 100001 }]
+[variant.expect]
+# 沒有逐字標籤：sniffer 照規格認成 Simple LRC；照 a2 讀
+format = "simple"
+read_as = "a2"
+read_error = "limit.line_count"
+
+# 一行多個時間展開出來的行也算行數（每一份算一行、原本那一行不另算）：上限 10
+[[variant]]
+id = "expanded-lines-at-limit"
+pieces = [
+    { s = "[00:01.00][00:02.00][00:03.00][00:04.00][00:05.00]a\n" },
+    { s = "[00:06.00][00:07.00][00:08.00][00:09.00][00:10.00]b\n" },
+]
+[variant.expect]
+# 沒有逐字標籤：sniffer 照規格認成 Simple LRC；照 a2 讀
+format = "simple"
+read_as = "a2"
+limits = { line_count = 10 }
+
+[[variant]]
+id = "expanded-lines-over"
+pieces = [
+    { s = "[00:01.00][00:02.00][00:03.00][00:04.00][00:05.00]a\n" },
+    { s = "[00:06.00][00:07.00][00:08.00][00:09.00][00:10.00]b\n" },
+    { s = "[00:11.00]c\n" },
+]
+[variant.expect]
+# 沒有逐字標籤：sniffer 照規格認成 Simple LRC；照 a2 讀
+format = "simple"
+read_as = "a2"
+read_error = "limit.line_count"
+limits = { line_count = 10 }
+
+# 單位數含展開出來的行的單位：三份 × 4 個單位＝12，上限 12 可以讀、11 不行
+[[variant]]
+id = "expanded-units-at-limit"
+pieces = [{ s = "[00:01.00][00:05.00][00:09.00]<00:01.00>a<00:01.50>b<00:02.00>c<00:02.50>d\n" }]
+[variant.expect]
+format = "a2"
+limits = { unit_count = 12 }
+
+[[variant]]
+id = "expanded-units-over"
+pieces = [{ s = "[00:01.00][00:05.00][00:09.00]<00:01.00>a<00:01.50>b<00:02.00>c<00:02.50>d\n" }]
+[variant.expect]
+format = "a2"
+read_error = "limit.unit_count"
+limits = { unit_count = 11 }
+
+# 同一個代碼的診斷最多留幾條（README §5.2）：上限 3，五行讀不出時間的標籤 → 留 3 條＋diag.truncated
+[[variant]]
+id = "diag-truncated"
+pieces = [{ s = "[::]a\n", n = 5 }]
+[variant.expect]
+# 沒有逐字標籤：sniffer 照規格認成 Simple LRC；照 a2 讀
+format = "simple"
+read_as = "a2"
+limits = { diags_per_code = 3 }

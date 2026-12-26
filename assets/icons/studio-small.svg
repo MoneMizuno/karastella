@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- E 星空掃光：夜空裡一顆掃到一半的星——左半已唱、右半未唱；16～24 像素用：星放大、線加粗、細節少 -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1f4a"/>
+      <stop offset="0.65" stop-color="#3a3f8f"/>
+      <stop offset="1" stop-color="#7a5aa8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#sky)"/>
+  <path d="M32.00,10.00 L38.17,25.51 L54.83,26.58 L41.99,37.24 L46.11,53.42 L32.00,44.50 L17.89,53.42 L22.01,37.24 L9.17,26.58 L25.83,25.51 Z" fill="#f7c948"/>
+  <path d="M30.00,45.76 L17.89,53.42 L22.01,37.24 L9.17,26.58 L25.83,25.51 L30.00,15.02 Z" fill="#ef4f78"/>
+  <path d="M32.00,10.00 L38.17,25.51 L54.83,26.58 L41.99,37.24 L46.11,53.42 L32.00,44.50 L17.89,53.42 L22.01,37.24 L9.17,26.58 L25.83,25.51 Z" fill="none" stroke="#fff4d6" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M13 9.5 L14.26 12.74 L17.5 14 L14.26 15.26 L13 18.5 L11.74 15.26 L8.5 14 L11.74 12.74 Z" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,73 @@
+{
+  "ext": "srt",
+  "losses": [
+    {
+      "code": "loss.format_attrs",
+      "count": 8,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        },
+        {
+          "line": 5,
+          "track": 1
+        },
+        {
+          "line": 5,
+          "track": 1,
+          "word": 6
+        },
+        {
+          "line": 5,
+          "track": 1,
+          "word": 7
+        },
+        {
+          "line": 9,
+          "track": 1
+        },
+        {
+          "line": 9,
+          "track": 1,
+          "word": 11
+        },
+        {
+          "line": 12,
+          "track": 1
+        },
+        {
+          "line": 14,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.singer",
+      "count": 1,
+      "positions": [
+        {
+          "line": 14,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.unit_boundary",
+      "count": 2,
+      "positions": [
+        {
+          "line": 5,
+          "track": 1,
+          "word": 7
+        },
+        {
+          "line": 9,
+          "track": 1,
+          "word": 11
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

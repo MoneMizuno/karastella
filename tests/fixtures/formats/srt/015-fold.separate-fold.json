@@ -1,0 +1,27 @@
+{
+  "ext": "srt",
+  "losses": [
+    {
+      "code": "loss.reading",
+      "count": 1,
+      "positions": [
+        {
+          "line": 4,
+          "track": 1,
+          "word": 5
+        }
+      ]
+    },
+    {
+      "code": "loss.track",
+      "count": 1,
+      "positions": [
+        {
+          "line": 4,
+          "track": 1
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

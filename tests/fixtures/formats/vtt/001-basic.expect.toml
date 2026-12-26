@@ -1,0 +1,10 @@
+format = "vtt"
+roundtrip = "lossless"
+canonical = true
+via = ["srt", "dot"]
+[[write]]
+id = "a2"
+to = "a2"
+[[write]]
+id = "srt"
+to = "srt"

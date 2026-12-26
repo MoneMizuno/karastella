@@ -1,0 +1,19 @@
+# 105 行尾空白（lrc-family §7.7）：最後一個記號是文字的歌詞行全部以半形空白結尾 → lrc.trailing_space＝add；
+# 寫出時三種選項：保留、去掉、加上。
+format = "simple"
+roundtrip = "lossless"
+[[write]]
+id = "keep"
+to = "simple"
+shift = 0
+trailing_space = "keep"
+[[write]]
+id = "strip"
+to = "simple"
+shift = 0
+trailing_space = "strip"
+[[write]]
+id = "add"
+to = "simple"
+shift = 0
+trailing_space = "add"

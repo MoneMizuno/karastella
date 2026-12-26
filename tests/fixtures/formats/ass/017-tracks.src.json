@@ -1,0 +1,222 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "tracks": [
+    {
+      "id": 1,
+      "role": "main",
+      "lines": [
+        {
+          "id": 5,
+          "start": 1000,
+          "end": 2500,
+          "words": [
+            {
+              "id": 2,
+              "text": "春",
+              "start": 1000
+            },
+            {
+              "id": 3,
+              "text": "の",
+              "start": 1400
+            },
+            {
+              "id": 4,
+              "text": "風",
+              "start": 1700
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "start": 4000,
+          "end": 6000,
+          "words": [
+            {
+              "id": 6,
+              "text": "夏",
+              "start": 4000
+            },
+            {
+              "id": 7,
+              "text": "の",
+              "start": 4300
+            },
+            {
+              "id": 8,
+              "text": "空",
+              "start": 4600,
+              "end": 5200
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "start": 8000,
+          "end": 10000,
+          "words": [
+            {
+              "id": 10,
+              "text": "秋の月"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "start": 11000,
+          "end": 12500,
+          "words": [
+            {
+              "id": 12,
+              "text": "冬",
+              "start": 11000
+            },
+            {
+              "id": 13,
+              "text": "の",
+              "start": 11300
+            },
+            {
+              "id": 14,
+              "text": "雪",
+              "start": 11500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "role": "translation",
+      "lang": "zh-Hant",
+      "lines": [
+        {
+          "id": 18,
+          "pair": 5,
+          "words": [
+            {
+              "id": 17,
+              "text": "春天的風"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "pair": 9,
+          "start": 4200,
+          "end": 5800,
+          "words": [
+            {
+              "id": 19,
+              "text": "夏日天空"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "start": 6500,
+          "end": 7500,
+          "words": [
+            {
+              "id": 21,
+              "text": "沒有配對"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "pair": 15,
+          "words": [
+            {
+              "id": 23,
+              "text": "冬天的雪"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "role": "romanization",
+      "lines": [
+        {
+          "id": 31,
+          "pair": 5,
+          "words": [
+            {
+              "id": 26,
+              "text": "ha",
+              "start": 1000
+            },
+            {
+              "id": 27,
+              "text": "ru",
+              "start": 1200
+            },
+            {
+              "id": 28,
+              "text": "no ",
+              "start": 1400
+            },
+            {
+              "id": 29,
+              "text": "ka",
+              "start": 1700
+            },
+            {
+              "id": 30,
+              "text": "ze",
+              "start": 1900
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "pair": 11,
+          "words": [
+            {
+              "id": 32,
+              "text": "a ki no tsu ki"
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "pair": 15,
+          "words": [
+            {
+              "id": 34,
+              "text": "fu yu no yu ki"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "role": "simultaneous",
+      "lines": [
+        {
+          "id": 39,
+          "pair": 9,
+          "start": 4300,
+          "end": 5500,
+          "words": [
+            {
+              "id": 37,
+              "text": "合",
+              "start": 4300
+            },
+            {
+              "id": 38,
+              "text": "唱",
+              "start": 4700
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "next_id": 40
+}

@@ -1,0 +1,8 @@
+format = "a2"
+via = ["spec", "dot", "simple", "srt"]
+[[write]]
+id = "spec"
+to = "spec"
+[[write]]
+id = "simple"
+to = "simple"

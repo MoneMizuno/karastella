@@ -1,0 +1,16 @@
+[
+  {
+    "at": {
+      "src_line": 1
+    },
+    "code": "cue.missing_index",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 4
+    },
+    "code": "cue.missing_index",
+    "severity": "info"
+  }
+]

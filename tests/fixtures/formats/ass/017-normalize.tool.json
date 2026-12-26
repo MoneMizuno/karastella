@@ -1,0 +1,94 @@
+{
+  "ext": "ass",
+  "losses": [
+    {
+      "code": "loss.format_attrs",
+      "count": 1,
+      "positions": [
+        {
+          "line": 37,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.line_end",
+      "count": 1,
+      "positions": [
+        {
+          "line": 13,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.rounding",
+      "count": 1,
+      "positions": [
+        {
+          "line": 25,
+          "track": 1,
+          "word": 28
+        }
+      ]
+    },
+    {
+      "code": "loss.unit_boundary",
+      "count": 2,
+      "positions": [
+        {
+          "line": 20,
+          "track": 1,
+          "word": 24
+        },
+        {
+          "line": 41,
+          "track": 1,
+          "word": 44
+        }
+      ]
+    },
+    {
+      "code": "loss.word_end",
+      "count": 2,
+      "positions": [
+        {
+          "line": 20,
+          "track": 1,
+          "word": 24
+        },
+        {
+          "line": 41,
+          "track": 1,
+          "word": 44
+        }
+      ]
+    },
+    {
+      "code": "loss.word_time",
+      "count": 2,
+      "positions": [
+        {
+          "line": 20,
+          "track": 1,
+          "word": 24
+        },
+        {
+          "line": 41,
+          "track": 1,
+          "word": 44
+        }
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "code": "export.ass_no_bom",
+      "severity": "info"
+    },
+    {
+      "code": "export.ass_furigana_visible",
+      "severity": "info"
+    }
+  ]
+}

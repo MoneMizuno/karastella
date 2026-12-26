@@ -1,0 +1,9 @@
+[
+  {
+    "at": {
+      "src_line": 5
+    },
+    "code": "ass.nonstandard_format",
+    "severity": "info"
+  }
+]

@@ -1,0 +1,15 @@
+# 建置與檢查用的 Python 套件（裝在 .toolchain/python/；Windows 由 tools/bootstrap.ps1 安裝）
+PySide6-Essentials==6.11.2
+shiboken6==6.11.2
+maturin==1.15.0
+pytest==9.2.0
+pytest-qt==4.5.0
+ruff==0.17.3
+numpy==2.5.4
+# 上列套件帶進來的
+colorama==0.4.6
+iniconfig==2.3.1
+packaging==26.3
+pluggy==1.7.0
+Pygments==2.21.0
+typing_extensions==4.16.0

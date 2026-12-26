@@ -1,0 +1,155 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "credits": [
+      {
+        "role": "lyrics",
+        "value": "A"
+      },
+      {
+        "role": "music",
+        "value": "B"
+      },
+      {
+        "label": "翻譯",
+        "role": "other",
+        "value": "C"
+      }
+    ],
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:Sample Song]",
+        "value": "Sample Song"
+      }
+    ],
+    "title": "Sample Song",
+    "title_display": "「Sample Song」"
+  },
+  "next_id": 18,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "simple",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "marks": {
+            "info": true
+          },
+          "raw": "[00:00.50]「Sample Song」",
+          "start": 500,
+          "words": [
+            {
+              "id": 3,
+              "text": "「Sample Song」"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "marks": {
+            "info": true
+          },
+          "raw": "[00:01.00]作詞：A",
+          "start": 1000,
+          "words": [
+            {
+              "id": 5,
+              "text": "作詞：A"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "marks": {
+            "info": true
+          },
+          "raw": "[00:01.50]作曲：B",
+          "start": 1500,
+          "words": [
+            {
+              "id": 7,
+              "text": "作曲：B"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "marks": {
+            "info": true
+          },
+          "raw": "[00:02.00]翻譯：C",
+          "start": 2000,
+          "words": [
+            {
+              "id": 9,
+              "text": "翻譯：C"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "raw": "[00:05.00]春の風が吹く",
+          "start": 5000,
+          "words": [
+            {
+              "id": 11,
+              "text": "春の風が吹く"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "raw": "[00:08.00]夏の空は青い",
+          "start": 8000,
+          "words": [
+            {
+              "id": 13,
+              "text": "夏の空は青い"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "marks": {
+            "end": true
+          },
+          "raw": "[00:11.00]～終わり～",
+          "start": 11000,
+          "words": [
+            {
+              "id": 15,
+              "text": "～終わり～"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "marks": {
+            "info": true
+          },
+          "raw": "[00:12.00]Lyrics & Music：A",
+          "start": 12000,
+          "words": [
+            {
+              "id": 17,
+              "text": "Lyrics & Music：A"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

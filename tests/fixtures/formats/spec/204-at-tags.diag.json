@@ -1,0 +1,24 @@
+[
+  {
+    "args": {
+      "key": "Unknown"
+    },
+    "at": {
+      "src_line": 9,
+      "tag": 8
+    },
+    "code": "meta.unknown_tag",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "key": "Title"
+    },
+    "at": {
+      "src_line": 13,
+      "tag": 9
+    },
+    "code": "meta.duplicate_tag",
+    "severity": "info"
+  }
+]

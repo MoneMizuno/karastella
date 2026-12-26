@@ -1,0 +1,75 @@
+# 發行資料夾從 PySide6／shiboken6 的套件「只複製」這裡列的檔。
+# 一行一個相對於 site-packages 的路徑；可用 * 比對同一層的檔名（不跨資料夾）。# 之後是註解。
+# 根據：程式用到的 Python 模組（QtCore、QtGui、QtWidgets、QtQuick；QtQml 與 QtNetwork 是 QtQuick 的相依）、
+# QML 只有 `import QtQuick`，再用 objdump 往下算 DLL 的相依（PySide6-Essentials 6.11.2）。
+# 升 PySide6 的版本時重審這份清單（cargo xtask release 會拒絕清單外的檔、也會報清單裡找不到的檔）。
+
+# --- shiboken6（LGPLv3） ---
+shiboken6/__init__.py
+shiboken6/_config.py
+shiboken6/_git_shiboken_module_version.py
+shiboken6/Shiboken.pyd
+shiboken6/shiboken6.abi3.dll
+shiboken6/msvcp140.dll
+shiboken6/vcruntime140.dll
+shiboken6/vcruntime140_1.dll
+
+# --- PySide6 的 Python 端（LGPLv3） ---
+PySide6/__init__.py
+PySide6/_config.py
+PySide6/_git_pyside_version.py
+PySide6/support/__init__.py
+PySide6/support/deprecated.py
+PySide6/pyside6.abi3.dll
+PySide6/pyside6qml.abi3.dll
+PySide6/QtCore.pyd
+PySide6/QtGui.pyd
+PySide6/QtWidgets.pyd
+PySide6/QtQml.pyd             # QtQuick 的相依
+PySide6/QtQuick.pyd
+PySide6/QtNetwork.pyd         # QtQml 的相依；程式不用它連線
+PySide6/QtOpenGL.pyd          # QtQuick 的 Python 模組載入時要它（libshiboken 的型別相依）
+
+# --- Qt 程式庫（LGPLv3） ---
+PySide6/Qt6Core.dll
+PySide6/Qt6Gui.dll
+PySide6/Qt6Widgets.dll
+PySide6/Qt6Network.dll
+PySide6/Qt6OpenGL.dll         # Qt6Quick 的相依
+PySide6/Qt6Qml.dll
+PySide6/Qt6QmlMeta.dll
+PySide6/Qt6QmlModels.dll
+PySide6/Qt6QmlWorkerScript.dll
+PySide6/Qt6Quick.dll
+
+# --- MSVC 執行環境（PySide6 的 wheel 附帶的 Visual C++ 可轉散發檔，依 Microsoft 的再散佈條款隨應用程式散佈） ---
+PySide6/msvcp140.dll
+PySide6/msvcp140_1.dll
+PySide6/msvcp140_2.dll
+PySide6/vcruntime140.dll
+PySide6/vcruntime140_1.dll
+
+# --- Qt 外掛 ---
+PySide6/plugins/platforms/qwindows.dll
+PySide6/plugins/styles/qmodernwindowsstyle.dll
+PySide6/plugins/imageformats/qico.dll   # 視窗與系統匣的 .ico 圖示
+
+# --- QML 模組（只有 import QtQuick 用得到的） ---
+PySide6/qml/QtQuick/qmldir
+PySide6/qml/QtQuick/qtquick2plugin.dll
+PySide6/qml/QtQuick/plugins.qmltypes
+PySide6/qml/QtQml/qmldir
+PySide6/qml/QtQml/qmlplugin.dll
+PySide6/qml/QtQml/plugins.qmltypes
+PySide6/qml/QtQml/Models/qmldir
+PySide6/qml/QtQml/Models/modelsplugin.dll
+PySide6/qml/QtQml/Models/plugins.qmltypes
+PySide6/qml/QtQml/WorkerScript/qmldir
+PySide6/qml/QtQml/WorkerScript/workerscriptplugin.dll
+PySide6/qml/QtQml/WorkerScript/plugins.qmltypes
+
+# --- Qt 自己的翻譯（標準按鈕、對話框；studio-ui §3.1） ---
+PySide6/translations/qtbase_ja.qm
+PySide6/translations/qtbase_zh_TW.qm
+PySide6/translations/qtdeclarative_ja.qm
+PySide6/translations/qtdeclarative_zh_TW.qm

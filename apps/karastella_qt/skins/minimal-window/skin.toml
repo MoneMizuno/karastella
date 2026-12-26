@@ -1,0 +1,22 @@
+# 內建樣式包「簡約視窗」：給視窗樣式用——背景、文字、已唱色都跟著系統配色，
+# 每個角色明寫沒有外框（不然會從內建預設繼承）；深色模式下也不會是一大塊亮底。
+[skin]
+format = 1
+name = "簡約視窗"
+description = "跟著系統配色、沒有外框；視窗樣式用"
+
+[overlay]
+sweep_colors = { unsung = "system:text", sung = "system:highlight" }
+window_background = "system:window"
+
+[overlay.fonts.main]
+outline = ""
+
+[overlay.fonts.ruby]
+outline = ""
+
+[overlay.fonts.simultaneous]
+outline = ""
+
+[overlay.fonts.translation]
+outline = ""

@@ -1,0 +1,38 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.line_end",
+      "count": 1,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.unit_boundary",
+      "count": 1,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 4
+        }
+      ]
+    },
+    {
+      "code": "loss.word_time",
+      "count": 1,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 4
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

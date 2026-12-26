@@ -1,0 +1,99 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 17,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "options": {
+      "lrc.repeat_lines": "1"
+    },
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "start": 1000,
+              "text": "a"
+            },
+            {
+              "id": 4,
+              "start": 1500,
+              "text": "b"
+            },
+            {
+              "id": 5,
+              "start": 2000,
+              "text": "c"
+            },
+            {
+              "id": 6,
+              "start": 2500,
+              "text": "d"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "seg_manual": true,
+          "start": 5000,
+          "words": [
+            {
+              "id": 8,
+              "text": "a"
+            },
+            {
+              "id": 9,
+              "text": "b"
+            },
+            {
+              "id": 10,
+              "text": "c"
+            },
+            {
+              "id": 11,
+              "text": "d"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "seg_manual": true,
+          "start": 9000,
+          "words": [
+            {
+              "id": 13,
+              "text": "a"
+            },
+            {
+              "id": 14,
+              "text": "b"
+            },
+            {
+              "id": 15,
+              "text": "c"
+            },
+            {
+              "id": 16,
+              "text": "d"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

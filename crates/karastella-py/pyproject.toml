@@ -1,0 +1,13 @@
+[build-system]
+requires = ["maturin>=1.15,<2"]
+build-backend = "maturin"
+
+[project]
+name = "karastella-py"
+version = "0.1.0"
+description = "Karastella 核心的 Python 綁定（karastella 模組）"
+requires-python = ">=3.10"
+license = "MIT OR Apache-2.0"
+
+[tool.maturin]
+module-name = "karastella"

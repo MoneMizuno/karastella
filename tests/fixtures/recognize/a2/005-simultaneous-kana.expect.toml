@@ -1,0 +1,5 @@
+format = "a2"
+recognize = ["split"]
+roundtrip = "lossless"
+canonical = true
+via = ["spec", "dot", "simple"]

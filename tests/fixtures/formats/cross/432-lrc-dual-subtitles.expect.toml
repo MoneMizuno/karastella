@@ -1,0 +1,27 @@
+format = "a2"
+via = ["srt", "vtt"]
+[[write]]
+id = "srt-same"
+to = "srt"
+reading = "dual_line"
+layout = "same"
+[[write]]
+id = "srt-separate"
+to = "srt"
+reading = "dual_line"
+layout = "separate"
+[[write]]
+id = "vtt-same"
+to = "vtt"
+reading = "dual_line"
+layout = "same"
+[[write]]
+id = "vtt-separate"
+to = "vtt"
+reading = "dual_line"
+layout = "separate"
+[[write]]
+id = "vtt-both"
+to = "vtt"
+reading = "both"
+layout = "same"

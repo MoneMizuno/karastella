@@ -1,0 +1,8 @@
+format = "a2"
+roundtrip = "lossless"
+[[write]]
+id = "spec"
+to = "spec"
+[[write]]
+id = "dot"
+to = "dot"

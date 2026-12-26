@@ -1,0 +1,12 @@
+{
+  "args": {
+    "count": 1
+  },
+  "error": "write.negative_time",
+  "positions": [
+    {
+      "line": 2,
+      "track": 1
+    }
+  ]
+}

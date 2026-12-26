@@ -1,0 +1,1587 @@
+// Studio 主視窗的藍圖樣稿：只畫版面、假資料，不接任何邏輯。
+// 用來和 Qt 版的畫面並排對照；ui/studio.slint 照它做。
+// 依據：docs/design/studio-ui.md §1.1～§1.7（預設工作區「打點」）；Rust 版（面板是可開關、可拖分隔線的固定版面，不浮動）。
+//
+//   ┌ 選單列（系統原生，離屏畫不出來，這裡用一條示意）───────────────────────────────┐
+//   │ 傳輸控制列 40：⏮ −5 ▶ ■ +5 │ 時間 │ 速度 │ A-B │ ●打點 [行頭|逐字|讀音行|假名] │ … 音量 │
+//   │ 提示列 36（開檔辨識過才有） │
+//   ├ 歌詞表（中央，伸縮）─────────────────────────────┬┬ 右欄 360（可拖）──────┤
+//   │ 表頭 28：#｜行頭｜演唱者｜單位 ││ 即時預覽（標題列 28） │
+//   │ 一行：行號＋記號｜行頭時間（等寬）｜演唱者｜單位方塊 ││──────────────────│
+//   │ 單位方塊：ルビ 10／字 15／時間 10（等寬）；沒時間＝淡框 ││ 分頁：屬性 讀音 翻譯 驗證 │
+//   ├══ 分隔線（可拖）══════════════════════════════════════════════════════════════┤
+//   │ 時間軸 220（橫跨全寬）：左欄 88 列名｜尺規 24｜波形 64｜主歌詞 28｜讀音 24｜翻譯 24 │
+//   ├ 狀態列 26：訊息 ……｜檔名 ●｜工作目錄｜格式｜輸出裝置（校正）｜錯／警｜打點狀態 │
+//   └────────────────────────────────────────────────────────────────────────────┘
+import { Palette } from "std-widgets.slint";
+import { KDialog, KButton, Kit, KGlyph } from "../kit.slint";
+
+export struct BpUnit {
+    ruby: string,
+    text: string,
+    time: string,
+    timed: bool,
+    selected: bool,
+    sung: bool,
+    // 打點游標停在這一站
+    cursor: bool,
+    // 字尾是空白（樣稿：空白可視化畫一個點）
+    trail: bool,
+}
+
+export struct BpRow {
+    number: string,
+    mark: int,
+    head: string,
+    singer: string,
+    sub: bool,
+    // 0＝主歌詞、2＝同時歌詞（往內縮、自己的單位與時間）、3＝雙行讀音的假名行（studio-ui §1.9 的組內順序）
+    kind: int,
+    current: bool,
+    selected: bool,
+    units: [BpUnit],
+}
+
+export struct BpBlock {
+    x: float,
+    w: float,
+    text: string,
+    // 0＝主歌詞、1＝讀音、2＝翻譯、3＝同時歌詞
+    lane: int,
+    selected: bool,
+}
+
+// 預覽的一段（字＋ルビ；唱過＝掃光的顏色）
+export struct BpSeg {
+    base: string,
+    ruby: string,
+    sung: bool,
+}
+
+// 小圖示（向量；16×16 格子）
+component Glyph inherits Rectangle {
+    in property <string> name;
+    in property <brush> tint: Palette.foreground;
+    in property <length> size: 16px;
+    property <string> fill-cmd: root.name == "play" ? "M 4 2 L 14 8 L 4 14 Z"
+        : root.name == "stop" ? "M 3 3 L 13 3 L 13 13 L 3 13 Z"
+        : root.name == "home" ? "M 2 2 L 4.5 2 L 4.5 14 L 2 14 Z M 14 2 L 5.5 8 L 14 14 Z"
+        : root.name == "rew" ? "M 8 2 L 1 8 L 8 14 Z M 15 2 L 8 8 L 15 14 Z"
+        : root.name == "fwd" ? "M 1 2 L 8 8 L 1 14 Z M 8 2 L 15 8 L 8 14 Z"
+        : root.name == "dot" ? "M 8 3 A 5 5 0 1 1 7.99 3 Z"
+        : root.name == "speaker" ? "M 1 6 L 4 6 L 8 2 L 8 14 L 4 10 L 1 10 Z"
+        : "";
+    property <string> stroke-cmd: root.name == "loop" ? "M 3 9 L 3 6 A 2 2 0 0 1 5 4 L 13 4 M 11 2 L 13 4 L 11 6 M 13 7 L 13 10 A 2 2 0 0 1 11 12 L 3 12 M 5 10 L 3 12 L 5 14"
+        : root.name == "speaker" ? "M 10.5 5.5 A 3.5 3.5 0 0 1 10.5 10.5 M 12.5 3.5 A 6 6 0 0 1 12.5 12.5"
+        : root.name == "close" ? "M 4 4 L 12 12 M 12 4 L 4 12"
+        : "";
+    if root.fill-cmd != "": Path {
+        x: (root.width - root.size) / 2;
+        y: (root.height - root.size) / 2;
+        width: root.size;
+        height: root.size;
+        viewbox-width: 16;
+        viewbox-height: 16;
+        commands: root.fill-cmd;
+        fill: root.tint;
+    }
+    if root.stroke-cmd != "": Path {
+        x: (root.width - root.size) / 2;
+        y: (root.height - root.size) / 2;
+        width: root.size;
+        height: root.size;
+        viewbox-width: 16;
+        viewbox-height: 16;
+        commands: root.stroke-cmd;
+        stroke: root.tint;
+        stroke-width: 1.5px;
+        fill: transparent;
+    }
+}
+
+// 傳輸列的圖示按鈕（32×32；不取焦點，studio-ui §1.5）
+component ToolBtn inherits Rectangle {
+    in property <string> glyph;
+    in property <string> label;
+    in property <bool> down;
+    width: root.label == "" ? 32px : 40px;
+    height: 32px;
+    border-radius: 4px;
+    background: root.down ? Palette.selection-background : transparent;
+    border-width: 1px;
+    border-color: root.down ? Palette.accent-background : transparent;
+    if root.glyph != "": Glyph { name: root.glyph; width: parent.width; height: parent.height; }
+    if root.label != "": Text {
+        text: root.label;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        width: parent.width;
+        height: parent.height;
+        font-size: 12px;
+    }
+}
+
+// 一般的小按鈕（樣稿用）
+component SmallBtn inherits Rectangle {
+    in property <string> text;
+    height: 28px;
+    width: bt.preferred-width + 24px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: Palette.border;
+    background: Palette.control-background;
+    bt := Text { text: root.text; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; width: parent.width; height: parent.height; }
+}
+
+// 失敗的說明：警示記號＋標題＋說明＋按鈕（置中）
+component FailBox inherits VerticalLayout {
+    in property <string> title;
+    in property <string> detail;
+    in property <[string]> buttons;
+    alignment: center;
+    spacing: 10px;
+    HorizontalLayout {
+        alignment: center;
+        spacing: 8px;
+        Path {
+            width: 18px;
+            height: 18px;
+            viewbox-width: 16;
+            viewbox-height: 16;
+            commands: "M 8 1 L 15.5 14.5 L 0.5 14.5 Z";
+            fill: #e0a000;
+        }
+        Text { text: root.title; font-size: 14px; font-weight: 600; vertical-alignment: center; }
+    }
+    Text { text: root.detail; font-size: 12px; opacity: 0.75; horizontal-alignment: center; wrap: word-wrap; }
+    HorizontalLayout {
+        alignment: center;
+        spacing: 8px;
+        for b in root.buttons: SmallBtn { text: b; }
+    }
+}
+
+component Sep inherits Rectangle {
+    width: 1px;
+    height: 24px;
+    background: Palette.border;
+}
+
+// 分段選擇（打點對象）
+component Segmented inherits HorizontalLayout {
+    in property <[string]> items;
+    in property <int> current;
+    spacing: 0;
+    for it[i] in root.items: Rectangle {
+        height: 28px;
+        width: t.preferred-width + 20px;
+        background: i == root.current ? Palette.accent-background : Palette.control-background;
+        border-width: 1px;
+        border-color: Palette.border;
+        t := Text {
+            text: it;
+            color: i == root.current ? Palette.accent-foreground : Palette.foreground;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            font-size: 12px;
+        }
+    }
+}
+
+// 面板的標題列（標題＋收起鈕）
+component PanelHead inherits Rectangle {
+    in property <string> title;
+    height: 28px;
+    background: Palette.alternate-background;
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 4px;
+        Text { text: root.title; vertical-alignment: center; font-weight: 600; font-size: 12px; horizontal-stretch: 1; }
+        Glyph { name: "close"; width: 24px; size: 12px; tint: Palette.foreground; opacity: 0.6; }
+    }
+    Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+}
+
+// 預覽的一行（置中；每段的ルビ在字的正上方。和桌面歌詞同一套掃光，這裡只示意唱過的顏色）
+component BpKaraLine inherits HorizontalLayout {
+    in property <[BpSeg]> segs;
+    in property <length> size: 30px;
+    in property <bool> ruby: true;
+    in property <float> dim: 1.0;
+    alignment: center;
+    for s in root.segs: VerticalLayout {
+        spacing: 0px;
+        if root.ruby: Text {
+            text: s.ruby;
+            font-size: root.size * 0.42;
+            horizontal-alignment: center;
+            color: s.sung ? #5ab4ff : #ffffff;
+            opacity: root.dim;
+        }
+        Text {
+            text: s.base;
+            font-size: root.size;
+            horizontal-alignment: center;
+            color: s.sung ? #5ab4ff : #ffffff;
+            opacity: root.dim;
+        }
+    }
+}
+
+// 行號旁的記號
+component Mark inherits Rectangle {
+    in property <int> kind;
+    width: 14px;
+    height: 14px;
+    if root.kind == 1: Rectangle {
+        border-radius: 7px;
+        background: Palette.accent-background;
+        Rectangle { x: 6px; y: 3px; width: 2px; height: 2px; background: Palette.accent-foreground; }
+        Rectangle { x: 6px; y: 6px; width: 2px; height: 5px; background: Palette.accent-foreground; }
+    }
+}
+
+// 歌詞表的一個格子：主行＝單位方塊；翻譯行＝一整條淡色方塊
+component UnitCell inherits Rectangle {
+    in property <BpUnit> u;
+    in property <bool> sub;
+    in property <bool> compact;
+    in property <float> k: 1.0;
+    // 空白可視化（樣稿；Qt 版 lyrics_table.whitespace_marks 的「點」）
+    in property <bool> ws;
+    width: root.sub ? st.preferred-width + 16px * root.k : max(36px * root.k, max(ruby.preferred-width, txt.preferred-width, tm.preferred-width) + 12px * root.k);
+    height: (root.sub ? 28px : root.compact ? 40px : 52px) * root.k;
+    border-radius: 4px;
+    border-width: root.u.cursor ? 3px : !root.sub && root.u.selected ? 2px : 1px;
+    border-color: root.u.cursor || (!root.sub && root.u.selected) ? Palette.accent-background : Palette.border;
+    background: root.u.cursor ? Palette.accent-background.transparentize(0.85) : root.sub ? Palette.alternate-background : Palette.control-background;
+    opacity: root.sub || root.u.timed ? 1.0 : 0.55;
+    st := Text { x: 8px * root.k; text: root.sub ? root.u.text : ""; font-size: 13px * root.k; vertical-alignment: center; height: parent.height; opacity: 0.85; }
+    ruby := Text { y: 3px * root.k; width: parent.width; horizontal-alignment: center; text: root.sub || root.compact ? "" : root.u.ruby; font-size: 10px * root.k; opacity: 0.75; }
+    txt := Text { y: (root.compact ? 4px : 14px) * root.k; width: parent.width; horizontal-alignment: center; text: root.sub ? "" : root.u.text; font-size: (root.compact ? 14px : 16px) * root.k; color: root.u.sung ? Palette.accent-background : Palette.foreground; }
+    tm := Text { y: (root.compact ? 24px : 36px) * root.k; width: parent.width; horizontal-alignment: center; text: root.sub ? "" : root.u.time; font-size: 10px * root.k; font-family: "Consolas"; opacity: 0.7; }
+    // 字尾空白的位置畫一個淡色的點（Slint 的字寬不含字尾的空白：畫在字的右緣外、字的中間高度）
+    if root.ws && !root.sub && root.u.trail: Rectangle {
+        x: (parent.width + txt.preferred-width) / 2 + 2px * root.k;
+        y: txt.y + 12px * root.k;
+        width: 3px * root.k;
+        height: 3px * root.k;
+        border-radius: 1.5px * root.k;
+        background: Palette.foreground.transparentize(0.45);
+    }
+}
+
+// 試玩列的一列（blueprint-play）：標籤＋分段按鈕，按了送出第幾個
+component PlayRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <[string]> items;
+    in property <int> current;
+    callback picked(int);
+    spacing: 4px;
+    alignment: start;
+    Text { text: root.label; width: 72px; font-size: 12px; vertical-alignment: center; }
+    for it[i] in root.items: Rectangle {
+        height: 26px;
+        width: pt.preferred-width + 18px;
+        border-radius: 4px;
+        border-width: 1px;
+        border-color: i == root.current ? Palette.accent-background : Palette.border;
+        background: i == root.current ? Palette.accent-background : (pta.has-hover ? Palette.control-background : transparent);
+        pt := Text {
+            text: it;
+            font-size: 12px;
+            color: i == root.current ? Palette.accent-foreground : Palette.foreground;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        pta := TouchArea { mouse-cursor: pointer; clicked => { root.picked(i); } }
+    }
+}
+
+export component BpStudioMain inherits Window {
+    in property <length> w: 1440px;
+    in property <length> h: 900px;
+    width: root.w;
+    height: root.h;
+    background: Palette.background;
+    // 空狀態（studio-ui §1.7：沒有歌詞、沒有音訊）；深色（跟隨系統的深色）
+    in property <bool> empty;
+    in-out property <bool> dark;
+    // 失敗的顯示：0＝沒有、1＝音檔遺失、2＝音訊載入失敗（時間軸）、3＝開檔失敗（歌詞表）
+    in property <int> fail;
+    // 工作區：0＝打點（預設）、1＝文字整備（右欄大「文字」面板＋讀音／翻譯分頁、矮時間軸、預覽收起）、
+    // 2＝校對（右欄大預覽；時間軸下面接驗證）
+    in-out property <int> ws;
+    // 人體工學草稿：預覽放上方（精簡條）、歌詞表縮放、時間軸的縮放列與浮出的範圍、播放頭位置
+    // 預覽的位置與外觀（studio-ergonomics §2、§5 E-3）：0＝右側（預設）、1＝上方的完整預覽、2＝上方的精簡條、3＝收起
+    in-out property <int> pv-mode;
+    in property <[BpSeg]> pv-l1;
+    in property <[BpSeg]> pv-l2;
+    in property <string> pv-tr;
+    property <bool> preview-top: root.pv-mode == 1 || root.pv-mode == 2;
+    in property <float> table-scale: 1.0;
+    // 樣稿：歌詞表的「行頭時間」「演唱者」欄、空白可視化、傳輸列的時間（「秒數」時是 3.120 / 264.441）
+    in property <bool> col-head: true;
+    in property <bool> col-singer: true;
+    in property <bool> ws-marks;
+    in property <string> clock: "00:03.120 / 04:24.441";
+    in property <bool> zoom-bar;
+    in property <string> zoom-range;
+    in property <string> zoom-toast;
+    in property <[string]> zoom-texts;
+    in property <length> playhead-x: 524px;
+    in property <length> tick-w: 168px;
+    // 工作區用的字：文字、套用、捨棄、驗證、原文行、整行假名、嚴重度、位置、訊息
+    in property <[string]> ws-texts;
+    in property <string> text-body;
+    in property <string> kana-line;
+    in property <[string]> vrows;
+    // 右欄目前的分頁（預設工作區）：0 屬性、1 讀音、2 翻譯、3 驗證
+    in-out property <int> side-tab: 0;
+    // 試玩版（blueprint-play）：分頁可以點、右下角有試玩列；出圖時不開
+    in property <bool> play;
+    in property <string> play-note;
+    // 試玩列「對話框」那一列：打開第幾張對話框的藍圖（0＝選項外觀頁、1＝辨識結果、2＝指定角色；由程式開新視窗）
+    callback play-dialog(int);
+    property <bool> play-open: true;
+    // 分頁裡的字：0 套用(A)｜1 輸入ルビ…｜2 自動對齊假名｜3 假名行時間…｜4 軌：｜5 翻譯 1｜6 行｜7 主歌詞｜8 翻譯 1（欄）｜9 跳至目前問題｜10 快速修正｜11 複製｜12 略過這一項｜13 每個單位對到的假名
+    in property <[string]> tab-texts;
+    // 翻譯頁的列：行號、主歌詞、這條軌的字（空字串＝還沒有配對，畫淡的「—」）
+    in property <[string]> tr-num;
+    in property <[string]> tr-main;
+    in property <[string]> tr-text;
+    property <length> right-w: root.ws == 0 ? 380px : root.ws == 1 ? 520px : 560px;
+    in property <string> fail-title;
+    in property <string> fail-detail;
+    in property <[string]> fail-buttons;
+    changed dark => {
+        Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light;
+    }
+    in property <[BpRow]> rows;
+    in property <[BpBlock]> blocks;
+    // 波形上的 A-B 循環區（樣本預設有）；多段選取的範圍（樣稿）
+    in property <bool> ab-loop: true;
+    in property <[BpBlock]> sel-ranges;
+    in property <[string]> texts;
+    in property <[string]> lanes;
+    in property <[string]> ticks;
+    in property <[string]> targets;
+    in property <[string]> tabs;
+    in property <[string]> status-fields;
+    in property <[float]> wave;
+    // 時間軸多一列同時歌詞（在讀音之下、翻譯之上）
+    in property <bool> simul-lane;
+    in property <string> preview-line1;
+    in property <string> preview-line1-sung;
+    in property <string> preview-line2;
+    in property <[string]> props;
+    in property <[string]> prop-values;
+
+    VerticalLayout {
+        // 選單列（示意）
+        Rectangle {
+            height: 24px;
+            background: Palette.alternate-background;
+            Text { x: 10px; text: root.texts[0]; vertical-alignment: center; height: parent.height; font-size: 12px; }
+        }
+        // 傳輸控制列
+        Rectangle {
+            height: 44px;
+            background: Palette.background;
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 12px;
+                spacing: 4px;
+                alignment: start;
+                ToolBtn { glyph: "home"; y: 6px; }
+                ToolBtn { glyph: "rew"; y: 6px; }
+                ToolBtn { glyph: "play"; y: 6px; }
+                ToolBtn { glyph: "stop"; y: 6px; }
+                ToolBtn { glyph: "fwd"; y: 6px; }
+                Rectangle { width: 8px; }
+                Sep { y: 10px; }
+                Rectangle { width: 8px; }
+                Text { text: root.empty ? "--:--.--- / --:--.---" : root.clock; font-family: "Consolas"; font-size: 15px; vertical-alignment: center; opacity: root.empty ? 0.5 : 1.0; }
+                Rectangle { width: 12px; }
+                Rectangle {
+                    y: 8px;
+                    width: 72px;
+                    height: 28px;
+                    border-radius: 4px;
+                    border-width: 1px;
+                    border-color: Palette.border;
+                    background: Palette.control-background;
+                    Text { x: 10px; text: "1.0×"; vertical-alignment: center; height: parent.height; font-size: 12px; }
+                    Path { x: parent.width - 18px; y: 12px; width: 8px; height: 5px; viewbox-width: 8; viewbox-height: 5; commands: "M 0 0 L 4 5 L 8 0"; stroke: Palette.foreground; stroke-width: 1.2px; fill: transparent; }
+                }
+                ToolBtn { glyph: "loop"; y: 6px; }
+                Rectangle { width: 8px; }
+                Sep { y: 10px; }
+                Rectangle { width: 8px; }
+                Rectangle {
+                    y: 8px;
+                    width: tapm.preferred-width + 40px;
+                    height: 28px;
+                    border-radius: 4px;
+                    background: root.empty ? Palette.control-background : Palette.accent-background;
+                    border-width: root.empty ? 1px : 0px;
+                    border-color: Palette.border;
+                    opacity: root.empty ? 0.5 : 1.0;
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        spacing: 6px;
+                        Glyph { name: "dot"; width: 12px; size: 10px; tint: #e04040; }
+                        tapm := Text { text: root.texts[1]; color: root.empty ? Palette.foreground : Palette.accent-foreground; vertical-alignment: center; font-size: 12px; }
+                    }
+                }
+                Rectangle { width: 6px; }
+                Segmented { y: 8px; items: root.targets; current: 1; opacity: root.empty ? 0.5 : 1.0; }
+                Rectangle { horizontal-stretch: 1; }
+            }
+            // 右側：音量與音檔名（靠右）
+            HorizontalLayout {
+                x: parent.width - self.width - 12px;
+                width: root.width >= 1280px ? 348px : 130px;
+                spacing: 6px;
+                alignment: end;
+                if root.width >= 1280px && !root.empty: Text { text: root.texts[2]; vertical-alignment: center; font-size: 12px; opacity: 0.7; overflow: elide; }
+                Glyph { name: "speaker"; width: 24px; }
+                Rectangle {
+                    width: 96px;
+                    Rectangle { y: (parent.height - 4px) / 2; height: 4px; border-radius: 2px; background: Palette.border; }
+                    Rectangle { x: 0; y: (parent.height - 4px) / 2; width: parent.width * 0.8; height: 4px; border-radius: 2px; background: Palette.accent-background; }
+                    Rectangle { x: parent.width * 0.8 - 7px; y: (parent.height - 14px) / 2; width: 14px; height: 14px; border-radius: 7px; background: Palette.accent-background; }
+                }
+            }
+            Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+        }
+        // 提示列（開檔辨識過才有）
+        if !root.empty: Rectangle {
+            height: 34px;
+            background: Palette.alternate-background;
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 8px;
+                spacing: 8px;
+                Mark { kind: 1; y: 10px; }
+                Text { text: root.texts[3]; vertical-alignment: center; font-size: 12px; horizontal-stretch: 1; }
+                for b in [root.texts[4], root.texts[5], root.texts[12]]: Rectangle {
+                    y: 4px;
+                    height: 26px;
+                    width: bt.preferred-width + 20px;
+                    border-radius: 4px;
+                    border-width: 1px;
+                    border-color: Palette.border;
+                    background: Palette.control-background;
+                    bt := Text { text: b; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; }
+                }
+                Glyph { name: "close"; width: 26px; size: 12px; opacity: 0.6; }
+            }
+            Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+        }
+        // 預覽放上方（studio-ergonomics §2、§5 E-3）：橫跨歌詞表與右欄，標題列 28＋預覽。
+        // 完整預覽＝約視窗高的 26%（照桌面歌詞：目前這一行、翻譯、下一行，帶ルビ）；精簡條＝約 14%（目前這一行＋下一行）。下緣的分隔線可以拖
+        if root.preview-top: PanelHead { title: root.texts[10]; }
+        if root.preview-top: Rectangle {
+            height: root.h * (root.pv-mode == 1 ? 0.26 : 0.14) - 28px;
+            background: #101418;
+            clip: true;
+            VerticalLayout {
+                alignment: center;
+                spacing: root.pv-mode == 1 ? 10px : 2px;
+                BpKaraLine { segs: root.pv-l1; size: root.pv-mode == 1 ? 32px : 22px; }
+                if root.pv-mode == 1: Text {
+                    text: root.pv-tr;
+                    font-size: 18px;
+                    color: #ffffff;
+                    horizontal-alignment: center;
+                }
+                BpKaraLine { segs: root.pv-l2; size: root.pv-mode == 1 ? 28px : 18px; }
+            }
+            // 右上：大小（點一下回「符合預覽框」；右鍵也能改）
+            Rectangle {
+                x: parent.width - self.width - 12px;
+                y: 10px;
+                width: pz.preferred-width + 20px;
+                height: 24px;
+                border-radius: 12px;
+                background: #ffffff;
+                opacity: 0.15;
+            }
+            pz := Text { x: parent.width - self.preferred-width - 22px; y: 14px; text: root.zoom-texts[3]; color: #ffffff; font-size: 12px; }
+        }
+        if root.preview-top: Rectangle {
+            height: 5px;
+            background: Palette.alternate-background;
+            Rectangle { y: 2px; height: 1px; background: Palette.border; }
+        }
+        // 中央：歌詞表＋右欄
+        HorizontalLayout {
+            vertical-stretch: 1;
+            // 歌詞表（寬＝視窗寬－右欄 380－分隔線 5）
+            Rectangle {
+                width: root.width - root.right-w - 5px;
+                background: Palette.background;
+                clip: true;
+                VerticalLayout {
+                    // 表頭
+                    Rectangle {
+                        height: 28px;
+                        background: Palette.alternate-background;
+                        HorizontalLayout {
+                            padding-left: 8px;
+                            spacing: 0;
+                            for h[i] in [root.texts[6], root.texts[7], root.texts[8], root.texts[9]]: Rectangle {
+                                width: i == 0 ? 104px : i == 1 ? (root.col-head ? 104px : 0px) : i == 2 ? (root.col-singer ? 88px : 0px) : 0px;
+                                horizontal-stretch: i == 3 ? 1 : 0;
+                                clip: true;
+                                Text { x: 6px; text: h; font-size: 12px; font-weight: 600; vertical-alignment: center; height: parent.height; }
+                                if i < 3: Rectangle { x: parent.width - 1px; width: 1px; background: Palette.border; }
+                            }
+                        }
+                        Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+                    }
+                    // 空狀態：表中央寫怎麼開始
+                    if root.empty && root.fail == 3: Rectangle {
+                        vertical-stretch: 1;
+                        FailBox {
+                            x: 32px;
+                            width: parent.width - 64px;
+                            height: parent.height;
+                            title: root.fail-title;
+                            detail: root.fail-detail;
+                            buttons: root.fail-buttons;
+                        }
+                    }
+                    if root.empty && root.fail != 3: Rectangle {
+                        vertical-stretch: 1;
+                        Text {
+                            text: root.texts[13];
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                            font-size: 14px;
+                            opacity: 0.7;
+                            wrap: word-wrap;
+                            width: parent.width - 64px;
+                        }
+                    }
+                    // 列：放在可捲動的區域裡（上下、左右都捲；長行不溢出到右欄，和 Qt 版的表格一樣）
+                    if !root.empty: Flickable {
+                        vertical-stretch: 1;
+                        rows-box := VerticalLayout {
+                            x: 0;
+                            y: 0;
+                            width: parent.width;
+                            alignment: start;
+                            for r[ri] in (root.empty ? [] : root.rows): Rectangle {
+                                height: (r.sub ? 40px : r.kind >= 2 ? 52px : 64px) * root.table-scale;
+                                background: r.selected ? Palette.selection-background.transparentize(0.8) : Palette.background;
+                                // 正在唱的那一行：左緣一條強調色
+                                if r.current: Rectangle { x: 0; width: 3px; background: Palette.accent-background; }
+                                HorizontalLayout {
+                                    padding-left: 8px;
+                                    spacing: 0;
+                                    alignment: start;
+                                    Rectangle {
+                                        width: 104px;
+                                        HorizontalLayout {
+                                            padding-left: 6px;
+                                            spacing: 4px;
+                                            alignment: start;
+                                            if r.kind == 2: Rectangle { width: 12px; }
+                                            Text { text: r.number; vertical-alignment: center; font-size: r.sub || r.kind >= 2 ? 11px : 13px; opacity: r.sub || r.kind >= 2 ? 0.7 : 1.0; }
+                                            if r.mark > 0: Mark { kind: r.mark; y: (parent.height - 14px) / 2; }
+                                        }
+                                    }
+                                    Rectangle {
+                                        width: root.col-head ? 104px : 0px;
+                                        clip: true;
+                                        Text { x: 6px; text: r.head; font-family: "Consolas"; font-size: 12px; vertical-alignment: center; height: parent.height; opacity: r.sub ? 0.7 : 1.0; }
+                                    }
+                                    Rectangle {
+                                        width: root.col-singer ? 88px : 0px;
+                                        clip: true;
+                                        Text { x: 6px; text: r.singer; font-size: 12px; vertical-alignment: center; height: parent.height; opacity: 0.6; }
+                                    }
+                                    HorizontalLayout {
+                                        padding-left: 6px;
+                                        padding-top: 6px * root.table-scale;
+                                        spacing: 4px;
+                                        alignment: start;
+                                        for u in r.units: UnitCell { u: u; sub: r.sub; compact: r.kind >= 2; k: root.table-scale; ws: root.ws-marks; }
+                                    }
+                                }
+                                Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; opacity: 0.6; }
+                            }
+                        }
+                        content-width: max(self.width, rows-box.preferred-width);
+                        content-height: rows-box.preferred-height;
+                    }
+                }
+            }
+            // 分隔線（可拖）
+            Rectangle {
+                width: 5px;
+                background: Palette.alternate-background;
+                Rectangle { x: 2px; width: 1px; background: Palette.border; }
+            }
+            // 右欄：預覽＋分頁（文字整備時換成文字面板＋讀音分頁）
+            if root.ws == 1: Rectangle {
+                width: root.right-w;
+                VerticalLayout {
+                    PanelHead { title: root.ws-texts[0]; }
+                    // 文字面板：整首原文的純文字；按「套用」才寫回歌詞表
+                    Rectangle {
+                        vertical-stretch: 3;
+                        background: Palette.control-background;
+                        border-width: 1px;
+                        border-color: Palette.border;
+                        Text {
+                            x: 12px;
+                            y: 10px;
+                            width: parent.width - 24px;
+                            text: root.text-body;
+                            font-size: 14px;
+                            wrap: word-wrap;
+                        }
+                    }
+                    HorizontalLayout {
+                        padding: 8px;
+                        spacing: 8px;
+                        alignment: end;
+                        SmallBtn { text: root.ws-texts[2]; }
+                        Rectangle {
+                            height: 28px;
+                            width: ap.preferred-width + 24px;
+                            border-radius: 4px;
+                            background: Palette.accent-background;
+                            ap := Text { text: root.ws-texts[1]; color: Palette.accent-foreground; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; width: parent.width; height: parent.height; }
+                        }
+                    }
+                    Rectangle { height: 5px; background: Palette.alternate-background; Rectangle { y: 2px; height: 1px; background: Palette.border; } }
+                    // 讀音／翻譯分頁（讀音頁：選取那一行的原文＋整行假名＋即時對齊）
+                    Rectangle {
+                        height: 30px;
+                        background: Palette.alternate-background;
+                        HorizontalLayout {
+                            padding-left: 6px;
+                            spacing: 2px;
+                            alignment: start;
+                            for t[i] in [root.tabs[1], root.tabs[2]]: Rectangle {
+                                y: 4px;
+                                height: 26px;
+                                width: tt2.preferred-width + 24px;
+                                background: i == 0 ? Palette.background : transparent;
+                                border-width: i == 0 ? 1px : 0px;
+                                border-color: Palette.border;
+                                tt2 := Text { text: t; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; font-weight: i == 0 ? 600 : 400; }
+                            }
+                        }
+                        Rectangle { x: 0; y: parent.height - 1px; height: 1px; background: Palette.border; }
+                    }
+                    VerticalLayout {
+                        vertical-stretch: 2;
+                        padding: 12px;
+                        spacing: 8px;
+                        alignment: start;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            height: 28px;
+                            Text { text: root.ws-texts[4]; width: 96px; font-size: 12px; opacity: 0.75; vertical-alignment: center; }
+                            Text { text: root.preview-line1; font-size: 14px; vertical-alignment: center; }
+                        }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            height: 28px;
+                            Text { text: root.ws-texts[5]; width: 96px; font-size: 12px; opacity: 0.75; vertical-alignment: center; }
+                            Rectangle {
+                                horizontal-stretch: 1;
+                                border-radius: 4px;
+                                border-width: 1px;
+                                border-color: Palette.accent-background;
+                                background: Palette.control-background;
+                                Text { x: 8px; text: root.kana-line; font-size: 13px; vertical-alignment: center; height: parent.height; }
+                            }
+                        }
+                        Text { text: root.ws-texts[9]; font-size: 12px; opacity: 0.75; wrap: word-wrap; }
+                    }
+                }
+            }
+            if root.ws != 1: Rectangle {
+                width: root.right-w;
+                VerticalLayout {
+                    if root.pv-mode == 0: VerticalLayout {
+                        vertical-stretch: 1;
+                        PanelHead { title: root.texts[10]; }
+                        // 預覽（和桌面歌詞同一套掃光；這裡示意）：高 210，視窗矮時縮到 120
+                        Rectangle {
+                            min-height: root.ws == 2 ? 300px : 120px;
+                            max-height: root.ws == 2 ? 380px : 210px;
+                            vertical-stretch: 1;
+                            clip: true;
+                            background: #101418;
+                            if root.empty: Text {
+                                text: root.texts[15];
+                                color: #ffffff;
+                                opacity: 0.6;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                                width: parent.width;
+                                height: parent.height;
+                            }
+                            // 大小「符合預覽框」（預設）：右欄窄，字配合框的寬
+                            if !root.empty: VerticalLayout {
+                                alignment: center;
+                                spacing: 6px;
+                                BpKaraLine { segs: root.pv-l1; size: 26px; }
+                                Text {
+                                    text: root.pv-tr;
+                                    font-size: 14px;
+                                    color: #ffffff;
+                                    horizontal-alignment: center;
+                                }
+                                BpKaraLine { segs: root.pv-l2; size: 22px; }
+                            }
+                        }
+                        Rectangle { height: 5px; background: Palette.alternate-background; Rectangle { y: 2px; height: 1px; background: Palette.border; } }
+                    }
+                    // 分頁
+                    Rectangle {
+                        height: 30px;
+                        background: Palette.alternate-background;
+                        HorizontalLayout {
+                            padding-left: 6px;
+                            spacing: 2px;
+                            alignment: start;
+                            for t[i] in (root.ws == 2 ? [root.tabs[0], root.tabs[1], root.tabs[2]] : root.tabs): Rectangle {
+                                property <bool> cur: i == (root.ws == 0 ? root.side-tab : 0);
+                                y: 4px;
+                                height: 26px;
+                                width: tt.preferred-width + 24px;
+                                background: self.cur ? Palette.background : transparent;
+                                border-width: self.cur ? 1px : 0px;
+                                border-color: Palette.border;
+                                tt := Text { text: t; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; font-weight: parent.cur ? 600 : 400; }
+                                if root.play && root.ws == 0: TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { root.side-tab = i; }
+                                }
+                            }
+                        }
+                        Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+                    }
+                    // 讀音頁（380 寬）：原文行與整行假名照「文字整備」那一頁；標籤放在欄位上面（標籤 96＋欄位放不下長的整行假名）；
+                    // 每個單位對到的假名一行、說明一行；四顆按鈕分兩排（套用是主要的）
+                    if root.ws == 0 && root.side-tab == 1: VerticalLayout {
+                        vertical-stretch: 2;
+                        padding: 12px;
+                        spacing: 6px;
+                        alignment: start;
+                        Text { text: root.ws-texts[4]; font-size: 12px; opacity: 0.75; }
+                        Rectangle {
+                            height: 28px;
+                            border-radius: 4px;
+                            border-width: 1px;
+                            border-color: Palette.border;
+                            background: Palette.alternate-background;
+                            Text { x: 8px; text: root.preview-line1; font-size: 14px; vertical-alignment: center; height: parent.height; }
+                        }
+                        Text { text: root.ws-texts[5]; font-size: 12px; opacity: 0.75; }
+                        Rectangle {
+                            height: 28px;
+                            border-radius: 4px;
+                            border-width: 2px;
+                            border-color: Palette.accent-background;
+                            background: Palette.control-background;
+                            Text { x: 8px; text: root.kana-line; font-size: 13px; vertical-alignment: center; height: parent.height; }
+                        }
+                        Text { text: root.tab-texts[13]; font-size: 13px; wrap: word-wrap; }
+                        Text { text: root.tab-texts[14]; font-size: 12px; opacity: 0.75; wrap: word-wrap; }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: start;
+                            SmallBtn { text: root.tab-texts[0]; }
+                            SmallBtn { text: root.tab-texts[1]; }
+                        }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: start;
+                            SmallBtn { text: root.tab-texts[2]; }
+                            SmallBtn { text: root.tab-texts[3]; }
+                        }
+                    }
+                    // 翻譯頁：軌的下拉；三欄（行 40｜主歌詞｜這條軌），字太長省略；點一列＝跳到那一行
+                    if root.ws == 0 && root.side-tab == 2: VerticalLayout {
+                        vertical-stretch: 2;
+                        padding: 12px;
+                        spacing: 8px;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            height: 28px;
+                            Text { text: root.tab-texts[4]; font-size: 12px; opacity: 0.75; vertical-alignment: center; }
+                            Rectangle {
+                                horizontal-stretch: 1;
+                                border-radius: 4px;
+                                border-width: 1px;
+                                border-color: Palette.border;
+                                background: Palette.control-background;
+                                Text { x: 8px; text: root.tab-texts[5]; font-size: 12px; vertical-alignment: center; height: parent.height; }
+                                Path { x: parent.width - 20px; y: (parent.height - 8px) / 2; width: 10px; height: 8px; viewbox-width: 10; viewbox-height: 8; commands: "M 1 2 L 5 6 L 9 2"; stroke: Palette.foreground; stroke-width: 1.5px; }
+                            }
+                        }
+                        Rectangle {
+                            vertical-stretch: 1;
+                            border-width: 1px;
+                            border-color: Palette.border;
+                            background: Palette.control-background;
+                            VerticalLayout {
+                                padding: 1px;
+                                alignment: start;
+                                Rectangle {
+                                    height: 24px;
+                                    background: Palette.alternate-background;
+                                    HorizontalLayout {
+                                        padding-left: 6px;
+                                        spacing: 6px;
+                                        Text { width: 40px; text: root.tab-texts[6]; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                                        Text { width: (parent.width - 64px) / 2; text: root.tab-texts[7]; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                                        Text { width: (parent.width - 64px) / 2; text: root.tab-texts[8]; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                                    }
+                                }
+                                for n[i] in root.tr-num: Rectangle {
+                                    height: 26px;
+                                    background: i == 1 ? Palette.selection-background.transparentize(0.8) : transparent;
+                                    HorizontalLayout {
+                                        padding-left: 6px;
+                                        padding-right: 6px;
+                                        spacing: 6px;
+                                        Text { width: 40px; text: n; font-size: 12px; vertical-alignment: center; opacity: 0.75; }
+                                        Text { width: (parent.width - 64px) / 2; text: root.tr-main[i]; font-size: 12px; vertical-alignment: center; overflow: elide; }
+                                        Text {
+                                            width: (parent.width - 64px) / 2;
+                                            text: root.tr-text[i] == "" ? "—" : root.tr-text[i];
+                                            opacity: root.tr-text[i] == "" ? 0.45 : 1;
+                                            font-size: 12px;
+                                            vertical-alignment: center;
+                                            overflow: elide;
+                                        }
+                                    }
+                                    Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; opacity: 0.5; }
+                                }
+                            }
+                        }
+                    }
+                    // 驗證頁：三欄排不下（Qt 版窄時訊息被切掉）→ 每一項兩行：圖示＋位置（粗）＋嚴重度（右），下一行訊息；選到的那一項訊息整句換行
+                    if root.ws == 0 && root.side-tab == 3: VerticalLayout {
+                        vertical-stretch: 2;
+                        padding: 12px;
+                        spacing: 8px;
+                        Rectangle {
+                            vertical-stretch: 1;
+                            border-width: 1px;
+                            border-color: Palette.border;
+                            background: Palette.control-background;
+                            VerticalLayout {
+                                padding: 1px;
+                                alignment: start;
+                                for v[i] in root.vrows: Rectangle {
+                                    background: i == 0 ? Palette.selection-background.transparentize(0.8) : transparent;
+                                    VerticalLayout {
+                                        padding-left: 8px;
+                                        padding-right: 8px;
+                                        padding-top: 5px;
+                                        padding-bottom: 5px;
+                                        spacing: 2px;
+                                        HorizontalLayout {
+                                            spacing: 6px;
+                                            height: 18px;
+                                            Path { width: 14px; height: 14px; y: 2px; viewbox-width: 16; viewbox-height: 16; commands: "M 8 1 L 15.5 14.5 L 0.5 14.5 Z"; fill: #e0a000; }
+                                            Text { text: i == 0 ? root.ws-texts[11] : i == 1 ? root.ws-texts[12] : root.ws-texts[13]; font-size: 12px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; }
+                                            Text { text: root.ws-texts[10]; font-size: 11px; opacity: 0.7; vertical-alignment: center; }
+                                        }
+                                        Text {
+                                            height: i == 0 ? 51px : 17px;
+                                            vertical-alignment: top;
+                                            text: v;
+                                            font-size: 12px;
+                                            wrap: i == 0 ? word-wrap : no-wrap;
+                                            overflow: i == 0 ? TextOverflow.clip : TextOverflow.elide;
+                                        }
+                                    }
+                                    Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; opacity: 0.5; }
+                                }
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: start;
+                            SmallBtn { text: root.tab-texts[9]; }
+                            SmallBtn { text: root.tab-texts[10]; }
+                            SmallBtn { text: root.tab-texts[11]; }
+                        }
+                    }
+                    // 屬性（選到的單位）：放在可捲動的區域裡
+                    if root.ws != 0 || root.side-tab == 0: Flickable {
+                        vertical-stretch: 2;
+                        content-height: props-box.preferred-height;
+                        props-box := VerticalLayout {
+                            x: 0;
+                            y: 0;
+                            width: parent.width;
+                            padding: 12px;
+                            spacing: 8px;
+                            alignment: start;
+                            if root.empty: Text { text: root.texts[16]; font-size: 12px; opacity: 0.7; wrap: word-wrap; }
+                            for p[i] in (root.empty ? [] : root.props): HorizontalLayout {
+                                spacing: 8px;
+                                height: 28px;
+                                Text { text: p; width: 96px; font-size: 12px; opacity: 0.75; vertical-alignment: center; }
+                                Rectangle {
+                                    horizontal-stretch: 1;
+                                    border-radius: 4px;
+                                    border-width: 1px;
+                                    border-color: Palette.border;
+                                    background: Palette.control-background;
+                                    Text { x: 8px; text: root.prop-values[i]; font-size: 12px; vertical-alignment: center; height: parent.height; font-family: i < 2 ? "Consolas" : ""; }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // 分隔線（可拖）
+        Rectangle {
+            height: 5px;
+            background: Palette.alternate-background;
+            Rectangle { y: 2px; height: 1px; background: Palette.border; }
+        }
+        // 時間軸（橫跨全寬）：子元件一律寫明 x、y（Slint 沒寫的會置中）
+        Rectangle {
+            height: root.ws == 1 ? 122px : 216px;
+            clip: true;
+            background: Palette.background;
+            // 尺規
+            Rectangle {
+                x: 88px;
+                y: 0;
+                width: parent.width - 88px;
+                height: 24px;
+                for tk[i] in root.ticks: Rectangle {
+                    x: i * root.tick-w;
+                    y: 0;
+                    width: root.tick-w;
+                    height: parent.height;
+                    Rectangle { x: 0; y: 10px; width: 1px; height: 14px; background: Palette.foreground; opacity: 0.5; }
+                    for m in [1, 2, 3, 4]: Rectangle { x: m * root.tick-w / 5; y: 18px; width: 1px; height: 6px; background: Palette.foreground; opacity: 0.3; }
+                    Text { x: 4px; y: 0; height: 14px; text: tk; font-family: "Consolas"; font-size: 10px; opacity: 0.7; vertical-alignment: center; }
+                }
+                Rectangle { x: 0; y: parent.height - 1px; width: parent.width; height: 1px; background: Palette.border; }
+            }
+            // 波形（A-B 循環區疊在上面）
+            Rectangle {
+                x: 88px;
+                y: 24px;
+                width: parent.width - 88px;
+                height: 64px;
+                if !root.empty && root.fail == 0 && root.ab-loop: Rectangle { x: 168px; y: 0; width: 420px; height: parent.height; background: Palette.accent-background; opacity: 0.10; }
+                // 多段選取：每一段的範圍（x、w 是像素）
+                for r in root.sel-ranges: Rectangle { x: r.x * 1px; y: 0; width: r.w * 1px; height: parent.height; background: Palette.selection-background; opacity: 0.25; }
+                for a[i] in (root.empty || root.fail == 1 || root.fail == 2 ? [] : root.wave): Rectangle {
+                    x: i * 4px;
+                    y: (64px - 58px * a) / 2;
+                    width: 3px;
+                    height: 58px * a;
+                    background: Palette.foreground;
+                    opacity: 0.35;
+                }
+                Rectangle { x: 0; y: parent.height - 1px; width: parent.width; height: 1px; background: Palette.border; }
+            }
+            // 列與列之間的細線（主歌詞、讀音、翻譯）
+            for k in (root.simul-lane ? [120, 152, 182, 212] : [120, 152, 182]): Rectangle { x: 88px; y: k * 1px; width: parent.width - 88px; height: 1px; background: Palette.border; opacity: 0.5; }
+            // 單位方塊（主歌詞 92、讀音 124、翻譯 154）
+            for b in (root.empty ? [] : root.blocks): Rectangle {
+                x: 88px + b.x * 1px + 1px;
+                y: b.lane == 0 ? 92px : b.lane == 1 ? 124px : b.lane == 3 ? 155px : root.simul-lane ? 185px : 155px;
+                width: b.w * 1px - 2px;
+                height: b.lane == 0 ? 26px : 24px;
+                border-radius: 3px;
+                border-width: b.selected ? 2px : 1px;
+                border-color: b.selected ? Palette.accent-background : Palette.border;
+                background: b.lane == 0 ? Palette.control-background : Palette.alternate-background;
+                Text { x: 5px; y: 0; text: b.text; font-size: b.lane == 0 ? 13px : 11px; vertical-alignment: center; height: parent.height; overflow: elide; width: parent.width - 8px; }
+            }
+            // 左欄：列名（蓋在最上面，捲動時不動）
+            Rectangle {
+                x: 0;
+                y: 0;
+                width: 88px;
+                height: parent.height;
+                background: Palette.alternate-background;
+                for l[i] in root.lanes: Text {
+                    x: 10px;
+                    y: i == 0 ? 0px : i == 1 ? 24px : i == 2 ? 91px : i == 3 ? 123px : i == 4 ? 154px : 184px;
+                    height: i == 0 ? 24px : i == 1 ? 64px : 28px;
+                    text: l;
+                    font-size: 11px;
+                    vertical-alignment: center;
+                    opacity: 0.75;
+                }
+                Rectangle { x: parent.width - 1px; y: 0; width: 1px; height: parent.height; background: Palette.border; }
+            }
+            // 播放頭
+            if !root.empty && root.fail == 0: Rectangle { x: 88px + root.playhead-x; y: 0; width: 2px; height: parent.height; background: #e04040; }
+            if !root.empty && root.fail == 0: Path { x: 88px + root.playhead-x - 5px; y: 0; width: 12px; height: 8px; viewbox-width: 12; viewbox-height: 8; commands: "M 0 0 L 12 0 L 6 8 Z"; fill: #e04040; }
+            // 音檔遺失、音訊載入失敗：蓋一層寫原因與按鈕
+            if root.fail == 1 || root.fail == 2: Rectangle {
+                x: 88px;
+                y: 24px;
+                width: parent.width - 88px;
+                height: parent.height - 24px;
+                background: Palette.background;
+                FailBox {
+                    x: 0;
+                    y: 0;
+                    width: parent.width;
+                    height: parent.height;
+                    title: root.fail-title;
+                    detail: root.fail-detail;
+                    buttons: root.fail-buttons;
+                }
+            }
+            // 縮放列（人體工學草稿 §1；右上角常駐）：− 滑桿 ＋｜整首｜選取｜跟隨｜顯示範圍
+            if root.zoom-bar: Rectangle {
+                x: parent.width - self.width - 8px;
+                y: 0;
+                width: zb.preferred-width + 16px;
+                height: 24px;
+                background: Palette.alternate-background;
+                border-width: 1px;
+                border-color: Palette.border;
+                border-radius: 4px;
+                zb := HorizontalLayout {
+                    x: 8px;
+                    width: parent.width - 16px;
+                    spacing: 6px;
+                    Text { text: "−"; font-size: 14px; vertical-alignment: center; }
+                    Rectangle {
+                        width: 90px;
+                        Rectangle { y: (parent.height - 3px) / 2; height: 3px; background: Palette.border; }
+                        Rectangle { x: parent.width * 0.62 - 6px; y: (parent.height - 12px) / 2; width: 12px; height: 12px; border-radius: 6px; background: Palette.accent-background; }
+                    }
+                    Text { text: "+"; font-size: 14px; vertical-alignment: center; }
+                    Rectangle { width: 1px; background: Palette.border; }
+                    Text { text: root.zoom-texts[0]; font-size: 11px; vertical-alignment: center; }
+                    Text { text: root.zoom-texts[1]; font-size: 11px; vertical-alignment: center; }
+                    Rectangle { width: 1px; background: Palette.border; }
+                    Text { text: root.zoom-texts[2]; font-size: 11px; vertical-alignment: center; }
+                    Rectangle { width: 1px; background: Palette.border; }
+                    Text { text: root.zoom-range; font-size: 11px; font-family: "Consolas"; vertical-alignment: center; }
+                }
+            }
+            // 縮放時游標旁浮出的範圍
+            if root.zoom-toast != "": Rectangle {
+                x: 88px + root.playhead-x + 60px;
+                y: 40px;
+                width: zt.preferred-width + 20px;
+                height: 26px;
+                border-radius: 13px;
+                background: Palette.foreground;
+                opacity: 0.85;
+                zt := Text { text: root.zoom-toast; color: Palette.background; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; width: parent.width; height: parent.height; }
+            }
+            // 空狀態：蓋一層寫「尚未載入音訊」
+            if root.empty && root.fail != 1 && root.fail != 2: Rectangle {
+                x: 88px;
+                y: 24px;
+                width: parent.width - 88px;
+                height: parent.height - 24px;
+                background: Palette.background;
+                Text { text: root.texts[14]; font-size: 14px; opacity: 0.7; horizontal-alignment: center; vertical-alignment: center; width: parent.width; height: parent.height; }
+            }
+        }
+        // 校對：時間軸下面接驗證（嚴重度、位置、訊息）
+        if root.ws == 2: Rectangle {
+            height: 5px;
+            background: Palette.alternate-background;
+            Rectangle { y: 2px; height: 1px; background: Palette.border; }
+        }
+        if root.ws == 2: Rectangle {
+            height: 132px;
+            VerticalLayout {
+                PanelHead { title: root.ws-texts[3]; }
+                Rectangle {
+                    height: 24px;
+                    background: Palette.alternate-background;
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        spacing: 0;
+                        Text { text: root.ws-texts[6]; width: 96px; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                        Text { text: root.ws-texts[7]; width: 160px; font-size: 11px; font-weight: 600; vertical-alignment: center; }
+                        Text { text: root.ws-texts[8]; font-size: 11px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; }
+                    }
+                }
+                for v[i] in root.vrows: Rectangle {
+                    height: 26px;
+                    background: i == 0 ? Palette.selection-background.transparentize(0.8) : transparent;
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        spacing: 0;
+                        HorizontalLayout {
+                            width: 96px;
+                            spacing: 6px;
+                            Path { width: 14px; height: 14px; y: 6px; viewbox-width: 16; viewbox-height: 16; commands: "M 8 1 L 15.5 14.5 L 0.5 14.5 Z"; fill: #e0a000; }
+                            Text { text: root.ws-texts[10]; font-size: 12px; vertical-alignment: center; }
+                        }
+                        Text { text: i == 0 ? root.ws-texts[11] : i == 1 ? root.ws-texts[12] : root.ws-texts[13]; width: 160px; font-size: 12px; vertical-alignment: center; }
+                        Text { text: v; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                    }
+                }
+            }
+        }
+        // 狀態列
+        Rectangle {
+            height: 26px;
+            background: Palette.alternate-background;
+            Rectangle { x: 0; y: 0; height: 1px; background: Palette.border; }
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 6px;
+                spacing: 0;
+                Text { text: root.texts[11]; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                for f in root.status-fields: HorizontalLayout {
+                    spacing: 0;
+                    Rectangle { width: 1px; background: Palette.border; }
+                    Text { text: f; font-size: 12px; vertical-alignment: center; horizontal-alignment: center; width: self.preferred-width + 20px; }
+                }
+            }
+        }
+    }
+    // 試玩列（右下角，可收起）：只改這張藍圖的顯示，不存任何東西
+    if root.play: Rectangle {
+        x: parent.width - self.width - 16px;
+        y: parent.height - self.height - 40px;
+        width: root.play-open ? 560px : 132px;
+        height: root.play-open ? 252px : 34px;
+        border-radius: 8px;
+        border-width: 1px;
+        border-color: Palette.accent-background;
+        background: Palette.background;
+        drop-shadow-blur: 12px;
+        drop-shadow-color: #00000055;
+        if !root.play-open: Text {
+            text: "藍圖試玩 ▴";
+            font-size: 13px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            width: parent.width;
+            height: parent.height;
+        }
+        if !root.play-open: TouchArea { mouse-cursor: pointer; clicked => { root.play-open = true; } }
+        pcol := VerticalLayout {
+            visible: root.play-open;
+            x: 10px;
+            y: 10px;
+            width: parent.width - 20px;
+            height: parent.height - 20px;
+            alignment: start;
+            spacing: 8px;
+            HorizontalLayout {
+                spacing: 8px;
+                Text { text: "藍圖試玩（假資料，不會存檔，也不會動到你的檔案）"; font-weight: 600; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; }
+                Rectangle {
+                    width: 26px;
+                    height: 22px;
+                    border-radius: 4px;
+                    background: pmin.has-hover ? Palette.control-background : transparent;
+                    Text { text: "▾"; horizontal-alignment: center; vertical-alignment: center; }
+                    pmin := TouchArea { mouse-cursor: pointer; clicked => { root.play-open = false; } }
+                }
+            }
+            if root.play-note != "": Text { text: root.play-note; font-size: 12px; wrap: word-wrap; color: Palette.accent-background; }
+            PlayRow { label: "右欄分頁"; items: ["屬性", "讀音", "翻譯", "驗證"]; current: root.ws == 0 ? root.side-tab : -1; picked(i) => { root.ws = 0; root.side-tab = i; } }
+            PlayRow { label: "預覽"; items: ["右側", "上方（完整）", "上方（精簡條）", "收起"]; current: root.pv-mode; picked(i) => { root.pv-mode = i; } }
+            PlayRow { label: "工作區"; items: ["打點", "文字整備", "校對"]; current: root.ws; picked(i) => { root.ws = i; } }
+            PlayRow { label: "外觀"; items: ["淺色", "深色"]; current: root.dark ? 1 : 0; picked(i) => { root.dark = i == 1; } }
+            PlayRow { label: "對話框"; items: ["選項外觀頁 B-6", "辨識結果 B-7", "指定角色 B-8"]; current: -1; picked(i) => { root.play-dialog(i); } }
+        }
+    }
+}
+
+// ── 選項「檢視」頁的樣稿（標籤欄 200、列高 32、組間 16）
+component BpRadio inherits HorizontalLayout {
+    in property <string> text;
+    in property <bool> on;
+    spacing: 8px;
+    height: 32px;
+    Rectangle {
+        width: 16px;
+        height: 16px;
+        y: 8px;
+        border-radius: 8px;
+        border-width: 1px;
+        border-color: root.on ? Palette.accent-background : Palette.border;
+        background: Palette.control-background;
+        if root.on: Rectangle { x: 4px; y: 4px; width: 8px; height: 8px; border-radius: 4px; background: Palette.accent-background; }
+    }
+    Text { text: root.text; vertical-alignment: center; font-size: 13px; }
+}
+
+component BpCombo inherits Rectangle {
+    in property <string> text;
+    width: 260px;
+    height: 32px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: Palette.border;
+    background: Palette.control-background;
+    Text { x: 10px; text: root.text; vertical-alignment: center; height: parent.height; font-size: 13px; }
+    Path { x: parent.width - 20px; y: 14px; width: 9px; height: 5px; viewbox-width: 8; viewbox-height: 5; commands: "M 0 0 L 4 5 L 8 0"; stroke: Palette.foreground; stroke-width: 1.2px; fill: transparent; }
+}
+
+component BpSlider inherits HorizontalLayout {
+    in property <float> v;
+    in property <string> label;
+    spacing: 10px;
+    height: 32px;
+    Rectangle {
+        width: 220px;
+        Rectangle { y: (parent.height - 4px) / 2; height: 4px; border-radius: 2px; background: Palette.border; }
+        Rectangle { x: 0; y: (parent.height - 4px) / 2; width: parent.width * root.v; height: 4px; border-radius: 2px; background: Palette.accent-background; }
+        Rectangle { x: parent.width * root.v - 8px; y: (parent.height - 16px) / 2; width: 16px; height: 16px; border-radius: 8px; background: Palette.accent-background; }
+    }
+    Text { text: root.label; vertical-alignment: center; font-size: 13px; font-family: "Consolas"; }
+}
+
+component BpLabelRow inherits HorizontalLayout {
+    in property <string> label;
+    spacing: 8px;
+    alignment: start;
+    Text { text: root.label; width: 200px; vertical-alignment: center; font-size: 13px; height: 32px; }
+}
+
+export component BpErgoSettings inherits Window {
+    width: 860px;
+    height: 720px;
+    background: Palette.background;
+    in property <[string]> pages;
+    in property <[string]> t;
+    HorizontalLayout {
+        // 左側分頁清單 180
+        Rectangle {
+            width: 180px;
+            background: Palette.alternate-background;
+            VerticalLayout {
+                padding: 8px;
+                spacing: 2px;
+                alignment: start;
+                for pg[i] in root.pages: Rectangle {
+                    height: 30px;
+                    border-radius: 4px;
+                    background: i == 1 ? Palette.selection-background.transparentize(0.6) : transparent;
+                    Text { x: 10px; text: pg; vertical-alignment: center; height: parent.height; font-size: 13px; font-weight: i == 1 ? 600 : 400; }
+                }
+            }
+            Rectangle { x: parent.width - 1px; width: 1px; background: Palette.border; }
+        }
+        VerticalLayout {
+            padding: 16px;
+            spacing: 8px;
+            alignment: start;
+            // 預覽
+            Text { text: root.t[0]; font-weight: 700; font-size: 14px; height: 28px; vertical-alignment: center; }
+            BpLabelRow { label: root.t[1]; BpRadio { text: root.t[2]; on: true; } BpRadio { text: root.t[3]; on: false; } BpRadio { text: root.t[4]; on: false; } }
+            BpLabelRow { label: root.t[5]; BpRadio { text: root.t[6]; on: false; } BpRadio { text: root.t[7]; on: true; } }
+            BpLabelRow { label: root.t[8]; BpRadio { text: root.t[9]; on: true; } BpRadio { text: root.t[10]; on: false; } BpSlider { v: 0.4; label: "100%"; } }
+            BpLabelRow {
+                label: "";
+                Rectangle {
+                    height: 32px;
+                    width: c1.preferred-width + 24px;
+                    border-radius: 4px;
+                    border-width: 1px;
+                    border-color: Palette.border;
+                    background: Palette.control-background;
+                    c1 := Text { text: root.t[11]; font-size: 13px; horizontal-alignment: center; vertical-alignment: center; width: parent.width; height: parent.height; }
+                }
+                Text { text: root.t[12]; font-size: 12px; opacity: 0.7; vertical-alignment: center; wrap: word-wrap; width: 260px; }
+            }
+            Rectangle { height: 8px; }
+            // 編輯畫面
+            Text { text: root.t[13]; font-weight: 700; font-size: 14px; height: 28px; vertical-alignment: center; }
+            BpLabelRow { label: root.t[14]; BpSlider { v: 0.33; label: "100%"; } }
+            BpLabelRow { label: root.t[15]; BpRadio { text: root.t[16]; on: false; } BpRadio { text: root.t[17]; on: true; } BpRadio { text: root.t[18]; on: false; } }
+            Rectangle { height: 8px; }
+            // 時間軸
+            Text { text: root.t[19]; font-weight: 700; font-size: 14px; height: 28px; vertical-alignment: center; }
+            BpLabelRow { label: root.t[20]; BpCombo { text: root.t[21]; } }
+            BpLabelRow { label: root.t[22]; BpCombo { text: root.t[23]; } }
+            BpLabelRow { label: ""; Text { text: root.t[27]; font-size: 12px; opacity: 0.7; wrap: word-wrap; width: 420px; } }
+            BpLabelRow { label: root.t[24]; BpCombo { text: root.t[25]; } }
+            Rectangle { height: 8px; }
+            Text { text: root.t[26]; font-size: 12px; opacity: 0.7; wrap: word-wrap; }
+        }
+    }
+}
+
+// 藍圖樣稿：「編輯 ▸ 特殊貼上（只貼時間）…」選平移方式（Qt 版 timeclip.py 的 ModeDialog）。
+// 一行說明＋三個單選（預設第一個；沒有音訊時「平移到播放頭」不能選）＋確定、取消。單選照確認過的畫法（crossreading.slint）。
+component BpPasteRadio inherits Rectangle {
+    in property <string> text;
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    min-height: Kit.row;
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        Rectangle {
+            width: 18px;
+            Rectangle {
+                y: (parent.height - self.height) / 2;
+                width: 16px;
+                height: 16px;
+                border-radius: 8px;
+                border-width: 1px;
+                border-color: root.checked ? Palette.accent-background : Palette.border;
+                if root.checked: Rectangle {
+                    x: 4px;
+                    y: 4px;
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 4px;
+                    background: Palette.accent-background;
+                }
+            }
+        }
+        Text {
+            text: root.text;
+            vertical-alignment: center;
+            wrap: word-wrap;
+            opacity: root.enabled ? 1 : 0.5;
+        }
+    }
+}
+
+export component BpPasteTimes inherits KDialog {
+    icon: @image-url("../../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 380px;
+    min-width: 300px;
+    in property <string> note;
+    in property <[string]> modes;
+    in property <int> current;
+    in property <bool> playhead-ok: true;
+    in property <string> ok-text;
+    in property <string> cancel-text;
+    VerticalLayout {
+        padding: 12px;
+        spacing: Kit.gap;
+        alignment: start;
+        Text { text: root.note; wrap: word-wrap; }
+        for m[i] in root.modes: BpPasteRadio {
+            text: m;
+            checked: i == root.current;
+            enabled: i != 1 || root.playhead-ok;
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            alignment: end;
+            KButton { text: root.ok-text; primary: true; }
+            KButton { text: root.cancel-text; }
+        }
+    }
+}
+
+// 藍圖樣稿：的特殊貼上（Qt 版 apps/karastella_studio/timeclip.py 的 ModeDialog；docs/design/time-clipboard.md §5）。
+// 一句說明＋「貼法」兩項＋「平移」四項（每項後面寫它的細節：選取的那一站與時間、播放頭的時間；沒有音訊時停用）＋試算…、取消。
+export struct BpChoice {
+    text: string,
+    detail: string,
+    checked: bool,
+    enabled: bool,
+}
+
+component BpChoiceGroup inherits VerticalLayout {
+    in property <string> title;
+    in property <[BpChoice]> items;
+    spacing: 4px;
+    Text { text: root.title; }
+    Rectangle {
+        border-width: 1px;
+        border-color: Palette.border;
+        border-radius: 3px;
+        VerticalLayout {
+            padding: 8px;
+            spacing: 2px;
+            for c in root.items: HorizontalLayout {
+                spacing: 16px;
+                alignment: start;
+                BpPasteRadio {
+                    text: c.text;
+                    checked: c.checked;
+                    enabled: c.enabled;
+                }
+                Text {
+                    text: c.detail;
+                    vertical-alignment: center;
+                    opacity: c.enabled ? 1 : 0.5;
+                }
+            }
+        }
+    }
+}
+
+export component BpPasteTimes65 inherits KDialog {
+    icon: @image-url("../../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 520px;
+    min-width: 420px;
+    in property <string> note;
+    in property <string> how-title;
+    in property <[BpChoice]> hows;
+    in property <string> shift-title;
+    in property <[BpChoice]> shifts;
+    in property <string> ok-text;
+    in property <string> cancel-text;
+    VerticalLayout {
+        padding: 12px;
+        spacing: Kit.gap;
+        alignment: start;
+        Text { text: root.note; wrap: word-wrap; }
+        BpChoiceGroup { title: root.how-title; items: root.hows; }
+        BpChoiceGroup { title: root.shift-title; items: root.shifts; }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            alignment: end;
+            KButton { text: root.ok-text; primary: true; }
+            KButton { text: root.cancel-text; }
+        }
+    }
+}
+
+// 藍圖樣稿：「一個都沒對上」——不開預覽，說明＋預設按鈕「照順序貼」（Qt 版是 QMessageBox）。
+// Rust 版的詢問平常用系統的訊息框（按鈕字改不了），這一個要「照順序貼」當按鈕，所以用自己的小對話框。
+export component BpNoMatch inherits KDialog {
+    icon: @image-url("../../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 380px;
+    min-width: 320px;
+    in property <string> body;
+    in property <string> ok-text;
+    in property <string> cancel-text;
+    VerticalLayout {
+        padding: 16px;
+        spacing: 14px;
+        alignment: start;
+        HorizontalLayout {
+            spacing: 14px;
+            alignment: start;
+            // 資訊記號：畫的圓＋白色的 i（ASCII，不靠特殊符號）
+            Rectangle {
+                width: 32px;
+                height: 32px;
+                border-radius: 16px;
+                background: Palette.accent-background;
+                Text {
+                    text: "i";
+                    color: Palette.accent-foreground;
+                    font-size: 20px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+            Text { text: root.body; wrap: word-wrap; horizontal-stretch: 1; }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            alignment: end;
+            KButton { text: root.ok-text; primary: true; }
+            KButton { text: root.cancel-text; }
+        }
+    }
+}
+
+// 藍圖樣稿：「工具 ▸ 修復捷徑…」（Qt 版 apps/karastella_studio/links.py 的 LinksDialog）。
+// 一句說明＋五個勾選（開始功能表、桌面各兩個，登入時啟動一個）＋確定、取消。每一列的現況寫在勾選下面一行（Qt 版接在同一行後面）；
+// 同名但不是 Karastella 的捷徑不能勾、現況用警示色。確定之後的「要執行下列動作嗎？」與結果，和 Qt 版一樣用系統的訊息框。
+export struct BpLinkRow {
+    text: string,
+    status: string,
+    checked: bool,
+    // 0＝現在有／沒有、1＝指向舊的位置（會修）、2＝同名但不是 Karastella（不動、不能勾）
+    tone: int,
+}
+
+export component BpLinks inherits KDialog {
+    icon: @image-url("../../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 560px;
+    min-width: 420px;
+    in property <string> note;
+    in property <[BpLinkRow]> rows;
+    in property <string> ok-text;
+    in property <string> cancel-text;
+    VerticalLayout {
+        padding: 12px;
+        spacing: Kit.gap;
+        alignment: start;
+        Text { text: root.note; wrap: word-wrap; }
+        for r in root.rows: VerticalLayout {
+            spacing: 0px;
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                height: 26px;
+                Rectangle {
+                    width: 18px;
+                    Rectangle {
+                        y: (parent.height - self.height) / 2;
+                        width: 16px;
+                        height: 16px;
+                        border-radius: 3px;
+                        border-width: 1px;
+                        border-color: r.checked ? Palette.accent-background : Palette.border;
+                        background: r.checked ? Palette.accent-background : Palette.control-background;
+                        opacity: r.tone == 2 ? 0.45 : 1;
+                        if r.checked: Path {
+                            x: 3px;
+                            y: 4px;
+                            width: 10px;
+                            height: 8px;
+                            viewbox-width: 10;
+                            viewbox-height: 8;
+                            commands: "M 1 4 L 4 7 L 9 1";
+                            stroke: Palette.accent-foreground;
+                            stroke-width: 1.6px;
+                            fill: transparent;
+                        }
+                    }
+                }
+                Text { text: r.text; vertical-alignment: center; opacity: r.tone == 2 ? 0.5 : 1; }
+            }
+            HorizontalLayout {
+                padding-left: 26px;
+                spacing: 4px;
+                if r.tone == 2: KGlyph { name: "warn"; width: 14px; height: 14px; size: 14px; }
+                Text {
+                    text: r.status;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                    opacity: r.tone == 2 ? 0.9 : 0.65;
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            alignment: end;
+            padding-top: 4px;
+            KButton { text: root.ok-text; primary: true; }
+            KButton { text: root.cancel-text; }
+        }
+    }
+}

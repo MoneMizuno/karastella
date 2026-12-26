@@ -1,0 +1,41 @@
+{
+  "diagnostics": [],
+  "items": [
+    {
+      "basis": "a_or_b",
+      "host": 2,
+      "item": "reading",
+      "line": 11
+    },
+    {
+      "basis": "a_or_b",
+      "host": 4,
+      "item": "reading",
+      "line": 14
+    },
+    {
+      "basis": "a_or_b",
+      "host": 8,
+      "item": "reading",
+      "line": 16
+    },
+    {
+      "cue": 2,
+      "item": "cue_line",
+      "line": 11,
+      "row": 1
+    },
+    {
+      "cue": 4,
+      "item": "cue_line",
+      "line": 14,
+      "row": 1
+    },
+    {
+      "cue": 8,
+      "item": "cue_line",
+      "line": 16,
+      "row": 1
+    }
+  ]
+}

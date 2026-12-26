@@ -1,0 +1,217 @@
+{
+ "說明": "Windows 版發行物實際編進去的 Qt 第三方元件（Qt6Core、Gui、Network、OpenGL、Widgets、Qml、QmlMeta、QmlModels、QmlWorkerScript、Quick 與 qwindows、qmodernwindowsstyle、qico 外掛、QtQml 與 QtQuick 的 QML 外掛）。id 是原始碼包裡 qt_attribution.json 的 Id；tools/qt_licenses.py 解出授權檔，tools/third_party.py 收錄。沒有列的是其他平台（Wayland、X11、macOS、Android、WebAssembly）、建置工具、Qt Test、範例，或發行物沒有帶的模組與外掛（JPEG、SQL、D-Bus、QtQuick.Layouts、Quick Controls 的 Material 樣式；Pixman 只用在 ARM）。",
+ "version": "6.11.2",
+ "components": [
+  {
+   "id": "blake2",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "doubleconversion",
+   "pkg": "qtbase",
+   "module": "Qt Core",
+   "note": "Qt 在 Windows 的預設設定內建；發行版的 DLL 裡沒有可辨認的字串"
+  },
+  {
+   "id": "easing",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "md4",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "md5",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "pcre2",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "pcre2-sljit",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "rfc6234",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "sha1",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "sha3_endian",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "sha3_keccak",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "siphash",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "tinycbor",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "zlib",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "tika-mimetypes",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "unicode-character-database",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "unicode-cldr",
+   "pkg": "qtbase",
+   "module": "Qt Core"
+  },
+  {
+   "id": "tlexpected",
+   "pkg": "qtbase",
+   "module": "Qt 各模組（內部型別）"
+  },
+  {
+   "id": "d3d12memoryallocator",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "vulkanmemoryallocator",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "emoji-segmenter",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "freetype",
+   "pkg": "qtbase",
+   "module": "Qt Gui、Windows 平台外掛"
+  },
+  {
+   "id": "freetype-zlib",
+   "pkg": "qtbase",
+   "module": "Qt Gui、Windows 平台外掛"
+  },
+  {
+   "id": "freetype-bdf",
+   "pkg": "qtbase",
+   "module": "Qt Gui、Windows 平台外掛"
+  },
+  {
+   "id": "freetype-pcf",
+   "pkg": "qtbase",
+   "module": "Qt Gui、Windows 平台外掛"
+  },
+  {
+   "id": "harfbuzz-ng",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "icc-srgb-color-profile",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "libpng",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "md4c",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "opengl-headers",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "opengl-es2-headers",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "grayraster",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "smooth-scaling-algorithm",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "xserverhelper",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "rhi-miniengine-d3d12-mipmap",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "aglfn",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "vulkan-xml-spec",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "webgradients",
+   "pkg": "qtbase",
+   "module": "Qt Gui"
+  },
+  {
+   "id": "psl-data",
+   "pkg": "qtbase",
+   "module": "Qt Network"
+  },
+  {
+   "id": "libpsl",
+   "pkg": "qtbase",
+   "module": "Qt Network"
+  },
+  {
+   "id": "wintab",
+   "pkg": "qtbase",
+   "module": "Windows 平台外掛（qwindows）"
+  },
+  {
+   "id": "masm",
+   "pkg": "qtdeclarative",
+   "module": "Qt Qml"
+  }
+ ]
+}

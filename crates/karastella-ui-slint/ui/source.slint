@@ -1,0 +1,67 @@
+// Studio Rust 版原始碼模式的「套用原始碼的修改」（spec/source-mode.md；Qt 版 apps/karastella_studio/source_mode.py 的 ask）。
+// 切回歌詞表、文字改過時開：讀回的試算（行數、改了幾行、時間標籤、讀的時候的錯誤與警告、放不下的東西）與三顆按鈕。
+//   ┌ 套用原始碼的修改 ──────────────────────────┐
+//   │ 行數：12 → 13，改了 2 行                       │
+//   │ 時間標籤：48 → 51                              │
+//   │ 讀的時候：錯誤 0、警告 1（之後在驗證面板看得到）  │
+//   │                 [放棄修改] [繼續編輯] [套用]    │
+//   └──────────────────────────────────────────┘
+// 預設按鈕是「套用」（讀不回來時沒有「套用」，預設是「繼續編輯」）；Esc＝繼續編輯。
+import { Palette } from "std-widgets.slint";
+import { KDialog, Kit, KButton } from "kit.slint";
+
+export component StudioSourceAsk inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    in property <string> text;
+    in property <bool> can-apply: true;
+    in property <string> apply-text;
+    in property <string> edit-text;
+    in property <string> discard-text;
+    callback apply();
+    callback keep-editing();
+    callback discard();
+    preferred-width: 480px;
+    min-width: max(360px, root.body-min-width);
+    FocusScope {
+        // 只收往上冒的鍵：Tab 與遙控器的方向鍵不停在這裡（停了看不見）
+        focus-on-tab-navigation: false;
+        key-pressed(e) => {
+            // 按住不放的重複不算：不然一次關掉兩層
+            if e.text == Key.Escape {
+                if !e.repeat { root.keep-editing(); }
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            alignment: start;
+            padding: 16px;
+            spacing: 12px;
+            Text {
+                text: root.text;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: Kit.gap;
+                // 順序同 Qt 版：主要的動作在最左邊
+                if root.can-apply: KButton {
+                    text: root.apply-text;
+                    primary: true;
+                    clicked => { root.apply(); }
+                }
+                KButton {
+                    text: root.discard-text;
+                    clicked => { root.discard(); }
+                }
+                KButton {
+                    text: root.edit-text;
+                    primary: !root.can-apply;
+                    clicked => { root.keep-editing(); }
+                }
+            }
+        }
+    }
+}

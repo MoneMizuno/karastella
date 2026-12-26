@@ -1,0 +1,79 @@
+[
+  {
+    "at": {
+      "src_line": 2,
+      "tag": 1
+    },
+    "code": "reading.ruby_numbering",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "number": 6
+    },
+    "at": {
+      "src_line": 7,
+      "tag": 6
+    },
+    "code": "reading.ruby_unused",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "first": 8,
+      "second": 10
+    },
+    "at": {
+      "line": 12,
+      "src_line": 10,
+      "tag": 9,
+      "word": 13
+    },
+    "code": "reading.ruby_overlap",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "number": 10
+    },
+    "at": {
+      "src_line": 10,
+      "tag": 9
+    },
+    "code": "reading.ruby_unused",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "number": 11
+    },
+    "at": {
+      "src_line": 11,
+      "tag": 10
+    },
+    "code": "reading.ruby_unused",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "reason": "fields"
+    },
+    "at": {
+      "src_line": 12,
+      "tag": 11
+    },
+    "code": "reading.ruby_invalid",
+    "severity": "error"
+  },
+  {
+    "args": {
+      "reason": "reading"
+    },
+    "at": {
+      "src_line": 13,
+      "tag": 12
+    },
+    "code": "reading.ruby_invalid",
+    "severity": "error"
+  }
+]

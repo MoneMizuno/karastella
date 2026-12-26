@@ -1,0 +1,8 @@
+# 014 新增的 Script Info 鍵（ass §7.1；ir-reference §4.2）：原檔沒有 Title，在曲目資訊加了標題（new）→
+# Title: 錨在 [Script Info] 最後一個鍵之後（不在檔首；註解行不算鍵）。
+format = "ass"
+roundtrip = "lossless"
+[[write]]
+id = "new"
+to = "ass"
+set_title = "Sample"

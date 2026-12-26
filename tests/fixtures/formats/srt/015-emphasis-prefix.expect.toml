@@ -1,0 +1,16 @@
+# 015 強調與前綴（srt §6.3；§11 SRT-2；formats/README §10.12 S-4），用 IR 當來源（三行都有 srt.markup 模板）：
+# 強調輸出成粗體（bold）：第 1 行的強調單位包 <b>，有強調的行不照模板寫（模板的 <i> 列 loss.format_attrs）；
+# 不輸出粗體（plain）：照模板，強調列 loss.emphasis；
+# 前綴重建（prefix）：寫了前綴的行文字和模板不同 → 不照模板（loss.format_attrs），沒有演唱者的第 3 行照模板。
+format = "srt"
+[[write]]
+id = "bold"
+to = "srt"
+emphasis_bold = true
+[[write]]
+id = "plain"
+to = "srt"
+[[write]]
+id = "prefix"
+to = "srt"
+prefix = "rebuild"

@@ -1,0 +1,22 @@
+[
+  {
+    "at": {
+      "line": 4,
+      "src_line": 3
+    },
+    "code": "ass.unknown_style",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 7,
+      "src_line": 4
+    },
+    "code": "ass.unknown_style",
+    "severity": "info"
+  },
+  {
+    "code": "ass.missing_script_type",
+    "severity": "info"
+  }
+]

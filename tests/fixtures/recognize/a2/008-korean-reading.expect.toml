@@ -1,0 +1,6 @@
+format = "a2"
+recognize = ["split"]
+roundtrip = "lossless"
+canonical = true
+# simple 不放在 via：寫成 Simple LRC 時逐字時間寫不出，依據 (b) 不成立，讀回來的分法不同（模擬讀回列出）
+via = ["spec", "dot"]

@@ -1,0 +1,7 @@
+# 406 主軌沒有歌詞行：同時歌詞行（都沒有配對，屬於「第一行之前」）接在檔頭之後（lrc-family §7.1 第 1 點）。
+format = "a2"
+roundtrip = "lossless"
+[[write]]
+id = "sim"
+to = "a2"
+to_simultaneous = [0, 1]

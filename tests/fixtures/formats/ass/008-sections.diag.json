@@ -1,0 +1,68 @@
+[
+  {
+    "args": {
+      "kind": "key_case"
+    },
+    "at": {
+      "src_line": 4
+    },
+    "code": "ass.player_mismatch",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "key": "scripttype"
+    },
+    "at": {
+      "src_line": 4
+    },
+    "code": "meta.duplicate_tag",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "key": "Title"
+    },
+    "at": {
+      "src_line": 6
+    },
+    "code": "meta.duplicate_tag",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 7
+    },
+    "code": "ass.stray_event",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 9
+    },
+    "code": "ass.unknown_section",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 14
+    },
+    "code": "ass.unknown_section",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 11,
+      "src_line": 15
+    },
+    "code": "ass.unknown_style",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 24
+    },
+    "code": "ass.stray_event",
+    "severity": "info"
+  }
+]

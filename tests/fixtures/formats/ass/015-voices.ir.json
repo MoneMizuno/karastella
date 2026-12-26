@@ -1,0 +1,282 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "after_line": 2,
+        "key": "ScriptType",
+        "origin": "ass",
+        "raw": "ScriptType: v4.00+",
+        "value": "v4.00+"
+      },
+      {
+        "after_line": 2,
+        "key": "PlayResX",
+        "origin": "ass",
+        "raw": "PlayResX: 1920",
+        "value": "1920"
+      },
+      {
+        "after_line": 2,
+        "key": "PlayResY",
+        "origin": "ass",
+        "raw": "PlayResY: 1080",
+        "value": "1080"
+      }
+    ]
+  },
+  "next_id": 29,
+  "singers": [
+    {
+      "id": 15,
+      "name": "Ann"
+    }
+  ],
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "ass",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "[Script Info]"
+        },
+        {
+          "id": 3,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 4,
+          "kind": "passthrough",
+          "raw": "[V4+ Styles]"
+        },
+        {
+          "id": 5,
+          "kind": "passthrough",
+          "raw": "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding"
+        },
+        {
+          "id": 6,
+          "kind": "passthrough",
+          "raw": "Style: Default,Arial,72,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,2,20,20,20,1"
+        },
+        {
+          "id": 7,
+          "kind": "passthrough",
+          "raw": "Style: Heavy,Arial,72,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,3,0,2,20,20,20,1"
+        },
+        {
+          "id": 8,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 9,
+          "kind": "passthrough",
+          "raw": "[Events]"
+        },
+        {
+          "id": 10,
+          "kind": "passthrough",
+          "raw": "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+        },
+        {
+          "end": 3000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k40}春{\\k20}{\\k40}の{\\k100}風",
+            "ass.style": "Default"
+          },
+          "id": 11,
+          "raw": "Dialogue: 0,0:00:01.00,0:00:03.00,Default,Ann,0,0,0,,{\\k40}春{\\k20}{\\k40}の{\\k100}風",
+          "seg_manual": true,
+          "singers": [
+            15
+          ],
+          "start": 1000,
+          "words": [
+            {
+              "end": 1400,
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 12,
+              "text": "春"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 13,
+              "start": 1600,
+              "text": "の"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 14,
+              "start": 2000,
+              "text": "風"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k100}夏{\\k100}空",
+            "ass.style": "Default"
+          },
+          "id": 16,
+          "raw": "Dialogue: 0,0:00:04.00,0:00:06.00,Default,,0,0,0,,{\\k100}夏{\\k100}空",
+          "seg_manual": true,
+          "start": 4000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 17,
+              "text": "夏"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 18,
+              "start": 5000,
+              "text": "空"
+            }
+          ]
+        },
+        {
+          "end": 9000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k50}秋{\\k50}の{\\k100}月",
+            "ass.style": "Default"
+          },
+          "id": 19,
+          "raw": "Dialogue: 0,0:00:07.00,0:00:09.00,Default,,0,0,0,,{\\k50}秋{\\k50}の{\\k100}月",
+          "seg_manual": true,
+          "start": 7000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 20,
+              "text": "秋"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 21,
+              "start": 7500,
+              "text": "の"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 22,
+              "start": 8000,
+              "text": "月"
+            }
+          ]
+        },
+        {
+          "end": 12000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k100}冬{\\k100}雪",
+            "ass.style": "Heavy"
+          },
+          "id": 23,
+          "raw": "Dialogue: 0,0:00:10.00,0:00:12.00,Heavy,,0,0,0,,{\\k100}冬{\\k100}雪",
+          "seg_manual": true,
+          "start": 10000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 24,
+              "text": "冬"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 25,
+              "start": 11000,
+              "text": "雪"
+            }
+          ]
+        },
+        {
+          "end": 15000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\an8}{\\k100}花{\\k100}火",
+            "ass.style": "Default"
+          },
+          "id": 26,
+          "raw": "Dialogue: 0,0:00:13.00,0:00:15.00,Default,,0,0,0,,{\\an8}{\\k100}花{\\k100}火",
+          "seg_manual": true,
+          "start": 13000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 27,
+              "text": "花"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 28,
+              "start": 14000,
+              "text": "火"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

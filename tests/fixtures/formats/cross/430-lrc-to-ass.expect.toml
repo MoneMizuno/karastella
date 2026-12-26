@@ -1,0 +1,10 @@
+format = "a2"
+via = ["ass"]
+[[write]]
+id = "ass"
+to = "ass"
+[[write]]
+id = "ass-k"
+to = "ass"
+ass_karaoke = "k"
+reading = "ruby"

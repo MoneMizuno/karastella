@@ -1,0 +1,82 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "WEBVTT",
+        "origin": "vtt",
+        "raw": "WEBVTT",
+        "value": ""
+      }
+    ]
+  },
+  "next_id": 11,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "final_newline": true,
+    "format": "vtt",
+    "newline": "lf",
+    "options": {
+      "vtt.hours": "omit"
+    },
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "STYLE\n::cue { color: lime }"
+        },
+        {
+          "id": 3,
+          "kind": "passthrough",
+          "raw": "NOTE a comment\nspanning lines"
+        },
+        {
+          "end": 2000,
+          "id": 4,
+          "raw": "00:01.000 --> 00:02.000\na\nnext-id",
+          "start": 1000,
+          "words": [
+            {
+              "id": 5,
+              "text": "a\nnext-id"
+            }
+          ]
+        },
+        {
+          "end": 4000,
+          "id": 6,
+          "raw": "00:03.000 --> 00:04.000\nb",
+          "start": 3000,
+          "words": [
+            {
+              "id": 7,
+              "text": "b"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "kind": "passthrough",
+          "raw": "REGION\nid:r1"
+        },
+        {
+          "id": 9,
+          "kind": "passthrough",
+          "raw": "just some words"
+        },
+        {
+          "id": 10,
+          "kind": "passthrough",
+          "raw": "lonely\n00:05.000 --> ??"
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

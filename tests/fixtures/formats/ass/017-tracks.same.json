@@ -1,0 +1,46 @@
+{
+  "ext": "ass",
+  "losses": [
+    {
+      "code": "loss.pair_time",
+      "count": 2,
+      "positions": [
+        {
+          "line": 20,
+          "track": 16
+        },
+        {
+          "line": 31,
+          "track": 25,
+          "word": 27
+        }
+      ]
+    },
+    {
+      "code": "loss.track",
+      "count": 1,
+      "positions": [
+        {
+          "line": 39,
+          "track": 36
+        }
+      ]
+    },
+    {
+      "code": "loss.unpaired_line",
+      "count": 1,
+      "positions": [
+        {
+          "line": 22,
+          "track": 16
+        }
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "code": "export.ass_no_bom",
+      "severity": "info"
+    }
+  ]
+}

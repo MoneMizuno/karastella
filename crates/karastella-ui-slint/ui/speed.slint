@@ -1,0 +1,112 @@
+// Studio Rust 版的「播放 ▸ 速度 ▸ 自訂…」（Qt 版 transport.py 的 custom_speed，QInputDialog.getDouble）。
+// 值的檢查與套用在 Rust（src/studio_speed.rs）；這裡只畫。
+//
+// ┌ 自訂速度 ──────────────────┐
+// │ 速度（0.5×～1.5×）：             │
+// │ [ 1.25 ][▴▾]                      │  ← 小數兩位；上下小鈕、上下鍵、有焦點時的滾輪一次 0.05；看不懂時框變紅
+// │                    [確定] [取消]  │
+// └────────────────────────┘
+import { LineEdit, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KButton, KStack } from "kit.slint";
+
+export component StudioSpeedDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 300px;
+    min-width: max(260px, root.body-min-width);
+    in property <string> label;
+    in-out property <string> value;
+    in property <bool> invalid;
+    in property <string> ok-text;
+    in property <string> cancel-text;
+    callback nudge(int);
+    callback ok();
+    callback cancel();
+
+    FocusScope {
+        // 只收往上冒的鍵：Tab 與遙控器的方向鍵不停在這裡（停了看不見）
+        focus-on-tab-navigation: false;
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.cancel();
+                return accept;
+            }
+            // 遙控器停在按鈕上時，上、下是換欄位，不是改速度
+            if (KStack.single && !le.has-focus) {
+                return reject;
+            }
+            if (e.text == Key.UpArrow) {
+                root.nudge(1);
+                return accept;
+            }
+            if (e.text == Key.DownArrow) {
+                root.nudge(-1);
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            padding: 12px;
+            spacing: Kit.gap;
+            // 視窗比內容高時不要把空白塞在標籤與數字框之間
+            alignment: start;
+            Text { text: root.label; }
+            HorizontalLayout {
+                alignment: start;
+                spacing: 2px;
+                box := TouchArea {
+                    width: 120px;
+                    height: Kit.row;
+                    scroll-event(e) => {
+                        if (!le.has-focus) {
+                            return reject;
+                        }
+                        if (e.delta-y > 0) {
+                            root.nudge(1);
+                        } else if (e.delta-y < 0) {
+                            root.nudge(-1);
+                        }
+                        accept
+                    }
+                    le := LineEdit {
+                        width: 100%;
+                        height: Kit.row;
+                        text <=> root.value;
+                        accepted => { root.press-default(); }
+                    }
+                    if root.invalid: Rectangle {
+                        border-width: 1px;
+                        border-color: #d03030;
+                        border-radius: 3px;
+                    }
+                }
+                VerticalLayout {
+                    width: 20px;
+                    for d[k] in [1, -1]: Rectangle {
+                        height: Kit.row / 2;
+                        border-radius: 3px;
+                        background: t.has-hover ? Palette.alternate-background : transparent;
+                        // 三角形用畫的（有的字型沒有 ▴▾ 的字形）
+                        Path {
+                            x: (parent.width - 8px) / 2;
+                            y: (parent.height - 5px) / 2;
+                            width: 8px;
+                            height: 5px;
+                            commands: d > 0 ? "M 0 5 L 4 0 L 8 5 Z" : "M 0 0 L 8 0 L 4 5 Z";
+                            fill: Palette.foreground;
+                            opacity: 0.7;
+                        }
+                        t := TouchArea { clicked => { root.nudge(d); } }
+                    }
+                }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                alignment: end;
+                KButton { text: root.ok-text; primary: true; clicked => { root.ok(); } }
+                KButton { text: root.cancel-text; clicked => { root.cancel(); } }
+            }
+        }
+    }
+}

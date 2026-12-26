@@ -1,0 +1,8 @@
+# 014 原檔沒有樣式區段（ass §7.1、§7.2）：寫成雙行時要用的 Default-kana 找不到底樣式 → 以 Default 的數值為底，
+# 放進新增的樣式區段（[V4+ Styles]、標準的 Format: 行），寫在事件區段之前。
+format = "ass"
+roundtrip = "lossless"
+[[write]]
+id = "dual"
+to = "ass"
+reading = "dual_line"

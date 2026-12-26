@@ -1,0 +1,221 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "Title",
+        "origin": "spec",
+        "raw": "@Title=sample",
+        "value": "sample"
+      },
+      {
+        "key": "Ruby1",
+        "origin": "spec",
+        "raw": "@Ruby1=漢字,かんじ,[00:01:00]",
+        "value": "漢字,かんじ,[00:01:00]"
+      },
+      {
+        "key": "Ruby2",
+        "origin": "spec",
+        "raw": "@Ruby2=明日,あした,,[00:03:00]",
+        "value": "明日,あした,,[00:03:00]"
+      },
+      {
+        "key": "Ruby3",
+        "origin": "spec",
+        "raw": "@Ruby3=空,そら,[00:05:00],[00:05:00]",
+        "value": "空,そら,[00:05:00],[00:05:00]"
+      },
+      {
+        "key": "Ruby4",
+        "origin": "spec",
+        "raw": "@Ruby4=花,は[00:00:20]な",
+        "value": "花,は[00:00:20]な"
+      },
+      {
+        "key": "Ruby5",
+        "origin": "spec",
+        "raw": "@Ruby5=日",
+        "value": "日"
+      },
+      {
+        "key": "Ruby6",
+        "origin": "spec",
+        "raw": "@Ruby6=日,ひ",
+        "value": "日,ひ"
+      },
+      {
+        "key": "Ruby8",
+        "origin": "spec",
+        "raw": "@Ruby8=川,かわ",
+        "value": "川,かわ"
+      },
+      {
+        "key": "Ruby09",
+        "origin": "spec",
+        "raw": "@Ruby09=山,やま",
+        "value": "山,やま"
+      },
+      {
+        "key": "Ruby10",
+        "origin": "spec",
+        "raw": "@Ruby10=山川,やまかわ",
+        "value": "山川,やまかわ"
+      },
+      {
+        "key": "Ruby11",
+        "origin": "spec",
+        "raw": "@Ruby11=海,うみ",
+        "value": "海,うみ"
+      },
+      {
+        "key": "Ruby12",
+        "origin": "spec",
+        "raw": "@Ruby12=a,b,c,d,e",
+        "value": "a,b,c,d,e"
+      },
+      {
+        "key": "Ruby13",
+        "origin": "spec",
+        "raw": "@Ruby13=谷,[00:00:10]",
+        "value": "谷,[00:00:10]"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 14,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "spec",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 1500,
+          "id": 2,
+          "raw": "[00:01:00]漢字[00:01:50]",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "text": "かんじ"
+                }
+              ],
+              "text": "漢字"
+            }
+          ]
+        },
+        {
+          "end": 3500,
+          "id": 4,
+          "raw": "[00:03:00]明日[00:03:50]",
+          "start": 3000,
+          "words": [
+            {
+              "id": 5,
+              "readings": [
+                {
+                  "text": "あした"
+                }
+              ],
+              "text": "明日"
+            }
+          ]
+        },
+        {
+          "end": 5500,
+          "id": 6,
+          "raw": "[00:05:00]空[00:05:50]",
+          "start": 5000,
+          "words": [
+            {
+              "id": 7,
+              "readings": [
+                {
+                  "text": "そら"
+                }
+              ],
+              "text": "空"
+            }
+          ]
+        },
+        {
+          "end": 6500,
+          "id": 8,
+          "raw": "[00:06:00]花[00:06:50]",
+          "start": 6000,
+          "words": [
+            {
+              "id": 9,
+              "readings": [
+                {
+                  "segments": [
+                    {
+                      "text": "は"
+                    },
+                    {
+                      "start": 6200,
+                      "text": "な"
+                    }
+                  ],
+                  "text": "はな"
+                }
+              ],
+              "text": "花"
+            }
+          ]
+        },
+        {
+          "end": 7500,
+          "id": 10,
+          "raw": "[00:07:00]日曜日[00:07:50]",
+          "start": 7000,
+          "words": [
+            {
+              "id": 11,
+              "text": "日曜日"
+            }
+          ]
+        },
+        {
+          "end": 8500,
+          "id": 12,
+          "raw": "[00:08:00]山川[00:08:50]",
+          "start": 8000,
+          "words": [
+            {
+              "id": 13,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "やま"
+                },
+                {
+                  "base": {
+                    "from": 1,
+                    "to": 2
+                  },
+                  "text": "かわ"
+                }
+              ],
+              "text": "山川"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

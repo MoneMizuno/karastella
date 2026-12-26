@@ -1,0 +1,14 @@
+# 302 兩位小數的點毫秒（lrc-family §7.2；§12 L-3）：沿用兩位；改了一行、時間寫不進兩位時
+# 整份改用三位（edit）；寫得進兩位時仍用兩位（fits）。
+format = "dot"
+roundtrip = "lossless"
+canonical = true
+via = ["a2"]
+[[write]]
+id = "edit"
+to = "dot"
+set_start = [[0, 1, 1505]]
+[[write]]
+id = "fits"
+to = "dot"
+set_start = [[0, 1, 1510]]

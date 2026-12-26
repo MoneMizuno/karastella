@@ -1,0 +1,69 @@
+# Python 的靜態檢查（sandbox-paths §7；cargo xtask check 的 python 一項）。
+# 只管產品程式 apps/。
+line-length = 160
+target-version = "py310"
+extend-exclude = ["spikes", "target", ".toolchain", "examples", "fuzz", "tests"]
+
+[lint]
+extend-select = ["TID251"]
+
+[lint.per-file-ignores]
+# 設定模組是 Python 端唯一可以碰設定寫入介面的地方（sandbox-paths §7）
+"apps/karastella_qt/settings.py" = ["TID251"]
+# 檔案對話框的唯一入口：沒有平台薄層的平台（macOS、Linux）才用 QFileDialog（Qt 的共用設定已改到設定資料夾）
+"apps/karastella_qt/filedlg.py" = ["TID251"]
+# 畫面測試自己準備測試資料夾（在 target/studio/pytest-tmp 裡）
+"apps/tests/**" = ["TID251"]
+# 發行資料夾的建置工具（cargo xtask release 的後半）：只寫 target/ 底下（main 拒絕別的輸出位置）
+"tools/release.py" = ["TID251"]
+# 字型包的產生腳本：僅讀取下載資料夾、只寫 target/fontpack/（PC 打包與 Android 共用）
+"tools/fontpack.py" = ["TID251"]
+# 來源檔的下載：只寫 .toolchain/（建置工具，不是產品；產品本身不連網）
+"tools/fetch_sources.py" = ["TID251"]
+# Android 建置的 16 KB 頁檢查：僅讀取 APK、不寫任何檔
+"crates/karastella-ui-slint/android/check_16k.py" = ["TID251"]
+# Android 建置的 libc++ 符號檢查：僅讀取 APK、不寫任何檔
+"crates/karastella-ui-slint/android/check_symbols.py" = ["TID251"]
+# 對 Slint Android 後端的修改：僅讀取 cargo 下載的原始碼，只寫建置資料夾（--export 時寫自己的資料夾）
+"crates/karastella-ui-slint/android/slint-backend/apply.py" = ["TID251"]
+
+# 寫檔一律經核心的沙箱閘門；Qt 自己會寫的地方照 design/dialogs §1.1 避開。
+# Path 物件的 write_text 等方法（ruff 認不出型別）由 tools/check_py_writes.py 檢查。
+[lint.flake8-tidy-imports.banned-api]
+"karastella.ConfigStore".msg = "程式設定資料夾只經 karastella_qt.settings 寫（sandbox-paths §7）"
+"tempfile".msg = "暫存檔經核心的沙箱閘門（sandbox-paths §3.2）"
+"shutil.copy".msg = "複製經核心的沙箱閘門"
+"shutil.copy2".msg = "複製經核心的沙箱閘門"
+"shutil.copyfile".msg = "複製經核心的沙箱閘門"
+"shutil.copytree".msg = "複製經核心的沙箱閘門"
+"shutil.move".msg = "搬移經核心的沙箱閘門"
+"shutil.rmtree".msg = "刪除經核心的沙箱閘門"
+"logging.FileHandler".msg = "記錄檔經核心寫到工作目錄"
+"logging.handlers".msg = "記錄檔經核心寫到工作目錄"
+"zipfile".msg = "專案檔與壓縮檔經核心讀寫"
+"sqlite3".msg = "不用 sqlite（會在旁邊建檔）"
+"os.open".msg = "寫檔經核心的沙箱閘門"
+"os.replace".msg = "寫檔經核心的沙箱閘門"
+"os.rename".msg = "寫檔經核心的沙箱閘門"
+"os.remove".msg = "刪檔經核心的沙箱閘門"
+"os.unlink".msg = "刪檔經核心的沙箱閘門"
+"os.rmdir".msg = "刪除經核心的沙箱閘門"
+"os.mkdir".msg = "建資料夾經核心的沙箱閘門"
+"os.makedirs".msg = "建資料夾經核心的沙箱閘門"
+"PySide6.QtCore.QFile".msg = "檔案經核心讀寫"
+"PySide6.QtCore.QSaveFile".msg = "檔案經核心讀寫"
+"PySide6.QtCore.QTemporaryFile".msg = "暫存檔經核心的沙箱閘門"
+"PySide6.QtCore.QLockFile".msg = "鎖檔經核心"
+"PySide6.QtCore.QSettings".msg = "不用 QSettings（Windows 寫登錄檔；design/dialogs §1.1）"
+"PySide6.QtCore.QStandardPaths.writableLocation".msg = "系統位置只拿來找、不寫"
+"PySide6.QtNetwork".msg = "產品不連網（無遙測、離線）"
+"socket".msg = "產品不連網（無遙測、離線）"
+"ssl".msg = "產品不連網（無遙測、離線）"
+"http".msg = "產品不連網（無遙測、離線）"
+"urllib.request".msg = "產品不連網（無遙測、離線）"
+"ftplib".msg = "產品不連網（無遙測、離線）"
+"smtplib".msg = "產品不連網（無遙測、離線）"
+"requests".msg = "產品不連網（無遙測、離線）"
+"PySide6.QtWidgets.QFileDialog".msg = "檔案對話框用平台薄層 karastella.file_open 等（design/dialogs §1.1）"
+"PySide6.QtWidgets.QColorDialog".msg = "QColorDialog 會記自訂顏色；用程式自己的選色器（design/dialogs §1.1）"
+"PySide6.QtWidgets.QFontDialog".msg = "用程式自己的字型清單（design/dialogs §1.1）"

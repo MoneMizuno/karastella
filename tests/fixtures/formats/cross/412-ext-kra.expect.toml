@@ -1,0 +1,4 @@
+# 412 副檔名加分與上限（README §7.2；lrc-family §10）：A2 的內容放在 .kra——a2 0.9＋0.05 封頂 0.9，
+# spec 0.3＋0.1＝0.4，仍判成 A2（副檔名只加分、不排除）。同分的順序在 tests/sniff.rs。
+format = "a2"
+roundtrip = "lossless"

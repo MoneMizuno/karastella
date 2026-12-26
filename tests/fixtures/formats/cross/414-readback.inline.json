@@ -1,0 +1,20 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.track",
+      "count": 2,
+      "positions": [
+        {
+          "line": 19,
+          "track": 23
+        },
+        {
+          "line": 21,
+          "track": 23
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

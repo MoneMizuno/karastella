@@ -1,0 +1,245 @@
+// Studio 的「歌詞 ▸ 讀音 ▸ 輸入ルビ…」（studio-ui §2.2；design/dialogs §7；
+// Qt 版 apps/karastella_studio/kana_edit.py 的 RubyDialog）。
+// 起始內容與試算由 Rust（src/studio_reading.rs）給；這裡只畫、把讀音、每個字的開始與按鈕交回 Rust。
+//
+//   ┌ 輸入ルビ ─────────────────────────────────────────┐
+//   │ 親文字： （選取的單位文字，唯讀） │
+//   │ 讀音： [ ] │
+//   │ ┌ 每個字的開始 ──────────────────────────────┐ │
+//   │ │ （字） [ 0:01.200 ] │ │
+//   │ │ （字） （單位的開始） ← 共用的行、第一個字不能填 │ │
+//   │ └─────────────────────────────────────────────┘ │
+//   │ ⚠ 時間的格數和讀音的字數不合（看不懂時；套用停用） │
+//   │ [取消] [套用] │
+//   └─────────────────────────────────────────────────┘
+//
+// 時間寫成 m:ss.mmm（和整理工具、全曲偏移同一種寫法）；留空＝那個字併進前一段。
+// 每改一次就請核心重新試算（ruby_plan）：BadRange（親文字的範圍不對、格數不合）或 BadTime（減掉全曲偏移後是負的）
+// 時寫明、「套用」停用。會覆寫既有讀音或丟時間時，按套用先開影響預覽。
+import { LineEdit, ListView, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KLabel, KFormLabel, KButton, KGlyph, KNumber, KBuddy } from "kit.slint";
+
+export struct RubySeg {
+    // 讀音的那個字
+    ch: string,
+    // 開始時間（m:ss.mmm；空＝併進前一段）
+    time: string,
+    // 能不能填（共用的行、從單位第一個字開始時第一列不能填）
+    editable: bool,
+    // 不能填時寫在時間的位置（例如「單位的開始」）
+    note: string,
+}
+
+export struct RubyText {
+    title: string,
+    parent: string,
+    // 親文字從第幾字到第幾字（Qt 版：「從第 [n] 字到第 [m] 字」，標籤欄空著）
+    range: string,
+    from: string,
+    to: string,
+    unit: string,
+    reading: string,
+    // 時間表的兩個欄名（Qt 版 QTableWidget 的表頭）
+    col-char: string,
+    col-start: string,
+    cancel: string,
+    apply: string,
+}
+
+export component StudioRubyDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <RubyText> text;
+    title: root.text.title;
+    preferred-width: 560px;
+    preferred-height: 460px;
+    min-width: max(440px, root.body-min-width);
+    min-height: max(340px, root.body-min-height);
+    // 親文字（選取的單位文字，唯讀）
+    in property <string> parent-text;
+    // 親文字從第幾字到第幾字（1 起；核心收 0 起，Rust 那邊換算）
+    in-out property <int> from-char: 1;
+    in-out property <int> to-char: 1;
+    // 親文字有幾個字（兩個數字框的上限）
+    in property <int> char-count: 1;
+    in-out property <string> reading;
+    in property <[RubySeg]> segs;
+    in property <string> warn;
+    // 說明（不是警告；例：讀音留空＝移除）
+    in property <string> note;
+    in property <bool> can-apply;
+    callback edited();
+    // 第幾列的時間改成什麼
+    callback time-edited(int, string);
+    callback apply();
+    callback cancel();
+    // 「字」那一欄的寬（Qt 版照內容約 100 px）
+    property <length> char-w: 100px;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        // 有伸展的子元件時不設 alignment（會讓它停在預設寬）
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KFormLabel { text: root.text.parent; }
+            Text {
+                text: root.parent-text;
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+        }
+        // 親文字從第幾字到第幾字（選取整個單位時就是 1 到最後一個字）
+        HorizontalLayout {
+            spacing: Kit.gap;
+            alignment: start;
+            KFormLabel { text: root.text.range; }
+            KBuddy {
+                natural: true;
+                text: root.text.from;
+                buddy-focused: from-box.editing;
+                jump => { from-box.focus(); }
+            }
+            from-box := KNumber {
+                value: root.from-char;
+                minimum: 1;
+                maximum: root.char-count;
+                step: 1;
+                edited(v) => {
+                    root.from-char = v;
+                    root.edited();
+                }
+            }
+            KBuddy {
+                natural: true;
+                text: root.text.to;
+                buddy-focused: to-box.editing;
+                jump => { to-box.focus(); }
+            }
+            to-box := KNumber {
+                value: root.to-char;
+                minimum: 1;
+                maximum: root.char-count;
+                step: 1;
+                suffix: root.text.unit;
+                edited(v) => {
+                    root.to-char = v;
+                    root.edited();
+                }
+            }
+        }
+        // 輸入框跟著視窗伸展（`alignment: start` 會讓它停在預設寬、長的假名看不到）
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KBuddy {
+                width: Kit.form-label;
+                text: root.text.reading;
+                buddy-focused: reading-edit.has-focus;
+                jump => { reading-edit.focus(); }
+            }
+            reading-edit := LineEdit {
+                horizontal-stretch: 1;
+                height: Kit.row;
+                text <=> root.reading;
+                edited => { root.edited(); }
+            }
+        }
+        // 每個字的開始：有欄名的格線表格（字｜開始），第二欄跟著視窗伸展（Qt 版的 QTableWidget）。
+        // 和外掛管理同一套平面格線（每列一條底線、欄線貫穿），可填的格子是不帶外框的文字輸入（點一下就能打）。
+        Rectangle {
+            vertical-stretch: 1;
+            border-width: 1px;
+            border-color: Palette.border;
+            background: Palette.background;
+            clip: true;
+            VerticalLayout {
+                padding: 1px;
+                spacing: 0;
+                Rectangle {
+                    height: Kit.row;
+                    background: Palette.alternate-background;
+                    HorizontalLayout {
+                        spacing: 0;
+                        Text {
+                            width: root.char-w;
+                            text: root.text.col-char;
+                            vertical-alignment: center;
+                            horizontal-alignment: center;
+                            font-weight: 600;
+                        }
+                        Rectangle { width: 1px; background: Palette.border; }
+                        Text {
+                            horizontal-stretch: 1;
+                            text: root.text.col-start;
+                            vertical-alignment: center;
+                            horizontal-alignment: center;
+                            font-weight: 600;
+                            overflow: elide;
+                        }
+                    }
+                }
+                Rectangle { height: 1px; background: Palette.border; }
+                ListView {
+                    vertical-stretch: 1;
+                    for seg[i] in root.segs: VerticalLayout {
+                        spacing: 0;
+                        HorizontalLayout {
+                            spacing: 0;
+                            height: Kit.row;
+                            HorizontalLayout {
+                                width: root.char-w;
+                                padding-left: 6px;
+                                padding-right: 6px;
+                                Text { text: seg.ch; vertical-alignment: center; overflow: elide; }
+                            }
+                            Rectangle { width: 1px; background: Palette.border; }
+                            HorizontalLayout {
+                                horizontal-stretch: 1;
+                                padding-left: 6px;
+                                padding-right: 6px;
+                                if seg.editable: TextInput {
+                                    single-line: true;
+                                    vertical-alignment: center;
+                                    text: seg.time;
+                                    color: Palette.foreground;
+                                    selection-background-color: Palette.selection-background;
+                                    selection-foreground-color: Palette.selection-foreground;
+                                    edited => { root.time-edited(i, self.text); }
+                                    accepted => { root.time-edited(i, self.text); }
+                                    // 這一欄按 Enter＝送出這一欄，不是整個對話框
+                                    changed has-focus => { root.own-enter = self.has-focus; }
+                                }
+                                if !seg.editable: Text {
+                                    text: seg.note;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                    color: Palette.foreground.with-alpha(0.55);
+                                }
+                            }
+                        }
+                        Rectangle { height: 1px; background: Palette.border; }
+                    }
+                }
+            }
+        }
+        if root.warn == "" && root.note != "": Text { text: root.note; wrap: word-wrap; }
+        if root.warn != "": HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            KGlyph { name: "warn"; width: 16px; height: 18px; }
+            Text { text: root.warn; wrap: word-wrap; horizontal-stretch: 1; }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            padding-top: Kit.gap;
+            Rectangle { horizontal-stretch: 1; }
+            KButton { text: root.text.cancel; clicked => { root.cancel(); } }
+            KButton {
+                text: root.text.apply;
+                primary: true;
+                enabled: root.can-apply;
+                clicked => { root.apply(); }
+            }
+        }
+    }
+}

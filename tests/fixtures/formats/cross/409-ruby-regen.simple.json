@@ -1,0 +1,76 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.line_end",
+      "count": 8,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        },
+        {
+          "line": 4,
+          "track": 1
+        },
+        {
+          "line": 6,
+          "track": 1
+        },
+        {
+          "line": 8,
+          "track": 1
+        },
+        {
+          "line": 11,
+          "track": 1
+        },
+        {
+          "line": 13,
+          "track": 1
+        },
+        {
+          "line": 19,
+          "track": 1
+        },
+        {
+          "line": 21,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.unit_boundary",
+      "count": 2,
+      "positions": [
+        {
+          "line": 8,
+          "track": 1,
+          "word": 10
+        },
+        {
+          "line": 21,
+          "track": 1,
+          "word": 23
+        }
+      ]
+    },
+    {
+      "code": "loss.word_time",
+      "count": 2,
+      "positions": [
+        {
+          "line": 8,
+          "track": 1,
+          "word": 10
+        },
+        {
+          "line": 21,
+          "track": 1,
+          "word": 23
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

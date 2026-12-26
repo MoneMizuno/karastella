@@ -1,0 +1,47 @@
+[
+  {
+    "at": {
+      "line": 2,
+      "src_col": 11,
+      "src_line": 1
+    },
+    "code": "time.extra_tag",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 5,
+      "src_col": 11,
+      "src_line": 2
+    },
+    "code": "time.extra_tag",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 5,
+      "src_col": 21,
+      "src_line": 2
+    },
+    "code": "time.extra_tag",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 5,
+      "src_col": 52,
+      "src_line": 2
+    },
+    "code": "time.extra_tag",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 5,
+      "src_col": 83,
+      "src_line": 2
+    },
+    "code": "time.extra_tag",
+    "severity": "error"
+  }
+]

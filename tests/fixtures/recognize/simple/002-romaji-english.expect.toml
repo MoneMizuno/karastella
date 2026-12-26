@@ -1,0 +1,9 @@
+format = "simple"
+recognize = ["split"]
+roundtrip = "lossless"
+canonical = true
+via = ["a2", "spec", "dot"]
+[[write]]
+id = "sep"
+to = "simple"
+translation = "separate"

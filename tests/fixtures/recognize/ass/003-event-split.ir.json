@@ -1,0 +1,237 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "after_line": 2,
+        "key": "Title",
+        "origin": "ass",
+        "raw": "Title: Sample",
+        "value": "Sample"
+      },
+      {
+        "after_line": 2,
+        "key": "ScriptType",
+        "origin": "ass",
+        "raw": "ScriptType: v4.00+",
+        "value": "v4.00+"
+      }
+    ],
+    "title": "Sample"
+  },
+  "next_id": 27,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "ass",
+    "newline": "lf",
+    "options": {
+      "recognize.subtitle_layout": "same",
+      "recognize.translation": "inline"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "[Script Info]"
+        },
+        {
+          "id": 3,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 4,
+          "kind": "passthrough",
+          "raw": "[V4+ Styles]"
+        },
+        {
+          "id": 5,
+          "kind": "passthrough",
+          "raw": "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding"
+        },
+        {
+          "id": 6,
+          "kind": "passthrough",
+          "raw": "Style: JP,Arial,72,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,2,20,20,20,1"
+        },
+        {
+          "id": 7,
+          "kind": "passthrough",
+          "raw": "Style: CN,Arial,48,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,8,20,20,20,1"
+        },
+        {
+          "id": 8,
+          "kind": "passthrough",
+          "raw": "Style: Echo,Arial,48,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,8,20,20,20,1"
+        },
+        {
+          "id": 9,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 10,
+          "kind": "passthrough",
+          "raw": "[Events]"
+        },
+        {
+          "id": 11,
+          "kind": "passthrough",
+          "raw": "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+        },
+        {
+          "end": 3000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "海を見る\\N看見大海",
+            "ass.style": "JP"
+          },
+          "id": 12,
+          "raw": "Dialogue: 0,0:00:01.00,0:00:03.00,JP,,0,0,0,,海を見る\\N看見大海",
+          "start": 1000,
+          "words": [
+            {
+              "id": 13,
+              "text": "海を見る"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "山に登る\\N攀登高山",
+            "ass.style": "JP"
+          },
+          "id": 14,
+          "raw": "Dialogue: 0,0:00:04.00,0:00:06.00,JP,,0,0,0,,山に登る\\N攀登高山",
+          "start": 4000,
+          "words": [
+            {
+              "id": 15,
+              "text": "山に登る"
+            }
+          ]
+        },
+        {
+          "end": 9000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "空が青い\\N天空很藍",
+            "ass.style": "JP"
+          },
+          "id": 16,
+          "raw": "Dialogue: 0,0:00:07.00,0:00:09.00,JP,,0,0,0,,空が青い\\N天空很藍",
+          "start": 7000,
+          "words": [
+            {
+              "id": 17,
+              "text": "空が青い"
+            }
+          ]
+        },
+        {
+          "end": 12000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.style": "JP"
+          },
+          "id": 18,
+          "raw": "Dialogue: 0,0:00:10.00,0:00:12.00,JP,,0,0,0,,風が吹く",
+          "start": 10000,
+          "words": [
+            {
+              "id": 19,
+              "text": "風が吹く"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    },
+    {
+      "id": 26,
+      "lang": "zh-Hant",
+      "lines": [
+        {
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.style": "JP"
+          },
+          "id": 21,
+          "pair": 12,
+          "words": [
+            {
+              "id": 20,
+              "text": "看見大海"
+            }
+          ]
+        },
+        {
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.style": "JP"
+          },
+          "id": 23,
+          "pair": 14,
+          "words": [
+            {
+              "id": 22,
+              "text": "攀登高山"
+            }
+          ]
+        },
+        {
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.style": "JP"
+          },
+          "id": 25,
+          "pair": 16,
+          "words": [
+            {
+              "id": 24,
+              "text": "天空很藍"
+            }
+          ]
+        }
+      ],
+      "role": "translation"
+    }
+  ]
+}

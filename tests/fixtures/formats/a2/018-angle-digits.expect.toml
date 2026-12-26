@@ -1,0 +1,6 @@
+# 018 角括號裡只有數字（duration 型的特徵）：兩行以上、佔兩成以上、沒有 A2 的時間標籤
+# → 內建 LRC 系列都是 0，認不出，附 format.plugin_required（lrc-family §10 規則 2；README §7.4）。
+# 指定成 Simple LRC 讀時，`<120>` 這類片段是文字（沒有冒號，§3.2）。
+format = "unknown"
+read_as = "simple"
+roundtrip = "lossless"

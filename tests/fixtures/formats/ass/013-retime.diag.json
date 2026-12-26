@@ -1,0 +1,42 @@
+[
+  {
+    "at": {
+      "line": 10,
+      "src_line": 13
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 14,
+      "src_line": 14
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 17,
+      "src_line": 15
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 20,
+      "src_line": 16
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 26,
+      "src_line": 18
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  }
+]

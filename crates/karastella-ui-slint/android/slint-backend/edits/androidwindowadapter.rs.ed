@@ -1,0 +1,123 @@
+930a
+    // Karastella: gamepad buttons (KEYCODE_BUTTON_*: 96..=110 are A, B, C, X, Y, Z, L1, R1, L2, R2, the two sticks,
+    // Start, Select and Mode; 188..=203 are BUTTON_1 to BUTTON_16) are dropped upstream. They are sent as the
+    // private-use character U+E000 plus the key code; the app turns them back into buttons.
+    let n: u32 = code.into();
+    if (96..=110).contains(&n) || (188..=203).contains(&n) {
+        return char::from_u32(0xE000 + n).map(|c| SharedString::from(c.to_string()));
+    }
+.
+548,561c
+                            // Karastella: nothing under the finger may be clicked.
+                            self.let_go(None);
+.
+545a
+                            *self.two_finger.borrow_mut() = Default::default();
+.
+527c
+                                        phase: if cancel {
+                                            TouchPhase::Cancelled
+                                        } else {
+                                            TouchPhase::Ended
+                                        },
+.
+522a
+                                let cancel = self.two_finger.borrow_mut().up(p.pointer_id());
+.
+504a
+                                let at = touch_pos_pointer(&p);
+                                // Karastella: the app may want the last finger to win.
+                                let (way, last) = self.two_finger.borrow().way((at.x, at.y));
+                                if way != crate::TouchWay::Stay {
+                                    self.let_go(last);
+                                    *self.two_finger.borrow_mut() = Default::default();
+                                }
+                                self.two_finger.borrow_mut().down(p.pointer_id(), (at.x, at.y));
+.
+496a
+                            self.two_finger.borrow_mut().settled();
+.
+476c
+                                                touch_pos_hist_pointer(&sample) + shift,
+.
+467c
+                                let raw_pos = touch_pos_pointer(&p);
+                                let (x, y) = self
+                                    .two_finger
+                                    .borrow_mut()
+                                    .moved(id, (raw_pos.x, raw_pos.y));
+                                let event_pos = i_slint_core::lengths::LogicalPoint::new(x, y);
+                                let shift = event_pos - raw_pos;
+.
+427a
+                            *self.two_finger.borrow_mut() = Default::default();
+.
+410a
+                                let at = touch_pos_pointer(&p);
+                                let mut two = self.two_finger.borrow_mut();
+                                *two = Default::default();
+                                two.down(p.pointer_id(), (at.x, at.y));
+                                drop(two);
+.
+232a
+            two_finger: Default::default(),
+            ime_echo: Default::default(),
+            ime_change: Default::default(),
+.
+203a
+        }
+    }
+
+    /// Karastella: make the runtime forget the fingers that are down. `at` lifts the last one there (its press counts);
+    /// None cancels. The runtime reports a cancelled single touch as a release, so that one goes far outside the window.
+    /// Later events of these fingers are ignored: the runtime does not know their ids any more.
+    fn let_go(&self, at: Option<(f32, f32)>) {
+        self.window.dispatch_event(match at {
+            Some((x, y)) => WindowEvent::PointerReleased {
+                position: LogicalPosition::new(x, y),
+                button: PointerEventButton::Left,
+            },
+            None => WindowEvent::PointerExited,
+        });
+        // Android pointer ids are 0..=31.
+        for id in 0..32 {
+            self.window.dispatch_event(WindowEvent::internal(InternalEvent::Touch {
+                id,
+                position: i_slint_core::lengths::LogicalPoint::new(-10_000.0, -10_000.0),
+                phase: TouchPhase::Cancelled,
+                event_time: None,
+                history: Default::default(),
+            }));
+.
+198a
+    /// Karastella: tells the input method which text, cursor and composition the focused field has now.
+    pub(crate) fn send_imm_data(&self, props: &i_slint_core::window::InputMethodProperties) {
+        self.java_helper
+            .set_imm_data(props, self.window.scale_factor(), self.show_cursor_handles.get())
+            .unwrap_or_else(|e| print_jni_error(&self.app, e));
+    }
+
+.
+147a
+                // Karastella: before Slint puts the composed text into the field by itself
+                self.ime_change.leaving(&self.window);
+                self.ime_echo.forget();
+.
+139,145c
+                if let Some(props) = self.ime_echo.offer(props) {
+                    self.send_imm_data(&props);
+                }
+.
+113a
+                self.ime_echo.forget();
+.
+58a
+
+    /// Karastella: two fingers moving in parallel also count as a gesture (see two_finger.rs).
+    two_finger: RefCell<crate::two_finger::TwoFinger>,
+
+    /// Karastella: what to report to the input method while its own update is being applied (see ime_echo.rs).
+    pub(crate) ime_echo: crate::ime_echo::ImeEcho<i_slint_core::window::InputMethodProperties>,
+    /// Karastella: applies the updates of the input method to the focused field (see ime_change.rs).
+    pub(crate) ime_change: crate::ime_change::ImeChange,
+.

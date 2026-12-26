@@ -1,0 +1,14 @@
+[
+  {
+    "args": {
+      "form": "bracket"
+    },
+    "at": {
+      "line": 2,
+      "src_col": 12,
+      "src_line": 3
+    },
+    "code": "time.nonstandard_tag",
+    "severity": "info"
+  }
+]

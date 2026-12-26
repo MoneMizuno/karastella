@@ -1,0 +1,83 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "singers": [
+    {
+      "id": 90,
+      "name": "Ann"
+    },
+    {
+      "id": 91,
+      "name": "Bob"
+    }
+  ],
+  "tracks": [
+    {
+      "id": 1,
+      "role": "main",
+      "lines": [
+        {
+          "id": 2,
+          "start": 1000,
+          "end": 3000,
+          "singers": [
+            90
+          ],
+          "words": [
+            {
+              "id": 3,
+              "text": "海を"
+            },
+            {
+              "id": 4,
+              "text": "見る",
+              "emphasis": true
+            }
+          ],
+          "format_attrs": {
+            "srt.markup": "<i>海を見る</i>"
+          }
+        },
+        {
+          "id": 5,
+          "start": 4000,
+          "end": 6000,
+          "singers": [
+            90,
+            91
+          ],
+          "words": [
+            {
+              "id": 6,
+              "text": "山に登る"
+            }
+          ],
+          "format_attrs": {
+            "srt.markup": "<i>山に登る</i>"
+          }
+        },
+        {
+          "id": 7,
+          "start": 7000,
+          "end": 9000,
+          "words": [
+            {
+              "id": 8,
+              "text": "空が青い"
+            }
+          ],
+          "format_attrs": {
+            "srt.markup": "<u>空が青い</u>"
+          }
+        }
+      ]
+    }
+  ],
+  "source": {
+    "format": "srt",
+    "encoding": "utf-8",
+    "bom": false,
+    "newline": "lf"
+  },
+  "next_id": 100
+}

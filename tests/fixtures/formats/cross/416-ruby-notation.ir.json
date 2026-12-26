@@ -1,0 +1,58 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "Ruby1",
+        "origin": "spec",
+        "raw": "@Ruby1=漢字,かん[00:00.50]じ",
+        "value": "漢字,かん[00:00.50]じ"
+      }
+    ]
+  },
+  "next_id": 4,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2000,
+          "id": 2,
+          "raw": "[00:01.00]漢字<00:02.00>",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "segments": [
+                    {
+                      "text": "かん"
+                    },
+                    {
+                      "start": 1500,
+                      "text": "じ"
+                    }
+                  ],
+                  "text": "かんじ"
+                }
+              ],
+              "text": "漢字"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

@@ -1,0 +1,3862 @@
+// Studio Rust 版的主視窗。選單列由 build.rs 照指令表（src/studio_menus_data.rs，
+// 從 Qt 版的選單目錄產生）產生，嵌在下面「選單列」的標記處：同一個指令 ID 對同一格；還沒做好的指令不出現，
+// 整個子選單都沒有做好的指令時子選單也不出現，分隔線只在兩邊都有東西時出現。
+import { VerticalBox, ListView, Palette, Slider, LineEdit, TextEdit } from "std-widgets.slint";
+import { KBlocker, KButton, KPress, KTap, KTextMenu, KTip, KStack, Kit, KGlyph, KBuddy, KTipBody, Mn } from "kit.slint";
+import { LyricsPane, WRow } from "lyrics.slint";
+import { StampPads, StampButton } from "stamp.slint";
+import { TapPanel, TapCtx, TLine, TBand, THints } from "tapping.slint";
+export { TapCtx } from "tapping.slint";
+import { StudioReadingPane } from "readingpanel.slint";
+import { StudioPropsPane, StudioProps, PropSinger } from "propspanel.slint";
+import { StudioPairPane } from "pairpanel.slint";
+import { StudioValidationPane, StudioValidationTab } from "validation.slint";
+import { StudioTextPane, StudioTextTab } from "textpanel.slint";
+import { TextOps, SpaceMark } from "plainedit.slint";
+import { SourceEdit, StudioSourceView, SourceMark } from "sourceedit.slint";
+export { StudioProps, PropSinger, StudioSourceView, SourceMark, TextOps }
+
+// 傳輸列的按鈕：32×32、圖示畫向量（不靠字型）；平常沒有框，滑過、按下、開著（down）時才有底；
+// 點了不取焦點（studio-ui §1.5：焦點留在歌詞表，打點鍵才收得到）；用 Tab 可以移進來，按空白鍵或 Enter 等於點一下
+component TransportButton inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    // 工具提示（名稱＋快捷鍵）
+    in property <string> tip: root.label;
+    in property <bool> enabled: true;
+    in property <bool> down;
+    callback clicked();
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    border-width: fs.has-focus ? 2px : root.down ? 1px : 0px;
+    border-color: fs.has-focus ? Palette.foreground : Palette.accent-background;
+    background: !root.enabled ? transparent : ta.pressed || root.down ? Palette.selection-background : ta.has-hover ? Palette.alternate-background : transparent;
+    opacity: root.enabled ? 1 : 0.45;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if (root.enabled) { root.clicked(); } }
+    if !Kit.touch: Tooltip { KTipBody { text: root.tip; } }
+    KGlyph {
+        width: parent.width;
+        height: parent.height;
+        name: root.icon;
+        size: 16px;
+        tint: Palette.foreground;
+    }
+    ta := KTap {
+        enabled: root.enabled;
+        tip: root.tip;
+        tapped => { root.clicked(); }
+    }
+    fs := FocusScope {
+        width: 0px;
+        height: 0px;
+        enabled: root.enabled;
+        focus-on-click: false;
+        key-pressed(e) => {
+            if ((e.text == " " || e.text == Key.Return) && !e.modifiers.control && !e.modifiers.alt && !e.modifiers.meta) {
+                if (!e.repeat) {
+                    // 點一下的處理會把焦點還給歌詞表：用鍵盤按的留在這顆按鈕上
+                    root.clicked();
+                    self.focus();
+                }
+                return accept;
+            }
+            reject
+        }
+    }
+}
+
+// 傳輸列的分隔線
+component TransportSep inherits Rectangle {
+    width: 17px;
+    Rectangle { x: 8px; y: 10px; width: 1px; height: parent.height - 20px; background: Palette.border; }
+}
+
+// 傳輸控制列（Qt 版 transport.py 的最小一段）：開頭、播放／暫停、停止、拖得動的位置、時間、音檔
+export global StudioTransport {
+    // 整列顯示不顯示（右鍵的面板清單切換；跟著工作區，studio-ui §1.2）
+    in-out property <bool> shown: true;
+    in property <bool> has-audio;
+    in property <bool> playing;
+    in-out property <float> position-ms;
+    in property <float> duration-ms;
+    in property <string> time-text: "--:--.--- / --:--.---";
+    in property <string> audio-text;
+    // 按鈕的說明（開頭、倒退、播放／暫停、停止、前進、速度、A-B 循環、打點模式、音量、靜音）
+    in property <[string]> labels: ["開頭", "倒退", "播放／暫停", "停止", "前進", "速度", "A-B 循環", "打點模式", "音量", "靜音"];
+    // 工具提示：和 labels 同一個順序（名稱＋快捷鍵）；循環（A、B 的時間）、音檔（完整路徑）
+    in property <[string]> tips: ["", "", "", "", "", "", "", "", "", ""];
+    in property <string> loop-tip;
+    in property <string> audio-tip;
+    // 正在載入音檔：旁邊多一顆「取消」（studio-ui §1.6「真實進度與『取消』」）
+    in property <bool> loading;
+    in property <string> cancel-text;
+    callback cancel-load();
+    callback home();
+    callback toggle();
+    callback stop();
+    callback seek(float);
+    // 其他按鈕照選單的指令走（和按選單同一條路）：play.back、play.forward、play.loop.enable、tag.tapMode、tag.target.*、play.speed.*
+    callback command(string);
+    // 速度（目前的，例：1.0×）與下拉的項目（顯示的字、指令 ID；最後一項是「自訂…」）
+    in property <string> speed-text: "1.0×";
+    in property <[string]> speed-items;
+    in property <[string]> speed-ids;
+    in property <bool> loop-on;
+    // 打點模式：有文件才能按；開著時強調色底
+    in property <bool> tap-enabled;
+    in property <bool> tap-on;
+    // 打點對象（行頭／逐字／讀音行／假名）與目前選的（-1＝都沒選）
+    in property <[string]> targets;
+    in property <[string]> target-ids;
+    in property <int> target: 1;
+    // 打點游標在同時歌詞軌時，對象旁標出的軌名（空的＝主歌詞或沒在打點）
+    in property <string> tap-track;
+    // 「快速打點（全螢幕）」的名稱與提示（名稱＋快捷鍵）
+    in property <string> quick-label;
+    in property <string> quick-tip;
+    // 觸控打點鈕（[editor] tap_pad、檢視 ▸ 面板 ▸ 打點區）：0＝不出現（打點模式沒開、關掉了）、1＝最下面左右兩大塊、2＝這一列右側一顆
+    in property <int> pad;
+    // 現在能不能蓋（沒有音檔、已經到最後一站時不能）
+    in property <bool> pad-ready;
+    // 打點、打點（左手）、打點（右手）、打點區、收起、展開、更多、速度；鍵盤的打點鍵（觸控裝置不寫）
+    in property <[string]> pad-texts: ["打點", "打點（左手）", "打點（右手）", "打點區", "收起", "展開", "更多", "速度"];
+    in property <[string]> pad-hints: ["", "", ""];
+    // 收起來只剩標題那一條
+    in-out property <bool> pad-folded;
+    // 按下的瞬間（和打點鍵同一條路）
+    callback stamp();
+    // 音量 0～100、靜音
+    in property <int> volume: 100;
+    in property <bool> muted;
+    callback volume-set(int);
+}
+
+// 快速打點（docs/design/quick-tap.md §2.1；src/studio_quick.rs）：蓋住整個視窗，和編輯器同一份歌詞、同一套打點規則。
+// 鍵盤焦點留在歌詞表（打點面），按鍵照打點模式走
+export global StudioQuick {
+    in property <bool> on;
+    in property <[TLine]> lines;
+    in property <TBand> band;
+    // 游標在第幾列（整首打完時 -1）
+    in property <int> current: -1;
+    in property <int> seq;
+    // 按鈕上寫的按鍵：鍵盤或手把，看最後一次用哪一種
+    in property <THints> hints;
+    in property <string> title;
+    in property <string> clock;
+    in property <string> back-text;
+    in property <string> forward-text;
+    // 打點對象是第幾個、有沒有在循環這一行
+    in property <int> target;
+    in property <bool> looping;
+    // 按鈕：做哪件事（指令 ID，或 exit、speed）
+    callback act(string);
+    // 點了第幾行第幾個單位；-2＝這一行重來
+    callback unit(int, int);
+    // 視窗大小變了：重新切列（寬、高）
+    callback relayout(length, length);
+}
+
+// 時間軸上一段時間範圍（多段選取：每一段畫在波形上；Qt 版 timeline.py）
+export struct StudioSpan {
+    x: length,
+    w: length,
+}
+
+// 時間軸（Rust 的 studio_timeline 照核心的方塊填）：方塊、刻度、波形遮罩、播放頭
+export struct StudioBlock {
+    x: length,
+    w: length,
+    row: int,
+    text: string,
+    own: bool,
+    // 在選取範圍裡（半透明的選取色）
+    selected: bool,
+    // 選到的那一站（強調色框；行頭＝第一塊）、選到行尾（最後一塊的右緣）
+    focus: bool,
+    tail: bool,
+    // 淡底：讀音、翻譯與羅馬字、同時歌詞的列
+    quiet: bool,
+    drag-left: bool,
+    drag-right: bool,
+    reading: bool,
+    // 這塊歌詞的字型（同歌詞表：studio_table::track_families；空＝介面預設；PV-408）
+    font: string,
+}
+// 時間尺的刻度：有字＝大刻度、字是空的＝小刻度
+export struct StudioTick {
+    x: length,
+    label: string,
+}
+export global StudioTimeline {
+    in property <bool> shown: true;
+    // 沒有波形時寫在波形那一列的字（尚未載入音訊、載入中）；空的＝不寫
+    in property <string> note;
+    // 音檔遺失、音訊載入失敗：蓋住時間區寫原因與按鈕（藍圖 -missing、-loadfail）；標題空的＝沒有
+    in property <string> fail-title;
+    in property <string> fail-detail;
+    in property <[string]> fail-buttons;
+    callback fail-picked(int);
+    // 不加修飾鍵的滾輪（設定 [editor] timeline_wheel）：0 上下捲（預設）、1 左右捲、2 縮放
+    in property <int> wheel-mode: 0;
+    in property <image> wave;
+    in property <[StudioBlock]> blocks;
+    in property <[StudioTick]> ticks;
+    in property <int> rows: 1;
+    // 播放頭（畫面上的 x；負的＝不在看得到的範圍）
+    in property <length> playhead: -1px;
+    // A-B 循環區（畫面上的 x 與寬；寬 0＝沒有或不在看得到的範圍）；開著＝較深
+    in property <length> loop-x: 0px;
+    in property <length> loop-w: 0px;
+    in property <bool> loop-active;
+    // 多段選取每一段的範圍（一段時空的）
+    in property <[StudioSpan]> seg-spans;
+    // 點時間尺或波形（x）：跳過去
+    callback seek(length);
+    // 點了一塊方塊（第幾塊）
+    callback block-clicked(int);
+    // 拖方塊的邊緣：按下（第幾塊, 1＝左緣、2＝右緣）、拖到（位移）、放開（位移）
+    callback drag-start(int, int);
+    callback drag-move(length);
+    callback drag-end(length);
+    // 拖的時候的參考線（負的＝沒有在拖）與時間
+    in property <length> drag-x: -1px;
+    in property <string> drag-label;
+    // 滾輪：（往上捲＝正, x, Ctrl）——平移或縮放
+    callback wheel(length, length, bool);
+    // Alt＋滾輪：（往上捲＝正, x）——波形的高度
+    callback wave-wheel(length, length);
+    // 雙指縮放（design/tablet-adaptation §4、§9 A-4；PV-442）：開始時記下當時的檢視，之後照累積倍率（大於 1＝放大）與手指中間的 x 縮放
+    callback pinch-start();
+    callback pinch(float, length, length);
+    // 拉選取範圍（studio-ui §3.2 S10；Qt 版 bandSelected）：放開時（起點 x, 終點 x, 列〔-1＝時間尺、波形〕）。打點中不拉（band-ok 是假）
+    in property <bool> band-ok: true;
+    callback band(length, length, int, bool);
+    // 鍵盤打開右鍵選單的目標（studio-ui §3.2「對目前選取」）：選到的那一塊看得到時回它是第幾塊，否則 -1
+    //（列的捲動量, 時間軸的高, 時間區的寬）
+    pure callback key-block(length, length, length) -> int;
+    // 列名欄（左欄 88，捲動時不動）：波形那一列的名字與每一列的名字
+    in property <string> wave-name: "波形";
+    in property <[string]> lane-names;
+    // 縮放列（右上角常駐；studio-ergonomics §1）：整首、選取的字，跟隨的目前值與選項，顯示範圍；按了照選單的指令走
+    in property <[string]> zoom-texts: ["整首", "選取"];
+    in property <string> follow-text;
+    in property <[string]> follow-items;
+    in property <[string]> follow-ids;
+    in property <string> range-text;
+    callback command(string);
+    // 刻度滑桿（0＝整首、1＝放到最大）、直接打的顯示範圍（打完按 Enter）
+    in property <float> zoom-pos;
+    callback zoom-slid(float);
+    callback range-typed(string);
+    // 縮放時在游標旁浮出的顯示範圍（停 0.8 秒後淡出）
+    in property <string> toast;
+    in property <length> toast-x;
+    in property <bool> toast-on;
+    // 按住滑鼠中鍵拖曳＝左右捲：開始、從開始到現在移了多少
+    callback pan-start();
+    callback pan(length);
+    // 觸控：拉範圍拉到邊緣時自動捲（往右是正的 px；回實際捲了多少）；捲的時候方塊照樣要跟著重畫
+    in-out property <bool> band-scrolling;
+    callback band-scroll(length) -> length;
+    // 拉範圍中、中鍵拖曳中：Rust 那邊先不重建方塊（按著的那一塊不見了就收不到放開）
+    in-out property <bool> band-on;
+    in-out property <bool> panning;
+}
+
+// 縮放列的 −／＋（自己畫：字型裡的減號不一定有、粗細也不一）
+component ZoomSign inherits Rectangle {
+    in property <bool> plus;
+    in property <bool> enabled: true;
+    in property <string> label;
+    callback clicked();
+    width: 22px;
+    border-radius: 3px;
+    background: ta.has-hover && root.enabled ? Palette.alternate-background : transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    if !Kit.touch: Tooltip { KTipBody { text: root.label; } }
+    accessible-action-default => { root.clicked(); }
+    Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: 9px;
+        height: 1.5px;
+        background: Palette.foreground;
+        opacity: root.enabled ? 1 : 0.4;
+    }
+    if root.plus: Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: 1.5px;
+        height: 9px;
+        background: Palette.foreground;
+        opacity: root.enabled ? 1 : 0.4;
+    }
+    ta := KTap {
+        enabled: root.enabled;
+        tip: root.label;
+        tapped => { root.clicked(); }
+    }
+}
+
+// 縮放列的刻度滑桿（bp-ergo-timeline-zoom）：往右放大
+component ZoomSlider inherits Rectangle {
+    in property <float> value;
+    in property <string> label;
+    callback slid(float);
+    width: 96px;
+    accessible-role: slider;
+    accessible-label: root.label;
+    if !Kit.touch: Tooltip { KTipBody { text: root.label; } }
+    accessible-value: round(root.value * 100);
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 100;
+    pure function at(x: length) -> float {
+        max(0, min(1, (x - 6px) / (root.width - 12px)))
+    }
+    Rectangle {
+        x: 6px;
+        y: (parent.height - self.height) / 2;
+        width: parent.width - 12px;
+        height: 2px;
+        background: Palette.border;
+    }
+    Rectangle {
+        x: 6px;
+        y: (parent.height - self.height) / 2;
+        width: (parent.width - 12px) * root.value;
+        height: 2px;
+        background: Palette.accent-background;
+    }
+    Rectangle {
+        x: (root.width - 12px) * root.value;
+        y: (parent.height - self.height) / 2;
+        width: 12px;
+        height: 12px;
+        border-radius: 6px;
+        background: Palette.accent-background;
+    }
+    ta := TouchArea {
+        pointer-event(e) => {
+            if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                root.slid(root.at(self.mouse-x));
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                root.slid(root.at(self.mouse-x));
+            }
+        }
+    }
+}
+
+// 歌詞表的一個單位：文字、ルビ、有沒有時間（沒有的淡色）
+export struct StudioUnit {
+    text: string,
+    ruby: string,
+    timed: bool,
+    // 開始（等寬字；沒有＝「—」）與開始的毫秒（-1＝沒有；播放位置過了＝唱過，字用強調色）
+    time: string,
+    start-ms: float,
+    // 打點游標在這個單位（打點模式中）
+    cursor: bool,
+    // 在選取範圍裡（studio-ui §1.9）
+    in-range: bool,
+    // 字尾是空白（空白可視化畫記號；Rust 的 studio_table::trailing_space）
+    trail: bool,
+    // 字中間每一個空白的中心在哪裡（占字寬的比例；Rust 的 studio_table::inner_spaces）
+    spaces: [float],
+    // 即時驗證的問題：0＝沒有、1＝警告（點線）、2＝錯誤（波浪）
+    problem: int,
+    // 打點模式：下一站、照全假名打點時會一起寫的單位（淡色預告；tap-flow §2.1、§7）
+    pale: bool,
+    // 打點模式：按下去會覆寫這個時間（加刪除線）
+    strike: bool,
+    // 打點停在沒有讀音的漢字上時，讀音那一條寫的字
+    note: string,
+    // 選到（或打點停在）讀音的某一段：前面、那一段、後面；沒有讀音的字照全假名打點時是原文的那一段
+    ruby-lead: string,
+    ruby-now: string,
+    ruby-rest: string,
+    text-lead: string,
+    text-now: string,
+    text-rest: string,
+}
+
+// 歌詞表的一列（Rust 的 studio_table 照核心的列填）：原樣行與讀音列用 plain，其他用 units
+export struct StudioRow {
+    // 0＝主歌詞、1＝讀音列、2＝同時歌詞、3＝翻譯與羅馬字（列高照 Rust 的 studio_table::kind_height）
+    kind: int,
+    number: string,
+    head: string,
+    singer: string,
+    plain: string,
+    reading: bool,
+    units: [StudioUnit],
+    // 打點游標在這一行的行頭
+    head-cursor: bool,
+    // 行尾（明寫的結束；沒有＝「—」）：最後一個單位後面那一格；選到它或打點游標停在它時加框
+    end: string,
+    end-timed: bool,
+    end-cursor: bool,
+    // 打點游標在這一列的讀音（假名行的站）
+    plain-cursor: bool,
+    // 行號旁的記號：0＝沒有、1＝資訊（讀進來已切好、比切分規則粗）、2＝警示（假名對不上原文）。說明在選到這一列時寫在狀態列
+    mark: int,
+    // 這一列歌詞的字型（Rust 的 studio_table::track_families 照這條軌的中日判定給；空＝介面預設；PV-408）
+    font: string,
+    // 多段選取時這一行在某一段裡（整列淡的選取色，和選到的那一列一樣；藍圖 bp-timeclip-multi）
+    in-seg: bool,
+    // 即時驗證的問題（studio-ui §1.2）：最重的 0／1＝警告／2＝錯誤、說明（一項一行）、行尾那一格的
+    problem: int,
+    problem-tip: string,
+    end-problem: int,
+    // 打點模式：下一站是這一行的行頭、行尾；行尾的時間會被覆寫
+    head-pale: bool,
+    end-pale: bool,
+    end-strike: bool,
+    // 讀音行打點停在讀音列的某一段：前面、那一段、後面
+    plain-lead: string,
+    plain-now: string,
+    plain-rest: string,
+}
+
+// 一串字分成三截：前面、目前那一段（反白）、後面
+component SplitText inherits HorizontalLayout {
+    in property <string> lead;
+    in property <string> now;
+    in property <string> rest;
+    in property <length> size;
+    in property <string> family;
+    in property <brush> ink: Palette.foreground;
+    alignment: center;
+    if root.lead != "": Text { text: root.lead; font-size: root.size; font-family: root.family; color: root.ink; vertical-alignment: center; }
+    Rectangle {
+        background: Palette.accent-background;
+        border-radius: 2px;
+        HorizontalLayout {
+            Text { text: root.now; font-size: root.size; font-family: root.family; color: Palette.accent-foreground; vertical-alignment: center; }
+        }
+    }
+    if root.rest != "": Text { text: root.rest; font-size: root.size; font-family: root.family; color: root.ink; vertical-alignment: center; }
+}
+
+// 即時驗證的問題（studio-ui §1.2、§1.8；不只靠顏色）：文字底下的線——錯誤＝波浪、警告＝點線
+component ProblemLine inherits Rectangle {
+    in property <int> level;
+    height: 4px;
+    clip: true;
+    if root.level == 2: Path {
+        x: 0px;
+        width: 480px;
+        height: 4px;
+        viewbox-width: 480;
+        viewbox-height: 4;
+        fill: transparent;
+        stroke: #d03030;
+        stroke-width: 1.3px;
+        commands: "M 0 3.2 L 3 0.8 L 6 3.2 L 9 0.8 L 12 3.2 L 15 0.8 L 18 3.2 L 21 0.8 L 24 3.2 L 27 0.8 L 30 3.2 L 33 0.8 L 36 3.2 L 39 0.8 L 42 3.2 L 45 0.8 L 48 3.2 L 51 0.8 L 54 3.2 L 57 0.8 L 60 3.2 L 63 0.8 L 66 3.2 L 69 0.8 L 72 3.2 L 75 0.8 L 78 3.2 L 81 0.8 L 84 3.2 L 87 0.8 L 90 3.2 L 93 0.8 L 96 3.2 L 99 0.8 L 102 3.2 L 105 0.8 L 108 3.2 L 111 0.8 L 114 3.2 L 117 0.8 L 120 3.2 L 123 0.8 L 126 3.2 L 129 0.8 L 132 3.2 L 135 0.8 L 138 3.2 L 141 0.8 L 144 3.2 L 147 0.8 L 150 3.2 L 153 0.8 L 156 3.2 L 159 0.8 L 162 3.2 L 165 0.8 L 168 3.2 L 171 0.8 L 174 3.2 L 177 0.8 L 180 3.2 L 183 0.8 L 186 3.2 L 189 0.8 L 192 3.2 L 195 0.8 L 198 3.2 L 201 0.8 L 204 3.2 L 207 0.8 L 210 3.2 L 213 0.8 L 216 3.2 L 219 0.8 L 222 3.2 L 225 0.8 L 228 3.2 L 231 0.8 L 234 3.2 L 237 0.8 L 240 3.2 L 243 0.8 L 246 3.2 L 249 0.8 L 252 3.2 L 255 0.8 L 258 3.2 L 261 0.8 L 264 3.2 L 267 0.8 L 270 3.2 L 273 0.8 L 276 3.2 L 279 0.8 L 282 3.2 L 285 0.8 L 288 3.2 L 291 0.8 L 294 3.2 L 297 0.8 L 300 3.2 L 303 0.8 L 306 3.2 L 309 0.8 L 312 3.2 L 315 0.8 L 318 3.2 L 321 0.8 L 324 3.2 L 327 0.8 L 330 3.2 L 333 0.8 L 336 3.2 L 339 0.8 L 342 3.2 L 345 0.8 L 348 3.2 L 351 0.8 L 354 3.2 L 357 0.8 L 360 3.2 L 363 0.8 L 366 3.2 L 369 0.8 L 372 3.2 L 375 0.8 L 378 3.2 L 381 0.8 L 384 3.2 L 387 0.8 L 390 3.2 L 393 0.8 L 396 3.2 L 399 0.8 L 402 3.2 L 405 0.8 L 408 3.2 L 411 0.8 L 414 3.2 L 417 0.8 L 420 3.2 L 423 0.8 L 426 3.2 L 429 0.8 L 432 3.2 L 435 0.8 L 438 3.2 L 441 0.8 L 444 3.2 L 447 0.8 L 450 3.2 L 453 0.8 L 456 3.2 L 459 0.8 L 462 3.2 L 465 0.8 L 468 3.2 L 471 0.8 L 474 3.2 L 477 0.8 L 480 3.2";
+    }
+    if root.level == 1: Path {
+        x: 0px;
+        width: 480px;
+        height: 4px;
+        viewbox-width: 480;
+        viewbox-height: 4;
+        fill: transparent;
+        stroke: #c07800;
+        stroke-width: 1.6px;
+        commands: "M 0 2 L 2 2 M 4 2 L 6 2 M 8 2 L 10 2 M 12 2 L 14 2 M 16 2 L 18 2 M 20 2 L 22 2 M 24 2 L 26 2 M 28 2 L 30 2 M 32 2 L 34 2 M 36 2 L 38 2 M 40 2 L 42 2 M 44 2 L 46 2 M 48 2 L 50 2 M 52 2 L 54 2 M 56 2 L 58 2 M 60 2 L 62 2 M 64 2 L 66 2 M 68 2 L 70 2 M 72 2 L 74 2 M 76 2 L 78 2 M 80 2 L 82 2 M 84 2 L 86 2 M 88 2 L 90 2 M 92 2 L 94 2 M 96 2 L 98 2 M 100 2 L 102 2 M 104 2 L 106 2 M 108 2 L 110 2 M 112 2 L 114 2 M 116 2 L 118 2 M 120 2 L 122 2 M 124 2 L 126 2 M 128 2 L 130 2 M 132 2 L 134 2 M 136 2 L 138 2 M 140 2 L 142 2 M 144 2 L 146 2 M 148 2 L 150 2 M 152 2 L 154 2 M 156 2 L 158 2 M 160 2 L 162 2 M 164 2 L 166 2 M 168 2 L 170 2 M 172 2 L 174 2 M 176 2 L 178 2 M 180 2 L 182 2 M 184 2 L 186 2 M 188 2 L 190 2 M 192 2 L 194 2 M 196 2 L 198 2 M 200 2 L 202 2 M 204 2 L 206 2 M 208 2 L 210 2 M 212 2 L 214 2 M 216 2 L 218 2 M 220 2 L 222 2 M 224 2 L 226 2 M 228 2 L 230 2 M 232 2 L 234 2 M 236 2 L 238 2 M 240 2 L 242 2 M 244 2 L 246 2 M 248 2 L 250 2 M 252 2 L 254 2 M 256 2 L 258 2 M 260 2 L 262 2 M 264 2 L 266 2 M 268 2 L 270 2 M 272 2 L 274 2 M 276 2 L 278 2 M 280 2 L 282 2 M 284 2 L 286 2 M 288 2 L 290 2 M 292 2 L 294 2 M 296 2 L 298 2 M 300 2 L 302 2 M 304 2 L 306 2 M 308 2 L 310 2 M 312 2 L 314 2 M 316 2 L 318 2 M 320 2 L 322 2 M 324 2 L 326 2 M 328 2 L 330 2 M 332 2 L 334 2 M 336 2 L 338 2 M 340 2 L 342 2 M 344 2 L 346 2 M 348 2 L 350 2 M 352 2 L 354 2 M 356 2 L 358 2 M 360 2 L 362 2 M 364 2 L 366 2 M 368 2 L 370 2 M 372 2 L 374 2 M 376 2 L 378 2 M 380 2 L 382 2 M 384 2 L 386 2 M 388 2 L 390 2 M 392 2 L 394 2 M 396 2 L 398 2 M 400 2 L 402 2 M 404 2 L 406 2 M 408 2 L 410 2 M 412 2 L 414 2 M 416 2 L 418 2 M 420 2 L 422 2 M 424 2 L 426 2 M 428 2 L 430 2 M 432 2 L 434 2 M 436 2 L 438 2 M 440 2 L 442 2 M 444 2 L 446 2 M 448 2 L 450 2 M 452 2 L 454 2 M 456 2 L 458 2 M 460 2 L 462 2 M 464 2 L 466 2 M 468 2 L 470 2 M 472 2 L 474 2 M 476 2 L 478 2";
+    }
+}
+
+// 即時驗證的問題的小圖示：錯誤＝紅圓裡一個 !、警告＝黃三角（和驗證面板同一組形狀）
+component ProblemDot inherits Rectangle {
+    in property <int> level;
+    in property <length> size: 10px;
+    width: root.size;
+    height: root.size;
+    if root.level == 2: Rectangle {
+        border-radius: root.size / 2;
+        background: #d03030;
+        Rectangle { x: (parent.width - self.width) / 2; y: root.size * 0.2; width: max(1px, root.size * 0.14); height: root.size * 0.34; background: white; }
+        Rectangle { x: (parent.width - self.width) / 2; y: root.size * 0.66; width: max(1px, root.size * 0.14); height: max(1px, root.size * 0.14); background: white; }
+    }
+    if root.level == 1: KGlyph { name: "warn"; width: root.size; height: root.size; size: root.size; }
+}
+
+// 歌詞表的一個單位方塊（ルビ 10／字 16／時間 10 等寬；沒時間＝整塊淡；選到＝強調色 2 px 框；唱過＝字用強調色）。
+// `small`：同時歌詞（小一號）
+component UnitBox inherits Rectangle {
+    in property <StudioUnit> u;
+    in property <float> k: 1.0;
+    in property <bool> small;
+    in property <bool> sung;
+    // 歌詞的字型（PV-408；空＝介面預設）：字與ルビ都用它，時間仍是等寬字
+    in property <string> family;
+    // 空白可視化（Qt 版 lyrics_table.whitespace_marks）：0 不畫、1 點、2 方框、3 底線
+    in property <int> ws-style;
+    width: max(36px * root.k, inner.preferred-width + 10px * root.k);
+    height: (root.small ? 44px : 52px) * root.k;
+    border-radius: 3px;
+    border-width: root.u.cursor ? 2px : 1px;
+    border-color: root.u.cursor ? Palette.accent-background : Palette.border;
+    background: root.u.in-range ? Palette.selection-background : Palette.control-background;
+    opacity: root.u.timed ? 1 : 0.55;
+    // 讀音那一條的寬（點到讀音的哪一段用；Rust 照字數分）
+    out property <length> ruby-width: ruby.preferred-width;
+    // 下一站、會一起寫的單位：淡色預告（整格已經淡的時候畫深一點，看起來一樣）
+    if root.u.pale: Rectangle {
+        border-radius: 3px;
+        background: Palette.accent-background;
+        opacity: root.u.timed ? 0.18 : 0.33;
+    }
+    inner := VerticalLayout {
+        alignment: center;
+        padding-left: (5px + StudioTable.pad-delta) * root.k;
+        padding-right: (5px + StudioTable.pad-delta) * root.k;
+        spacing: 0px;
+        ruby := Text {
+            text: root.u.ruby != "" ? root.u.ruby : root.u.note;
+            font-size: 10px * root.k;
+            font-family: root.u.ruby != "" ? root.family : "";
+            height: 12px * root.k;
+            horizontal-alignment: center;
+            color: root.sung ? Palette.accent-background : Palette.alternate-foreground;
+            opacity: root.u.ruby-now == "" ? 1 : 0;
+        }
+        word := Text {
+            opacity: root.u.text-now == "" ? 1 : 0;
+            text: root.u.text;
+            font-size: (root.small ? 14px : 16px) * root.k;
+            font-family: root.family;
+            horizontal-alignment: center;
+            color: root.sung ? Palette.accent-background : Palette.control-foreground;
+        }
+        time := Text {
+            text: root.u.time;
+            font-size: 10px * root.k;
+            font-family: "Consolas";
+            horizontal-alignment: center;
+            color: Palette.alternate-foreground;
+        }
+    }
+    // 選到的那一段讀音（沒有讀音的字：原文的那一段）
+    if root.u.ruby-now != "": SplitText {
+        x: (root.width - self.width) / 2;
+        y: inner.y + ruby.y;
+        width: self.preferred-width;
+        height: ruby.height;
+        size: 10px * root.k;
+        family: root.family;
+        lead: root.u.ruby-lead;
+        now: root.u.ruby-now;
+        rest: root.u.ruby-rest;
+    }
+    if root.u.text-now != "": SplitText {
+        x: (root.width - self.width) / 2;
+        y: inner.y + word.y;
+        width: self.preferred-width;
+        height: word.height;
+        size: (root.small ? 14px : 16px) * root.k;
+        family: root.family;
+        lead: root.u.text-lead;
+        now: root.u.text-now;
+        rest: root.u.text-rest;
+    }
+    // 按下去會覆寫：原時間加刪除線（狀態列寫「將覆寫」；tap-flow §2.3）
+    if root.u.strike: Rectangle {
+        x: (root.width - self.width) / 2;
+        y: inner.y + time.y + time.height / 2;
+        width: time.preferred-width;
+        height: 1px;
+        background: Palette.foreground;
+    }
+    if root.u.problem > 0: ProblemLine {
+        level: root.u.problem;
+        x: (root.width - self.width) / 2;
+        y: inner.y + word.y + word.height - 3px;
+        width: max(14px, word.preferred-width);
+    }
+    if root.u.problem > 0: ProblemDot {
+        level: root.u.problem;
+        size: 10px * root.k;
+        x: root.width - self.width - 1px;
+        y: 1px;
+    }
+    // 字尾的空白畫在字的右緣外（字寬不含字尾的空白），字中間的畫在 Rust 量好的位置
+    if root.ws-style > 0 && root.u.trail: SpaceMark {
+        x: (root.width + word.preferred-width) / 2 + 1px * root.k;
+        y: inner.y + word.y + self.dy;
+        k: root.k;
+        ws-style: root.ws-style;
+        line: word.height;
+    }
+    for at in root.u.spaces: SpaceMark {
+        visible: root.ws-style > 0;
+        x: (root.width - word.preferred-width) / 2 + word.preferred-width * at - self.width / 2;
+        y: inner.y + word.y + self.dy;
+        k: root.k;
+        ws-style: root.ws-style;
+        line: word.height;
+    }
+}
+
+// 行尾那一格：上面寫「行尾」、下面是明寫的結束（沒有＝整格淡）。沒有底色，和歌詞的方塊分得開；`small`：同時歌詞與配對行
+component EndBox inherits Rectangle {
+    in property <string> time;
+    // 打點模式：下一站（淡色）、會覆寫（刪除線）；即時驗證的問題
+    in property <bool> pale;
+    in property <bool> strike;
+    in property <int> problem;
+    in property <bool> timed;
+    in property <bool> cursor;
+    in property <bool> small;
+    in property <float> k: 1.0;
+    width: max(36px * root.k, inner.preferred-width + 10px * root.k);
+    height: (root.small ? 44px : 52px) * root.k;
+    border-radius: 3px;
+    border-width: root.cursor ? 2px : 1px;
+    border-color: root.cursor ? Palette.accent-background : Palette.border;
+    opacity: root.timed || root.cursor ? 1 : 0.55;
+    if root.pale: Rectangle {
+        border-radius: 3px;
+        background: Palette.accent-background;
+        opacity: root.timed ? 0.18 : 0.33;
+    }
+    inner := VerticalLayout {
+        alignment: center;
+        Text {
+            text: StudioTable.end-text;
+            font-size: 10px * root.k;
+            horizontal-alignment: center;
+            color: Palette.alternate-foreground;
+        }
+        when := Text {
+            text: root.time;
+            font-size: 10px * root.k;
+            font-family: "Consolas";
+            horizontal-alignment: center;
+            color: Palette.alternate-foreground;
+        }
+    }
+    if root.strike: Rectangle {
+        x: (root.width - self.width) / 2;
+        y: inner.y + when.y + when.height / 2;
+        width: when.preferred-width;
+        height: 1px;
+        background: Palette.foreground;
+    }
+    if root.problem > 0: ProblemDot {
+        level: root.problem;
+        size: 10px * root.k;
+        x: root.width - self.width - 1px;
+        y: 1px;
+    }
+}
+
+// 表頭的一格（底色、粗體、右邊一條欄線）
+component HeadCell inherits Rectangle {
+    in property <string> text;
+    Text {
+        x: 8px;
+        width: parent.width - 12px;
+        text: root.text;
+        font-size: 12px;
+        font-weight: 600;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    Rectangle { x: parent.width - 1px; width: 1px; background: Palette.border; }
+}
+
+// 狀態列欄位之間的分隔線（1 px）
+component StatusSep inherits Rectangle {
+    width: 1px;
+    Rectangle { y: 6px; height: parent.height - 12px; background: Palette.border; }
+}
+
+// 行號旁的記號（向量畫，不靠字型；資訊＝圓圈裡一個 i、警示＝三角形裡一個 !）
+component RowMark inherits Rectangle {
+    in property <int> kind;
+    width: 14px;
+    height: 14px;
+    if root.kind == 1: Rectangle {
+        border-radius: self.width / 2;
+        background: Palette.accent-background;
+        Rectangle { x: parent.width / 2 - 1px; y: 3px; width: 2px; height: 2px; background: Palette.accent-foreground; }
+        Rectangle { x: parent.width / 2 - 1px; y: 6px; width: 2px; height: 5px; background: Palette.accent-foreground; }
+    }
+    if root.kind == 2: Rectangle {
+        Path {
+            width: 14px;
+            height: 14px;
+            viewbox-width: 14;
+            viewbox-height: 14;
+            fill: transparent;
+            stroke: Palette.foreground;
+            stroke-width: 1.5px;
+            commands: "M 7 1 L 13 13 L 1 13 Z";
+        }
+        Rectangle { x: parent.width / 2 - 1px; y: 5px; width: 2px; height: 4px; background: Palette.foreground; }
+        Rectangle { x: parent.width / 2 - 1px; y: 10px; width: 2px; height: 2px; background: Palette.foreground; }
+    }
+}
+
+export global StudioTable {
+    in property <[string]> headers: ["#", "行頭", "演唱者", "單位"];
+    // 行尾那一格寫的字
+    in property <string> end-text: "行尾";
+    in property <[StudioRow]> rows;
+    // 檢視 ▸ 文字大小（1＝100%）×選項的基準字級：單位與讀音的字、列高一起縮放（和 Rust 的 studio_table::row_height 一致）
+    in property <float> text-scale: 1.0;
+    // 表上 Ctrl＋滾輪：滾了多少（往上是正的）；回來時 text-scale 已經換好
+    callback zoom-wheel(length);
+    // 選項「編輯」頁的歌詞表字型（空＝照各語言的字型）與密度（studio-ergonomics §3；Qt 版 lyrics_table.DENSITIES）：
+    // 標準＝0；列高、方塊左右的留白、方塊之間各加多少（100% 時；和 studio_table::Density 一致）
+    in property <string> font-family;
+    in property <length> row-delta;
+    in property <length> pad-delta;
+    in property <length> gap-delta;
+    // 檢視 ▸ 歌詞表欄位：關掉的欄整欄拿掉、單位往左靠
+    in property <bool> col-head: true;
+    in property <bool> col-singer: true;
+    // 檢視 ▸ 空白可視化：0 不畫、1 點、2 方框、3 底線（UnitBox 的 ws-style）
+    in property <int> ws-style: 1;
+    // 打樁模式的游標（Rust 照打樁的狀態設；-1＝不畫）：第幾列、第幾個單位、在讀音那一層嗎、游標前面的字（量寬用）
+    in property <int> stake-row: -1;
+    in property <int> stake-unit: -1;
+    in property <bool> stake-reading;
+    in property <string> stake-prefix;
+    // 蓋在表的上緣的一行字（打點擱置時明寫；空的＝不畫；tap-flow §1.3、§7）
+    in property <string> notice;
+    // 點了單位上面的讀音：第幾列、第幾個單位、在整份讀音的哪裡（0～1）
+    callback ruby-clicked(int, int, float);
+    // 滑鼠停在有讀音的單位上時的提示（每一段讀音與它的時間）：第幾列、第幾個單位
+    pure callback reading-tip(int, int) -> string;
+    // 播放中正在唱的那一列（-1＝沒有）
+    in property <int> current-row: -1;
+    // 選到的那一列（-1＝沒有）
+    in property <int> selected-row: -1;
+    // 點了一列（列號）；上下鍵（-1＝上一行、1＝下一行）
+    callback row-clicked(int);
+    // 點了第幾列的第幾個單位（按著 Shift＝延伸範圍）；最後一個單位的下一格是行尾
+    callback unit-clicked(int, int, bool);
+    // Ctrl＋點選（多段選取；Qt 版 multisel.py）：加一段或取消那一段——單位、整行（行號那一格）
+    callback unit-ctrl-clicked(int, int);
+    callback row-ctrl-clicked(int);
+    // Shift＋點行號、行頭：從錨點延伸到那一行
+    callback row-shift-clicked(int);
+    // 沒按修飾鍵的左鍵按下（在 unit-clicked 之後；第三個是按在那個單位的哪裡：0＝左緣、1＝右緣）：
+    // 按的是本來就選到的那一站＝「點一下、停一下」開改字框的候選（PV-6）
+    callback unit-pressed(int, int, float);
+    // 用手指選一段（tablet-adaptation §4）：0＝沒有、1＝選了起點、等終點、2＝選好了、3＝「再加一段」等下一段的起點。
+    // 長按選單的「從這裡開始選」開始；點了一格（第幾列、第幾個單位；-1＝整列）、下面那一列的「再加一段」「取消」
+    in-out property <int> pick;
+    in property <string> pick-text;
+    in property <[string]> pick-labels: ["再加一段", "取消"];
+    callback pick-start();
+    callback pick-tap(int, int);
+    callback pick-more();
+    callback pick-cancel();
+    // 按住滑鼠拖曳選取（studio-ui §1.9）：拖曳中、滑鼠在視窗的哪裡；拖到哪一格由格子自己認（drag-over：第幾列、第幾格）
+    in-out property <bool> dragging;
+    in-out property <length> drag-x;
+    in-out property <length> drag-y;
+    callback drag-over(int, int);
+    // 連按兩下一個單位：播放頭跳到那一站的時間、不開改字框（PV-5）
+    callback unit-double-clicked(int, int);
+    callback move-selection(int);
+    // 指令面（歌詞表、時間軸）有焦點時按下的鍵（文字, Shift, Ctrl, Alt, 按住重複）：Rust 照快捷鍵表判斷；接了回 true
+    callback key(string, bool, bool, bool, bool) -> bool;
+    // 歌詞表、指令面（歌詞表或時間軸）拿到或失去鍵盤焦點：縮放跟著歌詞表、打點模式的擱置跟著指令面
+    callback focus-changed(bool, bool);
+}
+
+// 指令的狀態（Rust 照指令 ID 設；索引是指令表的走訪順序，src/studio_menus.rs 的 STUDIO_IDS）
+// 動態子選單的一項（程式填的：最近開啟、軌、演唱者、裝置…；studio-ui §3.3）
+export struct DynItem {
+    title: string,
+    enabled: bool,
+    checkable: bool,
+    checked: bool,
+}
+
+export global StudioCommands {
+    // 做好了、畫面上出現
+    in property <[bool]> shown;
+    // 現在能不能按
+    in property <[bool]> enabled;
+    // 選單列的快捷鍵（全域範圍的指令；沒有的是空的 keys。指令面與文字面板範圍的由各自的元件處理）
+    in property <[keys]> shortcuts;
+    // 勾選（可勾選的指令才用；Rust 照 Qt 版的規則改：一般的按一下切換，互斥的一組只留按下的那一個）
+    in property <[bool]> checked;
+    // 按下（索引）
+    callback activated(int);
+    // 選單列攔不到的快捷鍵（第二組按鍵：Ctrl+W、Alt+Enter…）：焦點所在的元件沒有用的鍵才到這裡；是快捷鍵、做了回 true
+    callback other-key(string, bool, bool, bool, bool) -> bool;
+    // 手把的按鍵（Android 送成一個字；電腦由另一條執行緒讀）：打點時收下、照對應表做。（字, 自動重複, 正在文字框裡打字）
+    callback pad-key(string, bool, bool) -> bool;
+    pad-key(t, r, typing) => { return false; }
+    // 動態子選單的內容（照選單走訪順序的第幾個動態子選單）與按下（第幾個動態子選單, 第幾項）
+    in property <[[DynItem]]> dynamic;
+    // 接在「復原」「重做」後面的步驟名稱（「：編輯此行文字（第 3 行）」；沒有可以復原的是空的）
+    in property <string> undo-name;
+    in property <string> redo-name;
+    // 選單的字裡「{studio}」代入的名稱（Rust 啟動時設一次）
+    in property <string> studio-name;
+    callback dynamic-activated(int, int);
+}
+
+// 右鍵選單的條件（studio_context.rs 的 Cond 序號；Rust 在按右鍵時照那個位置設）
+// 鍵盤打開右鍵選單時的目標：（和按右鍵同樣的區、列、單位）與那一列在表內容裡的中線
+export struct StudioCtxAt {
+    area: string,
+    row: int,
+    unit: int,
+    mid: length,
+}
+
+export global StudioContext {
+    // 鍵盤（Shift+F10、選單鍵）：目前選到的那一格；area 空字串＝沒有選到
+    callback key-target() -> StudioCtxAt;
+    // 按右鍵：（區, 第幾列或第幾塊, 第幾個單位, 時間軸上的 x）→ Rust 先選到那一格、設好 cond，回實際要顯示的區（例：時間尺上選取範圍裡＝S10）；空字串＝不顯示
+    callback prepare(string, int, int, float) -> string;
+    // 選單文字的助記符「(&A)」→「(A)」（Slint 自己畫的右鍵選單不認「&」）
+    pure callback label(string) -> string;
+    // 程式填內容的本區子選單（S14 的「快速修正 ▸」）：按右鍵時 Rust 填；按下（子選單 ID, 第幾項）
+    in property <[DynItem]> local-items;
+    callback local-item(string, int);
+    // 本區子選單裡再一層（S14 快速修正 ▸ 移到軌 ▸）：標題與項目按右鍵時 Rust 填；沒有項目時不出現；按下（子選單 ID, 第幾項）
+    in property <string> local-sub-title;
+    in property <[DynItem]> local-sub-items;
+    callback local-sub-item(string, int);
+    // 只在右鍵出現的動作（S14 的「複製」）：按下（動作 ID）
+    callback local(string);
+    in property <[bool]> cond: [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false];
+}
+
+// @@右鍵選單@@
+
+// 失敗說明下面的按鈕：標準按鈕（鍵盤停得上去）外面加一圈看得清楚的框（藍圖 -missing、-openfail）
+component FailButton inherits Rectangle {
+    in property <string> text;
+    callback clicked();
+    width: b.preferred-width;
+    height: b.height;
+    b := KButton {
+        width: 100%;
+        text: root.text;
+        clicked => { root.clicked(); }
+    }
+    Rectangle {
+        border-width: 1px;
+        border-color: Palette.border;
+        border-radius: 4px;
+    }
+}
+
+// 失敗的說明：警示記號＋標題＋原因＋按鈕，置中（藍圖 -missing、-loadfail、-openfail）；按了送第幾個按鈕
+component FailBox inherits VerticalLayout {
+    in property <string> title;
+    in property <string> detail;
+    in property <[string]> buttons;
+    callback picked(int);
+    alignment: center;
+    spacing: 10px;
+    HorizontalLayout {
+        alignment: center;
+        spacing: 8px;
+        Path {
+            width: 18px;
+            height: 18px;
+            viewbox-width: 16;
+            viewbox-height: 16;
+            commands: "M 8 1 L 15.5 14.5 L 0.5 14.5 Z";
+            fill: #e0a000;
+        }
+        Text {
+            text: root.title;
+            font-size: 14px;
+            font-weight: 600;
+            vertical-alignment: center;
+            accessible-role: text;
+        }
+    }
+    Text {
+        text: root.detail;
+        font-size: 12px;
+        color: Palette.alternate-foreground;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+    HorizontalLayout {
+        alignment: center;
+        spacing: 8px;
+        for b[i] in root.buttons: FailButton {
+            text: b;
+            clicked => { root.picked(i); }
+        }
+    }
+}
+
+// 還沒有歌詞時寫在預覽中央（藍圖 -empty）
+component PreviewEmpty inherits Text {
+    text: @tr("Preview" => "（沒有歌詞）");
+    font-size: 14px;
+    horizontal-alignment: center;
+    vertical-alignment: center;
+}
+
+// 預覽上面收滑鼠與鍵盤的那一層（studio-ui §1.8、§3.2 S18）：滑鼠點它不會拿走歌詞表、時間軸的焦點；Tab 停得上去，
+// 停著時畫焦點框，選單鍵與 Shift+F10 開右鍵選單、播放鍵照常。Ctrl＋滾輪＝預覽的字級（一格一級）
+component PreviewSurface inherits Rectangle {
+    out property <bool> focused: keys.has-focus;
+    // 開右鍵選單（視窗座標）
+    callback context(Point);
+    // 按鍵（字, Shift, Ctrl, Alt, 連發）：是播放鍵、已經做了回真
+    callback key(string, bool, bool, bool, bool) -> bool;
+    callback command(string);
+    private property <length> wheel-sum;
+    KPress {
+        pointer-event(e) => {
+            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                root.context({
+                    x: self.absolute-position.x + self.mouse-x,
+                    y: self.absolute-position.y + self.mouse-y,
+                });
+            }
+        }
+        scroll-event(e) => {
+            if (!e.modifiers.control) {
+                return reject;
+            }
+            // 高解析度的滾輪每次只送一小段：累積到一格（60 px）才算
+            root.wheel-sum += e.delta-y;
+            if (root.wheel-sum >= 60px) {
+                root.wheel-sum = 0px;
+                root.command("view.preview.fontSize.in");
+            } else if (root.wheel-sum <= -60px) {
+                root.wheel-sum = 0px;
+                root.command("view.preview.fontSize.out");
+            }
+            return accept;
+        }
+    }
+    keys := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) {
+                root.context({
+                    x: root.absolute-position.x + root.width / 2,
+                    y: root.absolute-position.y + root.height / 2,
+                });
+                return accept;
+            }
+            if (root.key(e.text, e.modifiers.shift, e.modifiers.control, e.modifiers.alt, e.repeat)) {
+                return accept;
+            }
+            reject
+        }
+    }
+    if keys.has-focus: Rectangle {
+        border-width: 2px;
+        border-color: Palette.accent-background;
+    }
+}
+
+// 預覽的標題列（28；藍圖的 PanelHead：標題＋右邊的 ×）
+component PreviewHead inherits Rectangle {
+    in property <string> title;
+    in property <string> close-text;
+    // 標題後面的說明（打點中預覽不照時間掃：標出來免得看起來像壞掉；PV-4）
+    in property <string> note;
+    // 鍵盤焦點在預覽上：左邊一條強調色、字加粗（studio-ui §1.8「標題列也標示」）
+    in property <bool> focused;
+    callback close();
+    height: 28px;
+    background: Palette.alternate-background;
+    if root.focused: Rectangle { x: 0; width: 4px; background: Palette.accent-background; }
+    head-text := Text {
+        x: 10px;
+        height: parent.height;
+        text: root.title;
+        font-size: 12px;
+        font-weight: root.focused ? 800 : 600;
+        vertical-alignment: center;
+    }
+    if root.note != "": Text {
+        x: head-text.x + head-text.width + 10px;
+        width: max(0px, parent.width - self.x - 34px);
+        height: parent.height;
+        text: root.note;
+        font-size: 11px;
+        color: Palette.alternate-foreground;
+        vertical-alignment: center;
+        overflow: elide;
+        if !Kit.touch: Tooltip { KTipBody { text: root.note; } }
+    }
+    Rectangle {
+        x: parent.width - self.width - 4px;
+        y: 2px;
+        width: 24px;
+        height: 24px;
+        accessible-role: button;
+        accessible-label: root.close-text;
+        background: pha.has-hover ? Palette.control-background : transparent;
+        border-radius: 4px;
+        Path {
+            x: 8px;
+            y: 8px;
+            width: 8px;
+            height: 8px;
+            viewbox-width: 8;
+            viewbox-height: 8;
+            commands: "M 0 0 L 8 8 M 8 0 L 0 8";
+            stroke: Palette.foreground;
+            stroke-width: 1.2px;
+            opacity: 0.6;
+        }
+        pha := TouchArea { clicked => { root.close(); } }
+    }
+    Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+}
+
+export component StudioWindow inherits Window {
+    // 有文字框拿到焦點：Android 這時才讓文字輸入 View 拿焦點、叫出螢幕鍵盤（同 LyricsView 的 typing-changed）
+    callback typing-changed(bool);
+    property <bool> typing: TextInputInterface.text-input-focused;
+    // 平板：打字中的文字框（歌詞表改字、右邊面板的欄位）會被螢幕鍵盤蓋住時，整個畫面往上移（kit.slint 的 KStack.lift）
+    property <bool> lifting: Kit.touch && root.typing && root.virtual-keyboard-size.height > 0;
+    changed typing => {
+        root.typing-changed(self.typing);
+        root.lend-undo(self.typing);
+    }
+    KTextMenu { }
+    // 打字的框拿到或失去焦點：復原、重做的快捷鍵先讓給它（介面庫先比選單列的快捷鍵，不讓的話復原的是文件、不是剛打的字）
+    callback lend-undo(bool);
+    // 視窗與工作列的圖示（程式自己的；否則會是預設圖示）
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    in property <string> status;
+    // 訊息旁邊可以按的字（例：載入辭典時「取消」、沒校正時「延遲校正…」；studio-ui §1.6）：跟著那一則訊息，訊息換掉就不見
+    in property <string> status-link;
+    in property <string> status-link-id;
+    in property <string> status-link-for;
+    callback status-link-clicked(string);
+    // 主要輸出（狀態列右邊；按了開輸出設定）
+    in property <string> output-text;
+    in property <string> output-tip;
+    callback output-clicked();
+    // 驗證面板的計數（狀態列右邊；按了開面板）
+    in property <string> validation-count;
+    callback validation-clicked();
+    // 狀態列右邊常駐：打點模式的狀態（打點中／待命／擱置；關閉時空的）；擱置時前面畫警示圖示
+    in property <string> tap-state;
+    in property <bool> tap-warn;
+    // 開檔後的提示列（辨識了什麼、要留意什麼；空的時候不顯示）：右邊的按鈕（字、指令 ID）照選單的指令走；✕ 關掉
+    // 還沒有歌詞時寫在歌詞表中央（藍圖 -empty）
+    in property <string> empty-text;
+    // 開檔失敗、又沒有別的文件開著：寫在歌詞表的位置（藍圖 -openfail）；標題空的＝沒有失敗
+    in property <string> open-fail-title;
+    in property <string> open-fail-detail;
+    in property <[string]> open-fail-buttons;
+    callback open-fail-picked(int);
+    in-out property <string> prompt;
+    in property <[string]> prompt-labels;
+    in property <[string]> prompt-ids;
+    in property <string> prompt-close-text: "關閉";
+    callback prompt-action(string);
+    // 按了提示列的 ✕（Rust 接：讀音自動推測的提示等前一則關掉才出，一次一則）
+    callback prompt-closed();
+    // 狀態列右邊的固定欄位：檔名＋●、工作目錄、表的縮放
+    in property <string> status-project;
+    in property <string> status-workdir;
+    callback status-zoom-clicked();
+    // 工作目錄的完整路徑；不能用時接著寫原因
+    in property <string> status-workdir-tip;
+    // 輸出裝置與校正（「藍牙喇叭名稱（校正 −42 ms）」；沒載音檔時空的＝不顯示）
+    in property <string> status-device;
+    // 各欄顯示與否（studio_statusbar::KEYS 的順序：專案、工作目錄、輸出、輸出裝置、診斷、打點狀態、縮放）
+    in property <[bool]> status-show: [true, true, true, true, true, true, true];
+    // 點一下欄位（Qt 版 statusbar.py：工作目錄→開啟資料夾、輸出裝置→延遲校正）：照選單同一條路的指令 ID
+    callback status-command(string);
+    in property <string> status-table;
+    in property <bool> status-table-bold;
+    // 時間軸看得到的寬（Rust 照它畫波形與方塊）
+    out property <length> timeline-width: area.width;
+    // 讓這一段（從表的頂端算起的位置與高度）看得到：已經看得到就不動（不搶你自己捲的）
+    // 鍵盤焦點交給歌詞表（進打點模式時）
+    // 原地改字（studio-ui §1.8；Qt 版 textedit.py）：浮在那一列單位欄上的編輯框。Enter 套用、Esc 放棄、焦點離開也算套用（PV-13）；
+    // 組字中的 Enter／Esc 由輸入法處理（框收不到）。Rust 編輯中定時把框的位置交給輸入法
+    in property <bool> line-editing;
+    in-out property <string> line-edit-text;
+    // 那一列從表的頂端算起的位置與列高
+    in property <length> line-edit-top;
+    in property <length> line-edit-height: 48px;
+    callback line-edit-done(bool, string);
+    out property <length> line-edit-x: line-edit.absolute-position.x;
+    out property <length> line-edit-y: line-edit.absolute-position.y;
+    out property <length> line-edit-w: line-edit.width;
+    out property <length> line-edit-h: line-edit.height;
+    // 改字框打開時游標的位置（UTF-8 位元組；Rust 照 PV-7 算：F2／Enter＝行尾，點一下、停一下＝點的那個字前面）
+    in property <int> line-edit-caret;
+    public function focus-line-edit() {
+        line-edit.focus();
+        line-edit.set-selection-offsets(root.line-edit-caret, root.line-edit-caret);
+    }
+    // 原始碼模式（spec/source-mode.md；Qt 版 source_mode.py）：歌詞表的位置換成目前匯出格式的原文，直接打字改；
+    // 打字停 0.3 秒 Rust 讀一次、寫說明列、標出有問題的行；編輯區是 sourceedit.slint
+    in property <bool> source-mode;
+    in-out property <string> source-text;
+    in property <string> source-bar;
+    callback source-edited(string);
+    // 編輯框的位置（輸入法的候選視窗照它放）
+    out property <length> source-x: source-pos.absolute-position.x;
+    out property <length> source-y: source-pos.absolute-position.y;
+    out property <length> source-w: source-pos.width;
+    out property <length> source-h: source-pos.height;
+    // 時間軸有沒有鍵盤焦點（測試掛鉤印出）
+    out property <bool> tl-focused: tl-keys.has-focus;
+    // 時間軸取得鍵盤焦點（測試掛鉤用；滑鼠按在時間軸上也會）
+    public function focus-timeline() {
+        tl-keys.focus();
+    }
+    // 時間軸的 Shift+F10、選單鍵：選到的方塊看得到＝那一塊的選單（S9），開在方塊下緣；
+    // 否則＝時間尺的選單（S8，照位置可能是 S10、S11），時間取播放頭（看不到時取中間），開在時間尺下緣
+    public function tl-key-ctx() {
+        let i = StudioTimeline.key-block(timeline.ly, timeline.height, area.width);
+        if (i >= 0) {
+            let b = StudioTimeline.blocks[i];
+            root.show-ctx(StudioContext.prepare("S9", i, -1, 0), {
+                x: area.absolute-position.x + max(0px, b.x) + 8px,
+                y: area.absolute-position.y + 88px + b.row * 26px + timeline.ly + 24px,
+            });
+        } else {
+            let x = StudioTimeline.playhead >= 0px ? StudioTimeline.playhead : area.width / 2;
+            root.show-ctx(StudioContext.prepare("S8", -1, -1, x / 1px), {
+                x: area.absolute-position.x + x,
+                y: area.absolute-position.y + 24px,
+            });
+        }
+    }
+    public function focus-table() {
+        table-keys.focus();
+    }
+    // 指令面的焦點：歌詞表和時間軸都算打點面（tap-flow §1.3），在兩邊之間點來點去不算離開
+    function surface-focus() {
+        StudioTable.focus-changed(table-keys.has-focus, table-keys.has-focus || tl-keys.has-focus);
+    }
+    // 按住一個單位往外拖（移動超過 5 px 才算）：記下滑鼠的位置，各格子自己認是不是拖到它
+    function table-drag(x: length, y: length, far: length) {
+        if (StudioTable.dragging || far > 5px) {
+            StudioTable.drag-x = x;
+            // 拖到表的上下外面：當成最上面、最下面看得到的那一列（同時一直捲）
+            StudioTable.drag-y = y;
+            StudioTable.dragging = true;
+        }
+    }
+    // 選到的單位左右看不到時捲過去（長的行）；放得下就回到最左邊，行號看得到
+    function reveal-x(x: length, w: length) {
+        let at = x - table.absolute-position.x - table.content-x;
+        if (at + w <= table.visible-width - 8px) {
+            table.content-x = 0px;
+        } else if (at + table.content-x < 8px || at + w + table.content-x > table.visible-width - 8px) {
+            table.content-x = min(0px, table.visible-width * 0.7 - at - w);
+        }
+    }
+    // 歌詞表看得到的高（一頁幾行照它算）
+    out property <length> table-view-h: table.visible-height;
+    // 歌詞表捲到哪裡（≤ 0）；捲到指定的位置（縮放後把選到的那一列放回原來的高度）
+    out property <length> table-y: table.content-y;
+    public function scroll-table(to: length) {
+        table.content-y = min(0px, max(table.visible-height - table.content-height, to));
+    }
+    public function show-row(top: length, h: length) {
+        if (top < -table.content-y) {
+            table.content-y = -top;
+        } else if (top + h > -table.content-y + table.visible-height) {
+            table.content-y = -(top + h - table.visible-height);
+        }
+    }
+    // 右欄（寬 380、分隔線 5）：上＝即時預覽（標題列 28＋框 210）、下＝分頁 屬性／讀音／翻譯／驗證
+    in property <bool> side-shown: true;
+    in property <bool> pv-shown: true;
+    // 文字面板（右欄上半部，預覽之下、分頁之上；收進來）
+    in property <bool> tp-shown: false;
+    // 預覽的位置（[preview] position）：0 右側、1 上方（橫跨歌詞表與右欄）、2 收起
+    in property <int> pv-pos: 0;
+    in property <string> pv-title: "即時預覽";
+    property <string> pv-note: StudioTransport.tap-on ? @tr("Preview" => "打點中：預覽隨打點移動，每打一次前進一格") : "";
+    // 預覽框的大小（Rust 照它算「符合預覽框」的字級，PV-192）
+    out property <length> pv-frame-w: root.pv-pos == 1 ? root.width : root.below ? root.width / 2 : root.side-w;
+    // 視窗變窄（或還原的寬比現在的視窗寬）時右欄跟著縮（版面不能直接拿視窗寬算，會成綁定循環）
+    changed width => {
+        // 右欄在下面時不縮：轉回橫放還是原來的寬
+        if (!root.below && root.side-w > root.width - 600px) {
+            root.side-w = max(300px, root.width - 600px);
+        }
+    }
+    // 右欄的寬（分隔線可拖：300～視窗寬減 600；連按兩下回 380）
+    in-out property <length> side-w: 380px;
+    // 照視窗寬夾住再設（工作區還原用：300～視窗寬減 600；視窗還沒排版時照給的值）
+    public function fit-side(w: length) {
+        root.side-w = root.width > 0px && !root.below ? max(300px, min(w, root.width - 600px)) : w;
+    }
+    // 直放（觸控、寬不到 1000）：右欄收到時間軸下面，預覽與分頁左右並排（tablet-adaptation §3；藍圖 bp-stamp-b-port；PV-567）
+    property <bool> below: Kit.touch && root.width < 1000px;
+    // 收到下面時的高（上方的分隔線可拖，連按兩下回到 250）；最高留得下歌詞表，打點區開著時再少一點
+    in-out property <length> side-h: 250px;
+    property <length> side-max-h: max(140px, root.height - (StudioTransport.pad == 1 && !StudioTransport.pad-folded ? 720px : 500px));
+    property <length> side-h-now: max(140px, min(root.side-max-h, root.side-h));
+    // 時間軸的高（上方的分隔線可拖；-1＝照內容，最多照內容、最少留一列）
+    in-out property <length> tl-h: -1px;
+    // 時間軸在哪裡（視窗座標；兩指手勢有用的那一段，src/touch_down.rs）與列的捲動量（測試用）
+    out property <length> tl-top: timeline.absolute-position.y;
+    out property <length> tl-height: timeline.height;
+    out property <length> tl-lane-y: timeline.ly;
+    // 預覽框的高：右欄 210（校對工作區 300，藍圖 bp-studio-main-zh-proof）；放上方時照視窗高（藍圖 bp-ergo-preview-top：連標題列約視窗高 26%，最少 120）
+    //（右欄的預覽下面有分隔線可拖：pv-h；0＝照工作區的預設）
+    in-out property <length> pv-h;
+    out property <length> pv-frame-h: root.pv-pos == 1 ? root.pv-top-h
+        : root.below ? root.side-h-now - 28px
+        : root.pv-h > 0px ? min(root.pv-max-h, root.pv-h) : root.va-bottom ? 300px : 210px;
+    // 右欄的預覽最高到哪裡（視窗高減 360；視窗的高變了才重算，寫成綁定會和版面互相依賴）
+    property <length> pv-max-h: 2000px;
+    // 校對工作區（藍圖 bp-studio-main-zh-proof）：驗證清單接在時間軸下面、橫跨全寬，右欄的「驗證」分頁藏起來；
+    // Rust 照工作區設（studio_workspace::SPLITS 的第三格）。va-shown＝下面那一條開著（檢視 ▸ 面板 ▸ 驗證）
+    in property <bool> va-bottom: false;
+    in-out property <bool> va-shown: false;
+    // 下面那一條的高（含標題列；上方的分隔線可拖，連按兩下回到 132）
+    in-out property <length> va-h: 132px;
+    callback va-close();
+    in-out property <length> pv-top-h: 206px;
+    // 精簡條（[preview] look = compact）：放上方時框高約視窗高 14%（連標題列；藍圖 bp-ergo-preview-strip）
+    in property <bool> pv-compact;
+    changed height => { root.fit-top(); }
+    changed pv-compact => { root.fit-top(); }
+    function fit-top() {
+        root.pv-top-h = max(root.pv-compact ? 60px : 120px, root.height * (root.pv-compact ? 0.14 : 0.26) - 28px);
+        root.pv-max-h = max(100px, root.height - 360px);
+    }
+    // 框的大小變了：Rust 重算「符合預覽框」的字級
+    changed pv-frame-w => { root.pv-resized(); }
+    changed pv-frame-h => { root.pv-resized(); }
+    callback pv-resized();
+    // 標題列的 ×、大小標籤照選單的指令走（view.panel.preview、view.preview.size.fit）
+    // 鍵盤停在預覽上（縮放跟著焦點）；那時按的鍵（字, Shift, Ctrl, Alt, 連發）：是播放鍵、已經做了回真
+    in-out property <bool> pv-focused;
+    callback pv-key(string, bool, bool, bool, bool) -> bool;
+    callback pv-command(string);
+    in property <string> pv-close-text: "關閉";
+    // 大小：符合預覽框／固定比例 n%／和桌面歌詞同大
+    in property <string> pv-size-text: "符合預覽框";
+    // 預覽：LyricsPane 的屬性（Rust 的 SlintHost 經 LyricsSurface 設，和桌面歌詞同一套）
+    in property <[WRow]> pv-rows;
+    in property <string> pv-message;
+    in property <bool> pv-message-idle;
+    in property <color> pv-message-color: #ffffff;
+    in property <length> pv-message-size: 28.8px;
+    in property <int> pv-cd-row: -1;
+    in property <float> pv-cd-start;
+    in property <float> pv-cd-end;
+    in property <bool> pv-ease;
+    in property <length> pv-side-left: 2px;
+    in property <length> pv-side-right: 2px;
+    in property <length> pv-bleed-top: 0px;
+    in property <length> pv-bleed-bottom: 8px;
+    in property <length> pv-line-spacing: 8px;
+    in property <bool> pv-align-bottom: true;
+    in property <bool> pv-playing;
+    in property <int> pv-stamp;
+    in property <color> pv-bg: #101418;
+    // 預覽沒有「置頂」：照介面要有這一項，不用
+    in property <bool> pv-topmost;
+    pure callback pv-lyric-time(duration) -> float;
+    callback pv-frame();
+    // 分頁（屬性、讀音、翻譯、驗證）；讀音 收進來（readingpanel.slint 的 StudioReadingPane），
+    // 翻譯 也收進來（pairpanel.slint 的 StudioPairPane）；驗證目前還是另開的視窗，分頁裡寫一句＋按鈕開它（下一塊收進來）。
+    // 換頁（點分頁或程式切）＝side-tab-picked（Rust 記工作區的旗標與勾選）
+    in property <[string]> side-tabs: ["屬性", "讀音", "翻譯", "驗證"];
+    in-out property <int> side-tab: 0;
+    in property <string> side-note;
+    in property <string> side-open-text;
+    callback side-open(int);
+    callback side-tab-picked(int);
+    changed side-tab => { root.side-tab-picked(self.side-tab); }
+    // 屬性頁：位置一行＋標籤 96＋唯讀欄位（開始、結束等寬字）
+    // 右鍵選單（studio-ui §3.2；主視窗第 6 塊）：各區按右鍵 → StudioContext.prepare → 照回的區打開那一份（視窗座標）
+    // 鍵盤打開：照目前選到的那一格，開在那一列左邊 120 px 處（看不到那一列時開在表的左上）
+    function key-ctx() {
+        let t = StudioContext.key-target();
+        if (t.area == "") { return; }
+        let y = table.content-y + t.mid;
+        root.show-ctx(StudioContext.prepare(t.area, t.row, t.unit, 0), {
+            x: table.absolute-position.x + 120px,
+            y: table.absolute-position.y + (y >= 0 && y <= table.height ? y : 8px),
+        });
+    }
+    public function show-ctx(area: string, p: Point) {
+        if (area == "S1" && ctx-s1.has-items) { ctx-s1.show(p); }
+        if (area == "S2" && ctx-s2.has-items) { ctx-s2.show(p); }
+        if (area == "S4" && ctx-s4.has-items) { ctx-s4.show(p); }
+        if (area == "S5" && ctx-s5.has-items) { ctx-s5.show(p); }
+        if (area == "S8" && ctx-s8.has-items) { ctx-s8.show(p); }
+        if (area == "S9" && ctx-s9.has-items) { ctx-s9.show(p); }
+        if (area == "S19" && ctx-s19.has-items) { ctx-s19.show(p); }
+        if (area == "S20" && ctx-s20.has-items) { ctx-s20.show(p); }
+        if (area == "S17" && ctx-s17.has-items) { ctx-s17.show(p); }
+        if (area == "S16" && ctx-s16.has-items) { ctx-s16.show(p); }
+        if (area == "S15" && ctx-s15.has-items) { ctx-s15.show(p); }
+        if (area == "S10" && ctx-s10.has-items) { ctx-s10.show(p); }
+        if (area == "S11" && ctx-s11.has-items) { ctx-s11.show(p); }
+        if (area == "S12" && ctx-s12.has-items) { ctx-s12.show(p); }
+        if (area == "S14" && ctx-s14.has-items) { ctx-s14.show(p); }
+        if (area == "S23" && ctx-s23.has-items) { ctx-s23.show(p); }
+        if (area == "S25" && ctx-s25.has-items) { ctx-s25.show(p); }
+        if (area == "S26" && ctx-s26.has-items) { ctx-s26.show(p); }
+        if (area == "S27" && ctx-s27.has-items) { ctx-s27.show(p); }
+        if (area == "S3" && ctx-s3.has-items) { ctx-s3.show(p); }
+        if (area == "S6" && ctx-s6.has-items) { ctx-s6.show(p); }
+        if (area == "S7" && ctx-s7.has-items) { ctx-s7.show(p); }
+        if (area == "S18" && ctx-s18.has-items) { ctx-s18.show(p); }
+        if (area == "S21" && ctx-s21.has-items) { ctx-s21.show(p); }
+        if (area == "S22" && ctx-s22.has-items) { ctx-s22.show(p); }
+        if (area == "S24" && ctx-s24.has-items) { ctx-s24.show(p); }
+    }
+    title: root.window-title;
+    preferred-width: 1100px;
+    preferred-height: 720px;
+    // @@選單列@@
+    // 面板標籤的 Alt＋字母（PV-502；同 Qt 的 QLabel＋setBuddy，在整個主視窗都按得到）：選單列頂層的字母（menu-letters，
+    // Rust 照介面語言的標題給）留給選單列，其餘的 Alt＋字母在裡面的元件之前先看（capture），照 KDialog 的兩步（先數、再做）
+    in property <string> menu-letters;
+    // 開著會改專案資料的對話框：主視窗先不能操作（design/dialogs §1；選單與關閉視窗由 Rust 擋），按一下把對話框帶到前面
+    in property <bool> blocked;
+    callback blocked-press();
+    // Ctrl 按著（原始碼模式：這時點時間標籤＝播放頭移過去）
+    property <bool> ctrl-held;
+    mn-keys := FocusScope {
+        focus-on-click: false;
+        capture-key-pressed(e) => {
+            if (root.blocked) {
+                return accept;
+            }
+            if (StudioCommands.pad-key(e.text, e.repeat, TextInputInterface.text-input-focused)) {
+                return accept;
+            }
+            if (KStack.catch-undo(e)) {
+                return accept;
+            }
+            root.ctrl-held = e.modifiers.control || e.text == Key.Control;
+            if (e.text == Key.Alt) {
+                Mn.alt = true;
+                return reject;
+            }
+            if (!StudioQuick.on && e.modifiers.alt && !e.modifiers.control && !e.modifiers.meta && e.text.character-count == 1
+                && Mn.letter("&" + e.text.to-uppercase()) != "" && root.menu-letters.replace-all(e.text.to-uppercase(), "") == root.menu-letters) {
+                Mn.hit = e.text.to-uppercase();
+                Mn.n = 0;
+                Mn.fpos = 0;
+                Mn.seq += 1;
+                mn-act.running = true;
+                return accept;
+            }
+            reject
+        }
+        capture-key-released(e) => {
+            if (e.text == Key.Alt) {
+                Mn.alt = false;
+            }
+            if (e.text == Key.Control || !e.modifiers.control) {
+                root.ctrl-held = false;
+            }
+            reject
+        }
+        // 焦點所在的元件沒有用到的鍵：選單列攔不到的快捷鍵
+        key-pressed(e) => {
+            if (StudioCommands.other-key(e.text, e.modifiers.shift, e.modifiers.control, e.modifiers.alt, e.repeat)) {
+                return accept;
+            }
+            reject
+        }
+    Timer {
+        interval: 100ms;
+        running: root.lifting;
+        triggered => { KStack.lift = KStack.lift-for(KStack.lift, root.virtual-keyboard-position.y); }
+    }
+    // 往上移的時候截在選單列下緣，不和選單的字疊在一起
+    Rectangle {
+    clip: root.lifting;
+    VerticalLayout {
+        y: root.lifting ? -KStack.lift : 0px;
+        spacing: 0px;
+        // 傳輸控制列（高 44、按鈕 32×32）：開頭｜倒退｜播放／暫停｜停止｜前進｜時間｜速度｜A-B 循環｜打點模式｜打點對象｜…｜音檔名｜音量
+        if StudioTransport.shown: transport := Rectangle {
+            // 打點鈕放這一列時（觸控）加高；直放放不下的按鈕收進右邊的「更多」
+            property <bool> big: Kit.touch && StudioTransport.pad == 2;
+            property <bool> slim: Kit.touch && root.width < 1000px;
+            property <length> dy: (self.height - 44px) / 2;
+            height: self.big ? 68px : 44px;
+            // 空白處的右鍵：各面板與這一列的顯示開關＋工作區 ▸（S19）
+            KPress {
+                pointer-event(e) => {
+                    if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                        root.show-ctx(StudioContext.prepare("S19", -1, -1, 0), {
+                            x: self.absolute-position.x + self.mouse-x,
+                            y: self.absolute-position.y + self.mouse-y,
+                        });
+                    }
+                }
+            }
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 12px;
+                spacing: 4px;
+                TransportButton {
+                    y: transport.dy + 6px;
+                    icon: "home";
+                    label: StudioTransport.labels[0];
+                    tip: StudioTransport.tips[0];
+                    enabled: StudioTransport.has-audio;
+                    clicked => { StudioTransport.home(); table-keys.focus(); }
+                }
+                if !transport.slim: TransportButton {
+                    y: transport.dy + 6px;
+                    icon: "rew";
+                    label: StudioTransport.labels[1];
+                    tip: StudioTransport.tips[1];
+                    enabled: StudioTransport.has-audio;
+                    clicked => { StudioTransport.command("play.back"); table-keys.focus(); }
+                }
+                TransportButton {
+                    y: transport.dy + 6px;
+                    icon: StudioTransport.playing ? "pause" : "play";
+                    label: StudioTransport.labels[2];
+                    tip: StudioTransport.tips[2];
+                    enabled: StudioTransport.has-audio;
+                    clicked => { StudioTransport.toggle(); table-keys.focus(); }
+                }
+                if !transport.slim: TransportButton {
+                    y: transport.dy + 6px;
+                    icon: "stop";
+                    label: StudioTransport.labels[3];
+                    tip: StudioTransport.tips[3];
+                    enabled: StudioTransport.has-audio;
+                    clicked => { StudioTransport.stop(); table-keys.focus(); }
+                }
+                if !transport.slim: TransportButton {
+                    y: transport.dy + 6px;
+                    icon: "fwd";
+                    label: StudioTransport.labels[4];
+                    tip: StudioTransport.tips[4];
+                    enabled: StudioTransport.has-audio;
+                    clicked => { StudioTransport.command("play.forward"); table-keys.focus(); }
+                }
+                TransportSep { }
+                // 直放只留目前的時間（總長切掉）
+                if transport.slim: Rectangle {
+                    width: now-width.preferred-width;
+                    clip: true;
+                    now-width := Text { text: "00:00.000"; font-family: "Consolas"; font-size: 15px; visible: false; }
+                    Text {
+                        x: 0px;
+                        height: parent.height;
+                        text: StudioTransport.time-text;
+                        font-family: "Consolas";
+                        font-size: 15px;
+                        vertical-alignment: center;
+                        opacity: StudioTransport.has-audio ? 1 : 0.5;
+                    }
+                }
+                if !transport.slim: Text {
+                    text: StudioTransport.time-text;
+                    font-family: "Consolas";
+                    font-size: 15px;
+                    vertical-alignment: center;
+                    opacity: StudioTransport.has-audio ? 1 : 0.5;
+                    KPress {
+                        pointer-event(e) => {
+                            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                                root.show-ctx(StudioContext.prepare("S21", -1, -1, 0), {
+                                    x: self.absolute-position.x + self.mouse-x,
+                                    y: self.absolute-position.y + self.mouse-y,
+                                });
+                            }
+                        }
+                    }
+                }
+                Rectangle { width: 8px; }
+                // 速度（下拉）：點了列出 0.5×～1.5× 與「自訂…」
+                if !transport.slim: Rectangle {
+                    y: transport.dy + 8px;
+                    width: 72px;
+                    height: 28px;
+                    border-radius: 4px;
+                    border-width: 1px;
+                    border-color: Palette.border;
+                    background: speed-ta.has-hover ? Palette.alternate-background : Palette.control-background;
+                    accessible-role: combobox;
+                    accessible-label: StudioTransport.labels[5];
+                    if !Kit.touch: Tooltip { KTipBody { text: StudioTransport.tips[5]; } }
+                    accessible-value: StudioTransport.speed-text;
+                    Text { x: 10px; text: StudioTransport.speed-text; vertical-alignment: center; height: parent.height; font-size: 12px; }
+                    Path {
+                        x: parent.width - 18px;
+                        y: 12px;
+                        width: 8px;
+                        height: 5px;
+                        viewbox-width: 8;
+                        viewbox-height: 5;
+                        commands: "M 0 0 L 4 5 L 8 0";
+                        stroke: Palette.foreground;
+                        stroke-width: 1.2px;
+                        fill: transparent;
+                    }
+                    speed-ta := KPress {
+                        clicked => { speed-popup.show(); }
+                        pointer-event(e) => {
+                            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                                root.show-ctx(StudioContext.prepare("S21", -1, -1, 0), {
+                                    x: self.absolute-position.x + self.mouse-x,
+                                    y: self.absolute-position.y + self.mouse-y,
+                                });
+                            }
+                        }
+                    }
+                    speed-popup := PopupWindow {
+                        y: parent.height;
+                        width: 120px;
+                        Rectangle {
+                            background: Palette.background;
+                            border-width: 1px;
+                            border-color: Palette.border;
+                            border-radius: 4px;
+                            VerticalLayout {
+                                padding: 4px;
+                                for item[i] in StudioTransport.speed-items: Rectangle {
+                                    height: 26px;
+                                    background: item-ta.has-hover ? Palette.selection-background : transparent;
+                                    Text {
+                                        x: 10px;
+                                        text: item;
+                                        vertical-alignment: center;
+                                        height: parent.height;
+                                        font-size: 12px;
+                                        font-weight: item == StudioTransport.speed-text ? 700 : 400;
+                                    }
+                                    item-ta := TouchArea {
+                                        clicked => {
+                                            StudioTransport.command(StudioTransport.speed-ids[i]);
+                                            table-keys.focus();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if !transport.slim: TransportButton {
+                    y: transport.dy + 6px;
+                    icon: "loop";
+                    label: StudioTransport.labels[6];
+                    tip: StudioTransport.loop-tip;
+                    down: StudioTransport.loop-on;
+                    clicked => { StudioTransport.command("play.loop.enable"); table-keys.focus(); }
+                }
+                TransportSep { }
+                // 打點模式（開著時強調色底＋紅點）
+                Rectangle {
+                    y: transport.dy + 8px;
+                    width: tap-label.preferred-width + 40px;
+                    height: 28px;
+                    border-radius: 4px;
+                    // 打點鈕也在這一列時，開著改成強調色的框（兩個都整塊強調色會看錯）
+                    property <bool> filled: StudioTransport.tap-on && StudioTransport.pad != 2;
+                    background: self.filled ? Palette.accent-background : tap-ta.has-hover && StudioTransport.tap-enabled ? Palette.alternate-background : Palette.control-background;
+                    border-width: self.filled ? 0px : StudioTransport.tap-on ? 2px : 1px;
+                    border-color: StudioTransport.tap-on ? Palette.accent-background : Palette.border;
+                    opacity: StudioTransport.tap-enabled ? 1 : 0.5;
+                    accessible-role: checkbox;
+                    accessible-label: StudioTransport.labels[7];
+                    if !Kit.touch: Tooltip { KTipBody { text: StudioTransport.tips[7]; } }
+                    accessible-checked: StudioTransport.tap-on;
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        spacing: 6px;
+                        KGlyph { name: "dot"; width: 12px; size: 10px; tint: #e04040; }
+                        tap-label := Text {
+                            text: StudioTransport.labels[7];
+                            color: StudioTransport.tap-on && StudioTransport.pad != 2 ? Palette.accent-foreground : Palette.foreground;
+                            vertical-alignment: center;
+                            font-size: 12px;
+                        }
+                    }
+                    tap-ta := TouchArea {
+                        enabled: StudioTransport.tap-enabled;
+                        clicked => { StudioTransport.command("tag.tapMode"); table-keys.focus(); }
+                    }
+                }
+                Rectangle { width: 2px; }
+                // 打點對象（分段鈕）
+                HorizontalLayout {
+                    y: transport.dy + 8px;
+                    height: 28px;
+                    spacing: 0px;
+                    for t[i] in StudioTransport.targets: Rectangle {
+                        width: tt.preferred-width + 20px;
+                        opacity: StudioTransport.tap-enabled ? 1 : 0.5;
+                        background: i == StudioTransport.target ? Palette.accent-background : seg-ta.has-hover ? Palette.alternate-background : Palette.control-background;
+                        border-width: 1px;
+                        border-color: Palette.border;
+                        accessible-role: button;
+                        accessible-label: t;
+                        tt := Text {
+                            text: t;
+                            font-size: 12px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                            color: i == StudioTransport.target ? Palette.accent-foreground : Palette.foreground;
+                        }
+                        seg-ta := TouchArea {
+                            enabled: StudioTransport.tap-enabled;
+                            clicked => { StudioTransport.command(StudioTransport.target-ids[i]); table-keys.focus(); }
+                        }
+                    }
+                }
+                if StudioTransport.tap-track != "": Text {
+                    text: StudioTransport.tap-track;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                }
+                if !transport.slim: TransportButton {
+                    y: transport.dy + 6px;
+                    icon: "fullscreen";
+                    label: StudioTransport.quick-label;
+                    tip: StudioTransport.quick-tip;
+                    enabled: StudioTransport.tap-enabled;
+                    clicked => { StudioTransport.command("tag.quickTap"); table-keys.focus(); }
+                }
+                // 靠右：音檔名（淡、靠右、過長省略——它就是伸縮的那一格，視窗窄時自己縮到看不見）＋音量
+                Text {
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    text: StudioTransport.audio-text;
+                    if !Kit.touch && StudioTransport.audio-tip != "": Tooltip { KTipBody { text: StudioTransport.audio-tip; } }
+                    horizontal-alignment: right;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    font-size: 12px;
+                    color: Palette.alternate-foreground;
+                }
+                if StudioTransport.loading: VerticalLayout {
+                    alignment: center;
+                    KButton { text: StudioTransport.cancel-text; clicked => { StudioTransport.cancel-load(); } }
+                }
+                if !transport.slim: TransportButton {
+                    y: transport.dy + 6px;
+                    icon: StudioTransport.muted ? "mute" : "speaker";
+                    label: StudioTransport.labels[9];
+                    tip: StudioTransport.tips[9];
+                    down: StudioTransport.muted;
+                    clicked => { StudioTransport.command("play.volume.mute"); table-keys.focus(); }
+                }
+                if !transport.slim: Slider {
+                    width: 96px;
+                    minimum: 0;
+                    maximum: 100;
+                    value: StudioTransport.volume;
+                    if !Kit.touch: Tooltip { KTipBody { text: StudioTransport.tips[8]; } }
+                    changed(v) => { StudioTransport.volume-set(round(v)); }
+                    released => { table-keys.focus(); }
+                }
+                // 直放放不下的：倒退、前進、停止、速度、循環、靜音、快速打點
+                if transport.slim: TransportButton {
+                    y: transport.dy + 6px;
+                    icon: "more";
+                    label: StudioTransport.pad-texts[6];
+                    clicked => { more-popup.show(); }
+                    more-popup := PopupWindow {
+                        x: parent.width - self.width;
+                        y: parent.height + 4px;
+                        width: 220px;
+                        Rectangle {
+                            background: Palette.background;
+                            border-width: 1px;
+                            border-color: Palette.border;
+                            border-radius: 4px;
+                            VerticalLayout {
+                                padding: 4px;
+                                for it in [
+                                    { text: StudioTransport.labels[1], id: "play.back", on: false },
+                                    { text: StudioTransport.labels[4], id: "play.forward", on: false },
+                                    { text: StudioTransport.labels[3], id: "stop", on: false },
+                                    { text: StudioTransport.pad-texts[7] + "　" + StudioTransport.speed-text, id: "play.speed.custom", on: false },
+                                    { text: StudioTransport.labels[6], id: "play.loop.enable", on: StudioTransport.loop-on },
+                                    { text: StudioTransport.labels[9], id: "play.volume.mute", on: StudioTransport.muted },
+                                    { text: StudioTransport.quick-label, id: "tag.quickTap", on: false },
+                                ]: Rectangle {
+                                    height: Kit.row;
+                                    background: more-ta.pressed ? Palette.selection-background : transparent;
+                                    Text { x: 12px; text: it.text; height: parent.height; vertical-alignment: center; font-size: 14px; font-weight: it.on ? 700 : 400; }
+                                    more-ta := TouchArea {
+                                        clicked => {
+                                            if (it.id == "stop") {
+                                                StudioTransport.stop();
+                                            } else {
+                                                StudioTransport.command(it.id);
+                                            }
+                                            table-keys.focus();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                // 打點鈕（[editor] tap_pad＝toolbar）
+                if StudioTransport.pad == 2: Rectangle {
+                    width: Kit.touch ? (transport.slim ? 150px : 184px) : 120px;
+                    StampButton {
+                        width: parent.width;
+                        height: Kit.touch ? 56px : 32px;
+                        text: StudioTransport.pad-texts[0];
+                        hint: StudioTransport.pad-hints[0];
+                        ready: StudioTransport.pad-ready;
+                        stamp => { StudioTransport.stamp(); table-keys.focus(); }
+                        context(p) => { root.show-ctx(StudioContext.prepare("S26", -1, -1, 0), p); }
+                    }
+                }
+            }
+            Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+        }
+        // 提示列（高 34，開檔辨識過才出現）：資訊記號＋一句話；右邊按鈕與關閉 ✕
+        if root.prompt != "": Rectangle {
+            height: 34px;
+            background: Palette.alternate-background;
+            KPress {
+                pointer-event(e) => {
+                    if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                        root.show-ctx(StudioContext.prepare("S25", -1, -1, 0), {
+                            x: self.absolute-position.x + self.mouse-x,
+                            y: self.absolute-position.y + self.mouse-y,
+                        });
+                    }
+                }
+            }
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 6px;
+                spacing: 8px;
+                RowMark { kind: 1; y: (parent.height - 14px) / 2; }
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.prompt;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                for lab[i] in root.prompt-labels: Rectangle {
+                    y: 4px;
+                    height: 26px;
+                    width: pb.preferred-width + 20px;
+                    border-radius: 4px;
+                    border-width: 1px;
+                    border-color: Palette.border;
+                    background: pba.has-hover ? Palette.alternate-background : Palette.control-background;
+                    accessible-role: button;
+                    accessible-label: lab;
+                    pb := Text { text: lab; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; }
+                    pba := TouchArea { clicked => { root.prompt-action(root.prompt-ids[i]); } }
+                }
+                Rectangle {
+                    width: 26px;
+                    accessible-role: button;
+                    accessible-label: root.prompt-close-text;
+                    background: pca.has-hover ? Palette.control-background : transparent;
+                    border-radius: 4px;
+                    Path {
+                        x: 9px;
+                        y: (parent.height - 8px) / 2;
+                        width: 8px;
+                        height: 8px;
+                        viewbox-width: 8;
+                        viewbox-height: 8;
+                        commands: "M 0 0 L 8 8 M 8 0 L 0 8";
+                        stroke: Palette.foreground;
+                        stroke-width: 1.2px;
+                        opacity: 0.6;
+                    }
+                    pca := TouchArea { clicked => { root.prompt = ""; root.prompt-closed(); } }
+                }
+            }
+            Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+        }
+        // 預覽放上方（藍圖 bp-ergo-preview-top）：提示列下面、橫跨歌詞表與右欄，有自己的標題列
+        if root.pv-shown && root.pv-pos == 1: PreviewHead {
+            title: root.pv-title;
+            focused: root.pv-focused;
+            note: root.pv-note;
+            close-text: root.pv-close-text;
+            close => { root.pv-command("view.panel.preview"); }
+        }
+        if root.pv-shown && root.pv-pos == 1: Rectangle {
+            height: root.pv-frame-h;
+            background: root.pv-bg;
+            clip: true;
+            LyricsPane {
+                width: parent.width;
+                height: parent.height;
+                rows: root.pv-rows;
+                message: root.pv-message;
+                message-idle: root.pv-message-idle;
+                message-color: root.pv-message-color;
+                message-size: root.pv-message-size;
+                cd-row: root.pv-cd-row;
+                cd-start: root.pv-cd-start;
+                cd-end: root.pv-cd-end;
+                ease: root.pv-ease;
+                side-left: root.pv-side-left;
+                side-right: root.pv-side-right;
+                bleed-top: root.pv-bleed-top;
+                bleed-bottom: root.pv-bleed-bottom;
+                line-spacing: root.pv-line-spacing;
+                align-bottom: root.pv-align-bottom;
+                playing: root.pv-playing;
+                stamp: root.pv-stamp;
+                lyric-time(d) => { return root.pv-lyric-time(d); }
+                frame => { root.pv-frame(); }
+            }
+            if StudioTable.rows.length == 0: PreviewEmpty { color: root.pv-message-color; }
+            PreviewSurface {
+                init => { root.pv-focused = false; }
+                changed focused => { root.pv-focused = self.focused; }
+                context(p) => { root.show-ctx(StudioContext.prepare("S18", -1, -1, 0), p); }
+                key(t, shift, ctrl, alt, again) => { return root.pv-key(t, shift, ctrl, alt, again); }
+                command(id) => { root.pv-command(id); }
+            }
+            // 右上：大小（點一下回「符合預覽框」，右鍵開預覽的選單）
+            Rectangle {
+                x: parent.width - self.width - 12px;
+                y: 10px;
+                width: pvz.preferred-width + 20px;
+                height: 24px;
+                border-radius: 12px;
+                background: pvza.has-hover ? #ffffff40 : #ffffff26;
+                accessible-role: button;
+                accessible-label: root.pv-size-text;
+                pvz := Text {
+                    x: 10px;
+                    height: parent.height;
+                    text: root.pv-size-text;
+                    color: #ffffff;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                }
+                pvza := KPress {
+                    clicked => { root.pv-command("view.preview.size.fit"); }
+                    pointer-event(e) => {
+                        if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                            root.show-ctx(StudioContext.prepare("S18", -1, -1, 0), {
+                                x: self.absolute-position.x + self.mouse-x,
+                                y: self.absolute-position.y + self.mouse-y,
+                            });
+                        }
+                    }
+                }
+            }
+        }
+        if root.pv-shown && root.pv-pos == 1: Rectangle {
+            height: 5px;
+            background: Palette.alternate-background;
+            Rectangle { y: 2px; height: 1px; background: Palette.border; }
+        }
+        HorizontalLayout {
+        vertical-stretch: 1;
+        spacing: 0px;
+        VerticalLayout {
+        horizontal-stretch: 1;
+        spacing: 0px;
+        // 表頭（高 28、底色、粗體、欄線；# 104｜行頭 104｜演唱者 88｜單位）
+        if !root.source-mode: Rectangle {
+            height: 28px;
+            background: Palette.alternate-background;
+            HorizontalLayout {
+                spacing: 0px;
+                HeadCell { width: 104px * StudioTable.text-scale; text: StudioTable.headers[0]; }
+                if StudioTable.col-head: HeadCell { width: 104px * StudioTable.text-scale; text: StudioTable.headers[1]; }
+                if StudioTable.col-singer: HeadCell { width: 88px * StudioTable.text-scale; text: StudioTable.headers[2]; }
+                HeadCell { horizontal-stretch: 1; text: StudioTable.headers[3]; }
+            }
+            KPress {
+                pointer-event(e) => {
+                    if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                        root.show-ctx(StudioContext.prepare("S6", -1, -1, 0), {
+                            x: self.absolute-position.x + self.mouse-x,
+                            y: self.absolute-position.y + self.mouse-y,
+                        });
+                    }
+                }
+            }
+            Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+        }
+        table-keys := FocusScope {
+            vertical-stretch: 1;
+            changed has-focus => { root.surface-focus(); }
+            key-pressed(e) => {
+                if (root.source-mode) { return reject; }
+                // Shift+F10、選單鍵：目前選到那一格的右鍵選單，開在那一列（studio-ui §3.2）
+                if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) {
+                    if (StudioQuick.on) {
+                        TapCtx.open({ x: root.width / 2, y: root.height / 3 });
+                    } else {
+                        root.key-ctx();
+                    }
+                    return accept;
+                }
+                if (StudioTable.key(e.text, e.modifiers.shift, e.modifiers.control, e.modifiers.alt, e.repeat)) { return accept; }
+                reject
+            }
+        KPress {
+            pointer-event(e) => {
+                if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                    root.show-ctx(StudioContext.prepare("S7", -1, -1, 0), {
+                        x: self.absolute-position.x + self.mouse-x,
+                        y: self.absolute-position.y + self.mouse-y,
+                    });
+                }
+            }
+        }
+        table := ListView {
+            vertical-stretch: 1;
+            for r[i] in StudioTable.rows: Rectangle {
+                // 拖曳選取：滑鼠在這一列的高度裡（拖到表的上下外面時算最靠近的那一列）
+                property <length> drag-cy: clamp(StudioTable.drag-y, table.absolute-position.y + 2px, table.absolute-position.y + table.visible-height - 2px);
+                property <bool> drag-row: StudioTable.dragging && drag-cy >= self.absolute-position.y && drag-cy < self.absolute-position.y + self.height;
+                // 列高要和 Rust 的 studio_table::kind_height 一樣（自動捲動照它算位置）：主行 64、同時歌詞 56、配對行 40、讀音列 32
+                height: ((r.kind == 0 ? 64px : r.kind == 2 ? 56px : r.kind == 3 ? 40px : 32px) + StudioTable.row-delta) * StudioTable.text-scale;
+                // 選取列＝淡的選取色；正在唱的那一行＝左緣 3 px 強調色
+                if i == StudioTable.selected-row || r.in-seg: Rectangle {
+                    background: Palette.selection-background;
+                    opacity: 0.2;
+                }
+                if i == StudioTable.current-row: Rectangle {
+                    x: 0px;
+                    width: 3px;
+                    background: Palette.accent-background;
+                }
+                KPress {
+                    // 按下時按著 Ctrl＝多段選取的加選（clicked 拿不到修飾鍵，先記下來）
+                    property <bool> ctrl-down;
+                    property <bool> shift-down;
+                    clicked => {
+                        table-keys.focus();
+                        if (Kit.touch && StudioTable.pick != 0) {
+                            StudioTable.pick-tap(i, -1);
+                        } else if (self.ctrl-down) {
+                            StudioTable.row-ctrl-clicked(i);
+                        } else if (self.shift-down) {
+                            StudioTable.row-shift-clicked(i);
+                        } else {
+                            StudioTable.row-clicked(i);
+                        }
+                    }
+                    pointer-event(e) => {
+                        if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                            self.ctrl-down = e.modifiers.control && !e.modifiers.shift && !e.modifiers.alt;
+                            self.shift-down = e.modifiers.shift && !e.modifiers.control && !e.modifiers.alt;
+                        }
+                        if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                            table-keys.focus();
+                            root.show-ctx(StudioContext.prepare(r.reading ? "S4" : r.kind == 3 ? "S5" : r.kind == 2 ? "S23" : "S1", i, -1, 0), {
+                                x: self.absolute-position.x + self.mouse-x,
+                                y: self.absolute-position.y + self.mouse-y,
+                            });
+                        }
+                    }
+                    // Ctrl＋滾輪＝文字大小（studio-ergonomics §3）：游標下那一點留在原地
+                    scroll-event(e) => {
+                        if (e.modifiers.control) {
+                            let at = parent.y + self.mouse-y;
+                            let before = StudioTable.text-scale;
+                            StudioTable.zoom-wheel(e.delta-y);
+                            table.content-y = min(0px, table.content-y + at - at * (StudioTable.text-scale / before));
+                            return accept;
+                        }
+                        reject
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 0px;
+                    alignment: start;
+                    // #：行號＋記號；配對行與同時歌詞是「〈軌名〉 #n」小字淡色
+                    HorizontalLayout {
+                        width: 104px * StudioTable.text-scale;
+                        padding-left: 8px;
+                        spacing: 4px;
+                        Text {
+                            text: r.number;
+                            vertical-alignment: center;
+                            overflow: elide;
+                            font-size: (r.kind == 0 ? 13px : 11px) * StudioTable.text-scale;
+                            color: r.kind == 0 ? Palette.foreground : Palette.alternate-foreground;
+                        }
+                        // 即時驗證的問題（說明在工具提示與狀態列）；其他的記號接在後面
+                        if r.problem > 0: Rectangle {
+                            width: 14px;
+                            ProblemDot { level: r.problem; size: 14px; }
+                            if !Kit.touch: Tooltip { KTipBody { text: r.problem-tip; } }
+                        }
+                        if r.mark > 0: RowMark { kind: r.mark; y: (parent.height - 14px) / 2; }
+                    }
+                    // 行頭（等寬）；打點游標在行頭＝框（檢視 ▸ 歌詞表欄位 關掉時整欄拿掉）
+                    if StudioTable.col-head: Rectangle {
+                        width: 104px * StudioTable.text-scale;
+                        border-width: r.head-cursor ? 2px : 0px;
+                        border-color: Palette.accent-background;
+                        if r.head-pale: Rectangle { background: Palette.accent-background; opacity: 0.18; }
+                        Text {
+                            x: 8px;
+                            text: r.head;
+                            font-family: "Consolas";
+                            font-size: 12px * StudioTable.text-scale;
+                            vertical-alignment: center;
+                            color: r.kind == 0 ? Palette.foreground : Palette.alternate-foreground;
+                        }
+                    }
+                    // 演唱者（淡；檢視 ▸ 歌詞表欄位 關掉時整欄拿掉）
+                    if StudioTable.col-singer: Text {
+                        width: 88px * StudioTable.text-scale;
+                        text: r.singer;
+                        font-size: 12px * StudioTable.text-scale;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        color: Palette.alternate-foreground;
+                    }
+                    // 原樣行、讀音列：一條淡底，照原文
+                    if r.plain != "" || r.reading: Rectangle {
+                        y: 4px;
+                        height: parent.height - 8px;
+                        border-radius: 3px;
+                        border-width: r.plain-cursor ? 2px : 1px;
+                        border-color: r.plain-cursor ? Palette.accent-background : Palette.border;
+                        background: Palette.alternate-background;
+                        HorizontalLayout {
+                            padding-left: 8px;
+                            padding-right: 8px;
+                            if r.plain-now == "": Text {
+                                text: r.plain;
+                                vertical-alignment: center;
+                                font-size: 13px * StudioTable.text-scale;
+                                font-family: StudioTable.font-family != "" ? StudioTable.font-family : r.font;
+                                color: Palette.alternate-foreground;
+                            }
+                            // 讀音行打點：停在哪一段就反白那一段（tap-flow §2.1）
+                            if r.plain-now != "": SplitText {
+                                size: 13px * StudioTable.text-scale;
+                                family: StudioTable.font-family != "" ? StudioTable.font-family : r.font;
+                                ink: Palette.alternate-foreground;
+                                lead: r.plain-lead;
+                                now: r.plain-now;
+                                rest: r.plain-rest;
+                            }
+                        }
+                    }
+                    // 翻譯、羅馬字等配對行：一整條淡底方塊，單位照字排（點得到）
+                    if r.kind == 3 && r.plain == "": Rectangle {
+                        y: 6px;
+                        height: parent.height - 12px;
+                        border-radius: 3px;
+                        border-width: 1px;
+                        border-color: Palette.border;
+                        background: Palette.alternate-background;
+                        HorizontalLayout {
+                            padding-left: 8px;
+                            padding-right: 8px;
+                            spacing: 2px;
+                            for u[k] in r.units: Rectangle {
+                                property <bool> drag-here: drag-row
+                                    && (k == 0 || StudioTable.drag-x >= self.absolute-position.x)
+                                    && (k == r.units.length - 1 || StudioTable.drag-x < self.absolute-position.x + self.width + 2px);
+                                changed drag-here => {
+                                    if (self.drag-here) { StudioTable.drag-over(i, k); }
+                                }
+                                property <bool> lead: u.cursor;
+                                changed lead => {
+                                    if (self.lead) { root.reveal-x(self.absolute-position.x, self.width); }
+                                }
+                                width: pt.preferred-width + 2px;
+                                border-width: u.cursor ? 2px : 0px;
+                                border-color: Palette.accent-background;
+                                background: u.in-range ? Palette.selection-background : transparent;
+                                if u.problem > 0: ProblemLine { level: u.problem; x: 0px; width: parent.width; y: parent.height - 5px; }
+                                pt := Text {
+                                    text: u.text;
+                                    font-size: 13px * StudioTable.text-scale;
+                                    font-family: StudioTable.font-family != "" ? StudioTable.font-family : r.font;
+                                    vertical-alignment: center;
+                                    color: u.timed ? Palette.foreground : Palette.alternate-foreground;
+                                }
+                                // 空白可視化（同主歌詞的單位方塊；字尾的畫在字的右緣外）
+                                if StudioTable.ws-style > 0 && u.trail: SpaceMark {
+                                    x: (parent.width + pt.preferred-width) / 2 + 1px;
+                                    y: (parent.height - self.line) / 2 + self.dy;
+                                    k: StudioTable.text-scale;
+                                    ws-style: StudioTable.ws-style;
+                                    line: pt.preferred-height;
+                                }
+                                for at in u.spaces: SpaceMark {
+                                    visible: StudioTable.ws-style > 0;
+                                    x: (parent.width - pt.preferred-width) / 2 + pt.preferred-width * at - self.width / 2;
+                                    y: (parent.height - self.line) / 2 + self.dy;
+                                    k: StudioTable.text-scale;
+                                    ws-style: StudioTable.ws-style;
+                                    line: pt.preferred-height;
+                                }
+                                KPress {
+                                    clicked => {
+                                        if (Kit.touch && StudioTable.pick != 0) {
+                                            StudioTable.pick-tap(i, k);
+                                        }
+                                    }
+                                    pointer-event(e) => {
+                                        if (Kit.touch && StudioTable.pick != 0 && e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                                            // 選範圍中：手指抬起才算（按下可能是要捲動）
+                                            table-keys.focus();
+                                            return;
+                                        }
+                                        if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                                            table-keys.focus();
+                                            if (e.modifiers.control && !e.modifiers.shift && !e.modifiers.alt) {
+                                                StudioTable.unit-ctrl-clicked(i, k);
+                                            } else {
+                                                StudioTable.unit-clicked(i, k, e.modifiers.shift);
+                                            }
+                                            if (!e.modifiers.shift && !e.modifiers.control && !e.modifiers.alt) {
+                                                StudioTable.unit-pressed(i, k, self.mouse-x / max(1px, self.width));
+                                            }
+                                        }
+                                        if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                            table-keys.focus();
+                                            root.show-ctx(StudioContext.prepare("S5", i, k, 0), {
+                                                x: self.absolute-position.x + self.mouse-x,
+                                                y: self.absolute-position.y + self.mouse-y,
+                                            });
+                                        }
+                                        if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+                                            StudioTable.dragging = false;
+                                        }
+                                    }
+                                    moved => {
+                                        if (!Kit.touch) {
+                                            root.table-drag(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y,
+                                                max(abs(self.mouse-x - self.pressed-x), abs(self.mouse-y - self.pressed-y)));
+                                        }
+                                    }
+                                    double-clicked => { StudioTable.unit-double-clicked(i, k); }
+                                }
+                            }
+                            // 行尾：只有明寫了結束、或選到它的時候才寫（這一條只有 28 高，放不下兩行字）
+                            if r.end-timed || r.end-cursor: Rectangle {
+                                width: pe.preferred-width + 6px;
+                                border-width: r.end-cursor ? 2px : 0px;
+                                border-color: Palette.accent-background;
+                                pe := Text {
+                                    text: r.end;
+                                    font-size: 10px * StudioTable.text-scale;
+                                    font-family: "Consolas";
+                                    vertical-alignment: center;
+                                    color: Palette.alternate-foreground;
+                                }
+                                KPress {
+                                    clicked => {
+                                        if (Kit.touch && StudioTable.pick != 0) {
+                                            StudioTable.pick-tap(i, r.units.length);
+                                        }
+                                    }
+                                    pointer-event(e) => {
+                                        if (Kit.touch && StudioTable.pick != 0 && e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                                            // 選範圍中：手指抬起才算（按下可能是要捲動）
+                                            table-keys.focus();
+                                            return;
+                                        }
+                                        if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                                            table-keys.focus();
+                                            if (e.modifiers.control && !e.modifiers.shift && !e.modifiers.alt) {
+                                                StudioTable.unit-ctrl-clicked(i, r.units.length);
+                                            } else {
+                                                StudioTable.unit-clicked(i, r.units.length, e.modifiers.shift);
+                                            }
+                                        }
+                                        if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                            table-keys.focus();
+                                            root.show-ctx(StudioContext.prepare("S5", i, r.units.length, 0), {
+                                                x: self.absolute-position.x + self.mouse-x,
+                                                y: self.absolute-position.y + self.mouse-y,
+                                            });
+                                        }
+                                    }
+                                    double-clicked => { StudioTable.unit-double-clicked(i, r.units.length); }
+                                }
+                            }
+                        }
+                    }
+                    // 主歌詞與同時歌詞：單位方塊（同時歌詞往內縮 12、小一號）
+                    if r.kind == 0 || r.kind == 2: HorizontalLayout {
+                        padding-left: r.kind == 2 ? 12px : 0px;
+                        spacing: (4px + StudioTable.gap-delta) * StudioTable.text-scale;
+                        for u[k] in r.units: ub := UnitBox {
+                            property <bool> drag-here: drag-row
+                                && (k == 0 || StudioTable.drag-x >= self.absolute-position.x)
+                                && (k == r.units.length - 1 || StudioTable.drag-x < self.absolute-position.x + self.width + 4px);
+                            changed drag-here => {
+                                if (self.drag-here) { StudioTable.drag-over(i, k); }
+                            }
+                            property <bool> lead: u.cursor;
+                            changed lead => {
+                                if (self.lead) { root.reveal-x(self.absolute-position.x, self.width); }
+                            }
+                            y: (parent.height - self.height) / 2;
+                            u: u;
+                            family: StudioTable.font-family != "" ? StudioTable.font-family : r.font;
+                            k: StudioTable.text-scale;
+                            small: r.kind == 2;
+                            ws-style: StudioTable.ws-style;
+                            sung: StudioTransport.has-audio && u.start-ms >= 0 && u.start-ms <= StudioTransport.position-ms;
+                            if !Kit.touch && u.ruby != "" && u.ruby != u.text: Tooltip { KTipBody { text: StudioTable.reading-tip(i, k); } }
+                            KPress {
+                                clicked => {
+                                    if (Kit.touch && StudioTable.pick != 0) {
+                                        StudioTable.pick-tap(i, k);
+                                    }
+                                }
+                                pointer-event(e) => {
+                                    if (Kit.touch && StudioTable.pick != 0 && e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                                        // 選範圍中：手指抬起才算（按下可能是要捲動）
+                                        table-keys.focus();
+                                        return;
+                                    }
+                                    if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                                        table-keys.focus();
+                                        // 點在單位上面的讀音：選到那一段讀音。觸控時不分：那一截只有 15 px 高，手指點不準
+                                        if (!Kit.touch && u.ruby != "" && !e.modifiers.control && !e.modifiers.shift && !e.modifiers.alt
+                                            && self.mouse-y < (r.kind == 2 ? 12px : 15px) * StudioTable.text-scale) {
+                                            StudioTable.ruby-clicked(i, k, clamp((self.mouse-x - (self.width - ub.ruby-width) / 2) / max(1px, ub.ruby-width), 0, 1));
+                                            return;
+                                        }
+                                        if (e.modifiers.control && !e.modifiers.shift && !e.modifiers.alt) {
+                                            StudioTable.unit-ctrl-clicked(i, k);
+                                        } else {
+                                            StudioTable.unit-clicked(i, k, e.modifiers.shift);
+                                        }
+                                        if (!e.modifiers.shift && !e.modifiers.control && !e.modifiers.alt) {
+                                            StudioTable.unit-pressed(i, k, self.mouse-x / max(1px, self.width));
+                                        }
+                                    }
+                                    if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                        table-keys.focus();
+                                        root.show-ctx(StudioContext.prepare(r.kind == 2 ? "S23" : "S2", i, k, 0), {
+                                            x: self.absolute-position.x + self.mouse-x,
+                                            y: self.absolute-position.y + self.mouse-y,
+                                        });
+                                    }
+                                    if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+                                        StudioTable.dragging = false;
+                                    }
+                                }
+                                moved => {
+                                    if (!Kit.touch) {
+                                        root.table-drag(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y,
+                                            max(abs(self.mouse-x - self.pressed-x), abs(self.mouse-y - self.pressed-y)));
+                                    }
+                                }
+                                double-clicked => { StudioTable.unit-double-clicked(i, k); }
+                            }
+                            // 打樁的游標：在游標前面那幾個字的後面畫一條 2 px 的直線（Qt 版 set_stake_cursor）
+                            if StudioTable.stake-row == i && StudioTable.stake-unit == k: Rectangle {
+                                stake-measure := Text {
+                                    text: StudioTable.stake-prefix;
+                                    font-size: (StudioTable.stake-reading ? 10px : 16px) * StudioTable.text-scale;
+                                    visible: false;
+                                }
+                                x: (parent.width - stake-measure.preferred-width) / 2 + stake-measure.preferred-width - 1px;
+                                y: StudioTable.stake-reading ? 2px : parent.height / 2 - 6px;
+                                width: 2px;
+                                height: parent.height / 2 - 4px;
+                                background: Palette.accent-background;
+                            }
+                        }
+                        // 行尾那一格：明寫的結束（打點停得到、選得到、貼得上時間）
+                        if r.plain == "" && r.units.length > 0: EndBox {
+                            y: (parent.height - self.height) / 2;
+                            time: r.end;
+                            timed: r.end-timed;
+                            cursor: r.end-cursor;
+                            pale: r.end-pale;
+                            strike: r.end-strike;
+                            problem: r.end-problem;
+                            small: r.kind == 2;
+                            k: StudioTable.text-scale;
+                            KPress {
+                                clicked => {
+                                    if (Kit.touch && StudioTable.pick != 0) {
+                                        StudioTable.pick-tap(i, r.units.length);
+                                    }
+                                }
+                                pointer-event(e) => {
+                                    if (Kit.touch && StudioTable.pick != 0 && e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                                        // 選範圍中：手指抬起才算（按下可能是要捲動）
+                                        table-keys.focus();
+                                        return;
+                                    }
+                                    if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                                        table-keys.focus();
+                                        if (e.modifiers.control && !e.modifiers.shift && !e.modifiers.alt) {
+                                            StudioTable.unit-ctrl-clicked(i, r.units.length);
+                                        } else {
+                                            StudioTable.unit-clicked(i, r.units.length, e.modifiers.shift);
+                                        }
+                                    }
+                                    if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                        table-keys.focus();
+                                        root.show-ctx(StudioContext.prepare(r.kind == 2 ? "S23" : "S1", i, r.units.length, 0), {
+                                            x: self.absolute-position.x + self.mouse-x,
+                                            y: self.absolute-position.y + self.mouse-y,
+                                        });
+                                    }
+                                }
+                                double-clicked => { StudioTable.unit-double-clicked(i, r.units.length); }
+                            }
+                        }
+                    }
+                }
+                // 列與列之間 1 px 細線
+                Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; opacity: 0.6; }
+            }
+        }
+        // 打點擱置：表的上緣明寫（不擋滑鼠，按下去就回到歌詞表）
+        if StudioTable.notice != "" && !root.source-mode: Rectangle {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: 28px;
+            background: Palette.background;
+            border-width: 1px;
+            border-color: Palette.border;
+            HorizontalLayout {
+                alignment: center;
+                spacing: 6px;
+                padding-left: 8px;
+                padding-right: 8px;
+                KGlyph { name: "warn"; width: 14px; size: 14px; }
+                Text { text: StudioTable.notice; font-size: 12px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+            }
+        }
+        // 拖曳選取拖到表的上下外面：一直捲，選取跟著
+        Timer {
+            interval: 40ms;
+            running: StudioTable.dragging
+                && (StudioTable.drag-y < table.absolute-position.y || StudioTable.drag-y > table.absolute-position.y + table.visible-height);
+            triggered => {
+                if (StudioTable.drag-y < table.absolute-position.y) {
+                    table.content-y = min(0px, table.content-y + 20px);
+                } else {
+                    table.content-y = max(min(0px, table.visible-height - table.content-height), table.content-y - 20px);
+                }
+            }
+        }
+        // 原地改字的框：在單位欄（行號 104、行頭 104、演唱者 88）那一列上
+        FocusScope {
+            // 一直在（id 給外面用），只在編輯中顯示、能用
+            visible: root.line-editing;
+            enabled: root.line-editing;
+            x: (104px + (StudioTable.col-head ? 104px : 0px) + (StudioTable.col-singer ? 88px : 0px)) * StudioTable.text-scale + 4px;
+            y: root.line-edit-top + table.content-y + (root.line-edit-height - 36px) / 2;
+            width: max(120px, parent.width - self.x - 16px);
+            height: 36px;
+            // Esc（沒有組字時才收得到）＝放棄
+            key-pressed(e) => {
+                if (e.text == Key.Escape) {
+                    root.line-edit-done(false, line-edit.text);
+                    return accept;
+                }
+                reject
+            }
+            line-edit := LineEdit {
+                width: parent.width;
+                height: parent.height;
+                font-size: 20px;
+                text <=> root.line-edit-text;
+                accepted(t) => { root.line-edit-done(true, t); }
+                // 焦點離開也算套用（PV-13）；Rust 收到後先把 line-editing 關掉，不會重複
+                changed has-focus => {
+                    if (!self.has-focus && root.line-editing) {
+                        root.line-edit-done(true, self.text);
+                    }
+                }
+            }
+        }
+        if StudioTable.rows.length == 0 && root.open-fail-title == "": Text {
+            x: 32px;
+            width: parent.width - 64px;
+            height: parent.height;
+            text: root.empty-text;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            font-size: 14px;
+            color: Palette.alternate-foreground;
+            wrap: word-wrap;
+        }
+        if StudioTable.rows.length == 0 && root.open-fail-title != "": FailBox {
+            x: 32px;
+            width: parent.width - 64px;
+            height: parent.height;
+            title: root.open-fail-title;
+            detail: root.open-fail-detail;
+            buttons: root.open-fail-buttons;
+            picked(i) => { root.open-fail-picked(i); }
+        }
+        source-pos := Rectangle {
+            visible: root.source-mode;
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
+            background: Palette.background;
+            if root.source-mode: VerticalLayout {
+                HorizontalLayout {
+                    padding-left: 8px;
+                    padding-right: 8px;
+                    padding-top: 6px;
+                    padding-bottom: 6px;
+                    Text {
+                        text: root.source-bar;
+                        wrap: word-wrap;
+                        font-size: 12px;
+                        color: Palette.alternate-foreground;
+                    }
+                }
+                SourceEdit {
+                    vertical-stretch: 1;
+                    text <=> root.source-text;
+                    ctrl <=> root.ctrl-held;
+                    edited(t) => { root.source-edited(t); }
+                    init => { self.take-focus(); }
+                }
+            }
+        }
+        }
+        // 用手指選範圍：歌詞表下緣一列，寫選了什麼、再加一段、取消
+        if StudioTable.pick != 0: Rectangle {
+            height: 64px;
+            background: Palette.alternate-background;
+            Rectangle { y: 0px; height: 1px; background: Palette.border; }
+            HorizontalLayout {
+                padding: 10px;
+                padding-left: 12px;
+                spacing: Kit.gap;
+                Text {
+                    horizontal-stretch: 1;
+                    text: StudioTable.pick-text;
+                    font-size: Kit.text;
+                    vertical-alignment: center;
+                    wrap: word-wrap;
+                    overflow: elide;
+                }
+                if StudioTable.pick == 2: KButton { text: StudioTable.pick-labels[0]; clicked => { StudioTable.pick-more(); table-keys.focus(); } }
+                KButton { text: StudioTable.pick-labels[1]; clicked => { StudioTable.pick-cancel(); table-keys.focus(); } }
+            }
+        }
+        }
+        // 右欄的分隔線（5 px，可拖）
+        if root.side-shown && !root.below: Rectangle {
+            width: Kit.split-hit;
+            background: split-ta.pressed || split-ta.has-hover ? Palette.border : Kit.touch ? Palette.background : Palette.alternate-background;
+            Rectangle { x: (parent.width - self.width) / 2; width: 1px; background: Palette.border; }
+            split-ta := TouchArea {
+                mouse-cursor: col-resize;
+                // 用視窗座標算（分隔線本身跟著動，用自己的座標會抖）
+                property <length> start-w;
+                property <length> start-x;
+                pointer-event(e) => {
+                    if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                        self.start-w = root.side-w;
+                        self.start-x = self.absolute-position.x + self.mouse-x;
+                    }
+                }
+                moved => {
+                    if (self.pressed) {
+                        root.side-w = max(300px, min(root.width - 600px, self.start-w - (self.absolute-position.x + self.mouse-x - self.start-x)));
+                    }
+                }
+                double-clicked => { root.side-w = 380px; }
+            }
+        }
+        // 右欄。版面只留一格，內容自己擺：平常填滿這一格（上＝預覽、下＝分頁）；直放時移到時間軸下面的
+        // below-slot（左＝預覽、右＝分頁）。留在同一個位置，鍵盤走的順序與面板的狀態都不受影響
+        side-slot := Rectangle {
+            width: root.side-shown && !root.below ? root.side-w : 0px;
+            // 視窗很矮時這一列最少的高：預覽與標題都看得到
+            min-height: root.side-shown && !root.below
+                ? (root.pv-shown && root.pv-pos == 0 ? 28px + root.pv-frame-h + Kit.split-hit : 0px) + (root.tp-shown ? 28px : 0px) + 30px : 0px;
+            if root.side-shown: Rectangle {
+                property <bool> has-pv: root.pv-shown && root.pv-pos == 0;
+                property <length> pv-w: !self.has-pv ? 0px : root.below ? self.width / 2 : self.width;
+                property <length> pv-part: !self.has-pv ? 0px : root.below ? self.height : 28px + root.pv-frame-h + Kit.split-hit;
+                x: root.below ? below-slot.absolute-position.x - side-slot.absolute-position.x : 0px;
+                y: root.below ? below-slot.absolute-position.y - side-slot.absolute-position.y : 0px;
+                width: root.below ? root.width : side-slot.width;
+                height: root.below ? root.side-h-now : side-slot.height;
+                VerticalLayout {
+                    x: 0px;
+                    y: 0px;
+                    width: parent.pv-w;
+                    height: parent.pv-part;
+                    spacing: 0px;
+                    if root.pv-shown && root.pv-pos == 0: PreviewHead {
+                        title: root.pv-title;
+                        focused: root.pv-focused;
+                        note: root.pv-note;
+                        close-text: root.pv-close-text;
+                        close => { root.pv-command("view.panel.preview"); }
+                    }
+                    if root.pv-shown && root.pv-pos == 0: Rectangle {
+                        height: root.pv-frame-h;
+                        background: root.pv-bg;
+                        clip: true;
+                        LyricsPane {
+                            width: parent.width;
+                            height: parent.height;
+                            rows: root.pv-rows;
+                            message: root.pv-message;
+                            message-idle: root.pv-message-idle;
+                            message-color: root.pv-message-color;
+                            message-size: root.pv-message-size;
+                            cd-row: root.pv-cd-row;
+                            cd-start: root.pv-cd-start;
+                            cd-end: root.pv-cd-end;
+                            ease: root.pv-ease;
+                            side-left: root.pv-side-left;
+                            side-right: root.pv-side-right;
+                            bleed-top: root.pv-bleed-top;
+                            bleed-bottom: root.pv-bleed-bottom;
+                            line-spacing: root.pv-line-spacing;
+                            align-bottom: root.pv-align-bottom;
+                            playing: root.pv-playing;
+                            stamp: root.pv-stamp;
+                            lyric-time(d) => { return root.pv-lyric-time(d); }
+                            frame => { root.pv-frame(); }
+                        }
+                        if StudioTable.rows.length == 0: PreviewEmpty { color: root.pv-message-color; }
+                        PreviewSurface {
+                            init => { root.pv-focused = false; }
+                            changed focused => { root.pv-focused = self.focused; }
+                            context(p) => { root.show-ctx(StudioContext.prepare("S18", -1, -1, 0), p); }
+                            key(t, shift, ctrl, alt, again) => { return root.pv-key(t, shift, ctrl, alt, again); }
+                            command(id) => { root.pv-command(id); }
+                        }
+                    }
+                    // 預覽下面的分隔線（5 px，可拖；連按兩下回到預設的高；studio-ergonomics §2）
+                    if root.pv-shown && root.pv-pos == 0 && !root.below: Rectangle {
+                        height: Kit.split-hit;
+                        background: pvs-ta.pressed || pvs-ta.has-hover ? Palette.border : Kit.touch ? Palette.background : Palette.alternate-background;
+                        Rectangle { y: (parent.height - self.height) / 2; height: 1px; background: Palette.border; }
+                        pvs-ta := TouchArea {
+                            mouse-cursor: row-resize;
+                            // 用視窗座標算（分隔線本身跟著動，用自己的座標會抖）
+                            property <length> start-h;
+                            property <length> start-y;
+                            pointer-event(e) => {
+                                if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                                    self.start-h = root.pv-frame-h;
+                                    self.start-y = self.absolute-position.y + self.mouse-y;
+                                }
+                            }
+                            moved => {
+                                if (self.pressed) {
+                                    root.pv-h = max(100px, min(root.pv-max-h, self.start-h + self.absolute-position.y + self.mouse-y - self.start-y));
+                                }
+                            }
+                            double-clicked => { root.pv-h = 0px; }
+                        }
+                    }
+                }
+                VerticalLayout {
+                    x: root.below ? parent.pv-w : 0px;
+                    y: root.below ? 0px : parent.pv-part;
+                    width: parent.width - self.x;
+                    height: parent.height - self.y;
+                    spacing: 0px;
+                    // 文字面板（標題列和預覽同一個元件；和下面的分頁各分一半高）
+                    if root.tp-shown: PreviewHead {
+                        title: StudioTextTab.title;
+                        close-text: StudioTextTab.close-text;
+                        close => { StudioTextTab.close(); }
+                    }
+                    if root.tp-shown: Rectangle {
+                        vertical-stretch: 1;
+                        background: Palette.background;
+                        StudioTextPane {
+                            width: parent.width;
+                            height: parent.height;
+                            ctrl <=> root.ctrl-held;
+                            context(p) => { root.show-ctx(StudioContext.prepare("S15", -1, -1, 0), p); }
+                        }
+                    }
+                    // 分頁列（30）；右鍵（分頁上或空白處）＝面板的開關＋工作區 ▸（S20，Qt 版停靠分頁列）
+                    Rectangle {
+                        height: 30px;
+                        background: Palette.alternate-background;
+                        KPress {
+                            pointer-event(e) => {
+                                if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                    root.show-ctx(StudioContext.prepare("S20", -1, -1, 0), {
+                                        x: self.absolute-position.x + self.mouse-x,
+                                        y: self.absolute-position.y + self.mouse-y,
+                                    });
+                                }
+                            }
+                        }
+                        HorizontalLayout {
+                            padding-left: 6px;
+                            spacing: 2px;
+                            alignment: start;
+                            for t[i] in root.side-tabs: Rectangle {
+                                // 校對工作區：驗證在時間軸下面，分頁不放
+                                visible: !(root.va-bottom && i == 3);
+                                y: 4px;
+                                height: 26px;
+                                width: self.visible ? tab-text.preferred-width + 24px : 0px;
+                                background: i == root.side-tab ? Palette.background : tab-ta.has-hover ? Palette.control-background : transparent;
+                                border-width: i == root.side-tab ? 1px : 0px;
+                                border-color: Palette.border;
+                                accessible-role: tab;
+                                accessible-label: t;
+                                tab-text := Text {
+                                    text: t;
+                                    font-size: 12px;
+                                    font-weight: i == root.side-tab ? 600 : 400;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                tab-ta := KPress {
+                                    clicked => { root.side-tab = i; }
+                                    pointer-event(e) => {
+                                        if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                            root.show-ctx(StudioContext.prepare("S20", -1, -1, 0), {
+                                                x: self.absolute-position.x + self.mouse-x,
+                                                y: self.absolute-position.y + self.mouse-y,
+                                            });
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+                    }
+                    // 分頁的內容（文字面板開著時和它各分一半高，同藍圖 bp-studio-main-zh-textprep）；
+                    // 右欄矮時（校對工作區的預覽 300、下面接驗證清單）可以縮、超出的裁掉（同藍圖 bp-studio-main-zh-proof），不把下面那一條擠矮
+                    Rectangle {
+                        vertical-stretch: 1;
+                        min-height: 0px;
+                        clip: true;
+                        background: Palette.background;
+                        // 屬性：時間欄位（開始、結束）按右鍵＝S12：設為播放頭位置、微調 ▸、清除時間（作用在目前的選取）
+                        if root.side-tab == 0: StudioPropsPane {
+                            vertical-stretch: 1;
+                            context(i, p) => { root.show-ctx(StudioContext.prepare("S12", i, -1, 0), p); }
+                        }
+                        // 讀音分頁按右鍵＝S16：空白處只有讀音 ▸，整行假名的欄位上前面多「復原、剪下…」
+                        if root.side-tab == 1: Rectangle {
+                            vertical-stretch: 1;
+                            KPress {
+                                pointer-event(e) => {
+                                    if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                        TextOps.target = "";
+                                        root.show-ctx(StudioContext.prepare("S16", -1, -1, 0), {
+                                            x: self.absolute-position.x + self.mouse-x,
+                                            y: self.absolute-position.y + self.mouse-y,
+                                        });
+                                    }
+                                }
+                            }
+                            // 右欄矮的時候（文字面板開著）可以捲：兩排按鈕不會被切掉看不到
+                            rf := Flickable {
+                                width: parent.width;
+                                height: parent.height;
+                                content-width: self.width;
+                                content-height: rp.height;
+                                rp := StudioReadingPane {
+                                    width: rf.width;
+                                    height: max(rf.height, self.preferred-height);
+                                    context(p) => { root.show-ctx(StudioContext.prepare("S16", -1, -1, 0), p); }
+                                }
+                            }
+                        }
+                        if root.side-tab == 2: StudioPairPane {
+                            vertical-stretch: 1;
+                            track-menu(p) => { root.show-ctx(StudioContext.prepare("S17", -1, -1, 0), p); }
+                            track-delete => { StudioTransport.command("lyric.track.delete"); }
+                        }
+                        // 驗證項目按右鍵＝S14（跳至、快速修正 ▸、複製、篩選 ▸、不再顯示／略過；Qt 版 validation.py 的右鍵）
+                        if root.side-tab == 3 && !root.va-bottom: StudioValidationPane {
+                            vertical-stretch: 1;
+                            context(i, p) => { root.show-ctx(StudioContext.prepare("S14", i, -1, 0), p); }
+                        }
+                        if root.side-tab >= 4: VerticalLayout {
+                            padding: 12px;
+                            spacing: 10px;
+                            alignment: start;
+                            Text { text: root.side-note; font-size: 12px; wrap: word-wrap; color: Palette.alternate-foreground; }
+                            HorizontalLayout {
+                                alignment: start;
+                                Rectangle {
+                                    height: 28px;
+                                    width: open-text.preferred-width + 24px;
+                                    border-radius: 4px;
+                                    border-width: 1px;
+                                    border-color: Palette.border;
+                                    background: open-ta.has-hover ? Palette.alternate-background : Palette.control-background;
+                                    open-text := Text { text: root.side-open-text; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; }
+                                    open-ta := TouchArea { clicked => { root.side-open(root.side-tab); } }
+                                }
+                            }
+                        }
+                    }
+                }
+                if root.below && self.has-pv: Rectangle { x: parent.pv-w; width: 1px; background: Palette.border; }
+            }
+        }
+        }
+        // 時間軸上方的分隔線（5 px，可拖；連按兩下回到照內容的高）
+        if StudioTimeline.shown: Rectangle {
+            height: Kit.split-hit;
+            background: tl-split.pressed || tl-split.has-hover ? Palette.border : Kit.touch ? Palette.background : Palette.alternate-background;
+            Rectangle { y: (parent.height - self.height) / 2; height: 1px; background: Palette.border; }
+            tl-split := TouchArea {
+                mouse-cursor: row-resize;
+                property <length> start-h;
+                property <length> start-y;
+                pointer-event(e) => {
+                    if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                        self.start-h = timeline.height;
+                        self.start-y = self.absolute-position.y + self.mouse-y;
+                    }
+                }
+                moved => {
+                    if (self.pressed) {
+                        root.tl-h = max(timeline.min-h, min(timeline.full-h, self.start-h - (self.absolute-position.y + self.mouse-y - self.start-y)));
+                    }
+                }
+                double-clicked => { root.tl-h = -1px; }
+            }
+        }
+        // 時間軸（studio-ui §1.3）：時間尺 24、波形 64、每條子列 26
+        timeline := Rectangle {
+            // 照內容的高、最少（時間尺＋波形＋一列）；列的捲動量 ly（≤ 0）
+            property <length> full-h: 24px + 64px + StudioTimeline.rows * 26px + 4px;
+            property <length> min-h: min(self.full-h, 24px + 64px + 26px + 4px);
+            property <length> lane-y: 0px;
+            property <length> ly: max(min(0px, self.height - self.full-h), min(0px, self.lane-y));
+            height: StudioTimeline.shown ? (root.tl-h < 0px ? self.full-h : max(self.min-h, min(self.full-h, root.tl-h))) : 0px;
+            clip: true;
+            // 滾輪（studio-ergonomics §1）：Ctrl＝縮放、Shift 或左右滑＝左右捲、Alt＝波形高度、不加修飾鍵照選項
+            //（預設上下捲列；一格 30 px）
+            function wheel(e: PointerScrollEvent, x: length) {
+                if (e.modifiers.control) {
+                    StudioTimeline.wheel(e.delta-y, x, true);
+                } else if (e.modifiers.shift) {
+                    StudioTimeline.wheel(e.delta-y != 0 ? e.delta-y : e.delta-x, x, false);
+                } else if (e.modifiers.alt) {
+                    StudioTimeline.wave-wheel(e.delta-y != 0 ? e.delta-y : e.delta-x, x);
+                } else if (abs(e.delta-x) > abs(e.delta-y)) {
+                    StudioTimeline.wheel(e.delta-x, x, false);
+                } else if (StudioTimeline.wheel-mode == 2) {
+                    StudioTimeline.wheel(e.delta-y, x, true);
+                } else if (StudioTimeline.wheel-mode == 1) {
+                    StudioTimeline.wheel(e.delta-y, x, false);
+                } else {
+                    self.lane-y = max(min(0px, self.height - self.full-h), min(0px, self.ly + e.delta-y / 2));
+                }
+            }
+            background: Palette.background;
+            // 拉範圍（拖過 3 像素才算，觸控 10；沒拖＝點時間尺、波形跳過去）：按下的位置與那一列、拖到哪裡
+            //（時間區的座標，按下時就記好：捲動、重畫時方塊自己會動）
+            property <bool> band-ctrl;
+            property <length> band-x0;
+            property <length> band-x1;
+            property <int> band-row;
+            property <length> band-min: Kit.touch ? 10px : 3px;
+            function band-press(x: length, row: int, ctrl: bool) {
+                // 上一次沒收到放開（視窗失去焦點、長按變成選單）的先清掉
+                StudioTimeline.band-on = false;
+                StudioTimeline.panning = false;
+                self.pan-armed = false;
+                self.band-x0 = x - area.absolute-position.x;
+                self.band-row = row;
+                self.band-ctrl = ctrl;
+            }
+            function band-drag(x: length) {
+                let to = x - area.absolute-position.x;
+                if (StudioTimeline.band-ok && (StudioTimeline.band-on || abs(to - self.band-x0) >= self.band-min)) {
+                    self.band-x1 = to;
+                    StudioTimeline.band-on = true;
+                }
+            }
+            // 放開：剛剛拉了範圍（那就不是點一下）
+            function band-release() -> bool {
+                if (StudioTimeline.band-on) {
+                    StudioTimeline.band-on = false;
+                    StudioTimeline.band(self.band-x0, self.band-x1, self.band-row, self.band-ctrl);
+                    return true;
+                }
+                return false;
+            }
+            // 觸控：在空白處、波形、時間尺單指滑＝左右捲（tablet-adaptation §4；方塊上單指滑照舊是選範圍）。
+            // 移動超過 10 px 才開始捲，沒超過＝點一下
+            property <bool> pan-armed;
+            function pan-arm(x: length) {
+                // 兩指之後剩下的那一指不捲：放開時差一點點，畫面就會跳一下
+                self.pan-armed = Kit.touch && !self.leftover;
+                self.pan-x0 = x;
+            }
+            function pan-touch(x: length) {
+                if (self.pan-armed && !StudioTimeline.panning && abs(x - self.pan-x0) >= self.band-min) {
+                    self.pan-x0 = x;
+                    StudioTimeline.pan-start();
+                    StudioTimeline.panning = true;
+                }
+            }
+            // 放開：剛剛捲過（那就不是點一下）
+            function pan-end() -> bool {
+                let moved = self.pan-armed && StudioTimeline.panning;
+                self.pan-armed = false;
+                if (moved) {
+                    StudioTimeline.panning = false;
+                }
+                return moved;
+            }
+            // 兩指縮放時 Slint 會把第一指當成放開、最後剩下的那一指再當成按下（stamp.slint 的說明）：這兩次都不是點一下
+            property <int> finger;
+            // 有第二指按下過、還沒收到之後的「按下」；最後放下手指的那時 Kit.touch-count 是多少
+            property <bool> second;
+            property <int> seen;
+            property <bool> leftover;
+            function finger-down(id: int) {
+                let n = Kit.touch-count();
+                // 剩下的那一指補送的：之後沒有再放下手指。第一指在離時間軸很遠的地方時，這裡沒看到兩指，問 Kit.touch-resent
+                //（編號 0 是滑鼠）
+                self.leftover = id != 0 && (Kit.touch-resent() || (self.second && (n < 0 || n == self.seen)));
+                self.second = false;
+                self.seen = n;
+                self.finger = id;
+            }
+            function finger-up(id: int) -> bool {
+                if (id != 0 && id != self.finger) {
+                    self.second = true;
+                    self.seen = Kit.touch-count();
+                    self.finger = id;
+                    return false;
+                }
+                return !self.leftover;
+            }
+            // 拉範圍拉到左右邊緣：自動捲，起點跟著內容走
+            Timer {
+                interval: 40ms;
+                running: Kit.touch && StudioTimeline.band-on && (timeline.band-x1 < 32px || timeline.band-x1 > area.width - 32px);
+                triggered => {
+                    StudioTimeline.band-scrolling = true;
+                    timeline.band-x0 -= StudioTimeline.band-scroll(timeline.band-x1 < 32px ? -16px : 16px);
+                    StudioTimeline.band-scrolling = false;
+                }
+            }
+            // 按住滑鼠中鍵拖曳＝左右捲（studio-ergonomics §1）；x 用整個視窗的座標（方塊捲動時自己會動）
+            property <length> pan-x0;
+            function pan-event(e: PointerEvent, x: length) {
+                if (e.kind == PointerEventKind.cancel) {
+                    StudioTimeline.panning = false;
+                    StudioTimeline.band-on = false;
+                    self.pan-armed = false;
+                    self.second = false;
+                }
+                if (e.button == PointerEventButton.middle && e.kind == PointerEventKind.down) {
+                    self.pan-x0 = x;
+                    StudioTimeline.pan-start();
+                    StudioTimeline.panning = true;
+                }
+                if (e.button == PointerEventButton.middle && e.kind == PointerEventKind.up) {
+                    StudioTimeline.panning = false;
+                }
+            }
+            // 正在打顯示範圍（縮放列）
+            property <bool> range-editing;
+            // 鍵盤焦點（Qt 版 TimelineView 是 StrongFocus：按一下或 Tab 進來）。指令面：按鍵照歌詞表同一條路
+            //（←／→ 單位、空白鍵播放等）；Esc 取消拉到一半的範圍；Shift+F10、選單鍵＝鍵盤打開右鍵選單
+            // 鋪滿、放在最底層（寬高 0 拿不到焦點）；滑鼠事件照樣由上面的元件接
+            tl-keys := FocusScope {
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                height: parent.height;
+                changed has-focus => { root.surface-focus(); }
+                key-pressed(e) => {
+                    if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) {
+                        root.tl-key-ctx();
+                        return accept;
+                    }
+                    if (e.text == Key.Escape && StudioTimeline.band-on) {
+                        StudioTimeline.band-on = false;
+                        return accept;
+                    }
+                    if (StudioTable.key(e.text, e.modifiers.shift, e.modifiers.control, e.modifiers.alt, e.repeat)) { return accept; }
+                    reject
+                }
+            }
+            // 列名欄（88；捲動時不動）
+            Rectangle {
+                x: 0px;
+                width: 88px;
+                height: parent.height;
+                background: Palette.alternate-background;
+                for n[i] in StudioTimeline.lane-names: Rectangle {
+                    y: 88px + i * 26px + timeline.ly;
+                    height: 26px;
+                    Text {
+                        x: 8px;
+                        width: 76px;
+                        height: parent.height;
+                        text: n;
+                        font-size: 11px;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        color: Palette.alternate-foreground;
+                    }
+                    KPress {
+                        pointer-event(e) => {
+                            if (e.kind == PointerEventKind.down) { tl-keys.focus(); }
+                            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                                root.show-ctx(StudioContext.prepare("S24", i, -1, 0), {
+                                    x: self.absolute-position.x + self.mouse-x,
+                                    y: self.absolute-position.y + self.mouse-y,
+                                });
+                            }
+                        }
+                    }
+                    Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; opacity: 0.6; }
+                }
+                // 時間尺與波形那一段蓋在捲上去的列名上面
+                Rectangle { y: 0px; height: 88px; background: Palette.alternate-background; }
+                Text {
+                    x: 8px;
+                    y: 24px;
+                    width: 76px;
+                    height: 64px;
+                    text: StudioTimeline.wave-name;
+                    font-size: 11px;
+                    vertical-alignment: center;
+                    color: Palette.alternate-foreground;
+                }
+                Rectangle { x: parent.width - 1px; width: 1px; background: Palette.border; }
+            }
+            // 尺規、波形、各列（x 從列名欄後面算起；Rust 照這一區的寬畫）
+            area := Rectangle {
+                x: 88px;
+                width: parent.width - 88px;
+                height: parent.height;
+                // 雙指縮放（Ctrl＋滾輪的觸控對應，design/tablet-adaptation §4 P-5；PV-442）：以手指中間為中心。放在最底下：
+                // 上面的方塊、列、時間尺不收雙指的手勢（往下傳到這裡），單指的點、拖曳它不收
+                pinch := ScaleRotateGestureHandler {
+                    // 兩指一起左右移＝捲動：手勢開始時兩指中間的那一刻，一直跟著兩指中間走。
+                    // 在波形上兩指一起上下移＝波形高度（Alt＋滾輪的觸控對應；PV-569）：看先往哪邊動，這一次就只做那一種
+                    property <length> x0;
+                    property <length> y0;
+                    property <length> y-last;
+                    // 兩指距離的比例。元件的 scale 把每一步乘起來，但觸控的每一步是差（該相加）：張開 3 倍會變成 5 倍。
+                    // 這裡從前後兩次的比還原成差、自己加（升級 Slint 時核對）
+                    property <float> s;
+                    property <float> s-raw;
+                    // 起點的比例；0＝還沒有起點。起點取第一次更新（那時兩指的位置都是新的）：開始那一刻只有一指更新了，
+                    // 拿它當起點的話，快速平移時會突然放大或縮小一成
+                    property <float> s0;
+                    property <bool> on-wave;
+                    // 0＝還沒定、1＝縮放與捲動、2＝波形高度
+                    property <int> doing;
+                    started => {
+                        // 第一指放在別的地方（列的下面）時，那一塊沒有收到第二指的「放開」：從這裡知道有兩指
+                        timeline.second = true;
+                        timeline.seen = Kit.touch-count();
+                        self.s0 = 0;
+                        self.s = 1;
+                        self.s-raw = self.scale;
+                    }
+                    // Android 後端在手勢結束時不再補送按下（用取消）
+                    cancelled => { timeline.second = false; }
+                    updated => {
+                        self.s += self.scale / max(0.0001, self.s-raw) - 1;
+                        self.s-raw = self.scale;
+                        if (self.s0 <= 0) {
+                            self.s0 = max(0.01, self.s);
+                            self.x0 = self.center.x;
+                            self.y0 = self.center.y;
+                            self.y-last = self.center.y;
+                            self.on-wave = self.center.y >= 24px && self.center.y < 88px;
+                            self.doing = self.on-wave ? 0 : 1;
+                            StudioTimeline.pinch-start();
+                        }
+                        let zoom = max(0.01, self.s / self.s0);
+                        if (self.doing == 0) {
+                            let dx = abs(self.center.x - self.x0);
+                            let dy = abs(self.center.y - self.y0);
+                            if (dy > 10px && dy > 2 * dx && zoom > 0.9 && zoom < 1.1) {
+                                self.doing = 2;
+                                // 定下來之前跟著動的那一點點放回去
+                                StudioTimeline.pinch(1.0, self.x0, self.x0);
+                            } else if (dx > 10px || zoom < 0.9 || zoom > 1.1) {
+                                self.doing = 1;
+                            }
+                        }
+                        if (self.doing == 2) {
+                            // 往上＝變高；兩指移 30 px 約一格滾輪
+                            StudioTimeline.wave-wheel((self.y-last - self.center.y) * 2, self.center.x);
+                            self.y-last = self.center.y;
+                        } else {
+                            StudioTimeline.pinch(zoom, self.x0, self.center.x);
+                        }
+                    }
+                }
+                // 列內空白處（方塊蓋在上面，點方塊照舊）：拉範圍選那一列的軌
+                TouchArea {
+                    y: 88px + timeline.ly;
+                    height: StudioTimeline.rows * 26px;
+                    mouse-cursor: StudioTimeline.panning ? MouseCursor.grabbing : MouseCursor.default;
+                    pointer-event(e) => {
+                        if (e.kind == PointerEventKind.down) {
+                            tl-keys.focus();
+                            // Ctrl＋拖曳＝多段選取加一段（Qt 版 timeline.py）
+                            timeline.band-press(self.absolute-position.x + self.mouse-x, floor(self.mouse-y / 26px), e.modifiers.control);
+                            timeline.finger-down(e.touch-finger-id);
+                            timeline.pan-arm(self.absolute-position.x + self.mouse-x);
+                        }
+                        timeline.pan-event(e, self.absolute-position.x + self.mouse-x);
+                        if (e.button == PointerEventButton.left && e.kind == PointerEventKind.up) {
+                            // 兩指手勢留下的放開：拉到一半的範圍不算數
+                            if (!timeline.finger-up(e.touch-finger-id)) {
+                                StudioTimeline.band-on = false;
+                            }
+                            if (!timeline.pan-end()) {
+                                timeline.band-release();
+                            }
+                        }
+                        // 列內空白處的右鍵：和列名同一份（S24），時間是按的那一點
+                        if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                            root.show-ctx(StudioContext.prepare("S24", floor(self.mouse-y / 26px), -1, self.mouse-x / 1px), {
+                                x: self.absolute-position.x + self.mouse-x,
+                                y: self.absolute-position.y + self.mouse-y,
+                            });
+                        }
+                    }
+                    moved => {
+                        timeline.pan-touch(self.absolute-position.x + self.mouse-x);
+                        if (StudioTimeline.panning) {
+                            StudioTimeline.pan(self.absolute-position.x + self.mouse-x - timeline.pan-x0);
+                        }
+                        if (self.pressed && !timeline.pan-armed && !timeline.leftover) {
+                            timeline.band-drag(self.absolute-position.x + self.mouse-x);
+                        }
+                    }
+                    scroll-event(e) => {
+                        timeline.wheel(e, self.mouse-x);
+                        accept
+                    }
+                }
+                // 列與列之間的細線
+                for k in StudioTimeline.rows: Rectangle {
+                    y: 88px + (k + 1) * 26px - 1px + timeline.ly;
+                    height: 1px;
+                    background: Palette.border;
+                    opacity: 0.5;
+                }
+                for b[i] in StudioTimeline.blocks: Rectangle {
+                    x: b.x;
+                    y: 88px + b.row * 26px + (b.reading ? 4px : 2px) + timeline.ly;
+                    width: b.w;
+                    height: b.reading ? 18px : 22px;
+                    clip: true;
+                    // 畫出來的方塊左右各讓 1 px（相鄰的分得開）；按得到的範圍還是整段
+                    Rectangle {
+                        x: parent.width > 4px ? 1px : 0px;
+                        width: parent.width - 2 * self.x;
+                        border-radius: 3px;
+                        border-width: b.focus ? 2px : 1px;
+                        border-color: b.focus ? Palette.accent-background : Palette.border;
+                        background: b.quiet ? Palette.alternate-background : Palette.control-background;
+                        Rectangle {
+                            border-radius: 3px;
+                            background: b.selected ? Palette.selection-background.with-alpha(0.35) : transparent;
+                        }
+                        Rectangle {
+                            x: parent.width - self.width;
+                            width: b.tail ? 3px : 0px;
+                            background: Palette.accent-background;
+                        }
+                    }
+                    ta := KPress {
+                        property <int> edge: b.drag-left && self.mouse-x <= 4px ? 1
+                            : b.drag-right && self.mouse-x >= self.width - 4px ? 2 : 0;
+                        property <int> dragging: 0;
+                        hold-enabled: self.dragging == 0;
+                        mouse-cursor: StudioTimeline.panning ? MouseCursor.grabbing
+                            : self.edge != 0 || self.dragging != 0 ? MouseCursor.ew-resize : MouseCursor.default;
+                        pointer-event(e) => {
+                            if (e.kind == PointerEventKind.down) {
+                                tl-keys.focus();
+                                timeline.band-press(self.absolute-position.x + self.mouse-x, b.row, e.modifiers.control);
+                                timeline.finger-down(e.touch-finger-id);
+                            }
+                            timeline.pan-event(e, self.absolute-position.x + self.mouse-x);
+                            // 拖邊緣途中被取消（系統收走觸控、切到別的視窗）：放棄這一次。留著的話，下一次從方塊中間拖
+                            // 會照上次的邊緣改時間
+                            if (e.kind == PointerEventKind.cancel && self.dragging != 0) {
+                                self.dragging = 0;
+                                StudioTimeline.drag-end(0px);
+                            }
+                            if (e.button == PointerEventButton.left && e.kind == PointerEventKind.up) {
+                                // 第二指放下時第一指會被當成放開、剩下的那一指又被當成按下：都不是點一下，
+                                // 拉到一半的範圍、拖到一半的邊緣也不算數（邊緣算數的話會改到時間）
+                                let tap = timeline.finger-up(e.touch-finger-id);
+                                if (!tap) {
+                                    StudioTimeline.band-on = false;
+                                }
+                                if (self.dragging != 0) {
+                                    self.dragging = 0;
+                                    StudioTimeline.drag-end(tap ? self.mouse-x - self.pressed-x : 0px);
+                                } else if (!timeline.band-release() && tap
+                                    && self.mouse-x >= 0px && self.mouse-x <= self.width && self.mouse-y >= 0px && self.mouse-y <= self.height) {
+                                    StudioTimeline.block-clicked(i);
+                                }
+                            }
+                            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                                root.show-ctx(StudioContext.prepare("S9", i, -1, 0), {
+                                    x: self.absolute-position.x + self.mouse-x,
+                                    y: self.absolute-position.y + self.mouse-y,
+                                });
+                            }
+                            if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down && self.edge != 0 && !timeline.leftover) {
+                                self.dragging = self.edge;
+                                StudioTimeline.drag-start(i, self.edge);
+                            }
+                        }
+                        moved => {
+                            if (StudioTimeline.panning) {
+                                StudioTimeline.pan(self.absolute-position.x + self.mouse-x - timeline.pan-x0);
+                            } else if (self.dragging != 0) {
+                                StudioTimeline.drag-move(self.mouse-x - self.pressed-x);
+                            } else if (self.pressed && !b.reading && !timeline.leftover) {
+                                // 從方塊中間拖＝拉範圍（同列內空白處）
+                                timeline.band-drag(self.absolute-position.x + self.mouse-x);
+                            }
+                        }
+                    }
+                    Text {
+                        x: 4px;
+                        width: parent.width - 7px;
+                        overflow: clip;
+                        text: b.text;
+                        font-size: b.reading ? 11px : 13px;
+                        font-family: b.font;
+                        vertical-alignment: center;
+                        color: b.own ? Palette.control-foreground : Palette.alternate-foreground;
+                    }
+                }
+                // 時間尺與波形（畫在方塊後面＝蓋住捲上去的方塊；觸控區也在方塊之後，先收到事件）
+                Rectangle { y: 0px; height: 88px; background: Palette.background; }
+                // 大刻度高 14、寫時間；小刻度高 6
+                for t in StudioTimeline.ticks: Rectangle {
+                    x: t.x;
+                    y: t.label != "" ? 10px : 18px;
+                    width: 1px;
+                    height: 24px - self.y;
+                    background: Palette.foreground.with-alpha(t.label != "" ? 0.5 : 0.3);
+                    Text {
+                        x: 4px;
+                        y: -10px;
+                        width: 90px;
+                        height: 14px;
+                        text: t.label;
+                        font-size: 10px;
+                        font-family: "Consolas";
+                        vertical-alignment: center;
+                        color: Palette.foreground.with-alpha(0.7);
+                    }
+                }
+                Rectangle { y: 23px; height: 1px; background: Palette.border; }
+                // 波形：淡的文字色，上下各留 3 px（強調色留給選取與循環）
+                Image {
+                    y: 27px;
+                    width: parent.width;
+                    height: 58px;
+                    source: StudioTimeline.wave;
+                    colorize: Palette.foreground;
+                    opacity: 0.35;
+                    image-fit: fill;
+                }
+                Rectangle { y: 87px; height: 1px; background: Palette.border; }
+                // A-B 循環區（Qt 版 timeline.py：系統強調色，開著 25%、關著 12%；畫在時間尺與波形上）
+                if StudioTimeline.loop-w > 0px: Rectangle {
+                    x: StudioTimeline.loop-x;
+                    width: StudioTimeline.loop-w;
+                    y: 0px;
+                    height: 88px;
+                    background: Palette.accent-background;
+                    opacity: StudioTimeline.loop-active ? 0.25 : 0.12;
+                }
+                // 多段選取：每一段的範圍畫在波形上（選取色，和拖曳中的範圍同一種）
+                for sp in StudioTimeline.seg-spans: Rectangle {
+                    x: sp.x;
+                    width: sp.w;
+                    y: 24px;
+                    height: 64px;
+                    background: Palette.selection-background;
+                    opacity: 0.25;
+                }
+                KPress {
+                    y: 0px;
+                    height: 88px;
+                    mouse-cursor: StudioTimeline.panning ? MouseCursor.grabbing : MouseCursor.default;
+                    pointer-event(e) => {
+                        if (e.kind == PointerEventKind.down) {
+                            tl-keys.focus();
+                            timeline.band-press(self.absolute-position.x + self.mouse-x, -1, e.modifiers.control);
+                            timeline.finger-down(e.touch-finger-id);
+                            timeline.pan-arm(self.absolute-position.x + self.mouse-x);
+                        }
+                        timeline.pan-event(e, self.absolute-position.x + self.mouse-x);
+                        if (e.button == PointerEventButton.left && e.kind == PointerEventKind.up) {
+                            let tap = timeline.finger-up(e.touch-finger-id);
+                            if (!tap) {
+                                StudioTimeline.band-on = false;
+                            }
+                            if (!timeline.pan-end() && !timeline.band-release() && tap) {
+                                StudioTimeline.seek(self.mouse-x);
+                            }
+                        }
+                        if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                            root.show-ctx(StudioContext.prepare("S8", -1, -1, self.mouse-x / 1px), {
+                                x: self.absolute-position.x + self.mouse-x,
+                                y: self.absolute-position.y + self.mouse-y,
+                            });
+                        }
+                    }
+                    moved => {
+                        timeline.pan-touch(self.absolute-position.x + self.mouse-x);
+                        if (StudioTimeline.panning) {
+                            StudioTimeline.pan(self.absolute-position.x + self.mouse-x - timeline.pan-x0);
+                        }
+                        if (self.pressed && !timeline.pan-armed && !timeline.leftover) {
+                            timeline.band-drag(self.absolute-position.x + self.mouse-x);
+                        }
+                    }
+                    scroll-event(e) => {
+                        timeline.wheel(e, self.mouse-x);
+                        accept
+                    }
+                }
+                if StudioTimeline.band-on: Rectangle {
+                    x: min(timeline.band-x0, timeline.band-x1);
+                    width: abs(timeline.band-x1 - timeline.band-x0);
+                    y: 88px;
+                    height: parent.height - 88px;
+                    background: Palette.selection-background;
+                    opacity: 0.25;
+                }
+                if StudioTimeline.drag-x >= 0px: Rectangle {
+                    x: StudioTimeline.drag-x;
+                    width: 1px;
+                    background: Palette.accent-background;
+                    Text {
+                        x: 4px;
+                        y: 22px;
+                        width: 90px;
+                        text: StudioTimeline.drag-label;
+                        font-size: 11px;
+                        color: Palette.foreground;
+                    }
+                }
+                // 播放頭：紅色 2 px＋頂端三角
+                if StudioTimeline.playhead >= 0px: Rectangle {
+                    x: StudioTimeline.playhead - 1px;
+                    width: 2px;
+                    background: #e04040;
+                }
+                if StudioTimeline.playhead >= 0px: Path {
+                    x: StudioTimeline.playhead - 6px;
+                    y: 0px;
+                    width: 12px;
+                    height: 8px;
+                    viewbox-width: 12;
+                    viewbox-height: 8;
+                    commands: "M 0 0 L 12 0 L 6 8 Z";
+                    fill: #e04040;
+                }
+                // 縮放時浮出的顯示範圍（studio-ergonomics §1）：停 0.8 秒後淡出；不擋滑鼠
+                Rectangle {
+                    x: max(2px, min(parent.width - self.width - 2px, StudioTimeline.toast-x - self.width / 2));
+                    y: 24px + (64px - self.height) / 2;
+                    width: toast-text.preferred-width + 20px;
+                    height: 26px;
+                    border-radius: 13px;
+                    background: Palette.foreground.with-alpha(0.82);
+                    opacity: StudioTimeline.toast-on ? 1 : 0;
+                    visible: self.opacity > 0;
+                    animate opacity { duration: StudioTimeline.toast-on ? 0ms : 200ms; }
+                    toast-text := Text {
+                        text: StudioTimeline.toast;
+                        color: Palette.background;
+                        font-size: 12px;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                if StudioTimeline.note != "" && StudioTimeline.fail-title == "": Text {
+                    y: 24px;
+                    width: parent.width;
+                    height: 64px;
+                    text: StudioTimeline.note;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    font-size: 14px;
+                    color: Palette.alternate-foreground;
+                    overflow: elide;
+                }
+                if StudioTimeline.fail-title != "": Rectangle {
+                    y: 24px;
+                    width: parent.width;
+                    height: parent.height - 24px;
+                    background: Palette.background;
+                    clip: true;
+                    FailBox {
+                        x: 16px;
+                        width: parent.width - 32px;
+                        height: parent.height;
+                        title: StudioTimeline.fail-title;
+                        detail: StudioTimeline.fail-detail;
+                        buttons: StudioTimeline.fail-buttons;
+                        picked(i) => { StudioTimeline.fail-picked(i); }
+                    }
+                }
+            }
+            // 縮放列（右上角常駐）：−、刻度滑桿、＋、整首、選取、跟隨 ▾、顯示範圍（點它可以直接打秒數）
+            Rectangle {
+                x: parent.width - self.width - 6px;
+                y: 1px;
+                width: zoom-row.preferred-width + 8px;
+                height: 22px;
+                border-radius: 4px;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.background;
+                zoom-row := HorizontalLayout {
+                    x: 4px;
+                    spacing: 2px;
+                    ZoomSign {
+                        label: @tr("Timeline" => "縮小（Ctrl＋滾輪往下）");
+                        enabled: StudioTimeline.zoom-pos > 0.001;
+                        clicked => { StudioTimeline.command("view.timeline.out"); }
+                    }
+                    ZoomSlider {
+                        label: @tr("Timeline" => "時間刻度（往右放大）");
+                        value: StudioTimeline.zoom-pos;
+                        slid(at) => { StudioTimeline.zoom-slid(at); }
+                    }
+                    ZoomSign {
+                        plus: true;
+                        label: @tr("Timeline" => "放大（Ctrl＋滾輪往上）");
+                        enabled: StudioTimeline.zoom-pos < 0.999;
+                        clicked => { StudioTimeline.command("view.timeline.in"); }
+                    }
+                    for z[i] in StudioTimeline.zoom-texts: Rectangle {
+                        width: zt2.preferred-width + 14px;
+                        background: zta.has-hover ? Palette.alternate-background : transparent;
+                        border-radius: 3px;
+                        zt2 := Text { text: z; font-size: 11px; horizontal-alignment: center; vertical-alignment: center; }
+                        zta := TouchArea { clicked => { StudioTimeline.command(i == 0 ? "view.timeline.fit" : "view.timeline.zoomSelection"); } }
+                    }
+                    Rectangle {
+                        width: ft.preferred-width + 26px;
+                        background: fta.has-hover ? Palette.alternate-background : transparent;
+                        border-radius: 3px;
+                        ft := Text { x: 6px; text: StudioTimeline.follow-text; font-size: 11px; vertical-alignment: center; height: parent.height; }
+                        // 下拉的箭頭（向量；字型常沒有 ▾）
+                        Path {
+                            x: parent.width - 14px;
+                            y: (parent.height - 5px) / 2;
+                            width: 8px;
+                            height: 5px;
+                            viewbox-width: 8;
+                            viewbox-height: 5;
+                            commands: "M 0 0 L 4 5 L 8 0";
+                            stroke: Palette.foreground;
+                            stroke-width: 1.2px;
+                            fill: transparent;
+                        }
+                        fta := TouchArea { clicked => { follow-popup.show(); } }
+                        follow-popup := PopupWindow {
+                            y: parent.height;
+                            width: 120px;
+                            Rectangle {
+                                background: Palette.background;
+                                border-width: 1px;
+                                border-color: Palette.border;
+                                border-radius: 4px;
+                                VerticalLayout {
+                                    padding: 4px;
+                                    for f[k] in StudioTimeline.follow-items: Rectangle {
+                                        height: 24px;
+                                        background: fi.has-hover ? Palette.selection-background : transparent;
+                                        Text { x: 8px; text: f; font-size: 11px; vertical-alignment: center; height: parent.height; }
+                                        fi := TouchArea { clicked => { StudioTimeline.command(StudioTimeline.follow-ids[k]); } }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Rectangle { width: 1px; background: Palette.border; }
+                    Rectangle {
+                        width: 56px;
+                        border-radius: 3px;
+                        background: timeline.range-editing ? Palette.control-background : rta.has-hover ? Palette.alternate-background : transparent;
+                        if !Kit.touch && !timeline.range-editing: Tooltip { KTipBody { text: @tr("Timeline" => "畫面顯示幾秒；可以直接打秒數（例：3.5 或 1:30）"); } }
+                        rta := TouchArea {
+                            mouse-cursor: MouseCursor.text;
+                            clicked => { timeline.range-editing = true; }
+                        }
+                        if !timeline.range-editing: Text {
+                            width: parent.width - 6px;
+                            text: StudioTimeline.range-text;
+                            font-size: 11px;
+                            horizontal-alignment: right;
+                            vertical-alignment: center;
+                        }
+                        if timeline.range-editing: TextInput {
+                            x: 3px;
+                            width: parent.width - 6px;
+                            text: StudioTimeline.range-text;
+                            font-size: 11px;
+                            single-line: true;
+                            horizontal-alignment: right;
+                            vertical-alignment: center;
+                            color: Palette.control-foreground;
+                            selection-background-color: Palette.selection-background;
+                            selection-foreground-color: Palette.selection-foreground;
+                            accessible-label: @tr("Timeline" => "畫面顯示幾秒；可以直接打秒數（例：3.5 或 1:30）");
+                            init => {
+                                self.focus();
+                                self.select-all();
+                            }
+                            accepted => {
+                                StudioTimeline.range-typed(self.text);
+                                tl-keys.focus();
+                            }
+                            key-pressed(e) => {
+                                if (e.text == Key.Escape) {
+                                    tl-keys.focus();
+                                    return accept;
+                                }
+                                reject
+                            }
+                            changed has-focus => {
+                                if (!self.has-focus) {
+                                    timeline.range-editing = false;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // 校對工作區：驗證清單接在時間軸下面（藍圖 bp-studio-main-zh-proof；三欄：嚴重度、位置、訊息）；
+        // 上方的分隔線可拖（80～400），連按兩下回到 132
+        if root.va-bottom && root.va-shown: Rectangle {
+            height: Kit.split-hit;
+            background: va-split.pressed || va-split.has-hover ? Palette.border : Kit.touch ? Palette.background : Palette.alternate-background;
+            Rectangle { y: (parent.height - self.height) / 2; height: 1px; background: Palette.border; }
+            va-split := TouchArea {
+                mouse-cursor: row-resize;
+                property <length> start-h;
+                property <length> start-y;
+                pointer-event(e) => {
+                    if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                        self.start-h = root.va-h;
+                        self.start-y = self.absolute-position.y + self.mouse-y;
+                    }
+                }
+                moved => {
+                    if (self.pressed) {
+                        root.va-h = max(80px, min(400px, self.start-h - (self.absolute-position.y + self.mouse-y - self.start-y)));
+                    }
+                }
+                double-clicked => { root.va-h = 132px; }
+            }
+        }
+        if root.va-bottom && root.va-shown: VerticalLayout {
+            height: root.va-h;
+            PreviewHead {
+                title: StudioValidationTab.title;
+                close-text: StudioValidationTab.close-text;
+                close => { root.va-close(); }
+            }
+            StudioValidationPane {
+                wide: true;
+                vertical-stretch: 1;
+                context(i, p) => { root.show-ctx(StudioContext.prepare("S14", i, -1, 0), p); }
+            }
+        }
+        // 直放：右欄收到這裡（內容在上面的 side-slot 裡、自己移過來）；上方的分隔線可拖，連按兩下回到 250
+        if root.side-shown && root.below: Rectangle {
+            height: Kit.split-hit;
+            background: sh-split.pressed || sh-split.has-hover ? Palette.border : Palette.background;
+            Rectangle { y: (parent.height - self.height) / 2; height: 1px; background: Palette.border; }
+            sh-split := TouchArea {
+                mouse-cursor: row-resize;
+                property <length> start-h;
+                property <length> start-y;
+                pointer-event(e) => {
+                    if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                        self.start-h = root.side-h-now;
+                        self.start-y = self.absolute-position.y + self.mouse-y;
+                    }
+                }
+                moved => {
+                    if (self.pressed) {
+                        root.side-h = max(140px, min(root.side-max-h, self.start-h - (self.absolute-position.y + self.mouse-y - self.start-y)));
+                    }
+                }
+                double-clicked => { root.side-h = 250px; }
+            }
+        }
+        below-slot := Rectangle { height: root.side-shown && root.below ? root.side-h-now : 0px; }
+        // 打點區（tablet-adaptation §2）：打點模式開著時，狀態列上面左右兩大塊；收起來只剩標題那一條
+        if StudioTransport.pad == 1: Rectangle {
+            property <length> full: Kit.touch ? max(110px, min(240px, root.height * (root.width < root.height ? 0.185 : 0.22))) : 126px;
+            height: StudioTransport.pad-folded ? 32px : self.full;
+            background: Palette.alternate-background;
+            Rectangle { y: 0px; height: 1px; background: Palette.border; }
+            Text {
+                x: 24px;
+                y: 0px;
+                height: 32px;
+                text: StudioTransport.pad-texts[3];
+                font-size: 12px;
+                color: Palette.foreground.with-alpha(0.75);
+                vertical-alignment: center;
+            }
+            Rectangle {
+                x: parent.width - self.width - 12px;
+                y: 0px;
+                width: fold-text.preferred-width + 48px;
+                height: 32px;
+                accessible-role: button;
+                accessible-label: fold-text.text;
+                accessible-action-default => { StudioTransport.pad-folded = !StudioTransport.pad-folded; }
+                fold-text := Text {
+                    x: 12px;
+                    height: parent.height;
+                    text: StudioTransport.pad-folded ? StudioTransport.pad-texts[5] : StudioTransport.pad-texts[4];
+                    font-size: 13px;
+                    vertical-alignment: center;
+                }
+                Path {
+                    x: parent.width - 24px;
+                    width: 10px;
+                    height: 6px;
+                    viewbox-width: 10;
+                    viewbox-height: 6;
+                    commands: StudioTransport.pad-folded ? "M 1 5 L 5 1 L 9 5" : "M 1 1 L 5 5 L 9 1";
+                    stroke: Palette.foreground;
+                    stroke-width: 1.5px;
+                }
+                TouchArea { clicked => { StudioTransport.pad-folded = !StudioTransport.pad-folded; table-keys.focus(); } }
+            }
+            if !StudioTransport.pad-folded: StampPads {
+                x: 24px;
+                y: 32px;
+                width: parent.width - 48px;
+                height: parent.height - 44px;
+                left: StudioTransport.pad-texts[1];
+                right: StudioTransport.pad-texts[2];
+                left-hint: StudioTransport.pad-hints[1];
+                right-hint: StudioTransport.pad-hints[2];
+                ready: StudioTransport.pad-ready;
+                // 先蓋章（讀時鐘是第一個動作），焦點再回歌詞表：按打點區不會擱置打點
+                stamp => { StudioTransport.stamp(); table-keys.focus(); }
+                context(p) => { root.show-ctx(StudioContext.prepare("S26", -1, -1, 0), p); }
+            }
+        }
+        // 狀態列（高 26）：左＝訊息（過長省略）；右＝固定欄位，以 1 px 分隔——檔名 ●｜工作目錄｜輸出｜錯／警｜表的縮放｜打點狀態
+        Rectangle {
+            height: 26px;
+            background: Palette.alternate-background;
+            Rectangle { y: 0px; height: 1px; background: Palette.border; }
+            KPress {
+                pointer-event(e) => {
+                    if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                        root.show-ctx(StudioContext.prepare("S22", 0, -1, 0), {
+                            x: self.absolute-position.x + self.mouse-x,
+                            y: self.absolute-position.y + self.mouse-y,
+                        });
+                    }
+                }
+            }
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                spacing: 8px;
+                Text {
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    text: root.status;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                if root.status-link != "" && root.status == root.status-link-for: Text {
+                    text: root.status-link;
+                    font-size: 12px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                    color: Palette.accent-background;
+                    accessible-role: button;
+                    accessible-label: root.status-link;
+                    accessible-action-default => { root.status-link-clicked(root.status-link-id); }
+                    KPress {
+                        mouse-cursor: pointer;
+                        clicked => { root.status-link-clicked(root.status-link-id); }
+                    }
+                }
+                if root.status-show[0] && root.status-project != "": StatusSep { }
+                if root.status-show[0] && root.status-project != "": Text { text: root.status-project; font-size: 12px; vertical-alignment: center; }
+                if root.status-show[1] && root.status-workdir != "": StatusSep { }
+                if root.status-show[1] && root.status-workdir != "": Text {
+                    text: root.status-workdir;
+                    if !Kit.touch && root.status-workdir-tip != "": Tooltip { KTipBody { text: root.status-workdir-tip; } }
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    max-width: 220px;
+                    overflow: elide;
+                    KPress {
+                        mouse-cursor: pointer;
+                        clicked => { root.status-command("file.workdir.open"); }
+                        pointer-event(e) => {
+                            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                                root.show-ctx(StudioContext.prepare("S22", 1, -1, 0), {
+                                    x: self.absolute-position.x + self.mouse-x,
+                                    y: self.absolute-position.y + self.mouse-y,
+                                });
+                            }
+                        }
+                    }
+                }
+                if root.status-show[2] && root.output-text != "": StatusSep { }
+                if root.status-show[2] && root.output-text != "": Text {
+                    if !Kit.touch: Tooltip { KTipBody { text: @tr("Export" => "主要輸出：「匯出」（Ctrl+E）將寫入此處。按一下可變更輸出設定。"); } }
+                    text: root.output-text;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    KPress {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            root.output-clicked();
+                        }
+                        // 主要輸出欄沒有自己的項目（studio-ui §3.2 S22）：給共通的那一份
+                        pointer-event(e) => {
+                            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                                root.show-ctx(StudioContext.prepare("S22", 0, -1, 0), {
+                                    x: self.absolute-position.x + self.mouse-x,
+                                    y: self.absolute-position.y + self.mouse-y,
+                                });
+                            }
+                        }
+                    }
+                }
+                if root.status-show[3] && root.status-device != "": StatusSep { }
+                if root.status-show[3] && root.status-device != "": Text {
+                    text: root.status-device;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    max-width: 260px;
+                    overflow: elide;
+                    // 輸出裝置欄另有：延遲校正…／輸出裝置 ▸（S22）
+                    KPress {
+                        mouse-cursor: pointer;
+                        clicked => { root.status-command("play.calibrate"); }
+                        pointer-event(e) => {
+                            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                                root.show-ctx(StudioContext.prepare("S22", 2, -1, 0), {
+                                    x: self.absolute-position.x + self.mouse-x,
+                                    y: self.absolute-position.y + self.mouse-y,
+                                });
+                            }
+                        }
+                    }
+                }
+                if root.status-show[4] && root.validation-count != "": StatusSep { }
+                if root.status-show[4] && root.validation-count != "": Text {
+                    if !Kit.touch: Tooltip { KTipBody { text: @tr("Validation" => "開啟驗證面板"); } }
+                    text: root.validation-count;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    KPress {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            root.validation-clicked();
+                        }
+                        pointer-event(e) => {
+                            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                                root.show-ctx(StudioContext.prepare("S22", 3, -1, 0), {
+                                    x: self.absolute-position.x + self.mouse-x,
+                                    y: self.absolute-position.y + self.mouse-y,
+                                });
+                            }
+                        }
+                    }
+                }
+                if root.status-show[6] && root.status-table != "": StatusSep { }
+                if root.status-show[6] && root.status-table != "": Text {
+                    // 點一下回 100%（studio-ergonomics §3）
+                    if !Kit.touch: Tooltip { KTipBody { text: @tr("ViewPrefs" => "目前區域的縮放比例。按一下可恢復為 100%（可用 Ctrl＋滾輪、Ctrl+=／Ctrl+- 調整）。"); } }
+                    text: root.status-table;
+                    font-size: 12px;
+                    font-weight: root.status-table-bold ? 700 : 400;
+                    vertical-alignment: center;
+                    KPress {
+                        mouse-cursor: pointer;
+                        clicked => { root.status-zoom-clicked(); }
+                        pointer-event(e) => {
+                            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                                root.show-ctx(StudioContext.prepare("S22", 5, -1, 0), {
+                                    x: self.absolute-position.x + self.mouse-x,
+                                    y: self.absolute-position.y + self.mouse-y,
+                                });
+                            }
+                        }
+                    }
+                }
+                if root.status-show[5] && root.tap-state != "": StatusSep { }
+                if root.status-show[5] && root.tap-warn: KGlyph {
+                    width: 16px;
+                    name: "warn";
+                }
+                if root.status-show[5] && root.tap-state != "": Text {
+                    text: root.tap-state;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    color: Palette.accent-background;
+                }
+            }
+        }
+    }
+    }
+    }
+    // 第二步：等這一輪的報數（changed seq）都跑完再做（同 KDialog）
+    mn-act := Timer {
+        interval: 1ms;
+        running: false;
+        triggered => {
+            self.running = false;
+            Mn.act += 1;
+        }
+    }
+    // 各區的右鍵選單（大小 0、不收事件；由 show-ctx 在按的位置打開）
+    ctx-s1 := StudioCtxS1 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s2 := StudioCtxS2 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s4 := StudioCtxS4 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s5 := StudioCtxS5 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s8 := StudioCtxS8 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s9 := StudioCtxS9 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s10 := StudioCtxS10 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s11 := StudioCtxS11 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s12 := StudioCtxS12 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s14 := StudioCtxS14 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s19 := StudioCtxS19 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s20 := StudioCtxS20 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s17 := StudioCtxS17 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s15 := StudioCtxS15 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s16 := StudioCtxS16 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s23 := StudioCtxS23 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s25 := StudioCtxS25 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s26 := StudioCtxS26 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s27 := StudioCtxS27 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s3 := StudioCtxS3 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s6 := StudioCtxS6 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s7 := StudioCtxS7 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s18 := StudioCtxS18 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s21 := StudioCtxS21 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s22 := StudioCtxS22 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    ctx-s24 := StudioCtxS24 { x: 0; y: 0; width: 0; height: 0; enabled: false; }
+    // 歌詞表拖曳選取中：起點那一列捲出去之後，按住的那一格就不在了，由這一層接著看滑鼠
+    if StudioTable.dragging: TouchArea {
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+                StudioTable.dragging = false;
+            } else if (e.kind == PointerEventKind.move) {
+                root.table-drag(self.mouse-x, self.mouse-y, 0px);
+            }
+        }
+    }
+    if StudioQuick.on: TapPanel {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        full: true;
+        lines: StudioQuick.lines;
+        current: StudioQuick.current;
+        band: StudioQuick.band;
+        seq: StudioQuick.seq;
+        hints: StudioQuick.hints;
+        target: StudioQuick.target;
+        status: root.status;
+        title: StudioQuick.title;
+        clock: StudioQuick.clock;
+        playing: StudioTransport.playing;
+        looping: StudioQuick.looping;
+        speed: StudioTransport.speed-text;
+        back-text: StudioQuick.back-text;
+        forward-text: StudioQuick.forward-text;
+        init => { StudioQuick.relayout(self.width, self.height); }
+        relayout => { StudioQuick.relayout(self.width, self.height); }
+        changed height => { StudioQuick.relayout(self.width, self.height); }
+        // 先蓋章（讀時鐘是第一個動作），焦點再回歌詞表：按了哪裡都不會擱置打點
+        press => { StudioTransport.stamp(); table-keys.focus(); }
+        back => { StudioQuick.act("exit"); table-keys.focus(); }
+        set-target(i) => { StudioTransport.command(StudioTransport.target-ids[i]); table-keys.focus(); }
+        cycle-speed => { StudioQuick.act("speed"); table-keys.focus(); }
+        save => { StudioQuick.act("file.save"); table-keys.focus(); }
+        undo => { StudioQuick.act("edit.undo"); table-keys.focus(); }
+        redo => { StudioQuick.act("edit.redo"); table-keys.focus(); }
+        play => { StudioTransport.toggle(); table-keys.focus(); }
+        seek(on) => { StudioQuick.act(on ? "play.forward" : "play.back"); table-keys.focus(); }
+        toggle-loop => { StudioQuick.act("play.loop.line"); table-keys.focus(); }
+        calibrate => { StudioQuick.act("play.calibrate"); table-keys.focus(); }
+        unit(l, k) => { StudioQuick.unit(l, k); table-keys.focus(); }
+    }
+    // 觸控時按住圖示鈕看的提示（KTap）：在按鈕下面，放不下就往左、往上移
+    if KTip.text != "": KTipBody {
+        x: max(4px, min(KTip.x, root.width - self.width - 8px));
+        y: min(KTip.y, root.height - self.height - 8px);
+        text: KTip.text;
+    }
+    if root.blocked: KBlocker {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        press => { root.blocked-press(); }
+    }
+}

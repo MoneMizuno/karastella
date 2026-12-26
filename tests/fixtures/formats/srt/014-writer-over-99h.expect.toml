@@ -1,0 +1,5 @@
+# 014 寫得出的範圍是 99:59:59,999（srt §6.2）：換算偏移之後超過 → write.out_of_range（WriteError）。
+format = "srt"
+[[write]]
+id = "srt"
+to = "srt"

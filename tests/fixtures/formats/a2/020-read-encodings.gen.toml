@@ -1,0 +1,93 @@
+# 020 讀入端（lrc-family §11）：UTF-8 有無 BOM、UTF-16、Shift_JIS、三種換行與混用、檔尾沒有換行、空檔。
+# 位元組由樣本測試照這份配方產生（formats/README §9）；文字是自造的。
+ext = "lrc"
+
+[[variant]]
+id = "utf8"
+pieces = [{ s = "[ti:sample]\n[00:01.00]<00:01.00>漢字<00:01.50>かな<00:02.00>\n[00:03.00]明日の天気\n" }]
+[variant.expect]
+format = "a2"
+roundtrip = "lossless"
+
+[[variant]]
+id = "utf8-bom"
+bom = true
+pieces = [{ s = "[ti:sample]\n[00:01.00]<00:01.00>漢字<00:01.50>かな<00:02.00>\n[00:03.00]明日の天気\n" }]
+[variant.expect]
+format = "a2"
+roundtrip = "lossless"
+
+[[variant]]
+id = "utf16le-bom"
+encoding = "utf-16le"
+bom = true
+pieces = [{ s = "[ti:sample]\n[00:01.00]<00:01.00>漢字<00:01.50>かな<00:02.00>\n[00:03.00]明日の天気\n" }]
+[variant.expect]
+format = "a2"
+roundtrip = "lossless"
+
+[[variant]]
+id = "utf16be-bom"
+encoding = "utf-16be"
+bom = true
+pieces = [{ s = "[ti:sample]\n[00:01.00]<00:01.00>漢字<00:01.50>かな<00:02.00>\n[00:03.00]明日の天気\n" }]
+[variant.expect]
+format = "a2"
+roundtrip = "lossless"
+
+[[variant]]
+id = "utf16le-nobom"
+encoding = "utf-16le"
+pieces = [{ s = "[ti:sample]\n[00:01.00]<00:01.00>漢字<00:01.50>かな<00:02.00>\n[00:03.00]明日の天気\n" }]
+[variant.expect]
+format = "a2"
+roundtrip = "lossless"
+
+[[variant]]
+id = "sjis"
+encoding = "shift_jis"
+pieces = [{ s = "[ti:sample]\n[00:01.00]<00:01.00>漢字<00:01.50>かな<00:02.00>\n[00:03.00]明日の天気\n" }]
+[variant.expect]
+format = "a2"
+roundtrip = "lossless"
+
+[[variant]]
+id = "crlf"
+newline = "crlf"
+pieces = [{ s = "[ti:sample]\n[00:01.00]<00:01.00>漢字<00:01.50>かな<00:02.00>\n[00:03.00]明日の天気\n" }]
+[variant.expect]
+format = "a2"
+roundtrip = "lossless"
+
+[[variant]]
+id = "cr"
+newline = "cr"
+pieces = [{ s = "[ti:sample]\n[00:01.00]<00:01.00>漢字<00:01.50>かな<00:02.00>\n[00:03.00]明日の天気\n" }]
+[variant.expect]
+format = "a2"
+roundtrip = "lossless"
+
+[[variant]]
+id = "mixed"
+newline = "mixed"
+pieces = [{ s = "[ti:sample]\n[00:01.00]<00:01.00>漢字<00:01.50>かな<00:02.00>\n[00:03.00]明日の天気\n[00:04.00]空\n" }]
+[variant.expect]
+format = "a2"
+# 換行混用：同格式寫回統一成一種，只到 Semantic（lrc-family §10）
+roundtrip = "semantic"
+
+[[variant]]
+id = "no-final-newline"
+final_newline = false
+pieces = [{ s = "[ti:sample]\n[00:01.00]<00:01.00>漢字<00:01.50>かな<00:02.00>\n[00:03.00]明日の天気\n" }]
+[variant.expect]
+format = "a2"
+roundtrip = "lossless"
+
+[[variant]]
+id = "empty"
+pieces = [{ s = "" }]
+[variant.expect]
+format = "unknown"
+read_as = "a2"
+roundtrip = "lossless"

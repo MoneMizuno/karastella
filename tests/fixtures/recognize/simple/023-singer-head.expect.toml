@@ -1,0 +1,7 @@
+# 「歌手：」「演唱：」是 Vocal 的標籤頭（metadata-and-info-block §2）：
+# 製作資訊樣式的行不參加分組（authoring-conventions §6.2），所以兩行相同的「歌手：」不會認不出。
+format = "simple"
+recognize = ["split"]
+roundtrip = "lossless"
+canonical = true
+via = ["a2", "spec", "dot"]

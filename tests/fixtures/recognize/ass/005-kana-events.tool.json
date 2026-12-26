@@ -1,0 +1,33 @@
+{
+  "ext": "ass",
+  "losses": [
+    {
+      "code": "loss.format_attrs",
+      "count": 4,
+      "positions": [
+        {
+          "line": 11,
+          "track": 1
+        },
+        {
+          "line": 19,
+          "track": 1
+        },
+        {
+          "line": 27,
+          "track": 1
+        },
+        {
+          "line": 35,
+          "track": 1
+        }
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "code": "export.ass_no_bom",
+      "severity": "info"
+    }
+  ]
+}

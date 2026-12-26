@@ -1,0 +1,267 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 40,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "options": {
+      "recognize.subtitle_layout": "separate",
+      "recognize.translation": "inline"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2500,
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>海<00:01.50>を<00:02.00>見る<00:02.50>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "start": 1000,
+              "text": "海"
+            },
+            {
+              "id": 4,
+              "start": 1500,
+              "text": "を"
+            },
+            {
+              "id": 5,
+              "start": 2000,
+              "text": "見る"
+            }
+          ]
+        },
+        {
+          "end": 5500,
+          "id": 8,
+          "raw": "[00:04.00]<00:04.00>山<00:04.40>に<00:04.80>登る<00:05.50>",
+          "seg_manual": true,
+          "start": 4000,
+          "words": [
+            {
+              "id": 9,
+              "start": 4000,
+              "text": "山"
+            },
+            {
+              "id": 10,
+              "start": 4400,
+              "text": "に"
+            },
+            {
+              "id": 11,
+              "start": 4800,
+              "text": "登る"
+            }
+          ]
+        },
+        {
+          "end": 8800,
+          "id": 15,
+          "raw": "[00:07.00]<00:07.00>空<00:07.50>が<00:08.00>青い<00:08.80>",
+          "seg_manual": true,
+          "start": 7000,
+          "words": [
+            {
+              "id": 16,
+              "start": 7000,
+              "text": "空"
+            },
+            {
+              "id": 17,
+              "start": 7500,
+              "text": "が"
+            },
+            {
+              "id": 18,
+              "start": 8000,
+              "text": "青い"
+            }
+          ]
+        },
+        {
+          "end": 11800,
+          "id": 21,
+          "raw": "[00:10.00]<00:10.00>風<00:10.50>が<00:11.00>吹く<00:11.80>",
+          "seg_manual": true,
+          "start": 10000,
+          "words": [
+            {
+              "id": 22,
+              "start": 10000,
+              "text": "風"
+            },
+            {
+              "id": 23,
+              "start": 10500,
+              "text": "が"
+            },
+            {
+              "id": 24,
+              "start": 11000,
+              "text": "吹く"
+            }
+          ]
+        },
+        {
+          "end": 14800,
+          "id": 27,
+          "raw": "[00:13.00]<00:13.00>花<00:13.50>が<00:14.00>咲く<00:14.80>",
+          "seg_manual": true,
+          "start": 13000,
+          "words": [
+            {
+              "id": 28,
+              "start": 13000,
+              "text": "花"
+            },
+            {
+              "id": 29,
+              "start": 13500,
+              "text": "が"
+            },
+            {
+              "id": 30,
+              "start": 14000,
+              "text": "咲く"
+            }
+          ]
+        },
+        {
+          "end": 17800,
+          "id": 33,
+          "raw": "[00:16.00]<00:16.00>雨<00:16.50>が<00:17.00>降る<00:17.80>",
+          "seg_manual": true,
+          "start": 16000,
+          "words": [
+            {
+              "id": 34,
+              "start": 16000,
+              "text": "雨"
+            },
+            {
+              "id": 35,
+              "start": 16500,
+              "text": "が"
+            },
+            {
+              "id": 36,
+              "start": 17000,
+              "text": "降る"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    },
+    {
+      "id": 39,
+      "lang": "zh-Hant",
+      "lines": [
+        {
+          "id": 6,
+          "pair": 2,
+          "raw": "[00:01.00]看見大海",
+          "start": 1000,
+          "words": [
+            {
+              "id": 7,
+              "text": "看見大海"
+            }
+          ]
+        },
+        {
+          "end": 5500,
+          "id": 12,
+          "pair": 8,
+          "raw": "[00:04.00]<00:04.00>climb <00:04.80>the hill<00:05.50>",
+          "seg_manual": true,
+          "start": 4000,
+          "words": [
+            {
+              "id": 13,
+              "start": 4000,
+              "text": "climb "
+            },
+            {
+              "id": 14,
+              "start": 4800,
+              "text": "the hill"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "pair": 15,
+          "raw": "[00:07.00]天空很藍",
+          "start": 7000,
+          "words": [
+            {
+              "id": 20,
+              "text": "天空很藍"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "pair": 21,
+          "raw": "[00:10.00]風在吹",
+          "start": 10000,
+          "words": [
+            {
+              "id": 26,
+              "text": "風在吹"
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "pair": 27,
+          "raw": "[00:13.00]花開了",
+          "start": 13000,
+          "words": [
+            {
+              "id": 32,
+              "text": "花開了"
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "pair": 33,
+          "raw": "[00:16.00]下雨了",
+          "start": 16000,
+          "words": [
+            {
+              "id": 38,
+              "text": "下雨了"
+            }
+          ]
+        }
+      ],
+      "role": "translation"
+    }
+  ]
+}

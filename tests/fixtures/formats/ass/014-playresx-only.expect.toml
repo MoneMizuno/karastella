@@ -1,0 +1,7 @@
+# 014 只寫 PlayResX 1280（ass §7.2，照 libass 的例外）：PlayResY＝1024 → 樣式照 ×1024÷1080 換算。
+format = "ass"
+roundtrip = "lossless"
+[[write]]
+id = "tool"
+to = "ass"
+ass_styles = "tool"

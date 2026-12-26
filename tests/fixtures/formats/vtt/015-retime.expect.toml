@@ -1,0 +1,24 @@
+format = "vtt"
+roundtrip = "lossless"
+# 只改時間（raw 清掉、模板留著）：§6.4 照角色換值、插入、拿掉
+[[write]]
+id = "shift"
+to = "vtt"
+shift = 500
+[[write]]
+id = "move"
+to = "vtt"
+set_start = [[0, 1, 2500]]
+set_end = [[0, 0, 1800]]
+[[write]]
+id = "drop"
+to = "vtt"
+set_start = [[2, 1, -1]]
+[[write]]
+id = "order"
+to = "vtt"
+set_start = [[0, 2, 1500]]
+[[write]]
+id = "fix"
+to = "vtt"
+fix_player = true

@@ -1,0 +1,21 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.reading_time",
+      "count": 2,
+      "positions": [
+        {
+          "line": 13,
+          "track": 1
+        },
+        {
+          "line": 13,
+          "track": 1,
+          "word": 15
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

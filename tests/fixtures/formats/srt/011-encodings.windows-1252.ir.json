@@ -1,0 +1,46 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "next_id": 6,
+  "source": {
+    "bom": false,
+    "encoding": "windows-1252",
+    "encoding_confidence": 0.2,
+    "final_newline": true,
+    "format": "srt",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2000,
+          "id": 2,
+          "raw": "00:00:01,000 --> 00:00:02,000\nCafé crème",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "Café crème"
+            }
+          ]
+        },
+        {
+          "end": 4000,
+          "id": 4,
+          "raw": "00:00:03,000 --> 00:00:04,000\nNaïve façade déjà",
+          "start": 3000,
+          "words": [
+            {
+              "id": 5,
+              "text": "Naïve façade déjà"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

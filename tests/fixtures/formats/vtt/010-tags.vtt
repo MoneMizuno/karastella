@@ -1,0 +1,13 @@
+WEBVTT
+
+00:01.000 --> 00:02.000
+<c.yellow>c</c> <b>b</b><i>i</i><u>u</u>
+
+00:03.000 --> 00:04.000
+<font color=red>f</font> <B>B</B> </i>x
+
+00:05.000 --> 00:06.000
+<rt>stray</rt> <ruby>r<rt><v Ann>in rt</v></rt></ruby>
+
+00:07.000 --> 00:08.000
+a < b &amp; c

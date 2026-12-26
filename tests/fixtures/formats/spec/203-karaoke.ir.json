@@ -1,0 +1,83 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "Title",
+        "origin": "spec",
+        "raw": "@Title=Karaoke",
+        "value": "Karaoke"
+      }
+    ],
+    "title": "Karaoke"
+  },
+  "next_id": 10,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "spec",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 1600,
+          "id": 2,
+          "raw": "[00:01:00]今[00:01:30]日[00:01:60]",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "今"
+            },
+            {
+              "id": 4,
+              "start": 1300,
+              "text": "日"
+            }
+          ]
+        },
+        {
+          "end": 2800,
+          "id": 5,
+          "raw": "[00:02:00][00:02:10]明[00:02:40]日[00:02:80]",
+          "seg_manual": true,
+          "start": 2000,
+          "words": [
+            {
+              "id": 6,
+              "start": 2100,
+              "text": "明"
+            },
+            {
+              "id": 7,
+              "start": 2400,
+              "text": "日"
+            }
+          ]
+        },
+        {
+          "end": 3300,
+          "id": 8,
+          "raw": "[00:03:00][00:03:05][00:03:10]あ[00:03:30]",
+          "seg_manual": true,
+          "start": 3000,
+          "words": [
+            {
+              "id": 9,
+              "start": 3100,
+              "text": "あ"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

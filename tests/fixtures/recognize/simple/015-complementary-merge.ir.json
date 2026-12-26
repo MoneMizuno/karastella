@@ -1,0 +1,135 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 19,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "simple",
+    "newline": "lf",
+    "options": {
+      "recognize.subtitle_layout": "separate",
+      "recognize.translation": "inline"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[00:01.00]바다를 본다",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "바다를 본다"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "raw": "[00:04.00]산에 오른다",
+          "start": 4000,
+          "words": [
+            {
+              "id": 7,
+              "text": "산에 오른다"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "raw": "[00:07.00]하늘이 파랗다",
+          "start": 7000,
+          "words": [
+            {
+              "id": 11,
+              "text": "하늘이 파랗다"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "raw": "[00:10.00]바람이 분다",
+          "start": 10000,
+          "words": [
+            {
+              "id": 15,
+              "text": "바람이 분다"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    },
+    {
+      "id": 18,
+      "lang": "ja",
+      "lines": [
+        {
+          "id": 4,
+          "pair": 2,
+          "raw": "[00:01.00]海を見る",
+          "start": 1000,
+          "words": [
+            {
+              "id": 5,
+              "text": "海を見る"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "pair": 6,
+          "raw": "[00:04.00]山登山",
+          "start": 4000,
+          "words": [
+            {
+              "id": 9,
+              "text": "山登山"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "pair": 10,
+          "raw": "[00:07.00]空が青い",
+          "start": 7000,
+          "words": [
+            {
+              "id": 13,
+              "text": "空が青い"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "pair": 14,
+          "raw": "[00:10.00]強風吹",
+          "start": 10000,
+          "words": [
+            {
+              "id": 17,
+              "text": "強風吹"
+            }
+          ]
+        }
+      ],
+      "role": "translation"
+    }
+  ]
+}

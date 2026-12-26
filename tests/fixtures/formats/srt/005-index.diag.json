@@ -1,0 +1,44 @@
+[
+  {
+    "at": {
+      "src_line": 1
+    },
+    "code": "cue.missing_index",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 3
+    },
+    "code": "cue.blank_line",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 5
+    },
+    "code": "cue.missing_blank",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 5
+    },
+    "code": "cue.missing_index",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 7
+    },
+    "code": "cue.blank_line",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "src_line": 10
+    },
+    "code": "cue.missing_index",
+    "severity": "info"
+  }
+]

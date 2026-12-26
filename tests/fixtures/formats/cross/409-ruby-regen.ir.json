@@ -1,0 +1,262 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      },
+      {
+        "key": "Ruby1",
+        "origin": "spec",
+        "raw": "@Ruby1=今日,きょう",
+        "value": "今日,きょう"
+      },
+      {
+        "key": "Ruby2",
+        "origin": "spec",
+        "raw": "@Ruby2=日,ひ,[00:01.00],[00:01.00]",
+        "value": "日,ひ,[00:01.00],[00:01.00]"
+      },
+      {
+        "key": "Ruby3",
+        "origin": "spec",
+        "raw": "@Ruby3=日,にち,[00:02.00],[00:02.00]",
+        "value": "日,にち,[00:02.00],[00:02.00]"
+      },
+      {
+        "key": "Ruby4",
+        "origin": "spec",
+        "raw": "@Ruby4=雨,あめ",
+        "value": "雨,あめ"
+      },
+      {
+        "key": "Ruby5",
+        "origin": "spec",
+        "raw": "@Ruby5=雨,,[00:06.00],[00:06.00]",
+        "value": "雨,,[00:06.00],[00:06.00]"
+      },
+      {
+        "key": "Ruby6",
+        "origin": "spec",
+        "raw": "@Ruby6=花,はな",
+        "value": "花,はな"
+      },
+      {
+        "key": "Ruby7",
+        "origin": "spec",
+        "raw": "@Ruby7=明日,あ[00:09.00]した",
+        "value": "明日,あ[00:09.00]した"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 24,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 1500,
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>日<00:01.50>",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "text": "ひ"
+                }
+              ],
+              "start": 1000,
+              "text": "日"
+            }
+          ]
+        },
+        {
+          "end": 2500,
+          "id": 4,
+          "raw": "[00:02.00]<00:02.00>日<00:02.50>",
+          "start": 2000,
+          "words": [
+            {
+              "id": 5,
+              "readings": [
+                {
+                  "text": "にち"
+                }
+              ],
+              "start": 2000,
+              "text": "日"
+            }
+          ]
+        },
+        {
+          "end": 3500,
+          "id": 6,
+          "raw": "[00:03.00]<00:03.00>日<00:03.50>",
+          "start": 3000,
+          "words": [
+            {
+              "id": 7,
+              "start": 3000,
+              "text": "日"
+            }
+          ]
+        },
+        {
+          "end": 4600,
+          "id": 8,
+          "raw": "[00:04.00]<00:04.00>今<00:04.30>日<00:04.60>",
+          "seg_manual": true,
+          "start": 4000,
+          "words": [
+            {
+              "id": 9,
+              "readings": [
+                {
+                  "span": 2,
+                  "text": "きょう"
+                }
+              ],
+              "start": 4000,
+              "text": "今"
+            },
+            {
+              "id": 10,
+              "start": 4300,
+              "text": "日"
+            }
+          ]
+        },
+        {
+          "end": 5500,
+          "id": 11,
+          "raw": "[00:05.00]<00:05.00>雨<00:05.50>",
+          "start": 5000,
+          "words": [
+            {
+              "id": 12,
+              "readings": [
+                {
+                  "text": "あめ"
+                }
+              ],
+              "start": 5000,
+              "text": "雨"
+            }
+          ]
+        },
+        {
+          "end": 6500,
+          "id": 13,
+          "raw": "[00:06.00]<00:06.00>雨<00:06.50>",
+          "start": 6000,
+          "words": [
+            {
+              "id": 14,
+              "start": 6000,
+              "text": "雨"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "raw": "雨",
+          "words": [
+            {
+              "id": 16,
+              "readings": [
+                {
+                  "text": "あめ"
+                }
+              ],
+              "text": "雨"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "raw": "花",
+          "words": [
+            {
+              "id": 18,
+              "readings": [
+                {
+                  "text": "はな"
+                }
+              ],
+              "text": "花"
+            }
+          ]
+        },
+        {
+          "end": 7500,
+          "id": 19,
+          "raw": "[00:07.00]<00:07.00>花<00:07.50>",
+          "start": 7000,
+          "words": [
+            {
+              "id": 20,
+              "readings": [
+                {
+                  "text": "はな"
+                }
+              ],
+              "start": 7000,
+              "text": "花"
+            }
+          ]
+        },
+        {
+          "end": 8600,
+          "id": 21,
+          "raw": "[00:08.00]<00:08.00>明<00:08.30>日<00:08.60>",
+          "seg_manual": true,
+          "start": 8000,
+          "words": [
+            {
+              "id": 22,
+              "readings": [
+                {
+                  "segments": [
+                    {
+                      "text": "あ"
+                    },
+                    {
+                      "start": 17000,
+                      "text": "した"
+                    }
+                  ],
+                  "span": 2,
+                  "text": "あした"
+                }
+              ],
+              "start": 8000,
+              "text": "明"
+            },
+            {
+              "id": 23,
+              "start": 8300,
+              "text": "日"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

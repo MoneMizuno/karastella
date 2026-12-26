@@ -1,0 +1,82 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 10,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "simple",
+    "newline": "lf",
+    "options": {
+      "recognize.dual_line": "on",
+      "recognize.subtitle_layout": "separate"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[00:01.00]A：海を見る",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "A：海を見る"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "raw": "[00:01.00]B：海を見る",
+          "start": 1000,
+          "words": [
+            {
+              "id": 5,
+              "text": "B：海を見る"
+            }
+          ]
+        },
+        {
+          "format_attrs": {
+            "reading_raw": "[00:05.00]たろう：空を見る",
+            "reading_raw_basis": "1:4c8257a059a516e00f91eca2e7e2ca0b763793041131195eeedbd37facfc6804"
+          },
+          "id": 6,
+          "raw": "[00:05.00]太郎：空を見る",
+          "start": 5000,
+          "words": [
+            {
+              "id": 7,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 2
+                  },
+                  "text": "たろう"
+                }
+              ],
+              "text": "太郎：空を見る"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "diagnostics": [],
+  "items": [
+    {
+      "basis": "a_and_b",
+      "host": 2,
+      "item": "reading",
+      "line": 6
+    },
+    {
+      "basis": "a_and_b",
+      "host": 13,
+      "item": "reading",
+      "line": 17
+    },
+    {
+      "basis": "a_and_b",
+      "host": 24,
+      "item": "reading",
+      "line": 28
+    },
+    {
+      "item": "moved",
+      "line": 10,
+      "pair": 2,
+      "track": 35
+    },
+    {
+      "item": "moved",
+      "line": 21,
+      "pair": 13,
+      "track": 35
+    },
+    {
+      "item": "moved",
+      "line": 32,
+      "pair": 24,
+      "track": 35
+    }
+  ]
+}

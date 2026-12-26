@@ -1,0 +1,129 @@
+[
+  {
+    "args": {
+      "kind": "key_case"
+    },
+    "at": {
+      "src_line": 3
+    },
+    "code": "ass.player_mismatch",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "form": "no_hours"
+    },
+    "at": {
+      "line": 10,
+      "src_line": 12
+    },
+    "code": "time.player_mismatch",
+    "severity": "warning"
+  },
+  {
+    "at": {
+      "line": 13,
+      "src_line": 13
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 20,
+      "src_line": 16
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 25,
+      "src_line": 17
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 25,
+      "src_col": 52,
+      "src_line": 17
+    },
+    "code": "ass.k_no_param",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "form": "k_fraction"
+    },
+    "at": {
+      "line": 25,
+      "src_col": 57,
+      "src_line": 17
+    },
+    "code": "time.player_mismatch",
+    "severity": "warning"
+  },
+  {
+    "at": {
+      "line": 29,
+      "src_line": 18
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 33,
+      "src_line": 19
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 37,
+      "src_line": 20
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "reason": "reading"
+    },
+    "at": {
+      "line": 37,
+      "src_col": 52,
+      "src_line": 20
+    },
+    "code": "reading.ruby_invalid",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 41,
+      "src_line": 21
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 41,
+      "src_col": 59,
+      "src_line": 21
+    },
+    "code": "ass.k_negative",
+    "severity": "warning"
+  },
+  {
+    "at": {
+      "line": 47,
+      "src_line": 23
+    },
+    "code": "ass.k_sum",
+    "severity": "info"
+  }
+]

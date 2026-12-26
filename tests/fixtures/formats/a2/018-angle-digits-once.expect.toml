@@ -1,0 +1,3 @@
+# 018 只出現一次（P＝1）時不算 duration 型的特徵，仍是 Simple LRC（lrc-family §10 規則 2、6）。
+format = "simple"
+roundtrip = "lossless"

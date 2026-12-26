@@ -1,0 +1,102 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 14,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "options": {
+      "recognize.dual_line": "on",
+      "recognize.subtitle_layout": "separate"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2500,
+          "id": 2,
+          "raw": "[00:01.00]<00:01.00>海<00:01.50>を<00:02.00>見る<00:02.50>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "start": 1000,
+              "text": "海"
+            },
+            {
+              "id": 4,
+              "start": 1500,
+              "text": "を"
+            },
+            {
+              "id": 5,
+              "start": 2000,
+              "text": "見る"
+            }
+          ]
+        },
+        {
+          "end": 2500,
+          "format_attrs": {
+            "reading_raw": "[00:01.00]<00:01.00>そら<00:01.50>が<00:02.00>あおい<00:02.50>",
+            "reading_raw_basis": "1:6ea786740dedbfe80e90a94a30ad9bb5027b07eec14019abed5a454235036dd8"
+          },
+          "id": 6,
+          "raw": "[00:01.00]<00:01.00>空<00:01.50>が<00:02.00>青い<00:02.50>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 7,
+              "readings": [
+                {
+                  "text": "そら"
+                }
+              ],
+              "start": 1000,
+              "text": "空"
+            },
+            {
+              "id": 8,
+              "start": 1500,
+              "text": "が"
+            },
+            {
+              "id": 9,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "あお"
+                }
+              ],
+              "start": 2000,
+              "text": "青い"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

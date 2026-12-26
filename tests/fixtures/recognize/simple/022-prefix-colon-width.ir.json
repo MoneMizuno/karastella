@@ -1,0 +1,77 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 10,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "simple",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[00:01.00]A：海を見る",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "A：海を見る"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "raw": "[00:01.00]A:海を見る",
+          "start": 1000,
+          "words": [
+            {
+              "id": 5,
+              "text": "A:海を見る"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "raw": "[00:05.00]B：空を見る",
+          "start": 5000,
+          "words": [
+            {
+              "id": 7,
+              "text": "B：空を見る"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "raw": "[00:05.00]C:空を見る",
+          "start": 5000,
+          "words": [
+            {
+              "id": 9,
+              "text": "C:空を見る"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "diagnostics": [],
+  "items": [
+    {
+      "item": "group_skipped",
+      "lines": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12
+      ],
+      "why": "too_big"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.reading",
+      "count": 3,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 3
+        },
+        {
+          "line": 8,
+          "track": 1,
+          "word": 9
+        },
+        {
+          "line": 14,
+          "track": 1,
+          "word": 15
+        }
+      ]
+    },
+    {
+      "code": "loss.unpaired_line",
+      "count": 6,
+      "positions": [
+        {
+          "line": 6,
+          "track": 38
+        },
+        {
+          "line": 12,
+          "track": 38
+        },
+        {
+          "line": 18,
+          "track": 38
+        },
+        {
+          "line": 24,
+          "track": 38
+        },
+        {
+          "line": 30,
+          "track": 38
+        },
+        {
+          "line": 36,
+          "track": 38
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

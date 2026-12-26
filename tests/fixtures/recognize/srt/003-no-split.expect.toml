@@ -1,0 +1,4 @@
+format = "srt"
+recognize = ["split"]
+roundtrip = "lossless"
+canonical = true

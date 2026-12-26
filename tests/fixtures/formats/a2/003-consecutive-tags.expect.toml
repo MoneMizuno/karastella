@@ -1,0 +1,6 @@
+format = "a2"
+roundtrip = "lossless"
+canonical = true
+[[write]]
+id = "spec"
+to = "spec"

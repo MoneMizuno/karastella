@@ -1,0 +1,17 @@
+{
+  "args": {
+    "count": 2,
+    "max": 5999990
+  },
+  "error": "write.out_of_range",
+  "positions": [
+    {
+      "line": 8,
+      "track": 1
+    },
+    {
+      "line": 10,
+      "track": 1
+    }
+  ]
+}

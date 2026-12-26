@@ -1,0 +1,6 @@
+# 016 從 LRC 來的原樣行（srt §6.1；formats/README §10.3）：寫成 SRT 時不寫，註解列 loss.passthrough；
+# 空行不列（沒有資訊）；檔頭標籤列 loss.meta。
+format = "simple"
+[[write]]
+id = "srt"
+to = "srt"

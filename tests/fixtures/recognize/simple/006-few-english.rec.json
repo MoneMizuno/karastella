@@ -1,0 +1,16 @@
+{
+  "diagnostics": [
+    {
+      "args": {
+        "reason": "no_column"
+      },
+      "at": {
+        "line": 6,
+        "track": 1
+      },
+      "code": "recognize.unclassified",
+      "severity": "info"
+    }
+  ],
+  "items": []
+}

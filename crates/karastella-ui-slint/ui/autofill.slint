@@ -1,0 +1,77 @@
+// 打點時自動補停留字元的說明（Qt 版 karastella_studio/autofill_intro.py；space-pullback §7.1 P-2、PV-106）：
+// 第一次進打點模式時跳出來——效果的說明、套用前後的示範（本專案自己的句子）、補完時標點切成獨立一格的說明、
+// 單選「每蓋一次章即補上」／「離開打點模式時列出」（圓形選項，Qt 版 QRadioButton）、「不再提醒」、
+// 「確認（先不開）」與「開啟」（預設鈕）。藍圖階段：版面定案後才接線。
+
+import { Palette } from "std-widgets.slint";
+import { KDialog, Kit, KButton, KRadio, KCheck } from "kit.slint";
+
+export struct AutofillText {
+    title: string,
+    intro: string,
+    before-label: string,
+    after-label: string,
+    cell: string,
+    tap: string,
+    exit: string,
+    note: string,
+    never: string,
+    confirm: string,
+    enable: string,
+}
+
+export component StudioAutofillIntro inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <AutofillText> text;
+    title: root.text.title;
+    // 套用前、套用後（等寬字；本專案自己的示範句）
+    in property <string> before: "[00:12.00]<00:12.00>Hello, <00:12.80>world";
+    in property <string> after: "[00:12.00]<00:12.00>Hello<00:12.73>, <00:12.80>world";
+    // 0＝每蓋一次章即補上、1＝離開打點模式時列出
+    in-out property <int> mode: 0;
+    in-out property <bool> never;
+    callback confirm();
+    callback enable();
+    preferred-width: 600px;
+    min-width: max(480px, root.body-min-width);
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        alignment: start;
+        Text { text: root.text.intro; wrap: word-wrap; }
+        GridLayout {
+            spacing: 6px;
+            Row {
+                Text { text: root.text.before-label; horizontal-stretch: 0; vertical-alignment: center; }
+                Text { text: root.before; horizontal-stretch: 1; font-family: "Consolas"; vertical-alignment: center; }
+            }
+            Row {
+                Text { text: root.text.after-label; horizontal-stretch: 0; vertical-alignment: center; }
+                Text { text: root.after; horizontal-stretch: 1; font-family: "Consolas"; vertical-alignment: center; }
+            }
+        }
+        Text { text: root.text.cell; wrap: word-wrap; }
+        KRadio {
+            text: root.text.tap;
+            checked: root.mode == 0;
+            clicked => { root.mode = 0; }
+        }
+        KRadio {
+            text: root.text.exit;
+            checked: root.mode == 1;
+            clicked => { root.mode = 1; }
+        }
+        Text { text: root.text.note; color: Palette.alternate-foreground; }
+        KCheck {
+            text: root.text.never;
+            checked <=> root.never;
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: Kit.gap;
+            KButton { text: root.text.confirm; clicked => { root.confirm(); } }
+            KButton { text: root.text.enable; primary: true; clicked => { root.enable(); } }
+        }
+    }
+}

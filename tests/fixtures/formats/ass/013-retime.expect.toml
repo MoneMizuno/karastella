@@ -1,0 +1,28 @@
+format = "ass"
+roundtrip = "lossless"
+# 只改時間（raw 清掉、模板留著）：§7.7 照角色換 `\k` 的長度
+[[write]]
+id = "shift"
+to = "ass"
+shift = 250
+[[write]]
+id = "move"
+to = "ass"
+set_start = [[8, 2, 2200], [9, 1, 5000], [11, 2, 10600]]
+[[write]]
+id = "zero"
+to = "ass"
+set_start = [[11, 1, 10200]]
+[[write]]
+id = "negative"
+to = "ass"
+set_start = [[9, 1, 4100]]
+[[write]]
+id = "insert"
+to = "ass"
+set_start = [[12, 0, 13500]]
+[[write]]
+id = "variant"
+to = "ass"
+ass_karaoke = "ko"
+shift = 100

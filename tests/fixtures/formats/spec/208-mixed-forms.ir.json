@@ -1,0 +1,69 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "Title",
+        "origin": "spec",
+        "raw": "@Title=sample",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 8,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "spec",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2000,
+          "id": 2,
+          "raw": "[00:01:00]漢[00:01:50]字[00:02]",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "漢"
+            },
+            {
+              "id": 4,
+              "start": 1500,
+              "text": "字"
+            }
+          ]
+        },
+        {
+          "end": 4000,
+          "id": 5,
+          "raw": "[00:03:00]明[00:03.50]日[00:04:00]",
+          "seg_manual": true,
+          "start": 3000,
+          "words": [
+            {
+              "id": 6,
+              "text": "明"
+            },
+            {
+              "id": 7,
+              "start": 3500,
+              "text": "日"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

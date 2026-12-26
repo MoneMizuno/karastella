@@ -1,0 +1,488 @@
+// Studio 的「工具 ▸ 慣例 ▸」三個清單畫面（studio-ui §2.2；design/dialogs §10；
+// Qt 版 apps/karastella_studio/recognition.py 與 roles.py）。
+// 一個元件三種用途（內容都由 src/studio_recog.rs 給）：
+//   開檔時的辨識結果：照分區列出，每項一個「還原」勾選、分區標題一個整區勾選。
+//   依慣例辨識：同一份清單，勾著的是「套用」（預設全部勾）。
+//   認不出的成對行逐項選分類：每一列一個下拉（留在主軌／各條軌／新的軌／假名行）。
+//
+// 版面（藍圖 bp-recog-results）——照 Qt 版 ResultsDialog 的排法：
+//   ┌ 開檔時的辨識結果 ─────────────────────────────────────────┐
+//   │ 勾著的是還原著的：……（說明，換行） │
+//   │ ┌ 行 ──────────── 文字 ──── 說明 ────── 狀態 ──────────┐ │
+//   │ │ ☐ 分到哪條軌的行（3） │ │ ← 第 0 層：分區（整區勾選）
+//   │ │ ☐ 分到「翻譯 1」 │ │ ← 第 1 層：小區（依目標軌）
+//   │ │ ☐ 1 看見大海 分到「翻譯 1」 照辨識的結果 │ │ ← 第 2 層：項目
+//   │ └──────────────────────────────────────────────┘ │
+//   │ ↑↓ 移動　Enter 跳至位置　Space 切換勾選　Menu 鍵：更多 │
+//   │ 套用後可用 Ctrl+Z 復原 │
+//   │ ☐ 這首不自動分軌 [關閉] [套用（還原 0 項、重新套用 0 項）] │
+//   └──────────────────────────────────────────────────┘
+// 和 Qt 版不同（Slint 沒有樹與三態勾選）：清單是扁平的一串、分區與小區用縮排（每層 20 px）與淡底表示，不能收合；
+// 分區的整區勾選只有勾與不勾（部分勾選時不勾、說明欄寫「部分」）。登錄為 PV-405。
+// 鍵盤（同 Qt 版 eventFilter）：清單有「目前這一列」（淡底＋框）；↑↓／Home／End／PageUp／PageDown 移動、Enter 跳至位置、
+// Space 切換勾選、Shift+F10 與選單鍵＝這一列的選單（跳至位置 ― 還原 ― 整區勾選／整區取消 ― 複製清單；
+// Qt 版的收合／展開這一區沒有，因為沒有樹）。按一下列＝換目前這一列，右鍵＝換過去再開選單。
+import { CheckBox, ComboBox, ListView, Palette } from "std-widgets.slint";
+// 列高（鍵盤移動時捲到看得到要用）
+global RecogMetrics {
+    out property <length> row: 28px;
+}
+import { KPress, KDialog, Kit, KButton, KCheck, KTipBody } from "kit.slint";
+
+export struct RecogRow {
+    // 第幾層：0＝分區、1＝小區（依目標軌）、2＝項目
+    level: int,
+    // 行（項目＝歌詞表上的行號；分區與小區＝標題）
+    line: string,
+    // 文字、說明、狀態（Qt 版的另外三欄；分區與小區空白）
+    text: string,
+    note: string,
+    state: string,
+    checked: bool,
+    // 能不能動（之後被改過的項目不能勾、只是提示的項目也不能）
+    enabled: bool,
+    // 這一列有下拉時的選項；空的＝沒有下拉
+    options: [string],
+    option-index: int,
+    // 能不能跳至位置（項目、而且那一行還在文件裡）
+    jump: bool,
+    // 有下拉時也照樣有勾選框（讀音自動推測：勾＝要填、下拉＝選哪一個候選）
+    check-too: bool,
+    // 這一列的提示（讀音自動推測：整行文字、讀音拆到每個字的結果）；空的＝沒有
+    tip: string,
+    // 分區標題前面的圖示（讀音自動推測的把握）：0＝沒有、1＝高（實心圓）、2＝中（半圓）、3＝低（空心圓）、4＝略過（橫線）
+    mark: int,
+    // 右鍵多一項「加入」（讀音自動推測：略過區的行）
+    can-add: bool,
+}
+
+// 把握的圖示：用文字色畫，深淺色都看得清、不靠顏色分辨
+component ConfidenceMark inherits Rectangle {
+    in property <int> mark;
+    width: 20px;
+    Path {
+        x: 3px;
+        y: (parent.height - 12px) / 2;
+        width: 12px;
+        height: 12px;
+        viewbox-width: 12;
+        viewbox-height: 12;
+        stroke: Palette.foreground;
+        stroke-width: 1.5px;
+        fill: root.mark == 1 ? Palette.foreground : transparent;
+        commands: root.mark == 4 ? "M 1 6 L 11 6" : "M 11 6 A 5 5 0 1 1 1 6 A 5 5 0 1 1 11 6 Z";
+    }
+    if root.mark == 2: Path {
+        x: 3px;
+        y: (parent.height - 12px) / 2;
+        width: 12px;
+        height: 12px;
+        viewbox-width: 12;
+        viewbox-height: 12;
+        fill: Palette.foreground;
+        commands: "M 6 1 A 5 5 0 0 0 6 11 Z";
+    }
+}
+
+export struct RecogText {
+    title: string,
+    summary: string,
+    hint: string,
+    cancel: string,
+    apply: string,
+    // 欄名：行、文字、說明、狀態
+    headers: [string],
+}
+
+export component StudioRecogDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <RecogText> text;
+    title: root.text.title;
+    preferred-width: 860px;
+    preferred-height: 480px;
+    min-width: max(560px, root.body-min-width);
+    min-height: max(360px, root.body-min-height);
+    in property <[RecogRow]> rows;
+    in property <bool> can-apply: true;
+    // 「這首不自動分軌」（Qt 版放在這個對話框裡。記不了這首的設定時整列不出現）
+    in property <string> no-split-text;
+    in property <string> no-split-tip;
+    in-out property <bool> no-split;
+    in property <bool> no-split-shown;
+    callback no-split-toggled(bool);
+    callback toggled(int, bool);
+    callback option-picked(int, int);
+    callback apply();
+    callback cancel();
+    // 按兩下一列＝跳至那一行的位置（分區與小區不跳）
+    callback activated(int);
+    // 目前這一列（鍵盤與選單用；-1＝還沒有）
+    in-out property <int> current: -1;
+    // 選單的字（跳至位置、還原、套用、整區勾選、整區取消、複製清單；Rust 給、助記符已轉好）
+    in property <[string]> menu-text;
+    // 依慣例辨識的勾選是「套用」，選單那一項跟著寫套用
+    in property <bool> preview;
+    // 第 `row` 列所在的分區那一列（Rust 算；沒有時 -1）
+    pure callback section-of(int) -> int;
+    // 整區勾選／整區取消（第 `row` 列所在的分區）
+    callback section-set(int, bool);
+    callback copy-list();
+    // 全部勾選；true＝只勾把握高的（自動推測讀音）
+    callback check-all(bool);
+    // 讀音自動推測：F2＝改這一列的讀音、Alt+↓＝換到下一個候選（辨識結果不接，按了沒事）
+    callback edit-requested(int);
+    callback next-option(int);
+    // 測試用：讓清單拿到鍵盤焦點
+    public function focus-list() {
+        list-keys.focus();
+    }
+    // 選到第幾列、捲到看得見，清單拿到焦點
+    public function go(r: int) {
+        root.move-to(r);
+        list-keys.focus();
+    }
+    // 測試用：清單有沒有鍵盤焦點
+    out property <bool> list-focused: list-keys.has-focus;
+    property <RecogRow> cur-row: root.current >= 0 && root.current < root.rows.length ? root.rows[root.current] : { level: -1 };
+    property <int> cur-section: root.current >= 0 ? root.section-of(root.current) : -1;
+    property <bool> cur-toggle: root.cur-row.level == 2 && root.cur-row.enabled && !root.cur-row.can-add && (root.cur-row.options.length == 0 || root.cur-row.check-too);
+    property <bool> cur-section-ok: root.cur-section >= 0 && root.rows[root.cur-section].enabled;
+    function move-to(r: int) {
+        if (root.rows.length == 0) {
+            return;
+        }
+        root.current = max(0, min(root.rows.length - 1, r));
+        // 捲到看得到
+        let top = root.current * RecogMetrics.row;
+        if (top + lv.content-y < 0) {
+            lv.content-y = -top;
+        }
+        if (top + RecogMetrics.row + lv.content-y > lv.visible-height) {
+            lv.content-y = lv.visible-height - top - RecogMetrics.row;
+        }
+    }
+    function toggle-current() {
+        if (root.cur-row.level >= 0 && root.cur-row.enabled && (root.cur-row.options.length == 0 || root.cur-row.check-too)) {
+            root.toggled(root.current, !root.cur-row.checked);
+        }
+    }
+    // 鍵盤打開選單：開在目前這一列的下緣（沒有目前這一列時先選第一列）
+    function key-menu() {
+        if (root.current < 0) {
+            root.move-to(0);
+        }
+        if (root.current >= 0) {
+            ctx.show({
+                x: list-keys.absolute-position.x + 24px,
+                y: list-keys.absolute-position.y + 26px + (root.current + 1) * RecogMetrics.row + lv.content-y,
+            });
+        }
+    }
+    // 欄寬（Qt 版照內容；這裡固定，行那一欄含縮排與勾選）
+    property <length> col-line: 220px;
+    property <length> col-text: 140px;
+    property <length> col-note: 160px;
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: Kit.gap;
+        if root.text.summary != "": Text { text: root.text.summary; wrap: word-wrap; }
+        Rectangle {
+            vertical-stretch: 1;
+            border-width: 1px;
+            border-color: Palette.border;
+            background: Palette.control-background;
+            VerticalLayout {
+                padding: 1px;
+                // 欄名
+                Rectangle {
+                    height: 26px;
+                    background: Palette.alternate-background;
+                    HorizontalLayout {
+                        padding-left: 6px;
+                        spacing: 0px;
+                        for h[k] in root.text.headers: Text {
+                            width: k == 0 ? root.col-line : k == 1 ? root.col-text : k == 2 ? root.col-note : 200px;
+                            text: h;
+                            font-size: 12px;
+                            vertical-alignment: center;
+                            color: Palette.alternate-foreground;
+                        }
+                    }
+                    Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+                }
+                list-keys := FocusScope {
+                    vertical-stretch: 1;
+                    key-pressed(e) => {
+                        if (e.text == Key.DownArrow && e.modifiers.alt) {
+                            if (root.current >= 0) { root.next-option(root.current); }
+                            return accept;
+                        }
+                        if (e.text == Key.F2) {
+                            if (root.current >= 0) { root.edit-requested(root.current); }
+                            return accept;
+                        }
+                        if (e.text == Key.UpArrow) { root.move-to(root.current < 0 ? 0 : root.current - 1); return accept; }
+                        if (e.text == Key.DownArrow) { root.move-to(root.current + 1); return accept; }
+                        if (e.text == Key.Home) { root.move-to(0); return accept; }
+                        if (e.text == Key.End) { root.move-to(root.rows.length - 1); return accept; }
+                        if (e.text == Key.PageUp) { root.move-to(root.current - max(1, floor(lv.visible-height / RecogMetrics.row) - 1)); return accept; }
+                        if (e.text == Key.PageDown) { root.move-to(max(0, root.current) + max(1, floor(lv.visible-height / RecogMetrics.row) - 1)); return accept; }
+                        // Enter 在清單上是「跳至位置」，不按到套用（dialogs §2）
+                        if (e.text == Key.Return) {
+                            if (root.current >= 0) { root.activated(root.current); }
+                            return accept;
+                        }
+                        if (e.text == Key.Space) { root.toggle-current(); return accept; }
+                        if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) { root.key-menu(); return accept; }
+                        reject
+                    }
+                lv := ListView {
+                    for row[i] in root.rows: Rectangle {
+                        height: RecogMetrics.row;
+                        background: i == root.current ? Palette.selection-background.with-alpha(list-keys.has-focus ? 0.28 : 0.14)
+                            : row.level == 0 ? Palette.alternate-background : transparent;
+                        border-width: i == root.current && list-keys.has-focus ? 1px : 0px;
+                        border-color: Palette.selection-background;
+                        // 在勾選框下面：按勾選框照舊切換；按一下這一列＝換目前這一列，按兩下跳至位置，右鍵＝這一列的選單
+                        KPress {
+                            pointer-event(e) => {
+                                if (e.kind == PointerEventKind.down) {
+                                    root.current = i;
+                                    list-keys.focus();
+                                    if (e.button == PointerEventButton.right) {
+                                        ctx.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                                    }
+                                }
+                            }
+                            double-clicked => { root.activated(i); }
+                        }
+                        if row.tip != "" && !Kit.touch: Tooltip { KTipBody { text: row.tip; } }
+                        HorizontalLayout {
+                            padding-left: 6px + row.level * 20px;
+                            padding-right: 6px;
+                            spacing: 0px;
+                            alignment: start;
+                            if row.mark > 0: ConfidenceMark { mark: row.mark; }
+                            if row.options.length == 0 || row.check-too: CheckBox {
+                                width: root.col-line - row.level * 20px;
+                                text: row.line;
+                                checked: row.checked;
+                                enabled: row.enabled;
+                                toggled => { root.toggled(i, self.checked); }
+                            }
+                            // 認不出的成對行：這一列有下拉（留在主軌／各條軌／新的軌／假名行）：沒有勾選框
+                            if row.options.length > 0 && !row.check-too: Text {
+                                width: root.col-line - row.level * 20px;
+                                text: row.line;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                            Text {
+                                width: root.col-text;
+                                text: row.text;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                            Text {
+                                width: root.col-note;
+                                text: row.note;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                            if row.options.length == 0: Text {
+                                text: row.state;
+                                vertical-alignment: center;
+                                overflow: elide;
+                                opacity: 0.8;
+                            }
+                            // 下拉放在狀態欄、說明欄照樣寫（同 Qt 版 ResultsDialog 的 recognition.choice）
+                            if row.options.length > 0: ComboBox {
+                                width: 260px;
+                                height: 26px;
+                                model: row.options;
+                                current-index: row.option-index;
+                                selected(_) => { root.option-picked(i, self.current-index); }
+                            }
+                            // 下拉後面的補充（讀音自動推測：拆到每個字「で｜あ」）
+                            if row.options.length > 0 && row.state != "": Text {
+                                text: "  " + row.state;
+                                vertical-alignment: center;
+                                overflow: elide;
+                                opacity: 0.8;
+                            }
+                        }
+                    }
+                }
+                }
+            }
+        }
+        if root.text.hint != "": Text { text: root.text.hint; wrap: word-wrap; opacity: 0.75; }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            if root.no-split-shown: KCheck {
+                text: root.no-split-text;
+                checked <=> root.no-split;
+                toggled => { root.no-split-toggled(self.checked); }
+                if !Kit.touch && root.no-split-tip != "": Tooltip { KTipBody { text: root.no-split-tip; } }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            KButton { text: root.text.cancel; clicked => { root.cancel(); } }
+            KButton {
+                text: root.text.apply;
+                primary: true;
+                enabled: root.can-apply;
+                clicked => { root.apply(); }
+            }
+        }
+    }
+    // 這一列的選單（Qt 版 build_context_menu：跳至位置 ― 還原 ― 整區勾選／整區取消 ― 複製清單）
+    ctx := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem {
+                title: root.menu-text[0];
+                enabled: root.cur-row.jump;
+                activated => { root.activated(root.current); }
+            }
+            MenuSeparator {}
+            if root.cur-toggle: MenuItem {
+                title: root.preview ? root.menu-text[2] : root.menu-text[1];
+                checkable: true;
+                property <bool> want: root.cur-row.checked;
+                checked: self.want;
+                changed want => { self.checked = self.want; }
+                activated => { root.toggle-current(); }
+            }
+            // 自動推測讀音才有：修改讀音（有候選下拉的列）、加入（略過區的行）
+            if root.menu-text.length > 9 && root.cur-row.check-too: MenuItem {
+                title: root.menu-text[8];
+                activated => { root.edit-requested(root.current); }
+            }
+            if root.menu-text.length > 9 && root.cur-row.can-add: MenuItem {
+                title: root.menu-text[9];
+                activated => { root.toggled(root.current, true); }
+            }
+            if root.cur-toggle || (root.menu-text.length > 9 && (root.cur-row.check-too || root.cur-row.can-add)): MenuSeparator {}
+            if root.cur-section-ok: MenuItem {
+                title: root.menu-text[3];
+                activated => { root.section-set(root.current, true); }
+            }
+            if root.cur-section-ok: MenuItem {
+                title: root.menu-text[4];
+                activated => { root.section-set(root.current, false); }
+            }
+            if root.cur-section-ok: MenuSeparator {}
+            // 自動推測讀音才有：全部勾選、僅勾選把握高的
+            if root.menu-text.length > 7: MenuItem {
+                title: root.menu-text[6];
+                activated => { root.check-all(false); }
+            }
+            if root.menu-text.length > 7: MenuItem {
+                title: root.menu-text[7];
+                activated => { root.check-all(true); }
+            }
+            if root.menu-text.length > 7: MenuSeparator {}
+            MenuItem {
+                title: root.menu-text[5];
+                activated => { root.copy-list(); }
+            }
+        }
+    }
+}
+
+// 指定每組的角色（Qt 版 apps/karastella_studio/roles.py 的 RolesDialog；提示列「角色不對？」與「工具 ▸ 慣例 Profile ▸ 指定每組的角色…」）。
+// 版面（藍圖 bp-roles）——照 Qt 版排：
+//   ┌ 指定每組的角色 ─────────────────────────────────────┐
+//   │ 同時開始的行視為一組（此曲共 3 組）。請參照下方前幾組，…… │
+//   │ 第 1 組 第 2 組 第 3 組 角色 │
+//   │ 第 1 行 海を見る 山に登る 空が青い [原文（留在主軌）▾] │ ← 第 1 行固定原文（停用）
+//   │ 第 2 行 うみをみる やまにのぼる そらがあおい [假名行 ▾] │
+//   │ 第 3 行 看見大海 攀登高山 天空很藍 [翻譯 ▾] │
+//   │ 會先還原開檔時的自動分軌；翻譯、羅馬字、同時歌詞各建一條新的軌。 │
+//   │ [套用] [取消] │
+//   └───────────────────────────────────────────────┘
+export struct RolesRow {
+    // 「第 n 行」
+    label: string,
+    // 前幾組（最多 3 組）的那一行文字；沒有那一行時「—」
+    cells: [string],
+    // 角色下拉選到第幾個（原文、假名行、翻譯、羅馬字、同時歌詞）
+    role-index: int,
+    // 第 1 行固定原文（假名行要掛在它上面）＝停用
+    enabled: bool,
+}
+
+export struct RolesText {
+    title: string,
+    intro: string,
+    note: string,
+    // 「第 1 組」…與最後一欄「角色」
+    heads: [string],
+    roles: [string],
+    apply: string,
+    cancel: string,
+}
+
+export component StudioRolesDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <RolesText> text;
+    in property <[RolesRow]> rows;
+    title: root.text.title;
+    preferred-width: 640px;
+    min-width: max(520px, root.body-min-width);
+    callback role-picked(int, int);
+    callback apply();
+    callback cancel();
+    property <length> col-label: 64px;
+    property <length> col-cell: 104px;
+    property <length> col-role: 200px;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        Text { text: root.text.intro; wrap: word-wrap; }
+        // 欄名：空白｜第 1 組…｜角色
+        HorizontalLayout {
+            spacing: Kit.gap;
+            alignment: start;
+            Rectangle { width: root.col-label; }
+            for h[k] in root.text.heads: Text {
+                width: k < root.text.heads.length - 1 ? root.col-cell : root.col-role;
+                text: h;
+                color: Palette.alternate-foreground;
+            }
+        }
+        for r[i] in root.rows: HorizontalLayout {
+            spacing: Kit.gap;
+            alignment: start;
+            height: Kit.row;
+            Text { width: root.col-label; text: r.label; vertical-alignment: center; }
+            for c in r.cells: Text {
+                width: root.col-cell;
+                text: c;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            ComboBox {
+                width: root.col-role;
+                model: root.text.roles;
+                current-index: r.role-index;
+                enabled: r.enabled;
+                selected(_) => { root.role-picked(i, self.current-index); }
+            }
+        }
+        Text { text: root.text.note; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            padding-top: Kit.gap;
+            Rectangle { horizontal-stretch: 1; }
+            KButton { text: root.text.apply; primary: true; clicked => { root.apply(); } }
+            KButton { text: root.text.cancel; clicked => { root.cancel(); } }
+        }
+    }
+}

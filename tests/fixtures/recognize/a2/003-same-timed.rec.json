@@ -1,0 +1,29 @@
+{
+  "diagnostics": [
+    {
+      "args": {
+        "reason": "same_text"
+      },
+      "at": {
+        "line": 15,
+        "track": 1
+      },
+      "code": "recognize.suggest_simultaneous",
+      "severity": "info"
+    }
+  ],
+  "items": [
+    {
+      "basis": "same",
+      "host": 2,
+      "item": "reading",
+      "line": 4
+    },
+    {
+      "basis": "a_or_b",
+      "host": 7,
+      "item": "reading",
+      "line": 11
+    }
+  ]
+}

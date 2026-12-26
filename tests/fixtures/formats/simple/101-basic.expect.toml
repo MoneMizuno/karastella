@@ -1,0 +1,7 @@
+format = "simple"
+roundtrip = "lossless"
+canonical = true
+via = ["a2", "dot", "spec"]
+[[write]]
+id = "a2"
+to = "a2"

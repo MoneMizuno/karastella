@@ -1,0 +1,349 @@
+// Studio Rust 版的「歌詞 ▸ 讀音 ▸ 我的讀音表…」（Qt 版 apps/karastella_studio/reading_table.py；design/auto-reading §2.5；
+// 藍圖 ui/blueprint/fonts_bp.slint 的 BpReadingTable，照做）。資料、篩選、排序、存檔都在 Rust
+// （src/studio_readingtable.rs）；這裡只畫、只回報操作。Rust 版不放助記符。
+//
+//   ┌ 我的讀音表 ──────────────────────────────────────────────┐
+//   │ （壞檔或較新版本時的說明）[清除…] │
+//   │ [搜尋寫法或讀音… ] 怎麼來的 [全部 ▾] 128 筆（上限 20,000） │
+//   │ ┌ 寫法 ──── 讀音 ──── 怎麼來的 ──── 用在 ──── 最後一次 ┐ │
+//   │ └──────────────────────────────────────────┘ │
+//   │ 說明（改了馬上存，和選項無關） │
+//   │ [新增…] [編輯…] [刪除] [匯入…] [匯出…] [關閉] │
+//   └──────────────────────────────────────────────────────┘
+//
+// 新增／編輯一筆是另一個小對話框（Qt 版 PairDialog 同一個版面）：寫法、讀音兩欄，不合規則時寫原因、確定不能按。
+import { ComboBox, LineEdit, ListView, Palette } from "std-widgets.slint";
+import { KPress, KDialog, Kit, KButton, KBuddy, Mn } from "kit.slint";
+
+export struct ReadingTableRow {
+    surface: string,
+    reading: string,
+    how: string,
+    used: string,
+    last: string,
+}
+
+export struct ReadingTableText {
+    title: string,
+    search: string,
+    how: string,
+    h-surface: string,
+    h-reading: string,
+    h-how: string,
+    h-used: string,
+    h-last: string,
+    note: string,
+    add: string,
+    edit: string,
+    delete: string,
+    import: string,
+    export: string,
+    close: string,
+    clear: string,
+}
+
+export component StudioReadingTableDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <ReadingTableText> text;
+    title: root.text.title;
+    preferred-width: 760px;
+    preferred-height: 520px;
+    min-width: max(600px, root.body-min-width);
+    min-height: max(380px, root.body-min-height);
+    in property <[ReadingTableRow]> rows;
+    // 「怎麼來的」：全部＋四種
+    in property <[string]> hows;
+    in-out property <int> how-index: 0;
+    in-out property <string> query;
+    in property <string> count;
+    // 壞檔或較新版本時的說明（空字串＝不顯示）；壞檔時才有「清除…」
+    in property <string> banner;
+    in property <bool> show-clear;
+    in property <bool> readonly;
+    in property <bool> has-entries;
+    in-out property <int> current: -1;
+    // 欄寬照藍圖（寫法、讀音、怎麼來的各 170、用在 110，最後一次填滿）
+    // 平板直放時窄一點，整張表才放得進畫面
+    property <bool> slim: Kit.touch && root.host-width < 900px;
+    out property <length> w-surface: root.slim ? 150px : 170px;
+    out property <length> w-reading: root.slim ? 150px : 170px;
+    out property <length> w-how: root.slim ? 140px : 170px;
+    out property <length> w-used: root.slim ? 100px : 110px;
+    callback filter-changed();
+    callback pick(int);
+    callback add();
+    callback edit();
+    callback delete();
+    callback import();
+    callback export();
+    callback clear();
+    callback closed();
+
+    property <bool> can-edit: root.current >= 0 && !root.readonly;
+
+    FocusScope {
+        // 只收往上冒的鍵：Tab 與遙控器的方向鍵不停在這裡（停了看不見）
+        focus-on-tab-navigation: false;
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.closed();
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            padding: 16px;
+            spacing: 12px;
+            if root.banner != "": HorizontalLayout {
+                spacing: Kit.gap;
+                Text { text: root.banner; wrap: word-wrap; horizontal-stretch: 1; vertical-alignment: center; }
+                if root.show-clear: KButton { text: root.text.clear; clicked => { root.clear(); } }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                LineEdit {
+                    width: 260px;
+                    height: Kit.row;
+                    placeholder-text: root.text.search;
+                    text <=> root.query;
+                    edited => { root.filter-changed(); }
+                }
+                KBuddy {
+                    natural: true;
+                    text: root.text.how;
+                    buddy-focused: how-box.has-focus;
+                    jump => { how-box.focus(); }
+                }
+                how-box := ComboBox {
+                    // 藍圖的寬（不跟著視窗拉長）
+                    width: 140px;
+                    height: Kit.row;
+                    model: root.hows;
+                    current-index <=> root.how-index;
+                    selected => { root.filter-changed(); }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Text { text: root.count; vertical-alignment: center; opacity: 0.8; }
+            }
+            Rectangle {
+                vertical-stretch: 1;
+                border-width: 1px;
+                border-color: Palette.border;
+                background: Palette.control-background;
+                clip: true;
+                table := FocusScope {
+                    key-pressed(e) => {
+                        if (e.text == Key.F2 || e.text == Key.Return) {
+                            if (root.can-edit) {
+                                root.edit();
+                            }
+                            return accept;
+                        }
+                        if (e.text == Key.Delete) {
+                            if (root.can-edit) {
+                                root.delete();
+                            }
+                            return accept;
+                        }
+                        if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) {
+                            menu.show({ x: self.absolute-position.x + 24px, y: self.absolute-position.y + min(28px + (root.current + 1) * 32px, self.height - 8px) });
+                            return accept;
+                        }
+                        if (e.text == Key.UpArrow && root.current > 0) {
+                            root.pick(root.current - 1);
+                            return accept;
+                        }
+                        if (e.text == Key.DownArrow && root.current < root.rows.length - 1) {
+                            root.pick(root.current + 1);
+                            return accept;
+                        }
+                        reject
+                    }
+                    VerticalLayout {
+                        spacing: 0;
+                        Rectangle {
+                            height: 28px;
+                            background: Palette.alternate-background;
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                spacing: 0;
+                                for h[i] in [root.text.h-surface, root.text.h-reading, root.text.h-how, root.text.h-used, root.text.h-last]: Text {
+                                    text: h;
+                                    width: i == 0 ? root.w-surface : i == 1 ? root.w-reading : i == 2 ? root.w-how : i == 3 ? root.w-used : 160px;
+                                    horizontal-stretch: i == 4 ? 1 : 0;
+                                    font-size: 12px;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            Rectangle { x: 0; y: parent.height - 1px; height: 1px; background: Palette.border; }
+                        }
+                        ListView {
+                            vertical-stretch: 1;
+                            for r[i] in root.rows: Rectangle {
+                                height: 32px;
+                                background: i == root.current ? Palette.selection-background.transparentize(0.75) : transparent;
+                                KPress {
+                                    clicked => {
+                                        table.focus();
+                                        root.pick(i);
+                                    }
+                                    double-clicked => {
+                                        root.pick(i);
+                                        if (root.can-edit) {
+                                            root.edit();
+                                        }
+                                    }
+                                    pointer-event(e) => {
+                                        if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                                            table.focus();
+                                            root.pick(i);
+                                            menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                                        }
+                                    }
+                                }
+                                HorizontalLayout {
+                                    padding-left: 10px;
+                                    spacing: 0;
+                                    Text { text: r.surface; width: root.w-surface; font-size: 15px; vertical-alignment: center; overflow: elide; }
+                                    Text { text: r.reading; width: root.w-reading; font-size: 15px; vertical-alignment: center; overflow: elide; }
+                                    Text { text: r.how; width: root.w-how; font-size: 12px; vertical-alignment: center; opacity: 0.8; overflow: elide; }
+                                    Text { text: r.used; width: root.w-used; font-size: 12px; vertical-alignment: center; opacity: 0.8; }
+                                    Text { text: r.last; horizontal-stretch: 1; font-size: 12px; vertical-alignment: center; font-family: "Consolas"; opacity: 0.8; }
+                                }
+                                Rectangle { x: 0; y: parent.height - 1px; height: 1px; background: Palette.border; opacity: 0.5; }
+                            }
+                        }
+                    }
+                }
+                // 空白處按右鍵：沒有選到列時的選單（新增…、匯入…、匯出…）
+                if root.rows.length == 0: KPress {
+                    pointer-event(e) => {
+                        if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                            root.pick(-1);
+                            menu.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                        }
+                    }
+                }
+            }
+            Text { text: root.text.note; font-size: 12px; opacity: 0.7; wrap: word-wrap; }
+            HorizontalLayout {
+                spacing: 8px;
+                KButton { text: root.text.add; enabled: !root.readonly; clicked => { root.add(); } }
+                KButton { text: root.text.edit; enabled: root.can-edit; clicked => { root.edit(); } }
+                KButton { text: root.text.delete; enabled: root.can-edit; clicked => { root.delete(); } }
+                KButton { text: root.text.import; enabled: !root.readonly; clicked => { root.import(); } }
+                KButton { text: root.text.export; enabled: root.has-entries; clicked => { root.export(); } }
+                Rectangle { horizontal-stretch: 1; }
+                KButton { text: root.text.close; primary: true; clicked => { root.closed(); } }
+            }
+        }
+    }
+    // 右鍵選單（Qt 版同）：編輯…／刪除 ― 新增… ― 匯入…／匯出…
+    menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem { title: Mn.shown(root.text.edit); enabled: root.can-edit; activated => { root.edit(); } }
+            MenuItem { title: Mn.shown(root.text.delete); enabled: root.can-edit; activated => { root.delete(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.add); enabled: !root.readonly; activated => { root.add(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.import); enabled: !root.readonly; activated => { root.import(); } }
+            MenuItem { title: Mn.shown(root.text.export); enabled: root.has-entries; activated => { root.export(); } }
+        }
+    }
+}
+
+// 新增／編輯一筆（Qt 版 PairDialog）：寫法（編輯時不能改）、讀音；不合規則時寫原因、「確定」不能按。
+export component StudioReadingPairDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 380px;
+    min-width: max(320px, root.body-min-width);
+    in property <string> surface-label;
+    in property <string> reading-label;
+    in-out property <string> surface;
+    in-out property <string> reading;
+    in property <bool> surface-editable: true;
+    in property <string> why;
+    in property <bool> ok-enabled;
+    in property <string> ok-text;
+    in property <string> cancel-text;
+    callback changed();
+    callback ok();
+    callback cancel();
+    // 開的時候把焦點放在可以打的第一欄
+    public function focus-first() {
+        if (root.surface-editable) {
+            s.focus();
+        } else {
+            r.focus();
+        }
+    }
+
+    FocusScope {
+        // 只收往上冒的鍵：Tab 與遙控器的方向鍵不停在這裡（停了看不見）
+        focus-on-tab-navigation: false;
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.cancel();
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            padding: 12px;
+            spacing: Kit.gap;
+            alignment: start;
+            // 標籤欄照最長的那一個標籤的寬（Qt 版 QFormLayout 同）
+            GridLayout {
+                spacing: Kit.gap;
+                Row {
+                    KBuddy {
+                        natural: true;
+                        horizontal-stretch: 0;
+                        text: root.surface-label;
+                        buddy-focused: s.has-focus;
+                        jump => { s.focus(); }
+                    }
+                    s := LineEdit {
+                        height: Kit.row;
+                        horizontal-stretch: 1;
+                        text <=> root.surface;
+                        read-only: !root.surface-editable;
+                        edited => { root.changed(); }
+                        accepted => { root.press-default(); }
+                    }
+                }
+                Row {
+                    KBuddy {
+                        natural: true;
+                        horizontal-stretch: 0;
+                        text: root.reading-label;
+                        buddy-focused: r.has-focus;
+                        jump => { r.focus(); }
+                    }
+                    r := LineEdit {
+                        height: Kit.row;
+                        horizontal-stretch: 1;
+                        text <=> root.reading;
+                        edited => { root.changed(); }
+                        accepted => { root.press-default(); }
+                    }
+                }
+            }
+            if root.why != "": Text { text: root.why; wrap: word-wrap; font-size: 12px; }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                alignment: end;
+                KButton { text: root.ok-text; primary: true; enabled: root.ok-enabled; clicked => { root.ok(); } }
+                KButton { text: root.cancel-text; clicked => { root.cancel(); } }
+            }
+        }
+    }
+}

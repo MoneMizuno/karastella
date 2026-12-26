@@ -1,0 +1,330 @@
+// Studio Rust 版的「整段平移」「比例縮放」（design/dialogs §8；Qt 版 apps/karastella_studio/transform.py 的 TransformDialog）。
+// 狀態與試算在 Rust（src/studio_transform.rs）；這裡只畫。
+//   ┌ 整段平移 ───────────────────────────────────────┐
+//   │ 範圍：        ● 本行  ○ 選取範圍  ○ 全曲            │
+//   │ 位移（正值＝延後）：[ 120 ] ms                     │   （比例縮放：● 比例 ○ 目標結束時間 [1.25 ]，固定點說明一行）
+//   │ 會動哪些時間：                                     │
+//   │ ☑ 單位  ☑ 行頭  ☑ 行尾  ☑ 讀音的逐字時間           │
+//   │ ☑ 翻譯軌  ☑ 羅馬字軌  ☑ 同時歌詞軌                 │
+//   │ 動到 3 行、12 個時間；最早 … → …，最晚 … → …        │
+//   │ （警示：新出現的逆序或零間隔）                      │
+//   │ 套用後可用 Ctrl+Z 復原                             │
+//   │                                 [取消]  [平移]    │
+//   └──────────────────────────────────────────────┘
+// 比例縮放的「比例／目標結束時間」用同一個文字框輸入。
+import { CheckBox, LineEdit, ListView, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KLabel, KBuddy, KButton, KNumber, KGlyph, KRadio, KCheck, KEmpty, KPress, KStack } from "kit.slint";
+
+export struct TransformPart {
+    text: string,
+    checked: bool,
+    enabled: bool,
+}
+
+// 時間清單的一列
+export struct TransformRow {
+    line: string,
+    place: string,
+    before: string,
+    after: string,
+}
+
+component TransformHead inherits Text {
+    font-weight: 700;
+    color: Palette.alternate-foreground;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+export component StudioTransformDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    in property <bool> scale;
+    // 欄名：範圍、位移、單位（ms）、會動哪些時間、模式、固定點說明
+    in property <[string]> labels: ["範圍：", "位移（正值＝延後）：", " ms", "會動哪些時間：", "縮放方式：", "固定點：範圍裡最早的時間（不動）。"];
+    in property <[string]> scopes;
+    in-out property <int> scope-index;
+    in-out property <int> delta;
+    in property <[string]> modes;
+    in-out property <int> mode-index;
+    in-out property <string> value-text;
+    in property <string> value-hint;
+    // 會動哪些時間：第一列（單位、行頭、行尾、讀音）、第二列（翻譯、羅馬字、同時歌詞軌）
+    in property <[TransformPart]> parts-a;
+    in property <[TransformPart]> parts-b;
+    in property <string> summary;
+    in property <string> issues;
+    in property <string> note;
+    in property <string> apply-text;
+    in property <string> cancel-text;
+    in property <bool> can-apply;
+    // 範圍是第幾行、幾個單位；每個時間的改前改後（欄名：行、位置、改前、改後）；沒有列完時的說明
+    in property <string> range-text;
+    in property <[string]> headers: ["行", "位置", "改前", "改後"];
+    in property <[TransformRow]> rows;
+    in property <string> more-text;
+    // 選單的字：複製、複製清單（-1＝全部，第一行是欄名）
+    in property <[string]> menu-text: ["", ""];
+    callback copy(int);
+    in-out property <int> current: 0;
+    changed rows => { root.current = 0; lv.content-y = 0; }
+    pure function col-width(i: int) -> length {
+        // 最後一欄撐滿：有沒有捲軸，欄名和內容都對得齊
+        return [72px, 200px, 96px][i];
+    }
+    function move-to(r: int) {
+        if (root.rows.length == 0) {
+            return;
+        }
+        root.current = max(0, min(root.rows.length - 1, r));
+        let top = root.current * 28px;
+        if (top + lv.content-y < 0) {
+            lv.content-y = -top;
+        }
+        if (top + 28px + lv.content-y > lv.visible-height) {
+            lv.content-y = lv.visible-height - top - 28px;
+        }
+    }
+    // 測試用：讓清單拿到鍵盤焦點
+    public function focus-list() {
+        list-keys.focus();
+    }
+    callback changed();
+    callback delta-edited(int);
+    callback part-toggled(int, bool);
+    callback apply();
+    callback cancel();
+    preferred-width: 620px;
+    preferred-height: 560px;
+    min-width: max(500px, root.body-min-width);
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        HorizontalLayout {
+            spacing: Kit.gap;
+            alignment: start;
+            KLabel { text: root.labels[0]; }
+            // 單選（Qt 版是三個 QRadioButton；Studio 總覽 #21：下拉看不出有哪幾種）
+            HorizontalLayout {
+                spacing: 20px;
+                for s[i] in root.scopes: KRadio {
+                    text: s;
+                    checked: root.scope-index == i;
+                    clicked => {
+                        root.scope-index = i;
+                        root.changed();
+                    }
+                }
+            }
+        }
+        if root.range-text != "": Text {
+            text: root.range-text;
+            color: Palette.alternate-foreground;
+            wrap: word-wrap;
+        }
+        if !root.scale: HorizontalLayout {
+            spacing: Kit.gap;
+            alignment: start;
+            KBuddy {
+                text: root.labels[1];
+                buddy-focused: delta-box.editing;
+                jump => { delta-box.focus(); }
+            }
+            delta-box := KNumber {
+                value: root.delta;
+                minimum: -3600000;
+                maximum: 3600000;
+                suffix: root.labels[2];
+                edited(v) => { root.delta-edited(v); }
+            }
+        }
+        if root.scale: HorizontalLayout {
+            spacing: Kit.gap;
+            alignment: start;
+            KLabel { text: root.labels[4]; }
+            // 比例／目標結束時間：單選（Qt 版同）
+            HorizontalLayout {
+                spacing: 20px;
+                for m[i] in root.modes: KRadio {
+                    text: m;
+                    checked: root.mode-index == i;
+                    clicked => {
+                        root.mode-index = i;
+                        root.changed();
+                    }
+                }
+            }
+            LineEdit {
+                width: 160px;
+                height: Kit.row;
+                text <=> root.value-text;
+                placeholder-text: root.value-hint;
+                edited => { root.changed(); }
+            }
+        }
+        if root.scale: Text {
+            text: root.labels[5];
+            color: Palette.alternate-foreground;
+        }
+        Text {
+            text: root.labels[3];
+        }
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: start;
+            for p[i] in root.parts-a: KCheck {
+                text: p.text;
+                checked: p.checked;
+                enabled: p.enabled;
+                toggled => { root.part-toggled(i, self.checked); }
+            }
+        }
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: start;
+            for p[i] in root.parts-b: KCheck {
+                text: p.text;
+                checked: p.checked;
+                enabled: p.enabled;
+                toggled => { root.part-toggled(i + 4, self.checked); }
+            }
+        }
+        Text {
+            text: root.summary;
+            wrap: word-wrap;
+        }
+        if root.issues != "": HorizontalLayout {
+            spacing: 6px;
+            KGlyph {
+                width: 16px;
+                name: "warn";
+                size: 14px;
+            }
+            Text {
+                text: root.issues;
+                wrap: word-wrap;
+                horizontal-stretch: 1;
+            }
+        }
+        // 每個時間的改前改後；疊在矮的畫面上時不顯示（上面的摘要還在）
+        box := Rectangle {
+            property <bool> low: KStack.stacked && root.host-height < 560px;
+            visible: !self.low;
+            vertical-stretch: 1;
+            min-height: self.low ? 0px : 116px;
+            max-height: self.low ? 0px : 100000px;
+            preferred-height: self.low ? 0px : 180px;
+            border-width: 1px;
+            border-color: Palette.border;
+            background: Palette.control-background;
+            VerticalLayout {
+                padding: 1px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    padding-left: 4px;
+                    height: 24px;
+                    TransformHead { text: root.headers[0]; width: root.col-width(0); }
+                    TransformHead { text: root.headers[1]; width: root.col-width(1); }
+                    TransformHead { text: root.headers[2]; width: root.col-width(2); }
+                    TransformHead { text: root.headers[3]; horizontal-stretch: 1; }
+                }
+                Rectangle { height: 1px; background: Palette.border; }
+                if root.rows.length == 0: KEmpty { }
+                list-keys := FocusScope {
+                    vertical-stretch: 1;
+                    key-pressed(e) => {
+                        if (e.text == Key.UpArrow) { root.move-to(root.current - 1); return accept; }
+                        if (e.text == Key.DownArrow) { root.move-to(root.current + 1); return accept; }
+                        if (e.text == Key.Home) { root.move-to(0); return accept; }
+                        if (e.text == Key.End) { root.move-to(root.rows.length - 1); return accept; }
+                        if (e.text == Key.PageUp) { root.move-to(root.current - max(1, floor(lv.visible-height / 28px) - 1)); return accept; }
+                        if (e.text == Key.PageDown) { root.move-to(root.current + max(1, floor(lv.visible-height / 28px) - 1)); return accept; }
+                        if ((e.text == Key.F10 && e.modifiers.shift) || e.text == Key.Menu) {
+                            ctx.show({
+                                x: self.absolute-position.x + 24px,
+                                y: self.absolute-position.y + (root.current + 1) * 28px + lv.content-y,
+                            });
+                            return accept;
+                        }
+                        reject
+                    }
+                    lv := ListView {
+                        for r[i] in root.rows: Rectangle {
+                            height: 28px;
+                            background: i == root.current ? Palette.selection-background.with-alpha(list-keys.has-focus ? 0.28 : 0.14)
+                                : ta.has-hover ? Palette.alternate-background : transparent;
+                            border-width: i == root.current && list-keys.has-focus ? 1px : 0px;
+                            border-color: Palette.selection-background;
+                            ta := KPress {
+                                pointer-event(e) => {
+                                    if (e.kind == PointerEventKind.down) {
+                                        root.current = i;
+                                        list-keys.focus();
+                                        if (e.button == PointerEventButton.right) {
+                                            ctx.show({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+                                        }
+                                    }
+                                }
+                            }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                padding-left: 4px;
+                                Text { text: r.line; width: root.col-width(0); vertical-alignment: center; overflow: elide; }
+                                Text { text: r.place; width: root.col-width(1); vertical-alignment: center; overflow: elide; }
+                                Text { text: r.before; width: root.col-width(2); vertical-alignment: center; overflow: elide; }
+                                Text { text: r.after; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if root.more-text != "": Text {
+            text: root.more-text;
+            color: Palette.alternate-foreground;
+            font-size: 12px;
+        }
+        Text {
+            text: root.note;
+            color: Palette.alternate-foreground;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: Kit.gap;
+            // 預設按鈕是「取消」（dialogs §1）
+            KButton {
+                text: root.cancel-text;
+                primary: true;
+                clicked => { root.cancel(); }
+            }
+            KButton {
+                text: root.apply-text;
+                enabled: root.can-apply;
+                clicked => { root.apply(); }
+            }
+        }
+    }
+    // 時間清單的選單（D19）
+    ctx := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem {
+                title: root.menu-text[0];
+                enabled: root.rows.length > 0;
+                activated => { root.copy(root.current); }
+            }
+            MenuItem {
+                title: root.menu-text[1];
+                enabled: root.rows.length > 0;
+                activated => { root.copy(-1); }
+            }
+        }
+    }
+}

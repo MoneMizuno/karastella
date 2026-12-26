@@ -1,0 +1,1368 @@
+// 桌面歌詞設定（design/lyrics-ui §3）。分頁清單在左、內容在右；
+// 每一頁是 Rust 給的一張列表（每一列可以放好幾個欄位），這裡只照表畫、把改動交回 Rust（Rust 放進草稿、即時套用，
+// 按「確定」才寫檔）。尺寸照 kit.slint：一列 32 px、標籤欄 200 px，內容一律靠上、多出來的高度留白。
+import { Button, CheckBox, ComboBox, LineEdit, StandardListView, ScrollView, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KLabel, KMLabel, KButton, KNumber, KColor, KState, KArrow, KEmpty, KPress, KListKeys, KStack, Mn } from "kit.slint";
+
+// 一個欄位：kind 0＝選項（options／index）、1＝勾選（checked）、2＝整數（value、minimum、maximum、suffix）、3＝說明文字、
+// 4＝熱鍵（text＝目前的組合或「沒有指派」；點一下再按組合鍵錄製，Esc 放棄）、5＝資料夾清單（folders）、
+// 6＝找歌詞的順序（folders 借用：path＝來源的名稱、recursive＝勾選；每一列可以上移、下移）、
+// 7＝一行文字（text；placeholder 放在 suffix）、8＝只顯示的一行（text）、
+// 9＝清除紀錄的按鈕（label；按了先在同一列問 suffix 的問句，「清除」才真的清；確認按鈕的字照 text）、
+// 10＝顏色（text＝#rrggbb，空的＝預設；suffix＝預設的色；swatch＝色塊）、
+// 11＝一種文字的字型清單（在「文字系統 → 字型」組裡；folders 借用：path＝字型名；text＝清單最後的「系統預設」；
+//     checked＝是你設的；open＝展開；value＝這種文字目前選到的那一列，-1＝沒有）、
+// 12＝外框／陰影（checked＝有沒有、text＝#rrggbb、suffix＝實際用的色、swatch＝色塊）、
+// 13＝按鈕（label；樣式包的匯入）、14＝角色（options／index；換了下面幾列換成那個角色的值）、
+// 15＝可收合的組（label＝標題、text＝收合時的摘要、open＝展開）、16＝字型清單的一排按鈕（作用在選到的那一列）、
+// 17＝分隔線、18＝只顯示的表格（table；options＝欄名；text＝沒有時的字；checked＝第一欄是時間）、
+// 20＝樣式包能設定的每一欄（table：名稱、目前的值、狀態；你設過的有 ↺；options＝三個欄名）
+// 共通：enabled＝能不能改；state＝右邊的狀態標示（沿用樣式包／已覆寫）、resettable＝有 ↺
+export struct SFolder { path: string, recursive: bool }
+// 表格的一列（kind 18、20）：最多四欄；mine＝你設過的（粗體、後面有 ↺）
+export struct STRow { a: string, b: string, c: string, d: string, mine: bool }
+// 清單一列的右鍵選單（lyrics-ui §9.2 的 L4～L9、L11）：三組，中間有分隔線；a 是空的就不叫出來
+export struct SMenu { id: string, title: string, enabled: bool, checkable: bool, checked: bool }
+export struct SMenus { a: [SMenu], b: [SMenu], c: [SMenu] }
+// 演唱者顏色表的一列：名字、色碼、色塊
+export struct SSinger { name: string, color: string, swatch: color }
+export struct SField {
+    idx: int,
+    kind: int,
+    label: string,
+    text: string,
+    folders: [SFolder],
+    singers: [SSinger],
+    table: [STRow],
+    options: [string],
+    index: int,
+    checked: bool,
+    value: int,
+    minimum: int,
+    maximum: int,
+    suffix: string,
+    swatch: color,
+    enabled: bool,
+    state: string,
+    resettable: bool,
+    open: bool,
+    // 助記符（PV-443）：mn＝字母（大寫；沒有或這種欄位按不到時是空的）；lpre／lch／lpost＝標籤拆成字母前、字母、字母後
+    mn: string,
+    lpre: string,
+    lch: string,
+    lpost: string,
+}
+// 一列：一個或好幾個欄位（第一個的標籤在標籤欄，其他的標籤緊貼著自己的欄位）
+export struct SRow { items: [SField] }
+
+export struct SettingsText { title: string, message: string, cancel: string, ok: string, clear: string, recording: string, add: string, recursive: string, remove: string, up: string, down: string, clear-confirm: string, font-add: string, font-reset: string, font-up: string, font-down: string, font-change: string, open-folder: string, font-pick: string, font-filter: string, font-none: string, font-manage: string }
+
+// 清單一列上的右鍵（觸控按住不放也是）：叫出那一列的選單；左鍵照 clicked
+component RowPress inherits KPress {
+    callback open(length, length);
+    // 按住左鍵往上下拖、放開：移了幾個自己的高（清單的拖曳排序；沒接的不管）
+    callback dropped(int);
+    // 拖到第幾列（相對自己；畫落點的線用）
+    out property <int> drag-to: root.dragging ? round((self.mouse-y - self.pressed-y) / (self.height + 4px)) : 0;
+    property <bool> dragging: self.pressed && abs((self.mouse-y - self.pressed-y) / 1px) > self.height / 2px;
+    pointer-event(e) => {
+        if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+            root.open(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+        }
+        if (e.kind == PointerEventKind.up && e.button == PointerEventButton.left) {
+            root.dropped(round((self.mouse-y - self.pressed-y) / (self.height + 4px)));
+        }
+    }
+}
+
+// 設定頁裡的表格（樣式包能設定的欄位、播放器的連線狀態、最近的錯誤）：固定高度的框、框內捲動；沒有資料時框內寫灰字。
+// 右鍵、選單鍵叫出那一列的選單；Tab 停得到，↑↓ 換列
+// 遙控器的框（和播放器同一個顏色與粗細）；out＝往外讓多少（不壓到標籤的字，填滿強調色的按鈕也分得出框）；
+// edit＝數字編輯中，底色也換
+export component DpRing inherits Rectangle {
+    in property <bool> here;
+    in property <bool> edit;
+    in property <length> out;
+    if root.here: Rectangle {
+        x: -root.out;
+        y: -root.out;
+        width: root.width + 2 * root.out;
+        height: root.height + 2 * root.out;
+        border-width: 2px;
+        border-color: Palette.accent-background;
+        border-radius: 6px;
+        background: root.edit ? Palette.accent-background.with-alpha(0.22) : transparent;
+    }
+}
+
+// 框剛換到別的一站、畫面還沒跟過去（SettingsPage 設）
+export global DpNav {
+    in-out property <bool> jump;
+}
+
+// 遙控器停得到的一站：走到時叫外面捲到看得見，並畫框
+component DpStop inherits Rectangle {
+    in property <bool> here;
+    in property <bool> edit;
+    in property <length> out: 4px;
+    callback reveal(length, length);
+    changed here => { if (self.here) { root.reveal(root.absolute-position.y, root.height); } }
+    // 整頁重建、框換到這一站時，一開始就有框（changed 不會叫）：等排好版再捲過去。
+    // 只有重建、框沒有換的不捲：手指可能已經捲到別的地方
+    Timer {
+        interval: 40ms;
+        running: root.here && DpNav.jump;
+        triggered => {
+            DpNav.jump = false;
+            root.reveal(root.absolute-position.y, root.height);
+        }
+    }
+    @children
+    DpRing { width: 100%; height: 100%; here: root.here; edit: root.edit; out: root.out; }
+}
+
+component SettingsTable inherits Rectangle {
+    in property <[string]> heads;
+    in property <[STRow]> rows;
+    in property <string> hint;
+    in property <int> view-rows: 8;
+    // 前三欄的寬（最後一欄吃剩下的）
+    in property <length> wa: 240px;
+    in property <length> wb: 150px;
+    in property <length> wc: 140px;
+    in-out property <int> current: 0;
+    // 遙控器停在第幾列（-1＝不在這張表）：選到它、在表裡捲到看得見
+    in property <int> dp-line: -1;
+    callback dp-reveal(length, length);
+    Timer {
+        interval: 40ms;
+        running: root.dp-line >= 0 && DpNav.jump;
+        triggered => {
+            DpNav.jump = false;
+            root.follow();
+        }
+    }
+    changed dp-line => { self.follow(); }
+    function follow() {
+        if (self.dp-line >= 0) {
+            self.current = self.dp-line;
+            let top = self.dp-line * 28px;
+            if (top < -sv.content-y) {
+                sv.content-y = -top;
+            } else if (top + 28px > sv.visible-height - sv.content-y) {
+                sv.content-y = sv.visible-height - top - 28px;
+            }
+            self.dp-reveal(self.absolute-position.y, self.height);
+        }
+    }
+    callback open(int, length, length);
+    callback reset(int);
+    public function take-focus() { keys.focus(); }
+    height: root.view-rows * 28px + 28px;
+    border-width: 1px;
+    border-color: Palette.border;
+    background: Palette.control-background;
+    VerticalLayout {
+        padding: 1px;
+        HorizontalLayout {
+            height: 24px;
+            spacing: Kit.gap;
+            padding-left: 6px;
+            Text { width: root.wa; text: root.heads[0]; font-weight: 700; vertical-alignment: center; overflow: elide; }
+            Text { width: root.wb; text: root.heads[1]; font-weight: 700; vertical-alignment: center; overflow: elide; }
+            if root.heads.length > 3: Text { width: root.wc; text: root.heads[2]; font-weight: 700; vertical-alignment: center; overflow: elide; }
+            Text { horizontal-stretch: 1; text: root.heads[root.heads.length - 1]; font-weight: 700; vertical-alignment: center; overflow: elide; }
+        }
+        Rectangle { height: 1px; background: Palette.border; }
+        if root.rows.length == 0: KEmpty { vertical-stretch: 1; hint: root.hint; }
+        Rectangle {
+            vertical-stretch: 1;
+            visible: root.rows.length > 0;
+            sv := ScrollView {
+                horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                content-width: self.visible-width;
+                VerticalLayout {
+                    width: sv.visible-width;
+                    alignment: start;
+                    for o[k] in root.rows: Rectangle {
+                        height: 28px;
+                        background: k == root.current ? Palette.accent-background.transparentize(0.75) : transparent;
+                        DpRing { here: root.dp-line == k; }
+                        RowPress {
+                            clicked => { root.current = k; keys.focus(); }
+                            open(x, y) => {
+                                root.current = k;
+                                keys.focus();
+                                root.open(k, x, y);
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: Kit.gap;
+                            padding-left: 6px;
+                            Text { width: root.wa; text: o.a; font-weight: o.mine ? 700 : 400; vertical-alignment: center; overflow: elide; }
+                            Text { width: root.wb; text: o.b; vertical-alignment: center; overflow: elide; }
+                            if root.heads.length > 3: Text { width: root.wc; text: o.c; vertical-alignment: center; overflow: elide; }
+                            if root.heads.length > 3: Text { horizontal-stretch: 1; text: o.d; vertical-alignment: center; overflow: elide; }
+                            if root.heads.length <= 3: KState {
+                                horizontal-stretch: 1;
+                                text: o.c;
+                                resettable: o.mine;
+                                reset => { root.reset(k); }
+                            }
+                        }
+                    }
+                }
+            }
+            keys := KListKeys {
+                count: root.rows.length;
+                current: root.current;
+                row-size: 28px;
+                scroll <=> sv.content-y;
+                view: sv.visible-height;
+                go(i, _s) => { root.current = i; }
+                menu => { root.open(root.current, self.absolute-position.x + 24px, self.absolute-position.y + (root.current + 1) * 28px + sv.content-y); }
+            }
+        }
+    }
+}
+
+// 設定的內容（分頁清單＋內容＋按鈕）：PC 包在 SettingsWindow 裡，Android 放進同一個視窗（docs/design/tablet-adaptation.md §2）
+export component SettingsBody inherits Rectangle {
+    // 正在打要加入的演唱者名字：這時 Enter 是加入，不按「確定」
+    out property <bool> adding-name;
+    in property <SettingsText> text;
+    // Alt＋字母（PV-443）：mn-hit＝按到哪一個欄位（SField.idx）；mn-seq 每按一次加一（各欄位看到它變了、而且是自己，就照種類動作）；
+    // alt-down＝Alt 按著（標籤的字母加底線）
+    in-out property <int> mn-hit: -1;
+    in-out property <int> mn-seq: 0;
+    in property <bool> alt-down;
+    // 遙控器（settings_host.slint 的 dp-*；桌面的設定視窗不用，都是預設值）
+    in property <bool> dpad;
+    in property <int> dp-idx: -1;
+    in property <int> dp-sub;
+    in property <bool> dp-first;
+    in property <bool> dp-edit;
+    in property <int> dp-text-seq;
+    // 走到的那一站捲進畫面：上下各留一點，前後的說明才看得到；第一站捲到最上面、走到「確定」捲到最下面
+    function reveal(top: length, h: length) {
+        let y = top - sv.absolute-position.y;
+        let lowest = min(0px, sv.visible-height - sv.content-height);
+        if (root.dp-first) {
+            sv.content-y = 0;
+        } else if (y < 48px) {
+            sv.content-y = clamp(sv.content-y + 48px - y, lowest, 0px);
+        } else if (y + h > sv.visible-height - 48px) {
+            sv.content-y = clamp(sv.content-y - (y + h - sv.visible-height + 48px), lowest, 0px);
+        }
+    }
+    changed dp-idx => { if (self.dp-idx < -1) { sv.content-y = min(0px, sv.visible-height - sv.content-height); } }
+    // 勾選框切換後這一頁的欄位會重建，焦點如果在欄位上會跟著被換掉、整個視窗收不到鍵（Enter／Esc／Alt＋字母）：
+    // 切換前先把焦點交回視窗層（PC 的 SettingsWindow 轉給分頁清單；Android 沒接＝不動）。 測試抓到
+    callback keep-focus();
+    // 欄位整頁重建（任何一個欄位改了值、換頁、換角色）時，焦點所在的欄位一定被換掉：一律交回視窗層，不讓焦點消失
+    changed rows => { root.keep-focus(); }
+    // 窄的視窗（最小 720 寬）：標籤欄、分頁清單、同一列後面的下拉都縮一點，狀態標示只留 ↺
+    // （視窗寬度變了才設一次；寫成綁定會和版面互相依賴）
+    property <bool> narrow: false;
+    property <length> label-w: Kit.label;
+    function fit() {
+        self.narrow = self.width < 800px;
+        self.label-w = self.width < 800px ? 140px : (self.width < 900px ? 170px : Kit.label);
+        self.over-name-w = max(150px, (self.width - 260px) * 0.4);
+        self.over-value-w = max(100px, (self.width - 260px) * 0.26);
+        self.live-w = max(100px, (self.width - 260px) * 0.22);
+    }
+    changed width => { self.fit(); }
+    init => { self.fit(); }
+    in property <[StandardListViewItem]> pages;
+    in-out property <int> page;
+    // 有一格錄熱鍵的欄位正在錄（SettingsWindow 的換頁鍵照它決定要不要先攔）
+    out property <bool> recording;
+    changed page => { if (pagelist.current-item != root.page) { pagelist.set-current-item(root.page); } }
+    changed pages => { if (pagelist.current-item != root.page) { pagelist.set-current-item(root.page); } }
+    in property <[SRow]> rows;
+    // 正在問「要清除嗎？」的那一個欄位（-1＝沒有）
+    in-out property <int> confirm: -1;
+    // 確認出現、收掉時，原本有焦點的按鈕不見了：焦點拿回來，Esc、Enter 才有反應
+    changed confirm => { root.keep-focus(); }
+    // 字型清單選到的那一列：欄位、第幾個（-1＝沒有）；那一種文字有幾個、是不是你設的
+    in-out property <int> font-field: -1;
+    in-out property <int> font-k: -1;
+    in-out property <int> font-n: 0;
+    // 「變更字型…」：小清單選好後換掉第幾個（-1＝新增一個）
+    in-out property <int> font-change: -1;
+    in-out property <bool> font-mine;
+    // 「新增備用字型…」的小清單：照打的字篩過的系統字型
+    in property <[StandardListViewItem]> font-choices;
+    callback page-changed(int);
+    // 改動：第幾個欄位、新的值（選項的索引／勾選／整數）
+    callback enum-changed(int, int);
+    callback bool-changed(int, bool);
+    callback int-changed(int, int);
+    callback text-changed(int, string);
+    // 狀態標示的 ↺：拿掉你的覆寫
+    callback reset-field(int);
+    // 角色換了；組或一種文字展開、收合
+    callback role-changed(int);
+    callback toggle-open(int);
+    // 熱鍵：錄到一個組合（第幾個欄位、按鍵的字、Ctrl、Alt、Shift、Win）；清除
+    callback hotkey-pressed(int, string, bool, bool, bool, bool);
+    callback hotkey-cleared(int);
+    // 資料夾清單：新增（叫出選資料夾的對話框）、某一個含不含子資料夾、移除
+    callback folder-add(int);
+    callback folder-recursive(int, int, bool);
+    callback folder-remove(int, int);
+    // 往上（-1）往下（+1）移、開啟所在資料夾
+    callback folder-moved(int, int, int);
+    callback folder-open(int, int);
+    // 演唱者顏色表（kind 19）：新增（名字）、改某一列的色碼、移除某一列
+    callback singer-add(int, string);
+    callback singer-color(int, int, string);
+    callback singer-remove(int, int);
+    // 找歌詞的順序：勾選、往上（-1）或往下（+1）移
+    callback order-toggled(int, int, bool);
+    callback order-moved(int, int, int);
+    // 清除記住的紀錄（第幾個欄位；已經問過）
+    callback clear-records(int);
+    callback override-reset(int, int);
+    // 匯入樣式包（第幾個欄位）
+    callback skin-import(int);
+    // 字型清單：加入（第幾個欄位、字型名）、移除、上下移、重設為預設；小清單照打的字篩
+    callback font-added(int, string);
+    callback font-removed(int, int);
+    // 變更字型…：第幾個換成別的
+    callback font-changed(int, int, string);
+    callback font-moved(int, int, int);
+    callback font-reset(int);
+    callback font-filter(string);
+    // 「管理字型…」（字型風格那一列）：打開字型管理庫
+    callback font-manage();
+    callback ok();
+    callback cancel();
+    forward-focus: pagelist;
+
+    // 清單一列的右鍵選單（在畫面最外層，捲動區裡叫不出來）：有哪些項目問 Rust、選了哪一項交給 Rust；
+    // 只在畫面上的（錄熱鍵、選字型的小清單）這裡做
+    callback row-menu(int, int) -> SMenus;
+    callback row-command(int, int, string);
+    property <SMenus> menu-now;
+    property <int> menu-field;
+    property <int> menu-row;
+    // 從選單開始錄熱鍵：哪一個欄位、每次加一
+    property <int> record-field: -1;
+    property <int> record-seq;
+    function open-row-menu(field: int, row: int, x: length, y: length) {
+        root.menu-now = root.row-menu(field, row);
+        if (root.menu-now.a.length > 0) {
+            root.menu-field = field;
+            root.menu-row = row;
+            line-menu.show({ x: x - root.absolute-position.x, y: y - root.absolute-position.y });
+        }
+    }
+    function pick-menu(id: string) {
+        if (id == "hotkey.record") {
+            root.record-field = root.menu-field;
+            root.record-seq += 1;
+        } else if (id == "font.add") {
+            root.font-change = -1;
+            root.font-filter("");
+            picker.show();
+        } else if (id == "font.change") {
+            root.font-change = root.menu-row;
+            root.font-filter("");
+            picker.show();
+        } else {
+            root.row-command(root.menu-field, root.menu-row, id);
+        }
+    }
+    line-menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            for m in root.menu-now.a: MenuItem { title: Mn.shown(m.title); enabled: m.enabled; checkable: m.checkable; checked: m.checked; activated => { root.pick-menu(m.id); } }
+            if root.menu-now.b.length > 0: MenuSeparator {}
+            for m in root.menu-now.b: MenuItem { title: Mn.shown(m.title); enabled: m.enabled; checkable: m.checkable; checked: m.checked; activated => { root.pick-menu(m.id); } }
+            if root.menu-now.c.length > 0: MenuSeparator {}
+            for m in root.menu-now.c: MenuItem { title: Mn.shown(m.title); enabled: m.enabled; checkable: m.checkable; checked: m.checked; activated => { root.pick-menu(m.id); } }
+        }
+    }
+    // 總覽前兩欄的寬（視窗寬度變了才重算，同 label-w）
+    property <length> over-name-w: 240px;
+    property <length> over-value-w: 150px;
+    // 播放器、錯誤那兩張表的欄寬
+    property <length> live-w: 130px;
+    // 總覽選到的那一列（整頁重建也留著）
+    property <int> over-cur: 0;
+    // 「新增備用字型…」：打字找、選一個、加入（預設不選任何一個）
+    picker := PopupWindow {
+        x: (root.width - 360px) / 2;
+        y: (root.height - 380px) / 2;
+        width: 360px;
+        height: 380px;
+        close-policy: close-on-click-outside;
+        Rectangle {
+            background: Palette.background;
+            border-width: 1px;
+            border-color: #80808080;
+            border-radius: 6px;
+            VerticalLayout {
+                padding: 12px;
+                spacing: Kit.gap;
+                Text { text: root.text.font-pick; }
+                FocusScope {
+                    height: Kit.row;
+                    focus-on-click: false;
+                    focus-on-tab-navigation: false;
+                    capture-key-pressed(e) => { KStack.catch-undo(e) ? accept : reject }
+                    filter := LineEdit {
+                        width: parent.width;
+                        height: parent.height;
+                        placeholder-text: root.text.font-filter;
+                        edited(v) => {
+                            choices.current-item = -1;
+                            root.font-filter(v);
+                        }
+                    }
+                }
+                choices := StandardListView {
+                    vertical-stretch: 1;
+                    model: root.font-choices;
+                    current-item: -1;
+                }
+                HorizontalLayout {
+                    spacing: Kit.gap;
+                    // 清單裡找不到想要的字型：從這裡進字型管理庫（Android 版沒有）
+                    if root.text.font-manage != "": KButton {
+                        text: root.text.font-manage;
+                        clicked => {
+                            picker.close();
+                            root.font-manage();
+                        }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    KButton {
+                        text: root.text.cancel;
+                        clicked => { picker.close(); }
+                    }
+                    KButton {
+                        text: root.font-change >= 0 ? root.text.font-change : root.text.font-add;
+                        primary: true;
+                        enabled: choices.current-item >= 0;
+                        clicked => {
+                            if (root.font-change >= 0) {
+                                root.font-changed(root.font-field, root.font-change, root.font-choices[choices.current-item].text);
+                            } else {
+                                root.font-added(root.font-field, root.font-choices[choices.current-item].text);
+                            }
+                            picker.close();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    HorizontalLayout {
+        padding: root.narrow ? 12px : 16px;
+        spacing: root.narrow ? 12px : 16px;
+        pagelist := StandardListView {
+            width: root.narrow ? 140px : 180px;
+            model: root.pages;
+            // 不直接綁 current-item：直接設值時清單裡另一個「焦點在哪一項」不跟著動（焦點框會一直停在第一項）；
+            // 換頁一律走 set-current-item（同時移焦點），程式換的頁在下面的 changed 補上
+            init => { self.set-current-item(root.page); }
+            current-item-changed(i) => {
+                root.page = i;
+                root.confirm = -1;
+                root.font-field = -1;
+                root.font-k = -1;
+                root.page-changed(i);
+            }
+        }
+        VerticalLayout {
+            spacing: Kit.gap;
+            sv := ScrollView {
+                vertical-stretch: 1;
+                horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                // 內容就是看得到的寬：不寫的話照內容的最小寬，比較寬時整頁會往右移、右邊被切掉（英文的長標籤）
+                content-width: self.visible-width;
+                VerticalLayout {
+                    // 內容靠上排；多出來的高度留白；寬跟著看得到的寬（長的字換行、不出橫向捲軸）
+                    width: sv.visible-width;
+                    alignment: start;
+                    spacing: Kit.gap;
+                    padding-right: 12px;
+                    padding-left: root.dpad ? 6px : 0px;
+                    padding-top: root.dpad ? 4px : 0px;
+                    for row in root.rows: HorizontalLayout {
+                        spacing: Kit.gap;
+                        for f[j] in row.items: DpStop {
+                          horizontal-stretch: (f.kind == 3 || f.kind == 5 || f.kind == 6 || f.kind == 8 || f.kind == 9 || f.kind == 11 || f.kind == 15 || f.kind == 17 || f.kind == 18 || f.kind == 19 || f.kind == 20) ? 1 : 0;
+                          here: root.dp-idx == f.idx && root.dp-sub == 0 && f.kind != 11;
+                          edit: root.dp-edit;
+                          reveal(y, h) => { root.reveal(y, h); }
+                          HorizontalLayout {
+                            spacing: Kit.gap;
+                            alignment: (f.kind == 3 || f.kind == 5 || f.kind == 6 || f.kind == 8 || f.kind == 9 || f.kind == 11 || f.kind == 15 || f.kind == 17 || f.kind == 18 || f.kind == 19 || f.kind == 20) ? LayoutAlignment.stretch : LayoutAlignment.start;
+                            // 標籤：第一個欄位的在標籤欄；同一列後面的緊貼著自己的欄位
+                            if (f.kind == 0 || f.kind == 2 || f.kind == 4 || f.kind == 7 || f.kind == 8 || f.kind == 10 || f.kind == 14) && j == 0: KMLabel {
+                                width: root.label-w;
+                                text: f.label;
+                                pre: f.lpre;
+                                ch: f.lch;
+                                post: f.lpost;
+                                underline: root.alt-down;
+                                opacity: f.enabled ? 1 : 0.5;
+                            }
+                            if (f.kind == 0 || f.kind == 2 || f.kind == 4 || f.kind == 7 || f.kind == 8 || f.kind == 10 || f.kind == 14) && j > 0 && f.label != "": KMLabel {
+                                text: f.label;
+                                pre: f.lpre;
+                                ch: f.lch;
+                                post: f.lpost;
+                                underline: root.alt-down;
+                                opacity: f.enabled ? 1 : 0.5;
+                            }
+                            if f.kind == 0 || f.kind == 14: ComboBox {
+                                property <int> mseq: root.mn-seq;
+                                changed mseq => { if (root.mn-hit == f.idx) { self.focus(); } }
+                                // 同一列後面的下拉窄一點（線框：大小｜字重）
+                                width: j > 0 ? (root.narrow ? 130px : 170px) : (root.narrow ? 240px : Kit.combo);
+                                height: Kit.row;
+                                enabled: f.enabled;
+                                model: f.options;
+                                current-index: f.index;
+                                selected => {
+                                    if (f.kind == 14) {
+                                        root.role-changed(self.current-index);
+                                    } else {
+                                        root.enum-changed(f.idx, self.current-index);
+                                    }
+                                }
+                            }
+                            if f.kind == 1: CheckBox {
+                                property <int> mseq: root.mn-seq;
+                                changed mseq => {
+                                    // 勾選框切換後這一頁的欄位會重建、這個元件被換掉：不搶焦點（搶了焦點會跟著消失，之後的鍵都收不到）
+                                    if (root.mn-hit == f.idx && self.enabled) {
+                                        root.keep-focus();
+                                        self.checked = !self.checked;
+                                        root.bool-changed(f.idx, self.checked);
+                                    }
+                                }
+                                height: Kit.row;
+                                text: f.label;
+                                enabled: f.enabled;
+                                checked: f.checked;
+                                toggled => { root.keep-focus(); root.bool-changed(f.idx, self.checked); }
+                            }
+                            if f.kind == 2: KNumber {
+                                property <int> mseq: root.mn-seq;
+                                changed mseq => { if (root.mn-hit == f.idx) { self.focus(); } }
+                                value: f.value;
+                                minimum: f.minimum;
+                                maximum: f.maximum;
+                                suffix: f.suffix;
+                                enabled: f.enabled;
+                                edited(v) => { root.int-changed(f.idx, v); }
+                            }
+                            if f.kind == 3: Text {
+                                text: f.label;
+                                wrap: word-wrap;
+                                opacity: 0.75;
+                            }
+                            if f.kind == 7: LineEdit {
+                                property <int> mseq: root.mn-seq;
+                                changed mseq => { if (root.mn-hit == f.idx) { self.focus(); } }
+                                property <int> dseq: root.dp-text-seq;
+                                changed dseq => { if (root.dp-idx == f.idx && root.dp-sub == 0) { self.focus(); } }
+                                width: 320px;
+                                height: Kit.row;
+                                text: f.text;
+                                placeholder-text: f.suffix;
+                                edited(v) => { root.text-changed(f.idx, v); }
+                            }
+                            if f.kind == 8: Text {
+                                text: f.text;
+                                // 至少一列高；字多時照字高——寫死一列的話，頁面要捲動時會壓回一列，長的路徑被切掉
+                                min-height: max(Kit.row, self.preferred-height);
+                                vertical-alignment: center;
+                                wrap: word-wrap;
+                            }
+                            if f.kind == 10: KColor {
+                                property <int> dseq: root.dp-text-seq;
+                                changed dseq => { if (root.dp-idx == f.idx && root.dp-sub == 0) { self.focus(); } }
+                                property <int> mseq: root.mn-seq;
+                                changed mseq => { if (root.mn-hit == f.idx) { self.focus(); } }
+                                swatch: f.swatch;
+                                text: f.text;
+                                placeholder: f.suffix;
+                                enabled: f.enabled;
+                                edited(v) => { root.text-changed(f.idx, v); }
+                            }
+                            if f.kind == 12: HorizontalLayout {
+                                spacing: Kit.gap;
+                                CheckBox {
+                                    width: root.label-w;
+                                    height: Kit.row;
+                                    text: f.label;
+                                    checked: f.checked;
+                                    property <int> mseq: root.mn-seq;
+                                    changed mseq => {
+                                        if (root.mn-hit == f.idx) {
+                                            root.keep-focus();
+                                            self.checked = !self.checked;
+                                            root.bool-changed(f.idx, self.checked);
+                                        }
+                                    }
+                                    toggled => { root.keep-focus(); root.bool-changed(f.idx, self.checked); }
+                                }
+                                DpStop {
+                                    here: root.dp-idx == f.idx && root.dp-sub == 1;
+                                    reveal(y, h) => { root.reveal(y, h); }
+                                    HorizontalLayout {
+                                        KColor {
+                                            property <int> dseq: root.dp-text-seq;
+                                            changed dseq => { if (root.dp-idx == f.idx && root.dp-sub == 1) { self.focus(); } }
+                                            swatch: f.swatch;
+                                            text: f.text;
+                                            placeholder: f.suffix;
+                                            enabled: f.checked;
+                                            edited(v) => { root.text-changed(f.idx, v); }
+                                        }
+                                    }
+                                }
+                            }
+                            if f.kind == 13: KButton {
+                                property <int> mseq: root.mn-seq;
+                                changed mseq => { if (root.mn-hit == f.idx && self.enabled) { root.skin-import(f.idx); } }
+                                text: f.label;
+                                enabled: f.enabled;
+                                clicked => { root.skin-import(f.idx); }
+                            }
+                            // 樣式包能設定的每一欄（lyrics-ui §2 的總覽）：名稱、目前的值、狀態；你設過的右邊有 ↺
+                            if f.kind == 20: VerticalLayout {
+                                spacing: 4px;
+                                property <int> mseq: root.mn-seq;
+                                changed mseq => { if (root.mn-hit == f.idx) { ot.take-focus(); } }
+                                KMLabel {
+                                    text: f.label;
+                                    pre: f.lpre;
+                                    ch: f.lch;
+                                    post: f.lpost;
+                                    underline: root.alt-down;
+                                }
+                                ot := SettingsTable {
+                                    heads: f.options;
+                                    rows: f.table;
+                                    wa: root.over-name-w;
+                                    wb: root.over-value-w;
+                                    current <=> root.over-cur;
+                                    dp-line: root.dp-idx == f.idx && root.dp-sub >= 100 ? root.dp-sub - 100 : -1;
+                                    dp-reveal(y, h) => { root.reveal(y, h); }
+                                    open(k, x, y) => { root.open-row-menu(f.idx, k, x, y); }
+                                    reset(k) => { root.override-reset(f.idx, k); }
+                                }
+                            }
+                            // 只顯示的表格（播放器的連線狀態、最近的錯誤）
+                            if f.kind == 18: VerticalLayout {
+                                spacing: 4px;
+                                Text { text: f.label; }
+                                SettingsTable {
+                                    view-rows: 4;
+                                    heads: f.options;
+                                    rows: f.table;
+                                    hint: f.text;
+                                    wa: f.checked ? 80px : root.live-w * 0.9;
+                                    wb: f.checked ? root.live-w : root.live-w * 1.35;
+                                    // 「播放器版本」的日文最長（132 px）
+                                    wc: f.checked ? root.live-w * 1.3 : max(132px, root.live-w * 0.9);
+                                    open(k, x, y) => { root.open-row-menu(f.idx, k, x, y); }
+                                }
+                            }
+                            if f.kind == 17: Rectangle {
+                                height: 9px;
+                                Rectangle {
+                                    y: 4px;
+                                    height: 1px;
+                                    background: #80808060;
+                                }
+                            }
+                            if f.state != "" && (!root.narrow || f.resettable): DpStop {
+                                here: root.dp-idx == f.idx && root.dp-sub == 90;
+                                reveal(y, h) => { root.reveal(y, h); }
+                                HorizontalLayout {
+                                    KState {
+                                        text: root.narrow ? "" : f.state;
+                                        resettable: f.resettable;
+                                        reset => { root.reset-field(f.idx); }
+                                    }
+                                }
+                            }
+                            // 可收合的組：▸／▾＋標題，收合時右邊是摘要
+                            if f.kind == 15: TouchArea {
+                                height: Kit.row;
+                                clicked => { root.toggle-open(f.idx); }
+                                property <int> mseq: root.mn-seq;
+                                changed mseq => { if (root.mn-hit == f.idx) { root.toggle-open(f.idx); } }
+                                HorizontalLayout {
+                                    spacing: Kit.gap;
+                                    KArrow { open: f.open; }
+                                    Text {
+                                        text: f.label;
+                                        font-weight: 700;
+                                        vertical-alignment: center;
+                                        horizontal-stretch: 1;
+                                        overflow: elide;
+                                    }
+                                    Text {
+                                        text: f.text;
+                                        vertical-alignment: center;
+                                        opacity: 0.7;
+                                    }
+                                }
+                            }
+                            // 一種文字的字型清單：標題列點了展開或收合；展開時每一列可以選（一排按鈕作用在選到的那一列）
+                            if f.kind == 11: VerticalLayout {
+                                spacing: 2px;
+                                padding-left: 20px;
+                                RowPress {
+                                    height: Kit.row;
+                                    property <bool> dp-here: root.dp-idx == f.idx && root.dp-sub == 0;
+                                    changed dp-here => { if (self.dp-here) { root.reveal(self.absolute-position.y, self.height); } }
+                                    // 重建時一開始就有框：等排好版再捲過去（同 DpStop）
+                                    Timer {
+                                        interval: 40ms;
+                                        running: parent.dp-here && DpNav.jump;
+                                        triggered => {
+                                            DpNav.jump = false;
+                                            root.reveal(parent.absolute-position.y, parent.height);
+                                        }
+                                    }
+                                    DpRing { here: parent.dp-here; }
+                                    open(x, y) => {
+                                        root.font-field = f.idx;
+                                        root.font-k = -1;
+                                        root.font-n = f.folders.length;
+                                        root.font-mine = f.checked;
+                                        root.open-row-menu(f.idx, -1, x, y);
+                                    }
+                                    // 點標題：展開或收合，同時選到這種文字（還沒選到哪一列；可以新增）
+                                    clicked => {
+                                        root.font-field = f.idx;
+                                        root.font-k = -1;
+                                        root.font-n = f.folders.length;
+                                        root.font-mine = f.checked;
+                                        root.toggle-open(f.idx);
+                                    }
+                                    HorizontalLayout {
+                                        spacing: Kit.gap;
+                                        KArrow { open: f.open; }
+                                        Text {
+                                            text: f.label;
+                                            font-weight: root.font-field == f.idx ? 700 : 400;
+                                            vertical-alignment: center;
+                                        }
+                                        if !f.open: Text {
+                                            text: f.text;
+                                            vertical-alignment: center;
+                                            opacity: 0.7;
+                                            horizontal-stretch: 1;
+                                            overflow: elide;
+                                        }
+                                    }
+                                }
+                                if f.open: VerticalLayout {
+                                    padding-left: 24px;
+                                    spacing: 0px;
+                                    for d[k] in f.folders: DpStop {
+                                        here: root.dp-idx == f.idx && root.dp-sub == 100 + k;
+                                        reveal(y, h) => { root.reveal(y, h); }
+                                        height: Kit.row;
+                                        border-radius: 4px;
+                                        background: root.font-field == f.idx && root.font-k == k ? Palette.selection-background : (pick.has-hover ? Palette.alternate-background : transparent);
+                                        Text {
+                                            x: 8px;
+                                            text: (k + 1) + ". " + d.path;
+                                            vertical-alignment: center;
+                                            color: root.font-field == f.idx && root.font-k == k ? Palette.selection-foreground : Palette.foreground;
+                                            overflow: elide;
+                                        }
+                                        pick := RowPress {
+                                            function choose() {
+                                                root.font-field = f.idx;
+                                                root.font-k = k;
+                                                root.font-n = f.folders.length;
+                                                root.font-mine = f.checked;
+                                            }
+                                            clicked => { self.choose(); }
+                                            open(x, y) => {
+                                                self.choose();
+                                                root.open-row-menu(f.idx, k, x, y);
+                                            }
+                                        }
+                                    }
+                                    // 清單是空的時候，遙控器停在這一列（新增、重設為預設）
+                                    DpStop {
+                                        here: root.dp-idx == f.idx && root.dp-sub == 99;
+                                        reveal(y, h) => { root.reveal(y, h); }
+                                        height: Kit.row;
+                                        Text {
+                                            x: 8px;
+                                            height: 100%;
+                                            text: (f.folders.length + 1) + ". " + f.suffix;
+                                            vertical-alignment: center;
+                                            opacity: 0.6;
+                                        }
+                                    }
+                                }
+                            }
+                            // 字型清單的一排按鈕：作用在選到的那一列；沒選到時停用（新增只要選到一種文字）
+                            if f.kind == 16: HorizontalLayout {
+                                spacing: Kit.gap;
+                                padding-left: 20px;
+                                alignment: start;
+                                KButton {
+                                    text: root.text.font-add;
+                                    enabled: root.font-field >= 0;
+                                    clicked => {
+                                        root.font-change = -1;
+                                        root.font-filter("");
+                                        picker.show();
+                                    }
+                                }
+                                KButton {
+                                    text: root.text.font-change;
+                                    enabled: root.font-field >= 0 && root.font-k >= 0;
+                                    clicked => {
+                                        root.font-change = root.font-k;
+                                        root.font-filter("");
+                                        picker.show();
+                                    }
+                                }
+                                KButton {
+                                    text: root.text.remove;
+                                    enabled: root.font-field >= 0 && root.font-k >= 0;
+                                    clicked => {
+                                        root.font-removed(root.font-field, root.font-k);
+                                        root.font-k = -1;
+                                    }
+                                }
+                                KButton {
+                                    text: root.text.font-up;
+                                    enabled: root.font-field >= 0 && root.font-k > 0;
+                                    clicked => {
+                                        root.font-moved(root.font-field, root.font-k, -1);
+                                        root.font-k -= 1;
+                                    }
+                                }
+                                KButton {
+                                    text: root.text.font-down;
+                                    enabled: root.font-field >= 0 && root.font-k >= 0 && root.font-k < root.font-n - 1;
+                                    clicked => {
+                                        root.font-moved(root.font-field, root.font-k, 1);
+                                        root.font-k += 1;
+                                    }
+                                }
+                                KButton {
+                                    text: root.text.font-reset;
+                                    enabled: root.font-field >= 0 && root.font-mine;
+                                    clicked => {
+                                        root.font-reset(root.font-field);
+                                        root.font-k = -1;
+                                    }
+                                }
+                            }
+                            // 指定演唱者的顏色（Qt 版 singerColors 清單）：外框＋表頭、固定高度框內捲動（A）；
+                            // 每一列＝名字、色塊＋色碼（直接改）、移除；下面一列輸入名字＋新增。沒有時顯示「（無資料）」
+                            if f.kind == 19: VerticalLayout {
+                                spacing: 4px;
+                                Text { text: f.label; wrap: word-wrap; }
+                                Rectangle {
+                                    height: 5 * Kit.row + 26px;
+                                    border-width: 1px;
+                                    border-color: Palette.border;
+                                    background: Palette.control-background;
+                                    VerticalLayout {
+                                        padding: 1px;
+                                        HorizontalLayout {
+                                            height: 24px;
+                                            spacing: Kit.gap;
+                                            padding-left: 6px;
+                                            Text { width: 180px; text: f.options[0]; font-weight: 700; vertical-alignment: center; }
+                                            Text { horizontal-stretch: 1; text: f.options[1]; font-weight: 700; vertical-alignment: center; }
+                                        }
+                                        Rectangle { height: 1px; background: Palette.border; }
+                                        if f.singers.length == 0: KEmpty { vertical-stretch: 1; hint: f.suffix; }
+                                        ssv := ScrollView {
+                                            content-width: self.visible-width;
+                                            vertical-stretch: 1;
+                                            visible: f.singers.length > 0;
+                                            horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                                            VerticalLayout {
+                                                width: ssv.visible-width;
+                                                alignment: start;
+                                                padding-top: 2px;
+                                                for sg[k] in f.singers: DpStop {
+                                                  here: root.dp-idx == f.idx && root.dp-sub == 100 + k;
+                                                  reveal(y, h) => {
+                                                      if (k * Kit.row < -ssv.content-y) {
+                                                          ssv.content-y = -k * Kit.row;
+                                                      } else if ((k + 1) * Kit.row + 2px > ssv.visible-height - ssv.content-y) {
+                                                          ssv.content-y = ssv.visible-height - (k + 1) * Kit.row - 2px;
+                                                      }
+                                                      root.reveal(ssv.absolute-position.y, ssv.height);
+                                                  }
+                                                  height: Kit.row;
+                                                  HorizontalLayout {
+                                                    spacing: Kit.gap;
+                                                    padding-left: 6px;
+                                                    padding-right: 6px;
+                                                    Text { width: 180px; text: sg.name; vertical-alignment: center; overflow: elide; }
+                                                    KColor {
+                                                        property <int> dseq: root.dp-text-seq;
+                                                        changed dseq => { if (root.dp-idx == f.idx && root.dp-sub == 100 + k) { self.focus(); } }
+                                                        swatch: sg.swatch;
+                                                        text: sg.color;
+                                                        edited(v) => { root.singer-color(f.idx, k, v); }
+                                                    }
+                                                    Rectangle { horizontal-stretch: 1; }
+                                                    KButton {
+                                                        text: root.text.remove;
+                                                        clicked => { root.singer-remove(f.idx, k); }
+                                                    }
+                                                  }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                DpStop {
+                                  here: root.dp-idx == f.idx && root.dp-sub == 50;
+                                  reveal(y, h) => { root.reveal(y, h); }
+                                  HorizontalLayout {
+                                    alignment: start;
+                                    spacing: Kit.gap;
+                                    sname := LineEdit {
+                                        property <int> dseq: root.dp-text-seq;
+                                        changed dseq => { if (root.dp-idx == f.idx && root.dp-sub == 50) { self.focus(); } }
+                                        width: 180px;
+                                        height: Kit.row;
+                                        placeholder-text: f.options[0];
+                                        // 在這一格按 Enter 是加入，不按「確定」
+                                        changed has-focus => { root.adding-name = self.has-focus; }
+                                        accepted => {
+                                            if (self.text != "") {
+                                                root.singer-add(f.idx, self.text);
+                                                self.text = "";
+                                            }
+                                        }
+                                    }
+                                    KButton {
+                                        text: root.text.add;
+                                        enabled: sname.text != "";
+                                        clicked => {
+                                            root.singer-add(f.idx, sname.text);
+                                            sname.text = "";
+                                        }
+                                    }
+                                  }
+                                }
+                            }
+                            if f.kind == 5: VerticalLayout {
+                                spacing: 4px;
+                                Text { text: f.label; }
+                                for d[k] in f.folders: DpStop {
+                                  here: root.dp-idx == f.idx && root.dp-sub == 100 + k;
+                                  reveal(y, h) => { root.reveal(y, h); }
+                                  HorizontalLayout {
+                                    spacing: Kit.gap;
+                                    Text {
+                                        text: d.path;
+                                        horizontal-stretch: 1;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                        RowPress { open(x, y) => { root.open-row-menu(f.idx, k, x, y); } }
+                                    }
+                                    CheckBox {
+                                        height: Kit.row;
+                                        text: root.text.recursive;
+                                        checked: d.recursive;
+                                        toggled => { root.folder-recursive(f.idx, k, self.checked); }
+                                    }
+                                    if !Kit.touch: KButton {
+                                        text: root.text.open-folder;
+                                        clicked => { root.folder-open(f.idx, k); }
+                                    }
+                                    KButton {
+                                        text: root.text.up;
+                                        enabled: k > 0;
+                                        clicked => { root.folder-moved(f.idx, k, -1); }
+                                    }
+                                    KButton {
+                                        text: root.text.down;
+                                        enabled: k < f.folders.length - 1;
+                                        clicked => { root.folder-moved(f.idx, k, 1); }
+                                    }
+                                    KButton {
+                                        text: root.text.remove;
+                                        clicked => { root.folder-remove(f.idx, k); }
+                                    }
+                                  }
+                                }
+                                HorizontalLayout {
+                                    alignment: start;
+                                    DpStop {
+                                        here: root.dp-idx == f.idx && root.dp-sub == 50;
+                                        reveal(y, h) => { root.reveal(y, h); }
+                                        HorizontalLayout {
+                                            KButton {
+                                                text: root.text.add;
+                                                clicked => { root.folder-add(f.idx); }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            if f.kind == 6: VerticalLayout {
+                                spacing: 4px;
+                                for d[k] in f.folders: DpStop {
+                                  here: root.dp-idx == f.idx && root.dp-sub == 100 + k;
+                                  reveal(y, h) => { root.reveal(y, h); }
+                                  HorizontalLayout {
+                                    spacing: Kit.gap;
+                                    Rectangle {
+                                        height: Kit.row;
+                                        horizontal-stretch: 1;
+                                        CheckBox {
+                                            width: 100%;
+                                            height: 100%;
+                                            text: d.path;
+                                            checked: d.recursive;
+                                            toggled => { root.order-toggled(f.idx, k, self.checked); }
+                                        }
+                                        order-press := RowPress {
+                                            width: 100%;
+                                            height: 100%;
+                                            // 拖開了就不算點
+                                            clicked => {
+                                                if (abs((self.mouse-y - self.pressed-y) / 1px) <= self.height / 2px) {
+                                                    root.order-toggled(f.idx, k, !d.recursive);
+                                                }
+                                            }
+                                            open(x, y) => { root.open-row-menu(f.idx, k, x, y); }
+                                            dropped(n) => {
+                                                if (n != 0) { root.order-moved(f.idx, k, n); }
+                                            }
+                                        }
+                                        // 拖曳中：落點的線
+                                        if order-press.drag-to != 0: Rectangle {
+                                            y: order-press.drag-to * (parent.height + 4px) + (order-press.drag-to > 0 ? parent.height : 0px) - 1px;
+                                            height: 2px;
+                                            background: Palette.accent-background;
+                                        }
+                                    }
+                                    KButton {
+                                        text: root.text.up;
+                                        enabled: k > 0;
+                                        clicked => { root.order-moved(f.idx, k, -1); }
+                                    }
+                                    KButton {
+                                        text: root.text.down;
+                                        enabled: k < f.folders.length - 1;
+                                        clicked => { root.order-moved(f.idx, k, 1); }
+                                    }
+                                  }
+                                }
+                            }
+                            if f.kind == 9 && root.confirm != f.idx: HorizontalLayout {
+                                alignment: start;
+                                KButton {
+                                    text: f.label;
+                                    enabled: f.enabled;
+                                    clicked => { root.confirm = f.idx; }
+                                    property <int> mseq: root.mn-seq;
+                                    changed mseq => { if (root.mn-hit == f.idx && self.enabled) { root.confirm = f.idx; } }
+                                }
+                            }
+                            if f.kind == 9 && root.confirm == f.idx: HorizontalLayout {
+                                spacing: Kit.gap;
+                                Text {
+                                    text: f.suffix;
+                                    horizontal-stretch: 1;
+                                    vertical-alignment: center;
+                                    wrap: word-wrap;
+                                }
+                                DpStop {
+                                    here: root.dp-idx == f.idx && root.dp-sub == 60;
+                                    reveal(y, h) => { root.reveal(y, h); }
+                                    HorizontalLayout {
+                                        KButton {
+                                            text: f.text != "" ? f.text : root.text.clear-confirm;
+                                            clicked => {
+                                                root.confirm = -1;
+                                                root.clear-records(f.idx);
+                                            }
+                                        }
+                                    }
+                                }
+                                DpStop {
+                                    here: root.dp-idx == f.idx && root.dp-sub == 61;
+                                    reveal(y, h) => { root.reveal(y, h); }
+                                    HorizontalLayout {
+                                        KButton {
+                                            text: root.text.cancel;
+                                            primary: true;
+                                            clicked => { root.confirm = -1; }
+                                        }
+                                    }
+                                }
+                            }
+                            if f.kind == 4: HorizontalLayout {
+                                spacing: 6px;
+                                rec := FocusScope {
+                                    width: 220px;
+                                    height: Kit.row;
+                                    // 右鍵選單的「錄製」
+                                    property <int> rseq: root.record-seq;
+                                    changed rseq => { if (root.record-field == f.idx) { rec.focus(); } }
+                                    // 錄製中：視窗層的換頁鍵不先攔（Ctrl+Tab、Ctrl+PgDn 也要錄得到）
+                                    changed has-focus => { root.recording = self.has-focus; }
+                                    key-pressed(e) => {
+                                        if (e.text == Key.Escape) {
+                                            self.clear-focus();
+                                            return accept;
+                                        }
+                                        root.hotkey-pressed(f.idx, e.text, e.modifiers.control, e.modifiers.alt, e.modifiers.shift, e.modifiers.meta);
+                                        return accept;
+                                    }
+                                    Rectangle {
+                                        border-width: rec.has-focus ? 2px : 1px;
+                                        border-color: rec.has-focus ? #2f6fb0 : #80808080;
+                                        border-radius: 4px;
+                                        Text {
+                                            text: rec.has-focus ? root.text.recording : f.text;
+                                            vertical-alignment: center;
+                                            horizontal-alignment: center;
+                                        }
+                                        RowPress {
+                                            clicked => { rec.focus(); }
+                                            open(x, y) => { root.open-row-menu(f.idx, 0, x, y); }
+                                        }
+                                    }
+                                }
+                                KButton {
+                                    text: root.text.clear;
+                                    clicked => { root.hotkey-cleared(f.idx); }
+                                }
+                            }
+                          }
+                        }
+                        // 墊塊：多出來的寬給它（欄位不被拉寬）
+                        Rectangle {
+                            // 只有一個會拉寬的欄位（說明、分隔線、清單）時不用墊
+                            horizontal-stretch: row.items.length == 1 && (row.items[0].kind == 3 || row.items[0].kind == 5 || row.items[0].kind == 6 || row.items[0].kind == 8 || row.items[0].kind == 9 || row.items[0].kind == 11 || row.items[0].kind == 15 || row.items[0].kind == 17 || row.items[0].kind == 18 || row.items[0].kind == 20) ? 0 : 1;
+                        }
+                    }
+                }
+            }
+            Text {
+                text: root.text.message;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: Kit.gap;
+                DpStop {
+                    here: root.dp-idx == -3;
+                    HorizontalLayout {
+                        KButton {
+                            text: root.text.cancel;
+                            clicked => { root.cancel(); }
+                        }
+                    }
+                }
+                DpStop {
+                    here: root.dp-idx == -2;
+                    HorizontalLayout {
+                        KButton {
+                            text: root.text.ok;
+                            primary: true;
+                            clicked => { root.ok(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// 桌面上的設定視窗：只是 SettingsBody 外面包一層視窗（屬性與回呼原樣轉接，Rust 端的 API 不變）
+export component SettingsWindow inherits KDialog {
+    // Alt＋字母由下面的 capture-key-pressed 經 Rust 的 mnemonic() 處理（文字框裡也按得到）
+    own-mnemonics: true;
+    // 視窗與工作列的圖示（程式自己的；否則會是預設圖示）
+
+    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+
+    title: root.text.title;
+
+    preferred-width: 860px;
+
+    preferred-height: 600px;
+
+    min-width: max(720px, root.body-min-width);
+
+    min-height: max(480px, root.body-min-height);
+    in property <SettingsText> text <=> b.text;
+    in property <[StandardListViewItem]> pages <=> b.pages;
+    in-out property <int> page <=> b.page;
+    in property <[SRow]> rows <=> b.rows;
+    in-out property <int> confirm <=> b.confirm;
+    in-out property <int> font-field <=> b.font-field;
+    in-out property <int> font-k <=> b.font-k;
+    in-out property <int> font-n <=> b.font-n;
+    in-out property <bool> font-mine <=> b.font-mine;
+    in property <[StandardListViewItem]> font-choices <=> b.font-choices;
+    // Alt＋字母（PV-443）：字母交給 Rust 找這一頁按得到的欄位（找到回 true、設好 mn-hit／mn-seq）
+    in-out property <int> mn-hit <=> b.mn-hit;
+    in-out property <int> mn-seq <=> b.mn-seq;
+    callback mnemonic(string) -> bool;
+    callback page-changed(int);
+    callback enum-changed(int, int);
+    callback bool-changed(int, bool);
+    callback int-changed(int, int);
+    callback text-changed(int, string);
+    callback reset-field(int);
+    callback role-changed(int);
+    callback toggle-open(int);
+    callback hotkey-pressed(int, string, bool, bool, bool, bool);
+    callback hotkey-cleared(int);
+    callback folder-add(int);
+    callback folder-recursive(int, int, bool);
+    callback folder-remove(int, int);
+    // 往上（-1）往下（+1）移、開啟所在資料夾
+    callback folder-moved(int, int, int);
+    callback folder-open(int, int);
+    // 演唱者顏色表（kind 19）：新增（名字）、改某一列的色碼、移除某一列
+    callback singer-add(int, string);
+    callback singer-color(int, int, string);
+    callback singer-remove(int, int);
+    callback order-toggled(int, int, bool);
+    callback order-moved(int, int, int);
+    callback clear-records(int);
+    callback override-reset(int, int);
+    // 清單一列的右鍵選單：有哪些項目、選了哪一項
+    callback row-menu(int, int) -> SMenus;
+    callback row-command(int, int, string);
+    callback skin-import(int);
+    callback font-added(int, string);
+    callback font-removed(int, int);
+    // 變更字型…：第幾個換成別的
+    callback font-changed(int, int, string);
+    callback font-moved(int, int, int);
+    callback font-reset(int);
+    callback font-filter(string);
+    // 「管理字型…」（字型風格那一列）：打開字型管理庫
+    callback font-manage();
+    callback ok();
+    callback cancel();
+    // 打開時鍵盤焦點照舊落在分頁清單（SettingsBody 自己轉給 pagelist）
+    forward-focus: keys;
+    // 視窗層的鍵（lyrics-ui §1）：Enter＝確定、Esc＝取消、Ctrl+Tab／Ctrl+PgDn 下一頁、
+    // Ctrl+Shift+Tab／Ctrl+PgUp 上一頁（到頭繞回另一頭）。欄位自己吃掉的鍵（打字、錄熱鍵）不會到這裡。
+    keys := FocusScope {
+        forward-focus: b;
+        key-pressed(e) => {
+            // 「清除…」的確認開著時先收掉它（它的預設按鈕是「取消」），不關整個視窗
+            let asking = root.confirm >= 0;
+            if (e.text == Key.Escape) {
+                if (asking) { root.confirm = -1; } else { root.cancel(); }
+                return accept;
+            }
+            if (e.text == Key.Return && !e.modifiers.control && !e.modifiers.alt) {
+                if (asking) { root.confirm = -1; } else { root.ok(); }
+                return accept;
+            }
+            reject
+        }
+        // Alt 按著（標籤的字母加底線；PV-443）
+        property <bool> alt;
+        capture-key-released(e) => {
+            if (e.text == Key.Alt) {
+                self.alt = false;
+            }
+            reject
+        }
+        // 換頁的 Ctrl 組合鍵先攔：分頁清單、捲動區會自己吃掉 PgUp／PgDn（測試抓到 Ctrl+PgDn 沒換頁）
+        capture-key-pressed(e) => {
+            // Alt＋字母（PV-443）：這一頁有那個字母的欄位才吃掉（Alt+F4 之類照舊交給系統）；錄熱鍵時不攔
+            if (e.text == Key.Alt) {
+                self.alt = true;
+                return reject;
+            }
+            if (!e.modifiers.alt) {
+                self.alt = false;
+            }
+            if (e.modifiers.alt && !e.modifiers.control && !b.recording && root.mnemonic(e.text)) {
+                return accept;
+            }
+            if (e.modifiers.control && root.pages.length > 0 && !b.recording) {
+                if ((e.text == Key.Tab && !e.modifiers.shift) || e.text == Key.PageDown) {
+                    root.page = Math.mod(root.page + 1, root.pages.length);
+                    root.page-changed(root.page);
+                    return accept;
+                }
+                if (e.text == Key.Backtab || (e.text == Key.Tab && e.modifiers.shift) || e.text == Key.PageUp) {
+                    root.page = Math.mod(root.page - 1 + root.pages.length, root.pages.length);
+                    root.page-changed(root.page);
+                    return accept;
+                }
+            }
+            reject
+        }
+    b := SettingsBody {
+        changed adding-name => { root.own-enter = self.adding-name; }
+        width: 100%;
+        height: 100%;
+        alt-down: keys.alt;
+        keep-focus => { keys.focus(); }
+        page-changed(a0) => { root.page-changed(a0); }
+        enum-changed(a0, a1) => { root.enum-changed(a0, a1); }
+        bool-changed(a0, a1) => { root.bool-changed(a0, a1); }
+        int-changed(a0, a1) => { root.int-changed(a0, a1); }
+        text-changed(a0, a1) => { root.text-changed(a0, a1); }
+        reset-field(a0) => { root.reset-field(a0); }
+        role-changed(a0) => { root.role-changed(a0); }
+        toggle-open(a0) => { root.toggle-open(a0); }
+        hotkey-pressed(a0, a1, a2, a3, a4, a5) => { root.hotkey-pressed(a0, a1, a2, a3, a4, a5); }
+        hotkey-cleared(a0) => { root.hotkey-cleared(a0); }
+        folder-add(a0) => { root.folder-add(a0); }
+        folder-recursive(a0, a1, a2) => { root.folder-recursive(a0, a1, a2); }
+        folder-remove(a0, a1) => { root.folder-remove(a0, a1); }
+        folder-moved(a0, a1, a2) => { root.folder-moved(a0, a1, a2); }
+        folder-open(a0, a1) => { root.folder-open(a0, a1); }
+        singer-add(a0, a1) => { root.singer-add(a0, a1); }
+        singer-color(a0, a1, a2) => { root.singer-color(a0, a1, a2); }
+        singer-remove(a0, a1) => { root.singer-remove(a0, a1); }
+        order-toggled(a0, a1, a2) => { root.order-toggled(a0, a1, a2); }
+        order-moved(a0, a1, a2) => { root.order-moved(a0, a1, a2); }
+        clear-records(a0) => { root.clear-records(a0); }
+        override-reset(a0, a1) => { root.override-reset(a0, a1); }
+        row-menu(a0, a1) => { root.row-menu(a0, a1) }
+        row-command(a0, a1, a2) => { root.row-command(a0, a1, a2); }
+        skin-import(a0) => { root.skin-import(a0); }
+        font-added(a0, a1) => { root.font-added(a0, a1); }
+        font-removed(a0, a1) => { root.font-removed(a0, a1); }
+        font-changed(a0, a1, a2) => { root.font-changed(a0, a1, a2); }
+        font-moved(a0, a1, a2) => { root.font-moved(a0, a1, a2); }
+        font-reset(a0) => { root.font-reset(a0); }
+        font-filter(a0) => { root.font-filter(a0); }
+        font-manage => { root.font-manage(); }
+        ok => { root.ok(); }
+        cancel => { root.cancel(); }
+    }
+    }
+}

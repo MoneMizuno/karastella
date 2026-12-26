@@ -1,0 +1,463 @@
+// Studio Rust 版的「匯出歌詞」對話框（design/dialogs §3；Qt 版 apps/karastella_studio/export.py 的 ExportDialog）。
+// 欄位照 Qt 版；字由 Rust 照 Qt 版的翻譯填（Slint 沒有助記符，標籤拿掉「(&F)」）。選項一改就叫 changed，Rust 試寫一次、
+// 把會失去的與提示填回 summary；被擋下或沒有工作目錄時 can-export 是 false。
+// 版面：元件 32 px、標籤欄 200 px、下拉 280 px；欄位分三組，
+// 「格式細節」預設收合（Qt 版是一張平的表單；Rust 版列數多，照 §8 分組）。
+//   ┌ 匯出歌詞 ───────────────────────────────────────────┐
+//   │ （快速匯出改開對話框時的原因） │
+//   │ 輸出 │
+//   │ 預設組： [（不套用） ▾] │
+//   │ 格式： [LRC（A2） ▾] │
+//   │ 檔案： [D:\…\歌.lrc ] [瀏覽…] │
+//   │ 內容 │
+//   │ 讀音： [照原檔 ▾] │
+//   │ 翻譯： [另存一個檔 ▾] │
+//   │ 要輸出的軌： […… ▾] │
+//   │ 演唱者前綴： […… ▾] │
+//   │ （隨格式出現：讀音以括號內嵌、雙行冗餘摺疊、同時歌詞軌、翻譯與假名行、強調輸出成粗體）│
+//   │ ▸ 格式細節 UTF-8・LF・小數 2 位 │
+//   │ （展開：小數位數、編碼、加 BOM、換行、行尾空格、全曲偏移、把樁寫成暫存標籤； │
+//   │ 隨格式出現：修正播放器讀不了的寫法、寫出語言標記、樣式、卡拉 OK 效果、行尾空白）│
+//   │ ☐ 設為主要輸出（「匯出」Ctrl+E 寫到這裡） │
+//   │ ┌ 會失去的與提示 ─────────────────────────────────┐ │
+//   │ └─────────────────────────────────────────────┘ │
+//   │ [匯出] [取消] │
+//   └─────────────────────────────────────────────────┘
+import { ComboBox, LineEdit, CheckBox, TextEdit, ScrollView, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KLabel, KBuddy, KNumber, KButton, KArrow, KCheck, Mn, KTipBody } from "kit.slint";
+
+// 一列：標籤＋下拉（下拉固定寬、不撐滿）
+component ComboRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <[string]> model;
+    in-out property <int> current-index;
+    in property <bool> enabled: true;
+    // 下拉右邊的按鈕（空的時候沒有；預設組旁的「儲存為慣用設定…」）
+    in property <string> button;
+    callback selected();
+    callback button-clicked();
+    spacing: Kit.gap;
+    alignment: start;
+    // 標籤帶助記符：Alt＋字母把焦點移到下拉（同 Qt 的 QFormLayout.addRow；PV-502）
+    KBuddy {
+        text: root.label;
+        enabled: root.enabled;
+        buddy-focused: cb.has-focus;
+        jump => { cb.focus(); }
+    }
+    cb := ComboBox {
+        // 右邊有按鈕時窄一點，按鈕的字（各語言長短不同）才放得下
+        width: root.button == "" ? Kit.combo : 200px;
+        height: Kit.row;
+        model: root.model;
+        enabled: root.enabled;
+        current-index <=> root.current-index;
+        selected => { root.selected(); }
+    }
+    if root.button != "": KButton {
+        text: root.button;
+        clicked => { root.button-clicked(); }
+    }
+}
+
+// 一列：標籤欄空著＋勾選
+component CheckRow inherits HorizontalLayout {
+    in property <string> text;
+    in-out property <bool> checked;
+    in property <bool> enabled: true;
+    // 滑鼠停著時的說明（空的＝沒有）
+    in property <string> tip;
+    callback toggled();
+    spacing: Kit.gap;
+    alignment: start;
+    Rectangle { width: Kit.label; }
+    KCheck {
+        height: Kit.row;
+        text: root.text;
+        enabled: root.enabled;
+        checked <=> root.checked;
+        toggled => { root.toggled(); }
+        if !Kit.touch && root.tip != "": Tooltip { KTipBody { text: root.tip; } }
+    }
+}
+
+// 隨格式出現的一列（design/dialogs §3.1；Qt 版 _extra_options）：勾選或下拉，由 Rust 照格式給
+export struct ExportExtra {
+    key: string,
+    label: string,
+    combo: bool,
+    items: [string],
+    index: int,
+    checked: bool,
+    // 滑鼠停著時的說明（空的＝沒有）
+    tip: string,
+    enabled: bool,
+    // 數字框（外掛格式的整數選項）
+    number: bool,
+    value: int,
+    minimum: int,
+    maximum: int,
+    // 值固定、不能改；`own` 是你原本勾的（解開時放回）
+    fixed: bool,
+    own: bool,
+}
+
+export component ExtraRow inherits VerticalLayout {
+    in property <ExportExtra> item;
+    callback set(string, int);
+    if root.item.combo: ComboRow {
+        label: root.item.label;
+        model: root.item.items;
+        current-index: root.item.index;
+        enabled: root.item.enabled;
+        selected => { root.set(root.item.key, self.current-index); }
+    }
+    if root.item.number: HorizontalLayout {
+        spacing: Kit.gap;
+        alignment: start;
+        KBuddy {
+            text: root.item.label;
+            enabled: root.item.enabled;
+            buddy-focused: num.editing;
+            jump => { num.focus(); }
+        }
+        num := KNumber {
+            value: root.item.value;
+            minimum: root.item.minimum;
+            maximum: root.item.maximum;
+            enabled: root.item.enabled;
+            edited(v) => { root.set(root.item.key, v); }
+        }
+    }
+    if !root.item.combo && !root.item.number: CheckRow {
+        text: root.item.label;
+        tip: root.item.tip;
+        checked: root.item.checked;
+        enabled: root.item.enabled;
+        toggled => { root.set(root.item.key, self.checked ? 1 : 0); }
+    }
+}
+
+// 組的標題（粗體一列）
+component GroupTitle inherits Text {
+    height: Kit.row;
+    font-weight: 700;
+    vertical-alignment: center;
+}
+
+export component StudioExportDialog inherits KDialog {
+    // 視窗與工作列的圖示（程式自己的；否則會是預設圖示）
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 640px;
+    preferred-height: 720px;
+    min-width: max(560px, root.body-min-width);
+    min-height: max(420px, root.body-min-height);
+    // 快速匯出改開對話框時的原因（空的時候不顯示）
+    in property <string> reason;
+    // 欄名：格式、檔案、編碼、加 BOM、換行、全曲偏移、把樁寫成暫存標籤、瀏覽…、匯出、取消、
+    // 讀音、翻譯、要輸出的軌、小數位數、演唱者前綴、行尾守護空格、預設組、設為主要輸出
+    in property <[string]> labels: ["格式：", "檔案：", "編碼：", "加 BOM", "換行：", "全曲偏移：", "把樁寫成暫存標籤（施工中，99:59.99）", "瀏覽…", "匯出", "取消",
+        "讀音：", "翻譯：", "要輸出的軌：", "小數位數：", "演唱者前綴：", "行尾結尾標籤後加空格", "預設組：", "設為主要輸出"];
+    // 組的標題：輸出、內容、格式細節
+    in property <[string]> groups: ["輸出", "內容", "格式細節"];
+    // 「格式細節」展開了沒（預設收合；收合時標題右邊是摘要）
+    in-out property <bool> details-open: false;
+    // 展開或收合了（Rust 記進介面狀態，下次照舊）
+    callback details-toggled(bool);
+    in property <[string]> presets;
+    in-out property <int> preset-index;
+    // 慣用輸出設定（Rust 版藍圖，還沒確認）：預設組旁的按鈕與下面一句帶入順序（空的時候沒有）
+    in property <string> store-text;
+    in property <string> layers-note;
+    callback store-habit();
+    in property <[string]> readings;
+    in-out property <int> reading-index;
+    in property <[string]> translations;
+    in-out property <int> translation-index;
+    in property <[string]> tracks;
+    // 每一項的值（auto、all、track:<軌 id>；和 tracks 一一對應）
+    in property <[string]> tracks-keys;
+    in-out property <int> tracks-index;
+    in property <bool> tracks-enabled;
+    in property <[string]> decimals;
+    in-out property <int> decimals-index;
+    in property <bool> decimals-enabled;
+    in property <[string]> prefixes;
+    in-out property <int> prefix-index;
+    in-out property <bool> guard;
+    in property <bool> guard-enabled;
+    in-out property <bool> set-main;
+    callback preset-changed();
+    in property <[string]> formats;
+    in-out property <int> format-index;
+    in-out property <string> path;
+    in property <[string]> encodings;
+    in-out property <int> encoding-index;
+    // WebVTT 只有 UTF-8：不能改
+    in property <bool> encoding-enabled: true;
+    in-out property <bool> bom;
+    in property <[string]> newlines;
+    in-out property <int> newline-index;
+    in property <[string]> offsets;
+    in-out property <int> offset-index;
+    in property <bool> offset-enabled;
+    in-out property <bool> stake;
+    in property <bool> stake-enabled;
+    in property <string> stake-tip;
+    // 隨格式出現的選項：放在「內容」組的、放在「格式細節」的（不適用的不在清單裡）
+    in property <[ExportExtra]> extras-content;
+    in property <[ExportExtra]> extras-details;
+    callback extra-set(string, int);
+    in property <string> summary;
+    // 擋下匯出時：關掉對話框、選到第一個有問題的位置
+    in property <bool> can-jump;
+    in property <string> jump-text;
+    callback jump();
+    // 沒有能用的工作目錄：當場變更（dialogs §1）
+    in property <bool> need-workdir;
+    in property <string> workdir-text;
+    callback change-workdir();
+    in property <bool> can-export;
+    callback format-changed();
+    callback changed();
+    callback browse();
+    callback do-export();
+    callback cancel();
+
+    // 收合時標題右邊的摘要：編碼・換行（・小數位數）
+    property <string> details-summary: root.encodings[root.encoding-index] + (root.bom ? "+BOM" : "") + "・" + root.newlines[root.newline-index]
+        + (root.decimals-enabled ? "・" + root.decimals[root.decimals-index] : "");
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        sv := ScrollView {
+            vertical-stretch: 1;
+            // 只上下捲（內容跟著可見的寬排；不出現左右的捲軸）
+            content-width: self.visible-width;
+            VerticalLayout {
+                width: sv.visible-width;
+                alignment: start;
+                spacing: Kit.gap;
+                padding-right: 12px;
+                if root.reason != "": Text {
+                    text: root.reason;
+                    wrap: word-wrap;
+                }
+                GroupTitle { text: root.groups[0]; }
+                ComboRow {
+                    label: root.labels[16];
+                    model: root.presets;
+                    current-index <=> root.preset-index;
+                    button: root.store-text;
+                    selected => { root.preset-changed(); }
+                    button-clicked => { root.store-habit(); }
+                }
+                if root.layers-note != "": HorizontalLayout {
+                    spacing: Kit.gap;
+                    Rectangle { width: Kit.label; }
+                    Text {
+                        horizontal-stretch: 1;
+                        text: root.layers-note;
+                        wrap: word-wrap;
+                        font-size: 12px;
+                        opacity: 0.75;
+                    }
+                }
+                ComboRow {
+                    label: root.labels[0];
+                    model: root.formats;
+                    current-index <=> root.format-index;
+                    selected => { root.format-changed(); }
+                }
+                HorizontalLayout {
+                    spacing: Kit.gap;
+                    KBuddy {
+                        text: root.labels[1];
+                        buddy-focused: path-edit.has-focus;
+                        jump => { path-edit.focus(); }
+                    }
+                    path-edit := LineEdit {
+                        height: Kit.row;
+                        horizontal-stretch: 1;
+                        text <=> root.path;
+                        accessible-label: Mn.shown(root.labels[1]);
+                        edited => { root.changed(); }
+                    }
+                    KButton {
+                        text: root.labels[7];
+                        clicked => { root.browse(); }
+                    }
+                }
+                Rectangle { height: Kit.group-gap - Kit.gap; }
+                GroupTitle { text: root.groups[1]; }
+                ComboRow {
+                    label: root.labels[10];
+                    model: root.readings;
+                    current-index <=> root.reading-index;
+                    selected => { root.changed(); }
+                }
+                ComboRow {
+                    label: root.labels[11];
+                    model: root.translations;
+                    current-index <=> root.translation-index;
+                    selected => { root.changed(); }
+                }
+                ComboRow {
+                    label: root.labels[12];
+                    model: root.tracks;
+                    enabled: root.tracks-enabled;
+                    current-index <=> root.tracks-index;
+                    selected => { root.changed(); }
+                }
+                ComboRow {
+                    label: root.labels[14];
+                    model: root.prefixes;
+                    current-index <=> root.prefix-index;
+                    selected => { root.changed(); }
+                }
+                for x in root.extras-content: ExtraRow {
+                    item: x;
+                    set(k, v) => { root.extra-set(k, v); }
+                }
+                Rectangle { height: Kit.group-gap - Kit.gap; }
+                details-head := FocusScope {
+                    height: Kit.row;
+                    accessible-role: button;
+                    accessible-label: root.groups[2];
+                    accessible-expandable: true;
+                    accessible-expanded: root.details-open;
+                    accessible-action-default => { self.toggle(); }
+                    accessible-action-expand => { self.toggle(); }
+                    function toggle() {
+                        root.details-open = !root.details-open;
+                        root.details-toggled(root.details-open);
+                    }
+                    key-pressed(e) => {
+                        // 空白鍵、Enter 展開或收合；→ 展開、← 收合。Enter 不往上給預設按鈕：想展開的人會直接匯出
+                        if (((e.text == " " || e.text == Key.Return) && !e.repeat) || (e.text == Key.RightArrow && !root.details-open)
+                            || (e.text == Key.LeftArrow && root.details-open)) {
+                            self.toggle();
+                            return accept;
+                        }
+                        reject
+                    }
+                    Rectangle {
+                        border-radius: 3px;
+                        border-width: details-head.has-focus ? 1px : 0px;
+                        border-color: Palette.accent-background;
+                    }
+                    TouchArea {
+                        clicked => {
+                            details-head.focus();
+                            details-head.toggle();
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: Kit.gap;
+                        KArrow { open: root.details-open; }
+                        Text {
+                            text: root.groups[2];
+                            font-weight: 700;
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                            overflow: elide;
+                        }
+                        if !root.details-open: Text {
+                            text: root.details-summary;
+                            vertical-alignment: center;
+                            opacity: 0.7;
+                        }
+                    }
+                }
+                if root.details-open: VerticalLayout {
+                    spacing: Kit.gap;
+                    ComboRow {
+                        label: root.labels[13];
+                        model: root.decimals;
+                        enabled: root.decimals-enabled;
+                        current-index <=> root.decimals-index;
+                        selected => { root.changed(); }
+                    }
+                    ComboRow {
+                        label: root.labels[2];
+                        model: root.encodings;
+                        enabled: root.encoding-enabled;
+                        current-index <=> root.encoding-index;
+                        selected => { root.changed(); }
+                    }
+                    CheckRow {
+                        text: root.labels[3];
+                        checked <=> root.bom;
+                        toggled => { root.changed(); }
+                    }
+                    ComboRow {
+                        label: root.labels[4];
+                        model: root.newlines;
+                        current-index <=> root.newline-index;
+                        selected => { root.changed(); }
+                    }
+                    CheckRow {
+                        text: root.labels[15];
+                        enabled: root.guard-enabled;
+                        checked <=> root.guard;
+                        toggled => { root.changed(); }
+                    }
+                    ComboRow {
+                        label: root.labels[5];
+                        model: root.offsets;
+                        enabled: root.offset-enabled;
+                        current-index <=> root.offset-index;
+                        selected => { root.changed(); }
+                    }
+                    CheckRow {
+                        text: root.labels[6];
+                        enabled: root.stake-enabled;
+                        tip: root.stake-tip;
+                        checked <=> root.stake;
+                        toggled => { root.changed(); }
+                    }
+                    for x in root.extras-details: ExtraRow {
+                        item: x;
+                        set(k, v) => { root.extra-set(k, v); }
+                    }
+                }
+                Rectangle { height: Kit.group-gap - Kit.gap; }
+                CheckRow {
+                    text: root.labels[17];
+                    checked <=> root.set-main;
+                }
+            }
+        }
+        TextEdit {
+            height: 96px;
+            read-only: true;
+            text: root.summary;
+            accessible-label: "summary";
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: Kit.gap;
+            if root.can-jump: KButton {
+                text: root.jump-text;
+                clicked => { root.jump(); }
+            }
+            if root.need-workdir: KButton {
+                text: root.workdir-text;
+                clicked => { root.change-workdir(); }
+            }
+            KButton {
+                text: root.labels[8];
+                primary: true;
+                enabled: root.can-export;
+                clicked => { root.do-export(); }
+            }
+            KButton {
+                text: root.labels[9];
+                clicked => { root.cancel(); }
+            }
+        }
+    }
+}

@@ -1,0 +1,24 @@
+{
+  "ext": "srt",
+  "losses": [
+    {
+      "code": "loss.pair_time",
+      "count": 3,
+      "positions": [
+        {
+          "line": 4,
+          "track": 14
+        },
+        {
+          "line": 8,
+          "track": 14
+        },
+        {
+          "line": 12,
+          "track": 14
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

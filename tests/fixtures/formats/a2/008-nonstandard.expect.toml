@@ -1,0 +1,7 @@
+format = "dot"
+read_as = "a2"
+roundtrip = "lossless"
+[[write]]
+id = "a2"
+to = "a2"
+decimals = 2

@@ -1,0 +1,17 @@
+{
+  "diagnostics": [],
+  "items": [
+    {
+      "basis": "a_or_b",
+      "host": 2,
+      "item": "reading",
+      "line": 6
+    },
+    {
+      "from": 6,
+      "item": "reanchored",
+      "tag": 1,
+      "to": 2
+    }
+  ]
+}

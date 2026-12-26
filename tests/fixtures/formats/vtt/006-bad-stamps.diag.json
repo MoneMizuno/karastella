@@ -1,0 +1,38 @@
+[
+  {
+    "at": {
+      "line": 2,
+      "src_col": 13,
+      "src_line": 4
+    },
+    "code": "time.extra_tag",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 8,
+      "src_col": 26,
+      "src_line": 10
+    },
+    "code": "time.malformed_tag",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 12,
+      "src_col": 1,
+      "src_line": 13
+    },
+    "code": "time.extra_tag",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 12,
+      "src_col": 12,
+      "src_line": 13
+    },
+    "code": "time.extra_tag",
+    "severity": "error"
+  }
+]

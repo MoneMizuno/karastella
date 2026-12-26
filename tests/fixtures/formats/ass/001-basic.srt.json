@@ -1,0 +1,90 @@
+{
+  "ext": "srt",
+  "losses": [
+    {
+      "code": "loss.format_attrs",
+      "count": 3,
+      "positions": [
+        {
+          "line": 10,
+          "track": 1
+        },
+        {
+          "line": 12,
+          "track": 1
+        },
+        {
+          "line": 15,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.meta",
+      "count": 4,
+      "positions": [
+        {
+          "tag": 0
+        },
+        {
+          "tag": 1
+        },
+        {
+          "tag": 2
+        },
+        {
+          "tag": 3
+        }
+      ]
+    },
+    {
+      "code": "loss.passthrough",
+      "count": 6,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        },
+        {
+          "line": 4,
+          "track": 1
+        },
+        {
+          "line": 5,
+          "track": 1
+        },
+        {
+          "line": 6,
+          "track": 1
+        },
+        {
+          "line": 8,
+          "track": 1
+        },
+        {
+          "line": 9,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.singer",
+      "count": 1,
+      "positions": [
+        {
+          "line": 12,
+          "track": 1
+        }
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "args": {
+        "count": 1
+      },
+      "code": "export.singer_not_written",
+      "severity": "info"
+    }
+  ]
+}

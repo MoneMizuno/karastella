@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android App 的 manifest（android/build.sh 用 aapt2 直接打包）。package 由 build.sh 照要建的 App 換；
+  名稱（@string/app_name、@string/keep_awake）由 build.sh 產生字串資源，照官方與非官方建置、系統語言不同；
+  開發版由 build.sh 加上可以除錯，這裡不寫。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.karastella.demo"
+    android:versionCode="16777472"
+    android:versionName="0.1.0">
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35" />
+    <!-- 浮動歌詞：顯示在其他應用程式上層（使用者在系統設定開，App 帶他過去）、前景服務、通知列的切換鈕 -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 通知區與鎖定畫面的播放控制（design/player §5.2）：「媒體播放」的前景服務，退到背景、關螢幕照樣播 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- 選用（預設關）：直接讀音樂與同名歌詞、歌詞目錄（r3 §8.4 (4)）；寫入一律只寫工作資料夾 -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <!-- 選歌的「媒體庫」路線（design/player §5.3 C2）：讀系統媒體庫的音樂（Android 13 起分開的權限；之前用讀外部儲存） -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <application
+        android:hasCode="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name">
+        <!-- 只留一個畫面（再從檔案 App 開別的檔時不另開一份，送來的檔經 onNewIntent 交給 Rust 端換歌）；
+             KarastellaActivity 繼承 NativeActivity，載入 libkarastella_ui_slint.so 的 android_main -->
+        <!-- configChanges：這些變了由 App 自己處理。沒列的系統會把整個畫面關掉重開——編輯器裡沒存的修改就不見了
+             （例：到了設定的時間自動切成深色） -->
+        <activity
+            android:name="io.github.karastella.KarastellaActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|fontWeightAdjustment|locale|layoutDirection|colorMode|touchscreen|mcc|mnc"
+            android:launchMode="singleTask"
+            android:screenOrientation="unspecified"
+            android:exported="true">
+            <meta-data android:name="android.app.lib_name" android:value="karastella_ui_slint" />
+            <!-- 從檔案 App「用 Karastella 開啟」音檔或歌詞；歌詞檔的型別各家寫法不一 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="audio/*" />
+                <data android:scheme="content" android:mimeType="text/*" />
+                <data android:scheme="content" android:mimeType="application/octet-stream" />
+                <data android:scheme="content" android:mimeType="application/lrc" />
+                <data android:scheme="content" android:mimeType="application/x-lrc" />
+                <data android:scheme="content" android:mimeType="application/x-subrip" />
+            </intent-filter>
+            <!-- 分享一個或幾個檔（例：音檔＋同名歌詞一起分享） -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="text/*" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- 浮動歌詞：自己的行程，那裡的 Slint 用軟體繪製器、不和 App 的視窗搶 -->
+        <service
+            android:name="io.github.karastella.OverlayService"
+            android:process=":overlay"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="floating lyrics over other apps" />
+        </service>
+        <!-- 通知區與鎖定畫面的播放控制（design/player §5.2、§5.8）：App 自己的行程（和播放器同一個） -->
+        <service
+            android:name="io.github.karastella.PlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <!-- 螢幕常亮（design/player §5.7 A-2）：快速設定的一格，和浮動歌詞的通知同一個開關。和浮動歌詞同一個行程 -->
+        <service
+            android:name="io.github.karastella.KeepAwakeTile"
+            android:process=":overlay"
+            android:exported="true"
+            android:label="@string/keep_awake"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
+        </service>
+        <!-- 跟著別的音樂 App 的歌：讀系統的媒體工作階段，要「通知存取」（使用者在系統設定開）。和浮動歌詞同一個行程 -->
+        <service
+            android:name="io.github.karastella.MediaListener"
+            android:process=":overlay"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <!-- 分享記錄檔：只給剛剛按了分享的那幾個檔、只能讀。authorities 由 build.sh 換成實際的套件名 -->
+        <provider
+            android:name="io.github.karastella.ShareProvider"
+            android:authorities="io.github.karastella.demo.share"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>

@@ -1,0 +1,23 @@
+# 433 主行沒有單位而有配對的翻譯（formats/README §10.3）寫成 WebVTT 與 ASS：同一個 cue（事件）的排法下只寫配對的行、
+# 各自一個 cue（事件）時各自寫；讀回來整組不分或主客對調 → loss.track（同 srt/013 的 IR）。
+format = "srt"
+[[write]]
+id = "vtt-same"
+to = "vtt"
+layout = "same"
+reading = "dual_line"
+[[write]]
+id = "vtt-separate"
+to = "vtt"
+layout = "separate"
+reading = "dual_line"
+[[write]]
+id = "ass"
+to = "ass"
+layout = "separate"
+reading = "dual_line"
+[[write]]
+id = "ass-same"
+to = "ass"
+layout = "same"
+reading = "dual_line"

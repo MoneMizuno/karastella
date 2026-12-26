@@ -1,0 +1,6 @@
+format = "simple"
+read_as = "a2"
+roundtrip = "lossless"
+[[write]]
+id = "dot"
+to = "dot"

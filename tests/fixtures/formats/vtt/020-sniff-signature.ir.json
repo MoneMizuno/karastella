@@ -1,0 +1,42 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "WEBVTT",
+        "origin": "vtt",
+        "raw": "WEBVTT",
+        "value": ""
+      }
+    ]
+  },
+  "next_id": 4,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "final_newline": true,
+    "format": "vtt",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2000,
+          "id": 2,
+          "raw": "00:00:01.000 --> 00:00:02.000\na",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "a"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+# 015 讀音輸出（srt §6.3；formats/README §10.4），來源是 cue 內的假名行（辨識後 reading_raw 是 cue 內一行的形狀）：
+# 預設（default：照原檔的排法寫雙行，照 reading_raw 原樣）、不輸出（none）、括號內嵌（ruby：SRT 的ルビ一律括號內嵌，
+# 讀回來是文字 → loss.reading）、兩者（both：括號內嵌＋雙行，讀不回來）、改成各自一個 cue（separate：
+# reading_raw 的形狀不同，照讀音重寫）、改過時間（edited：讀音狀態的指紋不同，不照原樣）。
+format = "srt"
+recognize = ["split"]
+roundtrip = "lossless"
+[[write]]
+id = "default"
+to = "srt"
+[[write]]
+id = "none"
+to = "srt"
+reading = "none"
+[[write]]
+id = "ruby"
+to = "srt"
+reading = "ruby"
+[[write]]
+id = "both"
+to = "srt"
+reading = "both"
+[[write]]
+id = "separate"
+to = "srt"
+reading = "dual_line"
+layout = "separate"
+[[write]]
+id = "edited"
+to = "srt"
+reading = "dual_line"
+shift = 100

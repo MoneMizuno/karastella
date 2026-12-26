@@ -1,0 +1,120 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 14,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "simple",
+    "newline": "lf",
+    "options": {
+      "lrc.repeat_lines": "2",
+      "recognize.dual_line": "on",
+      "recognize.subtitle_layout": "separate"
+    }
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 6,
+          "start": 1000,
+          "words": [
+            {
+              "id": 7,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "うみ"
+                },
+                {
+                  "base": {
+                    "from": 2,
+                    "to": 3
+                  },
+                  "text": "み"
+                }
+              ],
+              "text": "海を見る"
+            }
+          ]
+        },
+        {
+          "format_attrs": {
+            "reading_raw": "[00:04.00]やまにのぼる",
+            "reading_raw_basis": "1:07a559ecc1caf03dd131d250e94fbc5fc6d362779a5ffd2df1c76009aa8e260b"
+          },
+          "id": 2,
+          "raw": "[00:04.00]山に登る",
+          "start": 4000,
+          "words": [
+            {
+              "id": 3,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "やま"
+                },
+                {
+                  "base": {
+                    "from": 2,
+                    "to": 3
+                  },
+                  "text": "のぼ"
+                }
+              ],
+              "text": "山に登る"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "start": 7000,
+          "words": [
+            {
+              "id": 9,
+              "readings": [
+                {
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  },
+                  "text": "うみ"
+                },
+                {
+                  "base": {
+                    "from": 2,
+                    "to": 3
+                  },
+                  "text": "み"
+                }
+              ],
+              "text": "海を見る"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

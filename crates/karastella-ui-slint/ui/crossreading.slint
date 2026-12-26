@@ -1,0 +1,364 @@
+// Studio 的「分割行切在跨單位ルビ中間」（ir-reference §12 IR-6；design/dialogs §7；
+// Qt 版 apps/karastella_studio/lineops.py 的 CrossReadingDialog）。
+// 內容與規則由 Rust（src/studio_reading.rs）給；這裡只畫、把點了什麼交回 Rust。
+// 照 Qt 版改——兩個單選、在讀音上點分割點（分割單位同一種分割條）、
+// 「留著」只在需要時出現且預設勾、沒選分割點時「分割」按不下去、句子照 Qt 版。
+//
+//   ┌ 分割行 ──────────────────────────────────────────┐
+//   │ 這一行切在跨單位的ルビ「はるさめ」中間。這份ルビ要怎麼辦？ │
+//   │ ◉ 拆成兩邊各自的讀音：選讀音的分割點 │
+//   │ ┌──────────────────────┐ │
+//   │ │ は ┆ る ┆ さ ┆ め │ │
+//   │ └──────────────────────┘ │
+//   │ ☑ 後段讀音第一個假名的時間：改成假名行時間獨立，留著 │
+//   │ ○ 取消此ルビ（連同它的時間） │
+//   │ 在讀音上選一個分割點（前面的留在這一行、後面的到下一行）。│
+//   │ [取消（不分割）] [分割] │
+//   └────────────────────────────────────────────────────┘
+import { CheckBox, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KButton, KCheck, Mn } from "kit.slint";
+import { SplitGap, SplitStrip } from "split.slint";
+
+export struct CrossReadingText {
+    title: string,
+    question: string,
+    cut: string,
+    keep: string,
+    drop: string,
+    cancel: string,
+    apply: string,
+}
+
+// 單選的一項（Slint 沒有 RadioButton：圓圈自己畫；字很長要換行，所以不用 KRadio）。
+// 助記符同 KRadio：字裡有「(&X)」時 Alt＋字母＝點一下，畫面上拿掉「&」
+component CrossRadio inherits Rectangle {
+    in property <string> text;
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    callback clicked();
+    property <string> mn: Mn.letter(root.text);
+    property <int> mseq: Mn.seq;
+    property <int> mpos;
+    changed mseq => {
+        root.mpos = 0;
+        if (root.enabled && root.mn != "" && Mn.hit == root.mn) {
+            Mn.n += 1;
+            root.mpos = Mn.n;
+        }
+    }
+    // 沒有焦點可移（自畫的單選）：同字母只有它一個時才按下去
+    property <int> act: Mn.act;
+    changed act => {
+        if (root.mpos != 0 && Mn.n == 1) { root.clicked(); }
+    }
+    min-height: Kit.row;
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        Rectangle {
+            width: 18px;
+            Rectangle {
+                y: (parent.height - self.height) / 2;
+                width: 16px;
+                height: 16px;
+                border-radius: 8px;
+                border-width: 1px;
+                border-color: root.checked ? Palette.accent-background : Palette.border;
+                if root.checked: Rectangle {
+                    x: 4px;
+                    y: 4px;
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 4px;
+                    background: Palette.accent-background;
+                }
+            }
+        }
+        Text {
+            text: Mn.shown(root.text);
+            vertical-alignment: center;
+            wrap: word-wrap;
+            opacity: root.enabled ? 1 : 0.5;
+        }
+    }
+    TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component StudioCrossReadingDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <CrossReadingText> text;
+    title: root.text.title;
+    preferred-width: 560px;
+    min-width: max(460px, root.body-min-width);
+    // 0＝拆開、1＝取消此ルビ
+    in-out property <int> how-index;
+    in property <bool> can-cut: true;
+    // 讀音的字與分割點（分割點 i＝第 i 個字後面）
+    in property <[string]> pieces;
+    in property <[SplitGap]> gaps;
+    in-out property <bool> keep: true;
+    // 後段第一個假名本來有時間、而且這一行的讀音時間是共用的，才有「留著」（Qt 版的 stranded）
+    in property <bool> show-keep;
+    // 下面那一句說明（還沒選分割點／取消此ルビ時）
+    in property <string> note;
+    in property <bool> can-apply;
+    callback how-clicked(int);
+    callback gap-clicked(int);
+    callback changed();
+    callback apply();
+    callback cancel();
+    // ←／→ 走到的分割點（空白鍵選它）
+    property <int> at: -1;
+
+    // 鍵盤：↑／↓ 換「分割」「取消此ルビ」、←／→ 換分割點
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.UpArrow) { if (root.can-cut) { root.how-clicked(0); } return accept; }
+            if (e.text == Key.DownArrow) { root.how-clicked(1); return accept; }
+            if ((e.text == Key.LeftArrow || e.text == Key.RightArrow) && root.how-index == 0 && root.gaps.length > 0) {
+                root.at = root.at < 0 ? (e.text == Key.LeftArrow ? root.gaps.length - 1 : 0)
+                    : max(0, min(root.gaps.length - 1, root.at + (e.text == Key.LeftArrow ? -1 : 1)));
+                root.gap-clicked(root.at);
+                return accept;
+            }
+            reject
+        }
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        alignment: start;
+        Text { text: root.text.question; wrap: word-wrap; }
+        CrossRadio {
+            text: root.text.cut;
+            checked: root.how-index == 0;
+            enabled: root.can-cut;
+            clicked => { root.how-clicked(0); }
+        }
+        HorizontalLayout {
+            padding-left: 26px;
+            SplitStrip {
+                pieces: root.pieces;
+                gaps: root.gaps;
+                focused: root.how-index == 0;
+                opacity: root.how-index == 0 ? 1 : 0.45;
+                gap-clicked(i) => { root.gap-clicked(i); }
+            }
+        }
+        if root.how-index == 0 && root.show-keep: HorizontalLayout {
+            padding-left: 26px;
+            KCheck {
+                text: root.text.keep;
+                checked <=> root.keep;
+                toggled => { root.changed(); }
+            }
+        }
+        CrossRadio {
+            text: root.text.drop;
+            checked: root.how-index == 1;
+            clicked => { root.how-clicked(1); }
+        }
+        if root.note != "": Text {
+            text: root.note;
+            wrap: word-wrap;
+            opacity: 0.75;
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            padding-top: Kit.gap;
+            Rectangle { horizontal-stretch: 1; }
+            KButton { text: root.text.cancel; clicked => { root.cancel(); } }
+            // 預設按鈕是「分割」（Qt 版 setDefault）；沒選分割點時按不下去
+            KButton {
+                text: root.text.apply;
+                primary: true;
+                enabled: root.can-apply;
+                clicked => { root.apply(); }
+            }
+        }
+    }
+    }
+}
+
+// 「編輯 ▸ 特殊貼上（只貼時間）…」（Qt 版 timeclip.py 的 ModeDialog；Rust 版照藍圖 bp-timeclip-paste 做）：
+// 一行說明＋「貼法」兩項＋「平移」四項（每項後面接細節字：選取的那一站與時間、播放頭的時間；
+// 沒有音訊時播放頭那一項停用）＋試算…、取消；試算後由 Rust 接影響預覽。單選照上面的 CrossRadio（確認過的畫法）。
+// 鍵盤（Rust 版不放 Alt 字母，PV-478）：↑／↓ 換平移方式（跳過不能選的）、←／→ 換貼法，Enter＝試算、Esc＝取消。
+component PasteGroup inherits VerticalLayout {
+    in property <string> title;
+    in property <[string]> items;
+    in property <[string]> details;
+    in property <int> current;
+    in property <int> disabled: -1;
+    callback picked(int);
+    spacing: 4px;
+    Text { text: root.title; }
+    Rectangle {
+        border-width: 1px;
+        border-color: Palette.border;
+        border-radius: 3px;
+        VerticalLayout {
+            padding: 8px;
+            spacing: 2px;
+            for m[i] in root.items: HorizontalLayout {
+                spacing: 16px;
+                alignment: start;
+                CrossRadio {
+                    text: m;
+                    checked: i == root.current;
+                    enabled: i != root.disabled;
+                    clicked => { root.picked(i); }
+                }
+                Text {
+                    text: i < root.details.length ? root.details[i] : "";
+                    vertical-alignment: center;
+                    opacity: i == root.disabled ? 0.5 : 1;
+                }
+            }
+        }
+    }
+}
+
+export component StudioPasteTimesDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 520px;
+    min-width: max(420px, root.body-min-width);
+    in property <string> note;
+    in property <string> how-title;
+    in property <[string]> hows;
+    in property <[string]> how-details;
+    in-out property <int> how-current;
+    in property <string> mode-title;
+    in property <[string]> modes;
+    in property <[string]> mode-details;
+    in-out property <int> current;
+    // 「平移到播放頭」是第幾個（沒有音訊時不能選）
+    in property <int> playhead-index: 2;
+    in property <bool> playhead-ok: true;
+    in property <string> ok-text;
+    in property <string> cancel-text;
+    callback ok();
+    callback cancel();
+    function usable(i: int) -> bool {
+        return i >= 0 && i < root.modes.length && (i != root.playhead-index || root.playhead-ok);
+    }
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.cancel();
+                return accept;
+            }
+            if (e.text == Key.Return) {
+                root.ok();
+                return accept;
+            }
+            if (e.text == Key.DownArrow || e.text == Key.UpArrow) {
+                let step = e.text == Key.DownArrow ? 1 : -1;
+                let next = root.usable(root.current + step) ? root.current + step : root.current + 2 * step;
+                if (root.usable(next)) {
+                    root.current = next;
+                }
+                return accept;
+            }
+            if (e.text == Key.LeftArrow || e.text == Key.RightArrow) {
+                let next = root.how-current + (e.text == Key.RightArrow ? 1 : -1);
+                if (next >= 0 && next < root.hows.length) {
+                    root.how-current = next;
+                }
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            padding: 12px;
+            spacing: Kit.gap;
+            alignment: start;
+            Text { text: root.note; wrap: word-wrap; }
+            PasteGroup {
+                title: root.how-title;
+                items: root.hows;
+                details: root.how-details;
+                current: root.how-current;
+                picked(i) => { root.how-current = i; }
+            }
+            PasteGroup {
+                title: root.mode-title;
+                items: root.modes;
+                details: root.mode-details;
+                current: root.current;
+                disabled: root.playhead-ok ? -1 : root.playhead-index;
+                picked(i) => { root.current = i; }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                alignment: end;
+                KButton { text: root.ok-text; primary: true; clicked => { root.ok(); } }
+                KButton { text: root.cancel-text; clicked => { root.cancel(); } }
+            }
+        }
+    }
+}
+
+// 特殊貼上一個字都沒對上（Qt 版 timeclip.py 的 _offer_order，QMessageBox）：不開預覽，說明＋預設「照順序貼」。
+// Rust 版的詢問平常用系統的訊息框（按鈕字改不了），這一個要「照順序貼」當按鈕，所以用自己的小對話框
+// （藍圖 bp-timeclip-nomatch）。Enter＝照順序貼、Esc＝取消。
+export component StudioPasteNoMatch inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <string> window-title;
+    title: root.window-title;
+    preferred-width: 380px;
+    min-width: max(320px, root.body-min-width);
+    in property <string> body;
+    in property <string> ok-text;
+    in property <string> cancel-text;
+    callback ok();
+    callback cancel();
+    FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape) {
+                root.cancel();
+                return accept;
+            }
+            if (e.text == Key.Return) {
+                root.ok();
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            padding: 16px;
+            spacing: 14px;
+            alignment: start;
+            HorizontalLayout {
+                spacing: 14px;
+                alignment: start;
+                // 資訊記號：畫的圓＋白色的 i（ASCII，不靠特殊符號）
+                Rectangle {
+                    width: 32px;
+                    height: 32px;
+                    border-radius: 16px;
+                    background: Palette.accent-background;
+                    Text {
+                        text: "i";
+                        color: Palette.accent-foreground;
+                        font-size: 20px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+                Text { text: root.body; wrap: word-wrap; horizontal-stretch: 1; }
+            }
+            HorizontalLayout {
+                spacing: Kit.gap;
+                alignment: end;
+                KButton { text: root.ok-text; primary: true; clicked => { root.ok(); } }
+                KButton { text: root.cancel-text; clicked => { root.cancel(); } }
+            }
+        }
+    }
+}

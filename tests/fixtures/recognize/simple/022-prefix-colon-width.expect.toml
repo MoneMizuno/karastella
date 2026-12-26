@@ -1,0 +1,7 @@
+# 前綴只比名字：全形「：」和半形「:」算同一個前綴（authoring-conventions §6.4 第 1 點）。
+# 第一組是「相同」（沒有缺的角色 → 認不出）；第二組名字不同 → 對唱。
+format = "simple"
+recognize = ["split"]
+roundtrip = "lossless"
+canonical = true
+via = ["a2", "spec", "dot"]

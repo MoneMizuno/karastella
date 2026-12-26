@@ -1,0 +1,72 @@
+609a
+
+    // Karastella: the "done" key, queued after the text that was just committed.
+    public static native void pressEnter();
+.
+584a
+            // Karastella: the app turns this view off while it does not want the keyboard (the focus only
+            // passes a text field with a remote control). Without this check the keyboard still opens when
+            // the view happens to be the last one the input method served.
+            if (!mInputView.isFocusable()) {
+                return;
+            }
+.
+234a
+            }
+
+            // Karastella: the base class sends the Enter key through the view, which can overtake the text
+            // committed just before (that one goes through Slint's event loop). Send both the same way.
+            @Override
+            public boolean performEditorAction(int editorAction) {
+                if (!singleLine()) {
+                    return super.performEditorAction(editorAction);
+                }
+                finishComposingText();
+                // Some input methods call this inside a batch edit. The text is only reported at the end of
+                // the batch, which would be after the key: report it now.
+                if (mPending) {
+                    mEditable.update();
+                } else {
+                    mEditable.updateSelection();
+                }
+                SlintAndroidJavaHelper.pressEnter();
+                return true;
+            }
+
+            // Karastella: input methods that ignore imeOptions still send the line break itself.
+            @Override
+            public boolean commitText(CharSequence text, int newCursorPosition) {
+                if (singleLine() && text != null && "\n".contentEquals(text)) {
+                    return performEditorAction(EditorInfo.IME_ACTION_DONE);
+                }
+                return super.commitText(text, newCursorPosition);
+.
+228a
+        // Karastella: a single-line field gets a "done" key. Without it some input methods commit a line
+        // break, which Slint turns into a space, and `accepted` is never called.
+        if (singleLine()) {
+            outAttrs.imeOptions |= EditorInfo.IME_ACTION_DONE;
+        }
+.
+224a
+    // Karastella: this one view stands for every text field. When it gets the focus back, Android keeps the
+    // connection, and the input method goes on with the text of the previous field: start it afresh.
+    @Override
+    protected void onFocusChanged(boolean gainFocus, int direction, Rect previouslyFocusedRect) {
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
+        if (gainFocus) {
+            getContext().getSystemService(InputMethodManager.class).restartInput(this);
+        }
+    }
+
+    /** Karastella: the focused field takes one line only (Slint sets the multi-line flag otherwise). */
+    private boolean singleLine() {
+        return mInputType != 0
+                && ((mInputType & InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT
+                        || (mInputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) == 0);
+    }
+
+.
+20a
+import android.text.InputType;
+.

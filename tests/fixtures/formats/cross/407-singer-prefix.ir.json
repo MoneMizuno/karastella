@@ -1,0 +1,118 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "WEBVTT",
+        "origin": "vtt",
+        "raw": "WEBVTT",
+        "value": ""
+      }
+    ]
+  },
+  "next_id": 13,
+  "singers": [
+    {
+      "id": 4,
+      "name": "Ann"
+    },
+    {
+      "id": 8,
+      "name": "Bob"
+    }
+  ],
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "final_newline": true,
+    "format": "vtt",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 2000,
+          "format_attrs": {
+            "vtt.markup": "<v Ann>海を見る"
+          },
+          "id": 2,
+          "raw": "00:00:01.000 --> 00:00:02.000\n<v Ann>海を見る",
+          "singers": [
+            4
+          ],
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "海を見る"
+            }
+          ]
+        },
+        {
+          "end": 4000,
+          "format_attrs": {
+            "vtt.markup": "<v Ann>山に</v><v Bob>登る"
+          },
+          "id": 5,
+          "raw": "00:00:03.000 --> 00:00:04.000\n<v Ann>山に</v><v Bob>登る",
+          "seg_manual": true,
+          "singers": [
+            4,
+            8
+          ],
+          "start": 3000,
+          "words": [
+            {
+              "format_attrs": {
+                "vtt.voice": "Ann"
+              },
+              "id": 6,
+              "text": "山に"
+            },
+            {
+              "format_attrs": {
+                "vtt.voice": "Bob"
+              },
+              "id": 7,
+              "text": "登る"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "id": 9,
+          "raw": "00:00:05.000 --> 00:00:06.000\n空",
+          "start": 5000,
+          "words": [
+            {
+              "id": 10,
+              "text": "空"
+            }
+          ]
+        },
+        {
+          "end": 8000,
+          "format_attrs": {
+            "vtt.markup": "<v Ann> "
+          },
+          "id": 11,
+          "raw": "00:00:07.000 --> 00:00:08.000\n<v Ann> ",
+          "singers": [
+            4
+          ],
+          "start": 7000,
+          "words": [
+            {
+              "id": 12,
+              "text": " "
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: JP,Arial,64,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,0,2,20,20,20,1
+Style: Kana,Arial,32,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,1,0,2,20,20,80,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.25,0:00:03.25,JP,,0,0,0,,{\k50}海{\k50}を{\k100}見る
+Dialogue: 1,0:00:01.25,0:00:03.25,Kana,,0,0,0,,{\fad(100,100)\k50}うみ{\k50}を{\k100}みる
+Dialogue: 0,0:00:04.25,0:00:06.25,JP,,0,0,0,,{\k50}山{\k50}に{\k100}登る
+Dialogue: 1,0:00:04.25,0:00:06.25,Kana,,0,0,0,,{\fad(100,100)\k50}やま{\k50}に{\k100}のぼる
+Dialogue: 0,0:00:07.25,0:00:09.25,JP,,0,0,0,,{\k50}空{\k50}が{\k100}青い
+Dialogue: 1,0:00:07.25,0:00:09.25,Kana,,0,0,0,,{\fad(100,100)\k50}そら{\k50}が{\k100}あおい
+Dialogue: 0,0:00:10.25,0:00:12.25,JP,,0,0,0,,{\k50}風{\k50}が{\k100}吹く
+Dialogue: 1,0:00:10.25,0:00:12.25,Kana,,0,0,0,,{\fad(100,100)\k50}かぜ{\k50}が{\k100}ふく

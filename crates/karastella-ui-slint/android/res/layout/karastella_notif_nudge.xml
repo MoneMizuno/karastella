@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 浮動歌詞通知展開後的一列：Android 的通知最多顯示 3 個動作，
+     −50 ms、＋50 ms、改選歌詞放在通知內容裡；系統的動作列照舊 3 個。Java 用名字找（getIdentifier），不產生 R 類別。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="4dp">
+    <TextView
+        android:id="@+id/karastella_nudge_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@android:style/TextAppearance.Material.Notification" />
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="8dp">
+        <Button
+            android:id="@+id/karastella_nudge_minus"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="72dp"
+            android:textAllCaps="false" />
+        <Button
+            android:id="@+id/karastella_nudge_plus"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="72dp"
+            android:layout_marginStart="8dp"
+            android:textAllCaps="false" />
+        <Button
+            android:id="@+id/karastella_nudge_choose"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:textAllCaps="false" />
+    </LinearLayout>
+</LinearLayout>

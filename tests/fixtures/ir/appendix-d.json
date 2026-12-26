@@ -1,0 +1,46 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "title": "範例",
+    "artists": ["某歌手"],
+    "offset": { "ms": -500, "origin": "lrc", "raw": "+500" },
+    "tags": [
+      { "key": "ti", "value": "範例", "origin": "lrc" },
+      { "key": "ar", "value": "某歌手", "origin": "lrc" },
+      { "key": "offset", "value": "+500", "origin": "lrc" }
+    ]
+  },
+  "singers": [ { "id": 1, "name": "某角色", "kind": "person" } ],
+  "tracks": [
+    {
+      "id": 2, "role": "main", "lang": "ja",
+      "lines": [
+        {
+          "id": 3, "start": 12000, "end": 13400, "singers": [1],
+          "words": [
+            { "id": 4, "text": "漢字", "start": 12000,
+              "readings": [ { "text": "かんじ",
+                              "segments": [ { "text": "かん" }, { "text": "じ", "start": 12400 } ] } ] },
+            { "id": 5, "text": "かな", "start": 12800 }
+          ]
+        },
+        {
+          "id": 6, "start": 13600,
+          "words": [
+            { "id": 7, "text": "明",
+              "readings": [ { "text": "あした", "span": 2,
+                              "segments": [ { "text": "あ" }, { "text": "し", "start": 13900 }, { "text": "た", "start": 14200 } ] } ] },
+            { "id": 8, "text": "日", "start": 14000 }
+          ]
+        },
+        { "id": 9, "start": 15000 }
+      ]
+    },
+    {
+      "id": 10, "role": "translation", "lang": "zh-Hant",
+      "lines": [ { "id": 11, "pair": 3, "words": [ { "id": 12, "text": "範例翻譯" } ] } ]
+    }
+  ],
+  "source": { "format": "a2", "encoding": "utf-8", "bom": false, "newline": "lf", "decimals": 2 },
+  "next_id": 13
+}

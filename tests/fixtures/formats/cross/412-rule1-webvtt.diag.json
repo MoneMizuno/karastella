@@ -1,0 +1,9 @@
+[
+  {
+    "at": {
+      "src_line": 3
+    },
+    "code": "vtt.stray_block",
+    "severity": "info"
+  }
+]

@@ -1,0 +1,80 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "WEBVTT",
+        "origin": "vtt",
+        "raw": "WEBVTT",
+        "value": ""
+      }
+    ]
+  },
+  "next_id": 8,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "final_newline": true,
+    "format": "vtt",
+    "newline": "lf",
+    "options": {
+      "vtt.hours": "omit"
+    },
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "end": 3000,
+          "format_attrs": {
+            "vtt.markup": "<B>x</B> &amp; y<00:02.000>a < b"
+          },
+          "id": 2,
+          "raw": "00:01.000 --> 00:03.000\n<B>x</B> &amp; y<00:02.000>a < b",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "x & y"
+            },
+            {
+              "id": 4,
+              "start": 2000,
+              "text": "a < b"
+            }
+          ]
+        },
+        {
+          "end": 6000,
+          "format_attrs": {
+            "vtt.markup": "<ruby>明日<rt>あした</rt></ruby><00:05.000>は"
+          },
+          "id": 5,
+          "raw": "00:04.000 --> 00:06.000\n<ruby>明日<rt>あした</rt></ruby><00:05.000>は",
+          "seg_manual": true,
+          "start": 4000,
+          "words": [
+            {
+              "id": 6,
+              "readings": [
+                {
+                  "text": "あした"
+                }
+              ],
+              "text": "明日"
+            },
+            {
+              "id": 7,
+              "start": 5000,
+              "text": "は"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

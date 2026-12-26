@@ -1,0 +1,8 @@
+# 017 雙行假名行＋翻譯行的原始形態（lrc-family §11）：shared（第 1 組）、independent（第 2 組：開始與行尾不同）、
+# 對不齊（第 3 組：沒有逐字時間、多一個字的整行假名）、含漢字的假名行（第 4 組）。不開辨識：每一行照原樣是主軌的行、
+# 照 raw 寫回；分類由自動分軌的樣本測（tests/fixtures/recognize/，authoring-conventions §7），這份也開一次辨識看結果。
+format = "a2"
+roundtrip = "lossless"
+[[write]]
+id = "spec"
+to = "spec"

@@ -1,0 +1,635 @@
+// Studio 的「歌詞 ▸ 標註 ▸ 管理演唱者…」與它的新增／編輯（studio-ui §2.2；design/dialogs §6；
+// Qt 版 apps/karastella_studio/marks.py 的 SingersDialog／SingerDialog 與 karastella_qt/colorpicker.py）。
+// 內容由 Rust（src/studio_singers.rs）給。
+//
+//   ┌ 管理演唱者 ─────────────────────────────────────┐
+//   │ ┌──────────────────────────────────────────┐ │
+//   │ │ ■ （名稱） （讀音） 個人 用到 12 行 │ │
+//   │ └──────────────────────────────────────────┘ │
+//   │ ☐ 依此順序決定第一位與自動的顏色 │
+//   │ [新增…] [編輯…] [刪除…] [上移] [下移] [關閉] │
+//   └───────────────────────────────────────────────┘
+//
+//   ┌ 新增演唱者／編輯演唱者 ────────────────────────┐
+//   │ 名稱： [ ] │
+//   │ 讀音： [ ] │
+//   │ 種類： [個人 ▾] │
+//   │ 顏色： ■ [#RRGGBB ] │
+//   │ 色相 [ 210 ]▴▾ 飽和 [ 60 ]▴▾ 明度 [ 80 ]▴▾ │
+//   │ ⚠ 名稱不能空白／已經有同名的（有問題時） │
+//   │ [取消] [套用] │
+//   └───────────────────────────────────────────────┘
+//
+// 和 Qt 版不同（簡化，PV-402）：選色器用數字框（色相 0–360、飽和與明度 0–100）加 #RRGGBB 文字框，
+// 不做色相環與飽和明度方塊——數字可以精確輸入、用的是既有的 KNumber，而且不依賴還沒驗過的滑桿元件。
+// 兩邊是連動的：改數字就換色碼、改色碼就換數字（換算在 Rust 那邊，有單元測試）。
+import { Button, CheckBox, ComboBox, LineEdit, ListView, Palette } from "std-widgets.slint";
+import { KDialog, Kit, KLabel, KButton, KCheck, KNumber, KGlyph, KBuddy, KListKeys, KPress, KStack, Mn } from "kit.slint";
+
+// 一列的滑鼠：點＝選它、連按兩下＝編輯、右鍵（觸控長按）＝選它再開選單
+component RowPress inherits KPress {
+    callback picked();
+    callback menu(Point);
+    pointer-event(e) => {
+        if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) { root.picked(); }
+        if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+            root.picked();
+            root.menu({ x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y });
+        }
+    }
+}
+
+export struct SingerRow {
+    name: string,
+    reading: string,
+    kind: string,
+    // 用到幾行（「用到 12 行」這種字）
+    usage: string,
+    // 色塊的顏色（Rust 給；沒設顏色時 has-color 為 false，色塊只畫框）
+    color: brush,
+    has-color: bool,
+    // 顏色欄的字（色碼或來源；四欄表格的藍圖用）
+    color-text: string,
+}
+
+export struct SingersText {
+    title: string,
+    add: string,
+    edit: string,
+    remove: string,
+    up: string,
+    down: string,
+    recolor: string,
+    // 照這張表的順序決定第一位與自動的顏色
+    by-list: string,
+    close: string,
+    empty: string,
+    // 四欄表格的欄名（藍圖）
+    h-name: string,
+    h-reading: string,
+    h-color: string,
+    h-kind: string,
+}
+
+// 表格的一格（四欄表格的藍圖用）
+component SingerCell inherits HorizontalLayout {
+    in property <string> text;
+    in property <bool> head;
+    in property <bool> on;
+    padding-left: 6px;
+    padding-right: 6px;
+    Text {
+        text: root.text;
+        vertical-alignment: center;
+        horizontal-alignment: root.head ? center : left;
+        overflow: elide;
+        font-weight: root.head ? 600 : 400;
+        color: root.on ? Palette.accent-foreground : Palette.foreground;
+    }
+}
+
+// 欄與欄之間的直線
+component SingerRule inherits Rectangle {
+    width: 1px;
+    background: Palette.border;
+}
+
+export component StudioSingersDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <SingersText> text;
+    title: root.text.title;
+    preferred-width: 620px;
+    preferred-height: 440px;
+    min-width: max(560px, root.body-min-width);
+    min-height: max(300px, root.body-min-height);
+    in property <[SingerRow]> rows;
+    // 四欄表格（藍圖 bp-singers-table）
+    in property <bool> table: false;
+    out property <length> w-name: 96px;
+    out property <length> w-reading: 112px;
+    out property <length> w-color: 176px;
+    in-out property <int> current: -1;
+    callback pick(int);
+    callback add();
+    callback edit();
+    callback remove();
+    callback closed();
+    // 第一位與自動的顏色照這張表的順序（否則照唱的句數；singer-display V-3）
+    in-out property <bool> by-list;
+    callback by-list-toggled(bool);
+    callback move-row(bool);
+    callback recolor();
+    // 還照句數時表的順序不是名次：移一位會先排成現在的名次，所以頭尾也讓按
+    property <bool> can-up: root.current >= 0 && root.rows.length > 1 && (!root.by-list || root.current > 0);
+    property <bool> can-down: root.current >= 0 && root.rows.length > 1 && (!root.by-list || root.current < root.rows.length - 1);
+
+    // 清單的右鍵選單（D4；和下面的按鈕同樣的事）
+    row-menu := ContextMenuArea {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        enabled: false;
+        Menu {
+            MenuItem { title: Mn.shown(root.text.edit); enabled: root.current >= 0; activated => { root.edit(); } }
+            MenuItem { title: Mn.shown(root.text.remove); enabled: root.current >= 0; activated => { root.remove(); } }
+            MenuItem { title: Mn.shown(root.text.recolor); enabled: root.current >= 0; activated => { root.recolor(); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.up); enabled: root.can-up; activated => { root.move-row(true); } }
+            MenuItem { title: Mn.shown(root.text.down); enabled: root.can-down; activated => { root.move-row(false); } }
+            MenuSeparator {}
+            MenuItem { title: Mn.shown(root.text.add); activated => { root.add(); } }
+        }
+    }
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        if root.rows.length == 0: Text { text: root.text.empty; wrap: word-wrap; }
+        if !root.table && root.rows.length > 0: Rectangle {
+          vertical-stretch: 1;
+          plain-lv := ListView {
+            width: parent.width;
+            height: parent.height;
+            for row[i] in root.rows: Rectangle {
+                height: Kit.row;
+                background: i == root.current ? Palette.accent-background : (
+                    Math.mod(i, 2) == 1 ? Palette.alternate-background : transparent
+                );
+                RowPress { picked => { plain-keys.focus(); root.pick(i); } menu(p) => { row-menu.show(p); } double-clicked => { root.edit(); } }
+                // 有伸展的子元件時不設 alignment（會讓它停在預設寬）
+                HorizontalLayout {
+                    spacing: Kit.gap;
+                    padding-left: 6px;
+                    // 顏色的色塊（沒設顏色時畫一個細框）
+                    Rectangle {
+                        width: Kit.swatch;
+                        height: 18px;
+                        y: (Kit.row - 18px) / 2;
+                        background: row.has-color ? row.color : transparent;
+                        border-width: 1px;
+                        border-color: Palette.border;
+                    }
+                    Text {
+                        text: row.name;
+                        width: 160px;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        color: i == root.current ? Palette.accent-foreground : Palette.foreground;
+                    }
+                    Text {
+                        text: row.reading;
+                        width: 120px;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        color: i == root.current ? Palette.accent-foreground : Palette.foreground;
+                    }
+                    Text {
+                        text: row.kind;
+                        width: 72px;
+                        vertical-alignment: center;
+                        color: i == root.current ? Palette.accent-foreground : Palette.foreground;
+                    }
+                    Text {
+                        text: row.usage;
+                        horizontal-stretch: 1;
+                        vertical-alignment: center;
+                        color: i == root.current ? Palette.accent-foreground : Palette.foreground;
+                    }
+                }
+            }
+          }
+          plain-keys := KListKeys {
+              width: parent.width;
+              height: parent.height;
+              current: root.current;
+              count: root.rows.length;
+              row-size: Kit.row;
+              scroll <=> plain-lv.content-y;
+              view: plain-lv.visible-height;
+              go(i, shift) => { root.pick(i); }
+              menu => { row-menu.show({ x: self.absolute-position.x + 24px, y: self.absolute-position.y + 24px }); }
+              edit => { if (root.current >= 0) { root.edit(); } }
+              remove => { if (root.current >= 0) { root.remove(); } }
+          }
+        }
+        // 和 Qt 版一樣的表格——整個表格一個外框、表頭底下一條線、欄與欄之間直線、列與列之間橫線；
+        // 名稱｜讀音｜顏色｜種類；顏色欄前面色塊、後面寫色碼或來源。「用到 n 行」照 Qt 版不放在清單，刪除時的說明照舊寫。
+        // 按鈕照 Qt 版排成一列：新增、編輯、刪除靠左，關閉靠右。
+        if root.table && root.rows.length > 0: Rectangle {
+            vertical-stretch: 1;
+            border-width: 1px;
+            border-color: Palette.border;
+            background: Palette.background;
+            clip: true;
+            VerticalLayout {
+                padding: 1px;
+                spacing: 0;
+                // 表頭
+                Rectangle {
+                    height: Kit.row;
+                    background: Palette.alternate-background;
+                    HorizontalLayout {
+                        spacing: 0;
+                        SingerCell { width: root.w-name; text: root.text.h-name; head: true; }
+                        SingerRule { }
+                        SingerCell { width: root.w-reading; text: root.text.h-reading; head: true; }
+                        SingerRule { }
+                        SingerCell { width: root.w-color; text: root.text.h-color; head: true; }
+                        SingerRule { }
+                        SingerCell { horizontal-stretch: 1; text: root.text.h-kind; head: true; }
+                    }
+                }
+                Rectangle { height: 1px; background: Palette.border; }
+                lv := ListView {
+                    vertical-stretch: 1;
+                    for row[i] in root.rows: Rectangle {
+                        height: Kit.row + 1px;
+                        background: i == root.current ? Palette.accent-background : transparent;
+                        RowPress { picked => { table-keys.focus(); root.pick(i); } menu(p) => { row-menu.show(p); } double-clicked => { root.edit(); } }
+                        VerticalLayout {
+                            spacing: 0;
+                            HorizontalLayout {
+                                spacing: 0;
+                                height: Kit.row;
+                                SingerCell { width: root.w-name; text: row.name; on: i == root.current; }
+                                SingerRule { }
+                                SingerCell { width: root.w-reading; text: row.reading; on: i == root.current; }
+                                SingerRule { }
+                                HorizontalLayout {
+                                    width: root.w-color;
+                                    spacing: 6px;
+                                    padding-left: 6px;
+                                    padding-right: 6px;
+                                    alignment: start;
+                                    if row.has-color: Rectangle {
+                                        width: 14px;
+                                        height: 14px;
+                                        y: (Kit.row - 14px) / 2;
+                                        background: row.color;
+                                        border-width: 1px;
+                                        border-color: Palette.border;
+                                    }
+                                    Text {
+                                        text: row.color-text;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                        color: i == root.current ? Palette.accent-foreground : Palette.foreground;
+                                    }
+                                }
+                                SingerRule { }
+                                SingerCell { horizontal-stretch: 1; text: row.kind; on: i == root.current; }
+                            }
+                            Rectangle { height: 1px; background: Palette.border; }
+                        }
+                    }
+                }
+            }
+            table-keys := KListKeys {
+                width: parent.width;
+                height: parent.height;
+                current: root.current;
+                count: root.rows.length;
+                row-size: Kit.row + 1px;
+                scroll <=> lv.content-y;
+                view: lv.visible-height;
+                go(i, shift) => { root.pick(i); }
+                menu => { row-menu.show({ x: self.absolute-position.x + 24px, y: self.absolute-position.y + 2 * Kit.row }); }
+                edit => { if (root.current >= 0) { root.edit(); } }
+                remove => { if (root.current >= 0) { root.remove(); } }
+            }
+        }
+        if root.table && root.rows.length > 0: KCheck {
+            text: root.text.by-list;
+            enabled: root.rows.length > 1;
+            checked <=> root.by-list;
+            toggled => { root.by-list-toggled(self.checked); }
+        }
+        if root.table: HorizontalLayout {
+            spacing: Kit.gap;
+            KButton { text: root.text.add; clicked => { root.add(); } }
+            KButton {
+                text: root.text.edit;
+                enabled: root.current >= 0;
+                clicked => { root.edit(); }
+            }
+            KButton {
+                text: root.text.remove;
+                enabled: root.current >= 0;
+                clicked => { root.remove(); }
+            }
+            KButton { text: root.text.up; enabled: root.can-up; clicked => { root.move-row(true); } }
+            KButton { text: root.text.down; enabled: root.can-down; clicked => { root.move-row(false); } }
+            Rectangle { horizontal-stretch: 1; }
+            KButton { text: root.text.close; primary: true; clicked => { root.closed(); } }
+        }
+        if !root.table: HorizontalLayout {
+            spacing: Kit.gap;
+            Rectangle { horizontal-stretch: 1; }
+            KButton { text: root.text.add; clicked => { root.add(); } }
+            KButton {
+                text: root.text.edit;
+                enabled: root.current >= 0;
+                clicked => { root.edit(); }
+            }
+            KButton {
+                text: root.text.remove;
+                enabled: root.current >= 0;
+                clicked => { root.remove(); }
+            }
+        }
+        if !root.table: HorizontalLayout {
+            spacing: Kit.gap;
+            padding-top: Kit.gap;
+            Rectangle { horizontal-stretch: 1; }
+            KButton { text: root.text.close; primary: true; clicked => { root.closed(); } }
+        }
+    }
+}
+
+export struct SingerEditText {
+    title: string,
+    name: string,
+    reading: string,
+    kind: string,
+    color: string,
+    pick: string,
+    cancel: string,
+    apply: string,
+    // 選色（Qt 版 karastella_qt/colorpicker.py 的 ColorPicker）
+    picker-title: string,
+    picker-hex: string,
+    picker-ok: string,
+}
+
+// 編輯演唱者（Qt 版 marks.py 的 SingerDialog）。 照 Qt 版改：
+// 欄位順序 名稱、讀音、顏色、種類；顏色是色碼文字框（空白＝不設）＋「選色…」；選色是 24 色色盤＋色碼＋預覽（Qt 版另開視窗，
+// 這裡用彈出的一塊，PopupWindow）；按鈕「確定」。PV-402（色相／飽和／明度數字框）撤。
+export component StudioSingerEditDialog inherits KDialog {
+    icon: @image-url("../../../assets/icons/studio-small.svg");
+    in property <SingerEditText> text;
+    title: root.text.title;
+    preferred-width: 460px;
+    min-width: max(400px, root.body-min-width);
+    in-out property <string> name;
+    in-out property <string> reading;
+    in property <[string]> kinds;
+    in-out property <int> kind-index;
+    // 顏色：#RRGGBB；空白＝不設
+    in-out property <string> hex;
+    in property <string> warn;
+    in property <bool> can-apply;
+    // 選色：色盤（PV-47 的 24 色）、打的色碼、預覽、合不合（Rust 判斷）
+    in property <[color]> palette;
+    in property <[string]> palette-hex;
+    in-out property <string> picker-hex;
+    in property <brush> picker-swatch;
+    in property <bool> picker-ok;
+    callback edited();
+    // 選色的色碼改了（Rust 判斷合不合、給預覽）
+    callback picker-edited(string);
+    callback apply();
+    callback cancel();
+    // 打開選色（測試也用）
+    public function open-picker() {
+        root.picker-hex = root.hex;
+        root.picker-edited(root.hex);
+        root.picker-cur = 0;
+        picker.show();
+    }
+    // 選色：鍵盤（遙控器）停在色盤的第幾格
+    property <int> picker-cur;
+    function pick-color(i: int) {
+        root.picker-cur = i;
+        root.picker-hex = root.palette-hex[i];
+        root.picker-edited(root.picker-hex);
+    }
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Kit.gap;
+        alignment: start;
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KBuddy {
+                width: Kit.form-label;
+                text: root.text.name;
+                buddy-focused: name-edit.has-focus;
+                jump => { name-edit.focus(); }
+            }
+            name-edit := LineEdit {
+                horizontal-stretch: 1;
+                height: Kit.row;
+                text <=> root.name;
+                edited => { root.edited(); }
+            }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KBuddy {
+                width: Kit.form-label;
+                text: root.text.reading;
+                buddy-focused: reading-edit.has-focus;
+                jump => { reading-edit.focus(); }
+            }
+            reading-edit := LineEdit {
+                horizontal-stretch: 1;
+                height: Kit.row;
+                text <=> root.reading;
+                edited => { root.edited(); }
+            }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KBuddy {
+                width: Kit.form-label;
+                text: root.text.color;
+                buddy-focused: color-edit.has-focus;
+                jump => { color-edit.focus(); }
+            }
+            color-edit := LineEdit {
+                horizontal-stretch: 1;
+                height: Kit.row;
+                placeholder-text: "#RRGGBB";
+                text <=> root.hex;
+                edited => { root.edited(); }
+            }
+            KButton {
+                text: root.text.pick;
+                clicked => { root.open-picker(); }
+            }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            KBuddy {
+                width: Kit.form-label;
+                text: root.text.kind;
+                buddy-focused: kind-box.has-focus;
+                jump => { kind-box.focus(); }
+            }
+            kind-box := ComboBox {
+                horizontal-stretch: 1;
+                height: Kit.row;
+                model: root.kinds;
+                current-index <=> root.kind-index;
+                selected => { root.edited(); }
+            }
+        }
+        if root.warn != "": HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            KGlyph { name: "warn"; width: 16px; height: 18px; }
+            Text { text: root.warn; wrap: word-wrap; horizontal-stretch: 1; }
+        }
+        HorizontalLayout {
+            spacing: Kit.gap;
+            padding-top: Kit.gap;
+            Rectangle { horizontal-stretch: 1; }
+            KButton { text: root.text.cancel; clicked => { root.cancel(); } }
+            KButton {
+                text: root.text.apply;
+                primary: true;
+                enabled: root.can-apply;
+                clicked => { root.apply(); }
+            }
+        }
+    }
+
+    // 選色（6×4 的色盤；點色塊填進色碼；「確定」才寫回顏色欄）
+    picker := PopupWindow {
+        // 寬度：色盤 6×28＋間距 5×6＋左右留白 24＝222；色碼那一列另要放「顏色：」、色碼框與 48 px 的色塊——
+        // 260 時內建輸入框的最小寬把色塊擠出框外，改 300 並明定輸入框可以縮到 96 px
+        x: (root.body-width - 300px) / 2;
+        y: 12px;
+        width: 300px;
+        close-policy: close-on-click-outside;
+        forward-focus: grid;
+        Rectangle {
+            background: Palette.background;
+            border-width: 1px;
+            border-color: Palette.border;
+            border-radius: 6px;
+            drop-shadow-blur: 8px;
+            drop-shadow-color: #00000040;
+            // 上、下在色盤、色碼、按鈕之間換；左、右在兩顆按鈕之間換
+            FocusScope {
+                focus-on-tab-navigation: false;
+                capture-key-pressed(e) => {
+                    if (KStack.catch-undo(e)) {
+                        return accept;
+                    }
+                    // 彈出框是另一層，對話框的規則管不到：方向鍵走到色碼框之後，按確定叫出螢幕鍵盤
+                    if (KStack.single && hex-edit.has-focus && e.text != Key.UpArrow && e.text != Key.DownArrow
+                        && KStack.text-key(e.text, e.modifiers.shift, e.modifiers.control || e.modifiers.alt || e.modifiers.meta, e.repeat)) {
+                        return accept;
+                    }
+                    if (hex-edit.has-focus && !e.modifiers.shift && !e.modifiers.control && !e.modifiers.alt && !e.modifiers.meta) {
+                        if (e.text == Key.UpArrow) { grid.focus(); return accept; }
+                        if (e.text == Key.DownArrow) {
+                            if (root.picker-ok) { pick-ok.take-focus(); } else { pick-cancel.take-focus(); }
+                            return accept;
+                        }
+                    }
+                    reject
+                }
+                key-pressed(e) => {
+                    if (e.modifiers.shift || e.modifiers.control || e.modifiers.alt || e.modifiers.meta) { return reject; }
+                    if (e.text == Key.UpArrow) { hex-edit.focus(); return accept; }
+                    if (e.text == Key.LeftArrow) { pick-cancel.take-focus(); return accept; }
+                    if (e.text == Key.RightArrow && root.picker-ok) { pick-ok.take-focus(); return accept; }
+                    reject
+                }
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: Kit.gap;
+                    Text { text: root.text.picker-title; font-weight: 700; }
+                    Rectangle {
+                        width: 6 * 28px + 5 * 6px;
+                        height: 4 * 28px + 3 * Kit.gap;
+                        for r in 4: Rectangle {
+                            y: r * (28px + Kit.gap);
+                            height: 28px;
+                            for c in 6: Rectangle {
+                                x: c * 34px;
+                                width: 28px;
+                                height: 28px;
+                                background: root.palette[r * 6 + c];
+                                border-width: 1px;
+                                border-color: root.picker-hex == root.palette-hex[r * 6 + c] ? Palette.accent-background : Palette.border;
+                                TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { root.pick-color(r * 6 + c); }
+                                }
+                            }
+                        }
+                        // 鍵盤：方向鍵換格、確定或空白鍵填進色碼；最下面一排再往下到色碼
+                        grid := FocusScope {
+                            focus-on-click: false;
+                            key-pressed(e) => {
+                                if (e.modifiers.shift || e.modifiers.control || e.modifiers.alt || e.modifiers.meta) { return reject; }
+                                let i = root.picker-cur;
+                                if (e.text == Key.LeftArrow) { root.picker-cur = Math.mod(i, 6) > 0 ? i - 1 : i; return accept; }
+                                if (e.text == Key.RightArrow) { root.picker-cur = Math.mod(i, 6) < 5 ? i + 1 : i; return accept; }
+                                if (e.text == Key.UpArrow) { root.picker-cur = i >= 6 ? i - 6 : i; return accept; }
+                                if (e.text == Key.DownArrow) {
+                                    if (i < 18) { root.picker-cur = i + 6; } else { hex-edit.focus(); }
+                                    return accept;
+                                }
+                                if (e.text == Key.Return || e.text == " ") { root.pick-color(i); return accept; }
+                                reject
+                            }
+                        }
+                        if grid.has-focus: Rectangle {
+                            x: Math.mod(root.picker-cur, 6) * 34px - 3px;
+                            y: floor(root.picker-cur / 6) * (28px + Kit.gap) - 3px;
+                            width: 34px;
+                            height: 34px;
+                            border-width: 2px;
+                            border-color: Palette.accent-background;
+                            border-radius: 4px;
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: Kit.gap;
+                        KBuddy {
+                            natural: true;
+                            text: root.text.picker-hex;
+                            buddy-focused: hex-edit.has-focus;
+                            jump => { hex-edit.focus(); }
+                        }
+                        hex-edit := LineEdit {
+                            horizontal-stretch: 1;
+                            min-width: 96px;
+                            height: Kit.row;
+                            placeholder-text: "#RRGGBB";
+                            text <=> root.picker-hex;
+                            edited(s) => { root.picker-edited(s); }
+                        }
+                        Rectangle {
+                            width: 48px;
+                            height: 24px;
+                            y: (parent.height - self.height) / 2;
+                            background: root.picker-swatch;
+                            border-width: 1px;
+                            border-color: Palette.border;
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: Kit.gap;
+                        Rectangle { horizontal-stretch: 1; }
+                        pick-cancel := KButton { text: root.text.cancel; clicked => { picker.close(); } }
+                        pick-ok := KButton {
+                            text: root.text.picker-ok;
+                            primary: true;
+                            enabled: root.picker-ok;
+                            clicked => {
+                                root.hex = root.picker-hex;
+                                picker.close();
+                                root.edited();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,66 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "after_line": 2,
+        "key": "re",
+        "origin": "lrc",
+        "raw": "[re:Tool]",
+        "value": "Tool"
+      },
+      {
+        "after_line": 2,
+        "key": "xx",
+        "origin": "lrc",
+        "raw": "[xx:unknown]",
+        "value": "unknown"
+      }
+    ]
+  },
+  "next_id": 7,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "[# comment]"
+        },
+        {
+          "id": 3,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 4,
+          "raw": "[00:01.00]a",
+          "start": 1000,
+          "words": [
+            {
+              "id": 5,
+              "text": "a"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "kind": "passthrough",
+          "raw": "[::]"
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "diagnostics": [],
+  "items": [
+    {
+      "item": "moved",
+      "line": 4,
+      "pair": 2,
+      "track": 25
+    },
+    {
+      "item": "moved",
+      "line": 6,
+      "pair": 2,
+      "track": 24
+    },
+    {
+      "item": "moved",
+      "line": 10,
+      "pair": 8,
+      "track": 25
+    },
+    {
+      "item": "moved",
+      "line": 12,
+      "pair": 8,
+      "track": 24
+    },
+    {
+      "item": "moved",
+      "line": 16,
+      "pair": 14,
+      "track": 25
+    },
+    {
+      "item": "moved",
+      "line": 18,
+      "pair": 14,
+      "track": 24
+    },
+    {
+      "item": "moved",
+      "line": 22,
+      "pair": 20,
+      "track": 24
+    }
+  ]
+}

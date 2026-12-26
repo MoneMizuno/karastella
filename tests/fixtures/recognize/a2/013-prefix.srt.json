@@ -1,0 +1,48 @@
+{
+  "ext": "srt",
+  "losses": [
+    {
+      "code": "loss.duration_cap",
+      "count": 1,
+      "positions": [
+        {
+          "line": 21,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.unit_boundary",
+      "count": 1,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 5
+        }
+      ]
+    },
+    {
+      "code": "loss.word_time",
+      "count": 3,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1,
+          "word": 4
+        },
+        {
+          "line": 2,
+          "track": 1,
+          "word": 5
+        },
+        {
+          "line": 6,
+          "track": 1,
+          "word": 8
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

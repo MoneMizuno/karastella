@@ -1,0 +1,20 @@
+[
+  {
+    "at": {
+      "line": 5,
+      "src_col": 1,
+      "src_line": 3
+    },
+    "code": "time.extra_tag",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 6,
+      "src_col": 11,
+      "src_line": 4
+    },
+    "code": "time.extra_tag",
+    "severity": "error"
+  }
+]

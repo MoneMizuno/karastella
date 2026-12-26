@@ -1,0 +1,223 @@
+{
+  "ir_version": 1,
+  "meta": {},
+  "tracks": [
+    {
+      "id": 1,
+      "role": "main",
+      "lines": [
+        {
+          "id": 4,
+          "start": 1000,
+          "end": 2000,
+          "words": [
+            {
+              "id": 2,
+              "text": "今日",
+              "start": 1000,
+              "readings": [
+                {
+                  "text": "きょう",
+                  "segments": [
+                    {
+                      "text": "きょ"
+                    },
+                    {
+                      "text": "う",
+                      "start": 1300
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 3,
+              "text": "は",
+              "start": 1600
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "start": 3000,
+          "end": 4000,
+          "words": [
+            {
+              "id": 5,
+              "text": "食べ",
+              "start": 3000,
+              "readings": [
+                {
+                  "text": "た",
+                  "base": {
+                    "from": 0,
+                    "to": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": 6,
+              "text": "て",
+              "start": 3600
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "start": 5000,
+          "end": 6000,
+          "words": [
+            {
+              "id": 8,
+              "text": "お祭り",
+              "start": 5000,
+              "readings": [
+                {
+                  "text": "まつ",
+                  "base": {
+                    "from": 1,
+                    "to": 2
+                  },
+                  "segments": [
+                    {
+                      "text": "まつ",
+                      "start": 5300
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "start": 7000,
+          "end": 8000,
+          "words": [
+            {
+              "id": 10,
+              "text": "明",
+              "start": 7000,
+              "readings": [
+                {
+                  "text": "あした",
+                  "span": 2
+                }
+              ]
+            },
+            {
+              "id": 11,
+              "text": "日",
+              "start": 7400
+            },
+            {
+              "id": 12,
+              "text": "も",
+              "start": 7700
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "start": 9000,
+          "end": 10000,
+          "reading_timing": "independent",
+          "reading_end": 10000,
+          "words": [
+            {
+              "id": 14,
+              "text": "空",
+              "start": 9000,
+              "readings": [
+                {
+                  "text": "そら",
+                  "segments": [
+                    {
+                      "text": "そ",
+                      "start": 9000
+                    },
+                    {
+                      "text": "ら",
+                      "start": 9300
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 15,
+              "text": "の",
+              "start": 9600,
+              "readings": [
+                {
+                  "text": "の",
+                  "segments": [
+                    {
+                      "text": "の",
+                      "start": 9600
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "start": 11000,
+          "end": 12000,
+          "reading_timing": "independent",
+          "words": [
+            {
+              "id": 17,
+              "text": "海",
+              "start": 11000,
+              "readings": [
+                {
+                  "text": "うみ",
+                  "segments": [
+                    {
+                      "text": "う",
+                      "start": 11200
+                    },
+                    {
+                      "text": "み",
+                      "start": 11500
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 18,
+              "text": "へ",
+              "start": 11700
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "start": 13000,
+          "end": 14000,
+          "words": [
+            {
+              "id": 20,
+              "text": "雪",
+              "readings": [
+                {
+                  "text": "ゆき"
+                }
+              ]
+            },
+            {
+              "id": 21,
+              "text": "が"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "next_id": 23
+}

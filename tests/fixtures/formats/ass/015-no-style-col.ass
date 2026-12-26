@@ -1,0 +1,6 @@
+[Script Info]
+ScriptType: v4.00+
+
+[Events]
+Format: Start, End, Text
+Dialogue: 0:00:01.00,0:00:03.00,{\k100}春{\k100}風

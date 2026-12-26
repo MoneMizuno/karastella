@@ -1,0 +1,740 @@
+// 平板（Android／iPadOS）的藍圖樣稿（docs/design/tablet-adaptation.md、player.md、quick-tap.md）：
+// 只畫版面、假資料，不接任何邏輯；用來和 Android 的畫面並排對照。
+// 觸控尺寸照 tablet-adaptation §3：列高 48、按鈕 44（圖示鈕 48×48）、間距 12、內文 15～16。
+import { Palette } from "std-widgets.slint";
+// 訊息框的圖示與按鈕和正式畫面共用（照藍圖做成正式元件）
+import { MsgIcon, MsgBtn } from "../message.slint";
+
+// 小圖示（向量；16×16 格子；不靠字型）
+component TGlyph inherits Rectangle {
+    in property <string> name;
+    in property <brush> tint: Palette.foreground;
+    in property <length> size: 20px;
+    property <string> cmd: root.name == "play" ? "M 4 2 L 14 8 L 4 14 Z"
+        : root.name == "pause" ? "M 3 2 L 6.5 2 L 6.5 14 L 3 14 Z M 9.5 2 L 13 2 L 13 14 L 9.5 14 Z"
+        : root.name == "prev" ? "M 2 2 L 4.5 2 L 4.5 14 L 2 14 Z M 14 2 L 5.5 8 L 14 14 Z"
+        : root.name == "next" ? "M 11.5 2 L 14 2 L 14 14 L 11.5 14 Z M 2 2 L 10.5 8 L 2 14 Z"
+        : root.name == "rew" ? "M 8 2 L 1 8 L 8 14 Z M 15 2 L 8 8 L 15 14 Z"
+        : root.name == "fwd" ? "M 1 2 L 8 8 L 1 14 Z M 8 2 L 15 8 L 8 14 Z"
+        : root.name == "menu" ? "M 2 3 L 14 3 L 14 4.6 L 2 4.6 Z M 2 7.2 L 14 7.2 L 14 8.8 L 2 8.8 Z M 2 11.4 L 14 11.4 L 14 13 L 2 13 Z"
+        : root.name == "more" ? "M 7 2 L 9 2 L 9 4 L 7 4 Z M 7 7 L 9 7 L 9 9 L 7 9 Z M 7 12 L 9 12 L 9 14 L 7 14 Z"
+        : root.name == "back" ? "M 10 2 L 11.5 3.5 L 7 8 L 11.5 12.5 L 10 14 L 4 8 Z"
+        : root.name == "folder" ? "M 1 3 L 6 3 L 7.5 4.5 L 15 4.5 L 15 13 L 1 13 Z"
+        : root.name == "note" ? "M 6 2 L 14 1 L 14 11 A 2 2 0 1 1 12 9.3 L 12 4 L 8 4.6 L 8 12 A 2 2 0 1 1 6 10.3 Z"
+        : root.name == "search" ? "M 6.5 1.5 A 5 5 0 1 0 6.6 1.5 Z M 10 10 L 14.5 14.5 L 13.5 15.5 L 9 11 Z"
+        : root.name == "repeat" ? "M 3 5 L 11 5 L 11 3 L 14 6 L 11 9 L 11 7 L 4 7 L 4 9 L 2 9 L 2 6 Z M 13 11 L 5 11 L 5 13 L 2 10 L 5 7 L 5 9 L 12 9 L 12 7 L 14 7 L 14 10 Z"
+        : root.name == "vol" ? "M 1 6 L 4 6 L 8 2 L 8 14 L 4 10 L 1 10 Z M 10 5 L 11 4 A 6 6 0 0 1 11 12 L 10 11 A 4.5 4.5 0 0 0 10 5 Z"
+        : root.name == "undo" ? "M 5 2 L 5 5 L 10 5 A 5 5 0 0 1 10 15 L 5 15 L 5 13 L 10 13 A 3 3 0 0 0 10 7 L 5 7 L 5 10 L 1 6 Z"
+        : root.name == "loop" ? "M 8 2 A 6 6 0 1 1 2.5 5.5 L 4.3 6.4 A 4 4 0 1 0 8 4 L 8 6 L 4.5 3 L 8 0 Z"
+        : root.name == "check" ? "M 2 8 L 4 6 L 6.5 8.5 L 12 3 L 14 5 L 6.5 12.5 Z"
+        : "M 4 4 L 12 4 L 12 12 L 4 12 Z";
+    // 版面裡固定高的元件會貼上緣：外框只定最小高，圖在框裡置中
+    width: root.size;
+    min-height: root.size;
+    Path {
+        y: (parent.height - root.size) / 2;
+        width: root.size;
+        height: root.size;
+        viewbox-width: 16;
+        viewbox-height: 16;
+        commands: root.cmd;
+        fill: root.tint;
+    }
+}
+
+// 觸控尺寸的按鈕（高 44；圖示鈕 48×48）
+component TBtn inherits Rectangle {
+    in property <string> text;
+    in property <string> icon;
+    in property <bool> primary;
+    in property <bool> on;
+    // 外框只定最小高（放進較高的列時，按鈕本體在中間）
+    min-height: 44px;
+    width: root.text == "" ? 48px : max(64px, row.preferred-width + 28px);
+    Rectangle {
+        y: (parent.height - 44px) / 2;
+        height: 44px;
+        border-radius: 8px;
+        background: root.primary ? Palette.accent-background : root.on ? Palette.accent-background.with-alpha(0.25) : Palette.control-background;
+        border-width: root.primary ? 0px : 1px;
+        border-color: Palette.border;
+        row := HorizontalLayout {
+            alignment: center;
+            spacing: 8px;
+            if root.icon != "": TGlyph {
+                name: root.icon;
+                size: 20px;
+                tint: root.primary ? Palette.accent-foreground : Palette.foreground;
+            }
+            if root.text != "": Text {
+                text: root.text;
+                font-size: 15px;
+                vertical-alignment: center;
+                color: root.primary ? Palette.accent-foreground : Palette.foreground;
+            }
+        }
+    }
+}
+
+// 選單列（和 PC 同一種：頂端文字選單，觸控高度 48；平板沒有 Alt 助記符的底線就不畫）
+component TMenuBar inherits Rectangle {
+    in property <[string]> items;
+    in property <string> right;
+    height: 48px;
+    background: Palette.alternate-background;
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 16px;
+        for it in root.items: Rectangle {
+            width: t.preferred-width + 32px;
+            t := Text { text: it; font-size: 15px; }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        Text { text: root.right; font-size: 14px; color: Palette.foreground.with-alpha(0.6); vertical-alignment: center; }
+    }
+    Rectangle { y: parent.height - 1px; height: 1px; background: Palette.border; }
+}
+
+// ───────────────────────── 歌詞工作室：歌詞＋控制列＋播放清單（player.md §1） ─────────────────────────
+
+export struct TLyric { ruby: string, text: string, sung: float, singer: string, current: bool }
+export struct TSong { name: string, sub: string, length: string, state: int, playing: bool, folder: bool }
+
+component LyricState inherits Rectangle {
+    // 0 逐字 1 逐行 2 純文字 3 找不到 4 沒有音檔
+    in property <int> state;
+    width: 72px;
+    min-height: 26px;
+    Rectangle {
+        y: (parent.height - 26px) / 2;
+        height: 26px;
+        border-radius: 13px;
+        background: root.state == 0 ? #2e7d3233 : root.state == 1 ? #f9a82533 : root.state == 3 ? #c6282833 : Palette.control-background;
+        Text {
+            text: root.state == 0 ? "● 逐字" : root.state == 1 ? "◐ 逐行" : root.state == 2 ? "○ 純文字" : root.state == 3 ? "× 找不到" : "只有歌詞";
+            font-size: 12px;
+        }
+    }
+}
+
+// 進度：時間、進度條、總長（直放時自己一列）
+component TProgress inherits HorizontalLayout {
+    spacing: 8px;
+    min-height: 44px;
+    Text { text: "0:42"; font-size: 14px; font-family: "monospace"; vertical-alignment: center; width: 44px; horizontal-alignment: right; }
+    Rectangle {
+        horizontal-stretch: 1;
+        Rectangle { height: 4px; border-radius: 2px; background: Palette.border; }
+        Rectangle { x: 0; width: parent.width * 0.18; height: 4px; border-radius: 2px; background: Palette.accent-background; }
+        Rectangle { x: parent.width * 0.18 - 10px; width: 20px; height: 20px; border-radius: 10px; background: Palette.accent-background; }
+    }
+    Text { text: "4:00"; font-size: 14px; font-family: "monospace"; vertical-alignment: center; width: 44px; }
+}
+
+export component BpTabLyrics inherits Window {
+    in property <length> w: 1280px;
+    in property <length> h: 800px;
+    in property <bool> portrait;
+    in property <[TLyric]> lines;
+    in property <[TSong]> queue;
+    width: root.w;
+    height: root.h;
+    background: #101418;
+    VerticalLayout {
+        TMenuBar { items: ["檔案", "播放", "歌詞", "說明"]; right: "Karastella 播放器"; }
+        HorizontalLayout {
+            vertical-stretch: 1;
+            // 歌詞（LyricsView；和桌面歌詞同一套：ルビ、掃光、外框、陰影、名牌）
+            Rectangle {
+                horizontal-stretch: 1;
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 28px;
+                    padding-left: 48px;
+                    padding-right: 48px;
+                    for l in root.lines: VerticalLayout {
+                        spacing: 2px;
+                        HorizontalLayout {
+                            spacing: 10px;
+                            alignment: center;
+                            if l.singer != "": Rectangle {
+                                width: 56px;
+                                height: 26px;
+                                border-radius: 13px;
+                                background: #e9446a;
+                                Text { text: l.singer; font-size: 13px; color: white; }
+                            }
+                            VerticalLayout {
+                                Text { text: l.ruby; font-size: l.current ? 20px : 16px; color: l.current ? #9fd3ff : #c8c8c8; horizontal-alignment: left; }
+                                Text {
+                                    text: l.text;
+                                    font-size: l.current ? 44px : 34px;
+                                    color: l.current ? #40b0ff : #e8e8e8;
+                                    stroke: #202020;
+                                    stroke-width: 1.5px;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            // 播放清單（右抽屜；直放時是底部抽屜）
+            if !root.portrait: Rectangle {
+                width: 360px;
+                background: Palette.background;
+                border-width: 1px;
+                border-color: Palette.border;
+                VerticalLayout {
+                    HorizontalLayout {
+                        height: 56px;
+                        padding-left: 16px;
+                        padding-right: 8px;
+                        spacing: 8px;
+                        Text { text: "播放清單"; font-size: 17px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; }
+                        TBtn { text: "選歌…"; icon: "folder"; }
+                    }
+                    Text { x: 16px; text: "來源：Music › 歌曲（25 首）"; font-size: 13px; color: Palette.foreground.with-alpha(0.6); height: 28px; }
+                    for s in root.queue: Rectangle {
+                        height: 60px;
+                        background: s.playing ? Palette.accent-background.with-alpha(0.18) : transparent;
+                        HorizontalLayout {
+                            padding-left: 16px;
+                            padding-right: 12px;
+                            spacing: 10px;
+                            TGlyph { name: s.playing ? "play" : "note"; size: 18px; tint: s.playing ? Palette.accent-background : Palette.foreground.with-alpha(0.5); }
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                alignment: center;
+                                Text { text: s.name; font-size: 15px; overflow: elide; font-weight: s.playing ? 600 : 400; }
+                                Text { text: s.sub; font-size: 12px; overflow: elide; color: Palette.foreground.with-alpha(0.55); }
+                            }
+                            LyricState { state: s.state; }
+                            Text { text: s.length; font-size: 13px; font-family: "monospace"; vertical-alignment: center; width: 40px; }
+                        }
+                    }
+                    Rectangle { vertical-stretch: 1; }
+                }
+            }
+        }
+        // 控制列（player.md §1.1）
+        Rectangle {
+            height: root.portrait ? 160px : 112px;
+            background: Palette.alternate-background;
+            VerticalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                padding-top: 8px;
+                spacing: 4px;
+                HorizontalLayout {
+                    height: 30px;
+                    spacing: 12px;
+                    Text { text: "01 樣本曲 A — 樣本演唱者"; font-size: 15px; font-weight: 600; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                    LyricState { state: 0; }
+                    Text { text: "歌詞：音檔旁 .lrc（ルビ）"; font-size: 13px; color: Palette.foreground.with-alpha(0.6); vertical-alignment: center; }
+                }
+                if root.portrait: TProgress { }
+                HorizontalLayout {
+                    height: 60px;
+                    spacing: 8px;
+                    TBtn { icon: "prev"; }
+                    TBtn { icon: "rew"; }
+                    Rectangle {
+                        width: 60px; height: 60px; border-radius: 30px; background: Palette.accent-background;
+                        TGlyph { name: "pause"; size: 26px; tint: Palette.accent-foreground; }
+                    }
+                    TBtn { icon: "fwd"; }
+                    TBtn { icon: "next"; }
+                    if !root.portrait: TProgress { horizontal-stretch: 1; }
+                    if root.portrait: Rectangle { horizontal-stretch: 1; }
+                    TBtn { icon: "repeat"; text: "清單"; }
+                    TBtn { text: "1.0×"; }
+                    TBtn { icon: "vol"; }
+                    TBtn { text: "打點"; }
+                    TBtn { text: "編輯"; }
+                }
+            }
+        }
+    }
+}
+
+// ───────────────────────── 選歌（資料夾瀏覽＋歌詞狀態；player.md §1.2） ─────────────────────────
+
+export component BpSongBrowser inherits Window {
+    in property <length> w: 1280px;
+    in property <length> h: 800px;
+    in property <[TSong]> songs;
+    width: root.w;
+    height: root.h;
+    background: Palette.background;
+    VerticalLayout {
+        TMenuBar { items: ["檔案", "播放", "歌詞", "說明"]; right: "選歌"; }
+        HorizontalLayout {
+            height: 64px;
+            padding-left: 16px;
+            padding-right: 16px;
+            spacing: 12px;
+            TBtn { icon: "back"; }
+            Text { text: "Music  ›  歌曲"; font-size: 17px; vertical-alignment: center; }
+            Rectangle { horizontal-stretch: 1; }
+            Rectangle {
+                width: 420px;
+                Rectangle {
+                    y: (parent.height - 44px) / 2;
+                    height: 44px;
+                    border-radius: 22px;
+                    background: Palette.control-background;
+                    border-width: 1px;
+                    border-color: Palette.border;
+                    HorizontalLayout {
+                        padding-left: 16px;
+                        spacing: 10px;
+                        TGlyph { name: "search"; size: 20px; tint: Palette.foreground.with-alpha(0.5); }
+                        Text { text: "搜尋曲名、演唱者、歌詞"; font-size: 15px; vertical-alignment: center; color: Palette.foreground.with-alpha(0.45); }
+                    }
+                }
+            }
+        }
+        HorizontalLayout {
+            height: 52px;
+            padding-left: 16px;
+            spacing: 10px;
+            Text { text: "篩選"; font-size: 14px; vertical-alignment: center; color: Palette.foreground.with-alpha(0.6); }
+            TBtn { text: "全部"; on: true; }
+            TBtn { text: "有逐字歌詞"; }
+            TBtn { text: "只有逐行"; }
+            TBtn { text: "沒有歌詞"; }
+            Rectangle { horizontal-stretch: 1; }
+            Text { text: "排序：名稱"; font-size: 14px; vertical-alignment: center; }
+            Rectangle { width: 16px; }
+        }
+        Rectangle { height: 1px; background: Palette.border; }
+        VerticalLayout {
+            vertical-stretch: 1;
+            for s[i] in root.songs: Rectangle {
+                height: 60px;
+                background: i == 0 ? Palette.accent-background.with-alpha(0.15) : transparent;
+                HorizontalLayout {
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    spacing: 14px;
+                    TGlyph { name: s.folder ? "folder" : "note"; size: 22px; tint: s.folder ? #e0a030 : Palette.foreground.with-alpha(0.6); }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        Text { text: s.name; font-size: 16px; overflow: elide; }
+                        Text { text: s.sub; font-size: 12px; overflow: elide; color: Palette.foreground.with-alpha(0.55); }
+                    }
+                    LyricState { state: s.state; }
+                    Text { text: s.length; font-size: 14px; font-family: "monospace"; vertical-alignment: center; width: 48px; horizontal-alignment: right; }
+                }
+            }
+            Rectangle { vertical-stretch: 1; }
+        }
+        // 選到的那一首
+        Rectangle {
+            height: 76px;
+            background: Palette.alternate-background;
+            HorizontalLayout {
+                padding: 16px;
+                spacing: 12px;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    Text { text: "01 樣本曲 A.flac　4:00"; font-size: 15px; font-weight: 600; }
+                    Text { text: "歌詞：音檔旁 .lrc（逐字、ルビ）；karastella_lyrics 另有 1 份"; font-size: 13px; color: Palette.foreground.with-alpha(0.6); }
+                }
+                TBtn { text: "加到播放清單"; }
+                TBtn { text: "打點"; }
+                TBtn { text: "編輯"; }
+                TBtn { text: "播放"; icon: "play"; primary: true; }
+            }
+        }
+    }
+}
+
+// ───────────────────────── 快速打點（quick-tap.md §1） ─────────────────────────
+
+export struct TStation { ruby: string, text: string, time: string, stamped: bool, cursor: bool }
+
+export component BpQuickTap inherits Window {
+    in property <length> w: 1280px;
+    in property <length> h: 800px;
+    in property <bool> pad-hints;
+    in property <[TStation]> current;
+    in property <string> prev-line;
+    in property <string> next-line;
+    in property <string> next2-line;
+    width: root.w;
+    height: root.h;
+    background: Palette.background;
+    VerticalLayout {
+        // 頂列
+        Rectangle {
+            height: 56px;
+            background: Palette.alternate-background;
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 12px;
+                spacing: 12px;
+                TBtn { icon: "back"; text: "結束"; }
+                Text { text: "樣本曲 A"; font-size: 17px; font-weight: 600; color: Palette.foreground; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                HorizontalLayout {
+                    spacing: 4px;
+                    TBtn { text: "行頭"; }
+                    TBtn { text: "逐字"; on: true; }
+                    TBtn { text: "讀音"; }
+                    TBtn { text: "假名"; }
+                }
+                Text { text: "0:42 / 4:00"; font-size: 15px; font-family: "monospace"; color: Palette.foreground; vertical-alignment: center; }
+                TBtn { text: "1.0×"; }
+                TBtn { icon: "more"; }
+            }
+        }
+        // 歌詞帶
+        VerticalLayout {
+            vertical-stretch: 1;
+            padding-left: 48px;
+            padding-right: 48px;
+            padding-top: 20px;
+            spacing: 14px;
+            HorizontalLayout {
+                spacing: 16px;
+                Text { text: "12"; font-size: 15px; color: Palette.foreground.with-alpha(0.45); width: 32px; vertical-alignment: center; }
+                Text { text: root.prev-line; font-size: 22px; color: Palette.foreground.with-alpha(0.45); }
+            }
+            Rectangle {
+                border-radius: 12px;
+                border-width: 2px;
+                border-color: Palette.accent-background;
+                background: Palette.accent-background.with-alpha(0.08);
+                height: 150px;
+                HorizontalLayout {
+                    padding-left: 20px;
+                    spacing: 6px;
+                    Text { text: "13"; font-size: 15px; color: Palette.foreground.with-alpha(0.7); width: 32px; vertical-alignment: center; }
+                    for st in root.current: Rectangle {
+                        width: max(st-text.preferred-width, st-ruby.preferred-width) + 20px;
+                        border-radius: 8px;
+                        border-width: st.cursor ? 3px : 0px;
+                        border-color: Palette.accent-background;
+                        background: st.cursor ? Palette.accent-background.with-alpha(0.2) : transparent;
+                        VerticalLayout {
+                            alignment: center;
+                            st-ruby := Text { text: st.ruby; font-size: 20px; color: st.stamped ? Palette.accent-background : Palette.foreground; horizontal-alignment: center; }
+                            st-text := Text { text: st.text; font-size: 44px; color: st.stamped ? Palette.accent-background : Palette.foreground; horizontal-alignment: center; }
+                            Text { text: st.time; font-size: 14px; font-family: "monospace"; color: st.stamped ? Palette.accent-background : Palette.foreground.with-alpha(0.45); horizontal-alignment: center; }
+                        }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+            }
+            HorizontalLayout {
+                spacing: 16px;
+                Text { text: "14"; font-size: 15px; color: Palette.foreground.with-alpha(0.7); width: 32px; vertical-alignment: center; }
+                Text { text: root.next-line; font-size: 30px; color: Palette.foreground; }
+            }
+            HorizontalLayout {
+                spacing: 16px;
+                Text { text: "15"; font-size: 15px; color: Palette.foreground.with-alpha(0.45); width: 32px; vertical-alignment: center; }
+                Text { text: root.next2-line; font-size: 22px; color: Palette.foreground.with-alpha(0.6); }
+            }
+            Rectangle { vertical-stretch: 1; }
+        }
+        // 打點區（兩塊，左右手輪流）
+        HorizontalLayout {
+            height: 220px;
+            padding-left: 24px;
+            padding-right: 24px;
+            spacing: 24px;
+            for side in ["打點（左手）", "打點（右手）"]: Rectangle {
+                border-radius: 16px;
+                background: Palette.control-background;
+                border-width: 2px;
+                border-color: Palette.border;
+                VerticalLayout {
+                    alignment: center;
+                    Text { text: side; font-size: 22px; color: Palette.foreground; horizontal-alignment: center; }
+                    if root.pad-hints: Text { text: side == "打點（左手）" ? "手把 A ／ 鍵盤 F" : "手把 RB ／ 鍵盤 J"; font-size: 15px; color: Palette.foreground.with-alpha(0.45); horizontal-alignment: center; }
+                }
+            }
+        }
+        // 控制列
+        Rectangle {
+            height: 76px;
+            background: Palette.alternate-background;
+            HorizontalLayout {
+                padding: 14px;
+                spacing: 12px;
+                alignment: center;
+                TBtn { icon: "undo"; text: root.pad-hints ? "復原 (B)" : "復原"; }
+                TBtn { text: "這一行重來"; }
+                TBtn { icon: "prev"; text: root.pad-hints ? "上一行 (↑)" : "上一行"; }
+                TBtn { icon: "pause"; text: root.pad-hints ? "暫停 (Start)" : "暫停"; primary: true; }
+                TBtn { icon: "next"; text: root.pad-hints ? "下一行 (↓)" : "下一行"; }
+                TBtn { icon: "loop"; text: root.pad-hints ? "循環這一行 (Y)" : "循環這一行"; }
+                TBtn { text: "延遲校正"; }
+            }
+        }
+    }
+}
+
+// 藍圖樣稿（android-flows §4.1）：選歌——來源一列（媒體庫、各個儲存位置、你加入的資料夾、＋ 加入資料夾…），
+// 麵包屑從那個來源的根開始、每一段點得到；其他照現在的選歌畫面（player-browse）
+component SrcChip inherits Rectangle {
+    in property <string> text;
+    in property <string> sub;
+    in property <bool> on;
+    in property <bool> add;
+    min-height: 52px;
+    max-height: 52px;
+    width: col.preferred-width + 28px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: root.on ? Palette.accent-background : Palette.border;
+    background: root.on ? Palette.accent-background.with-alpha(0.15) : root.add ? transparent : Palette.control-background;
+    col := VerticalLayout {
+        x: 14px;
+        alignment: center;
+        Text { text: root.text; font-size: 15px; font-weight: root.on ? 700 : 400; color: root.add ? Palette.accent-background : Palette.foreground; }
+        if root.sub != "": Text { text: root.sub; font-size: 11px; color: Palette.foreground.with-alpha(0.55); }
+    }
+}
+
+component Crumb inherits Rectangle {
+    in property <string> text;
+    in property <bool> last;
+    min-height: 40px;
+    max-height: 40px;
+    width: t.preferred-width + 20px;
+    border-radius: 6px;
+    background: root.last ? transparent : Palette.control-background;
+    t := Text { x: 10px; text: root.text; font-size: 17px; vertical-alignment: center; height: parent.height; font-weight: root.last ? 700 : 400; }
+}
+
+export component BpSourceBrowser inherits Window {
+    in property <length> w: 1280px;
+    in property <length> h: 800px;
+    in property <[TSong]> songs;
+    width: root.w;
+    height: root.h;
+    background: Palette.background;
+    VerticalLayout {
+        HorizontalLayout {
+            height: 64px;
+            padding-left: 16px;
+            padding-right: 16px;
+            spacing: 8px;
+            TBtn { icon: "back"; }
+            Crumb { text: "內部儲存"; }
+            Text { text: "›"; font-size: 17px; vertical-alignment: center; }
+            Crumb { text: "Music"; }
+            Text { text: "›"; font-size: 17px; vertical-alignment: center; }
+            Crumb { text: "歌曲"; last: true; }
+            Rectangle { horizontal-stretch: 1; }
+            TBtn { text: "關閉"; }
+        }
+        HorizontalLayout {
+            height: 64px;
+            padding-left: 16px;
+            spacing: 10px;
+            Text { text: "來源"; font-size: 14px; vertical-alignment: center; color: Palette.foreground.with-alpha(0.6); }
+            SrcChip { text: "媒體庫"; sub: "系統索引的音樂"; }
+            SrcChip { text: "內部儲存"; sub: "需要「所有檔案」"; on: true; }
+            SrcChip { text: "SD 卡"; sub: "MicroSD"; }
+            SrcChip { text: "Anime Songs"; sub: "你加入的資料夾"; }
+            SrcChip { text: "＋ 加入資料夾…"; add: true; }
+            Rectangle { horizontal-stretch: 1; }
+        }
+        HorizontalLayout {
+            height: 52px;
+            padding-left: 16px;
+            spacing: 10px;
+            Text { text: "篩選"; font-size: 14px; vertical-alignment: center; color: Palette.foreground.with-alpha(0.6); }
+            TBtn { text: "全部"; on: true; }
+            TBtn { text: "有逐字歌詞"; }
+            TBtn { text: "只有逐行"; }
+            TBtn { text: "沒有歌詞"; }
+            Rectangle { horizontal-stretch: 1; }
+        }
+        Rectangle { height: 1px; background: Palette.border; }
+        VerticalLayout {
+            vertical-stretch: 1;
+            for s[i] in root.songs: Rectangle {
+                height: 60px;
+                background: i == 0 ? Palette.accent-background.with-alpha(0.15) : transparent;
+                HorizontalLayout {
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    spacing: 14px;
+                    TGlyph { name: s.folder ? "folder" : "note"; size: 22px; tint: s.folder ? #e0a030 : Palette.foreground.with-alpha(0.6); }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        Text { text: s.name; font-size: 16px; overflow: elide; }
+                        Text { text: s.sub; font-size: 12px; overflow: elide; color: Palette.foreground.with-alpha(0.55); }
+                    }
+                    LyricState { state: s.state; }
+                    Text { text: s.length; font-size: 14px; font-family: "monospace"; vertical-alignment: center; width: 48px; horizontal-alignment: right; }
+                }
+            }
+            Rectangle { vertical-stretch: 1; }
+        }
+        Rectangle {
+            height: 76px;
+            background: Palette.alternate-background;
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                spacing: 12px;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    Text { text: "返回鍵：回上一層（到「內部儲存」再按＝關閉選歌）"; font-size: 13px; color: Palette.foreground.with-alpha(0.6); }
+                }
+                TBtn { text: "加到播放清單"; }
+                TBtn { text: "播放"; icon: "play"; primary: true; }
+            }
+        }
+    }
+}
+
+// 藍圖樣稿（android-flows §4.2）：授權說明卡——要權限之前先說「要什麼、拿來做什麼、不給會怎樣」，按「前往」才跳系統畫面；
+// 回到 App 自動重新檢查。`denied`：拒絕過兩次（系統不再跳框）時，按鈕改成到 App 資訊頁、多一段步驟
+export component BpPermissionCard inherits Window {
+    in property <length> w: 1280px;
+    in property <length> h: 800px;
+    in property <bool> denied;
+    width: root.w;
+    height: root.h;
+    background: Palette.background;
+    Rectangle {
+        background: #00000059;
+        Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: 560px;
+            height: box.preferred-height;
+            border-radius: 14px;
+            background: Palette.background;
+            border-width: 1px;
+            border-color: Palette.border;
+            box := VerticalLayout {
+                padding: 24px;
+                spacing: 14px;
+                Text { text: root.denied ? "尚未取得「音樂與音訊」權限" : "需要讀取您的音樂"; font-size: 22px; font-weight: 700; }
+                Text { text: "所需權限：「音樂與音訊」（唯讀，不會修改或上傳）"; font-size: 15px; wrap: word-wrap; }
+                Text { text: "用途：列出媒體庫與儲存空間中的音樂檔"; font-size: 15px; wrap: word-wrap; }
+                Text { text: "若不允許：仍可使用「＋ 加入資料夾…」自行選取資料夾"; font-size: 15px; wrap: word-wrap; color: Palette.foreground.with-alpha(0.7); }
+                if root.denied: Rectangle {
+                    border-radius: 8px;
+                    background: Palette.alternate-background;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 4px;
+                        Text { text: "系統將不再詢問，請至設定中開啟："; font-size: 14px; font-weight: 700; }
+                        Text { text: "請按下方按鈕 → 權限 → 音樂與音訊 → 允許，然後返回此處（將自動繼續）"; font-size: 14px; wrap: word-wrap; }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 12px;
+                    alignment: end;
+                    TBtn { text: root.denied ? "改用「加入資料夾」" : "現在不要"; }
+                    TBtn { text: root.denied ? "到 App 資訊頁開啟" : "前往授權"; primary: true; }
+                }
+            }
+        }
+    }
+}
+
+// A-3b 畫面上的訊息框（tablet-adaptation §9 A-3b 的藍圖）：照 KDialog 疊在變暗的主畫面截圖上（標題列＋✕），
+// 圖示＋內文＋按鈕列。按鈕照 Android：靠右一列、主要動作在最右；窄的畫面（手機直向）直向疊、主要動作在最上。
+// 圖示向量畫（不靠字型）：0 問題、1 警告、2 錯誤、3 說明
+export component BpMessage inherits Window {
+    in property <length> w: 1280px;
+    in property <length> h: 800px;
+    in property <int> kind;
+    in property <string> heading;
+    in property <string> body;
+    // 按鈕由左到右（窄的畫面反過來由上到下：主要動作在最上）
+    in property <[string]> buttons;
+    in property <int> primary;
+    in property <bool> danger;
+    property <bool> narrow: root.w < 600px;
+    width: root.w;
+    height: root.h;
+    background: Palette.background;
+    // 示意的主畫面（實際是開對話框前的截圖）：工具列＋幾列歌詞表
+    VerticalLayout {
+        padding: 12px;
+        spacing: 8px;
+        Rectangle { height: 48px; border-radius: 6px; background: Palette.alternate-background; }
+        for i in 10: Rectangle {
+            height: 40px;
+            border-radius: 4px;
+            background: Math.mod(i, 2) == 0 ? Palette.control-background : Palette.background;
+            Rectangle { x: 16px; width: 72px + 23px * Math.mod(i * 7, 11); height: 10px; border-radius: 5px; background: Palette.foreground.with-alpha(0.25); }
+        }
+    }
+    // KDialog 疊上來的樣子：變暗＋置中＋標題列（標題、✕）
+    Rectangle { background: #00000073; }
+    card := Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: min(root.narrow ? root.w - 32px : 600px, root.w - 32px);
+        height: min(col.preferred-height, root.h - 64px);
+        background: Palette.background;
+        border-width: 1px;
+        border-color: Palette.border;
+        col := VerticalLayout {
+            Rectangle {
+                height: 48px;
+                background: Palette.alternate-background;
+                Text { x: 16px; width: parent.width - 64px; height: parent.height; text: root.heading; font-size: 16px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+                // ✕ 用向量畫（字型不一定有這個字元）
+                Path {
+                    x: parent.width - 48px + 16px;
+                    y: 16px;
+                    width: 16px;
+                    height: 16px;
+                    viewbox-width: 16;
+                    viewbox-height: 16;
+                    stroke: Palette.foreground;
+                    stroke-width: 2px;
+                    commands: "M 2 2 L 14 14 M 14 2 L 2 14";
+                }
+            }
+            HorizontalLayout {
+                padding: 20px;
+                spacing: 16px;
+                VerticalLayout { alignment: start; MsgIcon { kind: root.kind; } }
+                // 內文太長時這一塊自己捲（按鈕列永遠看得到）
+                Flickable {
+                    min-height: min(body-text.preferred-height, root.h - 64px - 48px - 40px - (root.narrow ? 60px * root.buttons.length : 76px));
+                    preferred-height: body-text.preferred-height;
+                    content-height: body-text.preferred-height;
+                    body-text := Text { width: parent.width; text: root.body; font-size: 16px; wrap: word-wrap; }
+                }
+            }
+            if !root.narrow: HorizontalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-bottom: 16px;
+                spacing: 12px;
+                alignment: end;
+                for t[i] in root.buttons: MsgBtn { text: t; primary: i == root.primary; danger: root.danger; }
+            }
+            if root.narrow: VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-bottom: 16px;
+                spacing: 8px;
+                for t[i] in root.buttons: MsgBtn {
+                    text: root.buttons[root.buttons.length - 1 - i];
+                    primary: root.buttons.length - 1 - i == root.primary;
+                    danger: root.danger;
+                    fill-width: true;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,3 @@
+# 020 sniffer（webvtt §9）：規則 1（第一行以 WEBVTT 開頭）→ 0.9＋副檔名封頂 0.9
+format = "vtt"
+roundtrip = "lossless"

@@ -1,0 +1,143 @@
+{
+  "ext": "lrc",
+  "losses": [
+    {
+      "code": "loss.format_attrs",
+      "count": 16,
+      "positions": [
+        {
+          "line": 11,
+          "track": 1
+        },
+        {
+          "line": 11,
+          "track": 1,
+          "word": 12
+        },
+        {
+          "line": 11,
+          "track": 1,
+          "word": 13
+        },
+        {
+          "line": 11,
+          "track": 1,
+          "word": 14
+        },
+        {
+          "line": 19,
+          "track": 1
+        },
+        {
+          "line": 19,
+          "track": 1,
+          "word": 20
+        },
+        {
+          "line": 19,
+          "track": 1,
+          "word": 21
+        },
+        {
+          "line": 19,
+          "track": 1,
+          "word": 22
+        },
+        {
+          "line": 27,
+          "track": 1
+        },
+        {
+          "line": 27,
+          "track": 1,
+          "word": 28
+        },
+        {
+          "line": 27,
+          "track": 1,
+          "word": 29
+        },
+        {
+          "line": 27,
+          "track": 1,
+          "word": 30
+        },
+        {
+          "line": 35,
+          "track": 1
+        },
+        {
+          "line": 35,
+          "track": 1,
+          "word": 36
+        },
+        {
+          "line": 35,
+          "track": 1,
+          "word": 37
+        },
+        {
+          "line": 35,
+          "track": 1,
+          "word": 38
+        }
+      ]
+    },
+    {
+      "code": "loss.meta",
+      "count": 5,
+      "positions": [
+        {
+          "tag": 0
+        },
+        {
+          "tag": 1
+        },
+        {
+          "tag": 2
+        },
+        {
+          "tag": 3
+        },
+        {
+          "tag": 4
+        }
+      ]
+    },
+    {
+      "code": "loss.passthrough",
+      "count": 7,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        },
+        {
+          "line": 4,
+          "track": 1
+        },
+        {
+          "line": 5,
+          "track": 1
+        },
+        {
+          "line": 6,
+          "track": 1
+        },
+        {
+          "line": 7,
+          "track": 1
+        },
+        {
+          "line": 9,
+          "track": 1
+        },
+        {
+          "line": 10,
+          "track": 1
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

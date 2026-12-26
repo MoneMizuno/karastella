@@ -1,0 +1,526 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "after_line": 2,
+        "key": "ScriptType",
+        "origin": "ass",
+        "raw": "ScriptType: v4.00+",
+        "value": "v4.00+"
+      },
+      {
+        "after_line": 2,
+        "key": "playresx",
+        "origin": "ass",
+        "raw": "playresx: 1920",
+        "value": "1920"
+      },
+      {
+        "after_line": 2,
+        "key": "PlayResY",
+        "origin": "ass",
+        "raw": "PlayResY: 1080",
+        "value": "1080"
+      }
+    ]
+  },
+  "next_id": 49,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "ass",
+    "newline": "lf",
+    "options": {
+      "subtitle.player_mismatch": "on"
+    },
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "[Script Info]"
+        },
+        {
+          "id": 3,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 4,
+          "kind": "passthrough",
+          "raw": "[V4+ Styles]"
+        },
+        {
+          "id": 5,
+          "kind": "passthrough",
+          "raw": "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding"
+        },
+        {
+          "id": 6,
+          "kind": "passthrough",
+          "raw": "Style: Default,Arial,72,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3,0,2,20,20,20,1"
+        },
+        {
+          "id": 7,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 8,
+          "kind": "passthrough",
+          "raw": "[Events]"
+        },
+        {
+          "id": 9,
+          "kind": "passthrough",
+          "raw": "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+        },
+        {
+          "end": 2000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k50}a{\\k50}b",
+            "ass.style": "Default"
+          },
+          "id": 10,
+          "raw": "Dialogue: 0, 0:00:01.00 ,00:02.00,Default,,0,0,0,,{\\k50}a{\\k50}b",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 11,
+              "text": "a"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 12,
+              "start": 1500,
+              "text": "b"
+            }
+          ]
+        },
+        {
+          "end": 3000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k40}end{\\k40}same",
+            "ass.style": "Default"
+          },
+          "id": 13,
+          "raw": "Dialogue: 0,0:00:03.00,0:00:03.00,Default,,0,0,0,,{\\k40}end{\\k40}same",
+          "seg_manual": true,
+          "start": 3000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 14,
+              "text": "end"
+            },
+            {
+              "end": 3800,
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 15,
+              "start": 3400,
+              "text": "same"
+            }
+          ]
+        },
+        {
+          "end": 5000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.style": "Default"
+          },
+          "id": 16,
+          "raw": "Dialogue: 0,0:00:04.00,0:00:05.00,Default,,0,0,0,,",
+          "start": 4000
+        },
+        {
+          "end": 8000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k100}one\\ntwo{\\k100}x y",
+            "ass.style": "Default"
+          },
+          "id": 17,
+          "raw": "Dialogue: 0,0:00:06.00,0:00:08.00,Default,,0,0,0,,{\\k100}one\\ntwo{\\k100}x y",
+          "seg_manual": true,
+          "start": 6000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 18,
+              "text": "one two"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 19,
+              "start": 7000,
+              "text": "x y"
+            }
+          ]
+        },
+        {
+          "end": 11000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k50}a{\\kt120}b{\\k30}c{\\kt60}d",
+            "ass.style": "Default"
+          },
+          "id": 20,
+          "raw": "Dialogue: 0,0:00:09.00,0:00:11.00,Default,,0,0,0,,{\\k50}a{\\kt120}b{\\k30}c{\\kt60}d",
+          "seg_manual": true,
+          "start": 9000,
+          "words": [
+            {
+              "end": 9500,
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 21,
+              "text": "a"
+            },
+            {
+              "id": 22,
+              "start": 10200,
+              "text": "b"
+            },
+            {
+              "end": 10500,
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 23,
+              "start": 10200,
+              "text": "c"
+            },
+            {
+              "end": 9600,
+              "id": 24,
+              "start": 9600,
+              "text": "d"
+            }
+          ]
+        },
+        {
+          "end": 14000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k}a{\\k12.5}b{\\k50}c",
+            "ass.style": "Default"
+          },
+          "id": 25,
+          "raw": "Dialogue: 0,0:00:12.00,0:00:14.00,Default,,0,0,0,,{\\k}a{\\k12.5}b{\\k50}c",
+          "seg_manual": true,
+          "start": 12000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 26,
+              "text": "a"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 27,
+              "start": 13000,
+              "text": "b"
+            },
+            {
+              "end": 13625,
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 28,
+              "start": 13125,
+              "text": "c"
+            }
+          ]
+        },
+        {
+          "end": 17000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "pre{\\k50}x{\\k50}y",
+            "ass.style": "Default"
+          },
+          "id": 29,
+          "raw": "Dialogue: 0,0:00:15.00,0:00:17.00,Default,,0,0,0,,pre{\\k50}x{\\k50}y",
+          "seg_manual": true,
+          "start": 15000,
+          "words": [
+            {
+              "id": 30,
+              "text": "pre"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 31,
+              "start": 15000,
+              "text": "x"
+            },
+            {
+              "end": 16000,
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 32,
+              "start": 15500,
+              "text": "y"
+            }
+          ]
+        },
+        {
+          "end": 20000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k50}漢字|かん{\\k30}#|じ{\\k40}は{\\k20}#{\\k30}た",
+            "ass.style": "Default"
+          },
+          "id": 33,
+          "raw": "Dialogue: 0,0:00:18.00,0:00:20.00,Default,,0,0,0,,{\\k50}漢字|かん{\\k30}#|じ{\\k40}は{\\k20}#{\\k30}た",
+          "seg_manual": true,
+          "start": 18000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 34,
+              "readings": [
+                {
+                  "segments": [
+                    {
+                      "text": "かん"
+                    },
+                    {
+                      "start": 18500,
+                      "text": "じ"
+                    }
+                  ],
+                  "text": "かんじ"
+                }
+              ],
+              "text": "漢字"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 35,
+              "start": 18800,
+              "text": "は"
+            },
+            {
+              "end": 19700,
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 36,
+              "start": 19400,
+              "text": "た"
+            }
+          ]
+        },
+        {
+          "end": 23000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k50}空|{\\k50}今|!きょう{\\k50}日|<ひ",
+            "ass.style": "Default"
+          },
+          "id": 37,
+          "raw": "Dialogue: 0,0:00:21.00,0:00:23.00,Default,,0,0,0,,{\\k50}空|{\\k50}今|!きょう{\\k50}日|<ひ",
+          "seg_manual": true,
+          "start": 21000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 38,
+              "text": "空"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 39,
+              "readings": [
+                {
+                  "text": "きょう"
+                }
+              ],
+              "start": 21500,
+              "text": "今"
+            },
+            {
+              "end": 22500,
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 40,
+              "readings": [
+                {
+                  "text": "ひ"
+                }
+              ],
+              "start": 22000,
+              "text": "日"
+            }
+          ]
+        },
+        {
+          "end": 26000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k50}a{\\k-20}b{\\k50}c",
+            "ass.style": "Default"
+          },
+          "id": 41,
+          "raw": "Dialogue: 0,0:00:24.00,0:00:26.00,Default,,0,0,0,,{\\k50}a{\\k-20}b{\\k50}c",
+          "seg_manual": true,
+          "start": 24000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 42,
+              "text": "a"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 43,
+              "start": 24500,
+              "text": "b"
+            },
+            {
+              "end": 24800,
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 44,
+              "start": 24300,
+              "text": "c"
+            }
+          ]
+        },
+        {
+          "end": 29000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.style": "Default"
+          },
+          "id": 45,
+          "raw": "Dialogue: 0,0:00:27.00,0:00:29.00,Default,,0,0,0,,plain line",
+          "start": 27000,
+          "words": [
+            {
+              "id": 46,
+              "text": "plain line"
+            }
+          ]
+        },
+        {
+          "end": 31000,
+          "format_attrs": {
+            "ass.effect": "",
+            "ass.layer": "0",
+            "ass.margin_l": "0",
+            "ass.margin_r": "0",
+            "ass.margin_v": "0",
+            "ass.markup": "{\\k60}one syllable",
+            "ass.style": "Default"
+          },
+          "id": 47,
+          "raw": "Dialogue: 0,0:00:30.00,0:00:31.00,Default,,0,0,0,,{\\k60}one syllable",
+          "seg_manual": true,
+          "start": 30000,
+          "words": [
+            {
+              "end": 30600,
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 48,
+              "text": "one syllable"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

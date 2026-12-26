@@ -1,0 +1,22 @@
+[
+  {
+    "args": {
+      "key": "xx"
+    },
+    "at": {
+      "src_line": 3,
+      "tag": 1
+    },
+    "code": "meta.unknown_tag",
+    "severity": "info"
+  },
+  {
+    "at": {
+      "line": 6,
+      "src_col": 1,
+      "src_line": 6
+    },
+    "code": "time.malformed_tag",
+    "severity": "error"
+  }
+]

@@ -1,0 +1,97 @@
+[
+  {
+    "at": {
+      "line": 10,
+      "src_line": 13
+    },
+    "code": "ass.unknown_style",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "missing": "end"
+    },
+    "at": {
+      "line": 10,
+      "src_line": 13
+    },
+    "code": "cue.bad_timing",
+    "severity": "error"
+  },
+  {
+    "args": {
+      "form": "fraction_digits"
+    },
+    "at": {
+      "line": 10,
+      "src_line": 13
+    },
+    "code": "time.player_mismatch",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "form": "no_hours"
+    },
+    "at": {
+      "line": 13,
+      "src_line": 14
+    },
+    "code": "time.player_mismatch",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "form": "fraction_digits"
+    },
+    "at": {
+      "line": 15,
+      "src_line": 15
+    },
+    "code": "time.player_mismatch",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "form": "hour_digits"
+    },
+    "at": {
+      "line": 17,
+      "src_line": 16
+    },
+    "code": "time.nonstandard_tag",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "form": "second_over_59"
+    },
+    "at": {
+      "line": 19,
+      "src_line": 17
+    },
+    "code": "time.nonstandard_tag",
+    "severity": "info"
+  },
+  {
+    "args": {
+      "missing": "start"
+    },
+    "at": {
+      "line": 23,
+      "src_line": 19
+    },
+    "code": "cue.bad_timing",
+    "severity": "error"
+  },
+  {
+    "args": {
+      "missing": "both"
+    },
+    "at": {
+      "src_line": 20
+    },
+    "code": "cue.bad_timing",
+    "severity": "error"
+  }
+]

@@ -1,0 +1,13 @@
+format = "a2"
+recognize = ["split"]
+roundtrip = "lossless"
+canonical = true
+via = ["spec", "dot", "simple"]
+[[write]]
+id = "both"
+to = "a2"
+reading = "both"
+[[write]]
+id = "ruby"
+to = "a2"
+reading = "ruby"

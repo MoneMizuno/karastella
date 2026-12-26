@@ -1,0 +1,41 @@
+[
+  {
+    "args": {
+      "number": 4
+    },
+    "at": {
+      "line": 15,
+      "src_line": 5,
+      "tag": 4,
+      "word": 16
+    },
+    "code": "reading.unresolved_time",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "number": 5
+    },
+    "at": {
+      "line": 15,
+      "src_line": 6,
+      "tag": 5,
+      "word": 16
+    },
+    "code": "reading.unresolved_time",
+    "severity": "warning"
+  },
+  {
+    "args": {
+      "number": 6
+    },
+    "at": {
+      "line": 17,
+      "src_line": 7,
+      "tag": 6,
+      "word": 18
+    },
+    "code": "reading.unresolved_time",
+    "severity": "warning"
+  }
+]

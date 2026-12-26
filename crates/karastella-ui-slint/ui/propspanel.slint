@@ -1,0 +1,384 @@
+// Studio Rust 版的「屬性」分頁（右欄；檢視 ▸ 面板 ▸ 屬性；studio-ui §1.3；Qt 版 apps/karastella_studio/panels.py 的 PropertiesPanel）。
+// 欄位的值與能不能改由 Rust（src/studio_props.rs）經 StudioProps 給；這裡只畫。
+//
+// ┌ 屬性 ─────────────────────────┐
+// │ 第 2 行第 2 個單位「か」 │
+// │ 時間 [ 00:03.300 ] │ ← 可以直接打，Enter 套用、清空＝清除時間、Esc 回到歌詞表
+// │ 結束 [ 00:03.500 ] │
+// │ 讀音 [ — ] │
+// │ 演唱者 [ ☑ 名字　☐ 名字 ] │ ← 可以複選；一位都沒有時寫「—」
+// │ 聲部 [ 主唱 ▾ ]（好幾種） │
+// │ 　　 ☐ 強調 │
+// │ 行標記 ☐ 結尾標記　☐ 資訊行 │
+// │ 配對 第 2 行（要改用「配對到行…」） │
+// └────────────────────────────────┘
+// 沒有選取時寫專案資訊（音檔、長度、輸出裝置）；假名行的站只寫位置（時間在時間軸與讀音行打點改）。
+import { Palette, ComboBox } from "std-widgets.slint";
+import { Kit, KCheck, KBuddy, KPress, KStack } from "kit.slint";
+import { TextOps } from "plainedit.slint";
+
+export struct PropSinger {
+    name: string,
+    on: bool,
+    // 選到的行有的有、有的沒有
+    mixed: bool,
+}
+
+export global StudioProps {
+    in property <string> place;
+    // 沒有選取時的專案資訊（空的＝有選取）；form＝要不要畫欄位
+    in property <string> project;
+    in property <bool> form;
+    // 能不能改（只能檢視的文件、打點中不能改時間）
+    in property <bool> time-enabled: true;
+    in property <bool> marks-enabled: true;
+    // 標籤：時間、結束、讀音、演唱者、聲部、行標記、配對
+    in property <[string]> labels: ["", "", "", "", "", "", ""];
+    in-out property <string> time;
+    in property <string> time-hint;
+    in property <string> end;
+    in property <string> reading;
+    // 歌詞的字型（PV-408；空＝介面預設）
+    in property <string> font;
+    in property <[PropSinger]> singers;
+    in property <[string]> parts;
+    in-out property <int> part-index;
+    in property <string> part-note;
+    // 強調、結尾標記、資訊行
+    in property <[string]> mark-texts: ["", "", ""];
+    in-out property <bool> emphasis;
+    in-out property <bool> end-mark;
+    in-out property <bool> info-mark;
+    in property <bool> emphasis-mixed;
+    in property <bool> end-mixed;
+    in property <bool> info-mixed;
+    in property <string> pair;
+    callback time-accepted(string);
+    // 離開時間欄（沒按 Enter 的不算）
+    callback time-left();
+    callback singer(int);
+    callback part(int);
+    // 0 強調、1 結尾標記、2 資訊行
+    callback mark(int);
+    // 離開文字框（Esc）：焦點回歌詞表
+    callback leave();
+}
+
+// 一列的高：滑鼠照藍圖 28，觸控跟著全部對話框的列高
+global PropMetrics {
+    out property <length> row: Kit.touch ? Kit.row : 28px;
+}
+
+component Label inherits Text {
+    width: 96px;
+    font-size: 12px;
+    vertical-alignment: center;
+    color: Palette.alternate-foreground;
+}
+
+// 欄位的框（和藍圖一樣）
+component Box inherits Rectangle {
+    in property <bool> focused;
+    horizontal-stretch: 1;
+    border-radius: 4px;
+    border-width: root.focused ? 2px : 1px;
+    border-color: root.focused ? Palette.accent-background : Palette.border;
+    background: Palette.control-background;
+}
+
+component Shown inherits Rectangle {
+    in property <string> text;
+    in property <string> font;
+    in property <brush> tint: Palette.control-foreground;
+    Text {
+        x: 8px;
+        width: parent.width - 16px;
+        height: parent.height;
+        text: root.text;
+        color: root.tint;
+        font-size: 12px;
+        font-family: root.font;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+// 勾選框，有的有、有的沒有時中間畫一條橫線（Qt 的 PartiallyChecked）
+component Tri inherits Rectangle {
+    in property <string> text;
+    in-out property <bool> checked;
+    in property <bool> mixed;
+    in property <bool> enabled: true;
+    callback toggled();
+    min-height: PropMetrics.row;
+    preferred-width: c.preferred-width;
+    c := KCheck {
+        width: 100%;
+        height: 100%;
+        text: root.text;
+        checked <=> root.checked;
+        enabled: root.enabled;
+        toggled => { root.toggled(); }
+    }
+    if root.mixed && !root.checked: Rectangle {
+        x: 6px;
+        y: (parent.height - self.height) / 2;
+        width: 8px;
+        height: 2px;
+        background: Palette.accent-background;
+    }
+}
+
+export component StudioPropsPane inherits Rectangle {
+    // 時間欄位按右鍵＝S12：（0 時間、1 結束，視窗座標）
+    callback context(int, Point);
+    Flickable {
+        width: 100%;
+        height: 100%;
+        content-width: self.width;
+        content-height: max(self.height, col.preferred-height);
+        col := VerticalLayout {
+            width: 100%;
+            padding: 12px;
+            spacing: 8px;
+            alignment: start;
+            Text { text: StudioProps.place; font-size: 12px; color: Palette.alternate-foreground; overflow: elide; }
+            if StudioProps.project != "": Text { text: StudioProps.project; font-size: 12px; wrap: word-wrap; }
+            if StudioProps.form: VerticalLayout {
+                spacing: 8px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    height: PropMetrics.row;
+                    Rectangle {
+                        width: 96px;
+                        Label { text: StudioProps.labels[0]; height: 100%; }
+                    }
+                    time-box := Box {
+                        focused: te.has-focus;
+                        KPress {
+                            mouse-cursor: MouseCursor.text;
+                            clicked => { te.focus(); }
+                            pointer-event(e) => {
+                                if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                                    // 文字框裡：前面多「復原、剪下…」（S12）
+                                    TextOps.target = "S12";
+                                    TextOps.selected = te.has-selection;
+                                    TextOps.filled = StudioProps.time != "";
+                                    TextOps.locked = !StudioProps.time-enabled;
+                                    root.context(0, {
+                                        x: self.absolute-position.x + self.mouse-x,
+                                        y: self.absolute-position.y + self.mouse-y,
+                                    });
+                                }
+                            }
+                        }
+                        property <int> op-seq: TextOps.seq;
+                        changed op-seq => {
+                            if (TextOps.target == "S12" && StudioProps.time-enabled) {
+                                // 還沒在打字：先停進來、整段選起來（和按一下一樣），貼上就是整個換掉
+                                if (!te.has-focus) {
+                                    te.focus();
+                                    te.select-all();
+                                }
+                                if (TextOps.kind == 0) {
+                                    KStack.undo-step(false);
+                                } else if (TextOps.kind == 1) {
+                                    KStack.undo-step(true);
+                                } else if (TextOps.kind == 2) {
+                                    te.cut();
+                                } else if (TextOps.kind == 3) {
+                                    te.copy();
+                                } else if (TextOps.kind == 4) {
+                                    te.paste();
+                                } else if (TextOps.kind == 5) {
+                                    te.select-all();
+                                }
+                            }
+                        }
+                        if StudioProps.time == "" && !te.has-focus: Shown {
+                            text: StudioProps.time-hint;
+                            tint: Palette.alternate-foreground;
+                        }
+                        te := TextInput {
+                            x: 8px;
+                            width: parent.width - 16px;
+                            height: parent.height;
+                            text <=> StudioProps.time;
+                            enabled: StudioProps.time-enabled;
+                            single-line: true;
+                            font-size: 12px;
+                            font-family: "Consolas";
+                            vertical-alignment: center;
+                            color: Palette.control-foreground;
+                            selection-background-color: Palette.selection-background;
+                            selection-foreground-color: Palette.selection-foreground;
+                            accessible-role: text-input;
+                            accessible-label: StudioProps.labels[0];
+                            accepted => { StudioProps.time-accepted(self.text); }
+                            key-pressed(e) => {
+                                if (e.text == Key.Escape) {
+                                    StudioProps.leave();
+                                    return accept;
+                                }
+                                reject
+                            }
+                            changed has-focus => {
+                                if (self.has-focus) {
+                                    self.select-all();
+                                } else {
+                                    StudioProps.time-left();
+                                }
+                            }
+                        }
+                    }
+                    // 觸控：文字框上長按是文字的選單，時間的指令（設為播放頭位置、微調 ▸、清除時間）從這裡開
+                    if Kit.touch: Rectangle {
+                        width: Kit.row;
+                        border-radius: 4px;
+                        border-width: 1px;
+                        border-color: Palette.border;
+                        accessible-role: button;
+                        accessible-label: StudioProps.labels[0];
+                        for k in 3: Rectangle {
+                            x: parent.width / 2 - 9px + k * 7px;
+                            y: parent.height / 2 - 2px;
+                            width: 4px;
+                            height: 4px;
+                            border-radius: 2px;
+                            background: Palette.foreground;
+                        }
+                        more := TouchArea {
+                            clicked => {
+                                TextOps.target = "";
+                                root.context(0, {
+                                    x: self.absolute-position.x,
+                                    y: self.absolute-position.y + self.height,
+                                });
+                            }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    height: PropMetrics.row;
+                    Label { text: StudioProps.labels[1]; }
+                    Box {
+                        Shown { text: StudioProps.end; font: "Consolas"; }
+                        KPress {
+                            pointer-event(e) => {
+                                if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) {
+                                    TextOps.target = "";
+                                    root.context(1, {
+                                        x: self.absolute-position.x + self.mouse-x,
+                                        y: self.absolute-position.y + self.mouse-y,
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    height: PropMetrics.row;
+                    Label { text: StudioProps.labels[2]; }
+                    Box {
+                        Shown { text: StudioProps.reading; font: StudioProps.font; }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Rectangle {
+                        width: 96px;
+                        Label { y: 0; height: PropMetrics.row; text: StudioProps.labels[3]; }
+                    }
+                    Box {
+                        if StudioProps.singers.length == 0: Shown { height: PropMetrics.row; y: 0; text: "—"; }
+                        min-height: PropMetrics.row;
+                        preferred-height: max(PropMetrics.row, min(4, StudioProps.singers.length) * PropMetrics.row + 4px);
+                        max-height: self.preferred-height;
+                        if StudioProps.singers.length > 0: Flickable {
+                            x: 8px;
+                            y: 2px;
+                            width: parent.width - 16px;
+                            height: parent.height - 4px;
+                            content-width: self.width;
+                            content-height: StudioProps.singers.length * PropMetrics.row;
+                            for s[i] in StudioProps.singers: Tri {
+                                y: i * PropMetrics.row;
+                                width: parent.width;
+                                height: PropMetrics.row;
+                                text: s.name;
+                                checked: s.on;
+                                mixed: s.mixed;
+                                enabled: StudioProps.marks-enabled;
+                                toggled => { StudioProps.singer(i); }
+                            }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    height: PropMetrics.row;
+                    Label { text: StudioProps.labels[4]; }
+                    Rectangle {
+                        width: 150px;
+                        height: PropMetrics.row;
+                        ComboBox {
+                            width: 100%;
+                            height: 100%;
+                            model: StudioProps.parts;
+                            current-index <=> StudioProps.part-index;
+                            enabled: StudioProps.marks-enabled;
+                            accessible-label: StudioProps.labels[4];
+                            selected(_) => { StudioProps.part(self.current-index); }
+                        }
+                        // 標準下拉的框線在淺色時很淡：補一圈和旁邊欄位一樣的
+                        Rectangle {
+                            border-width: 1px;
+                            border-color: Palette.border;
+                            border-radius: 4px;
+                        }
+                    }
+                    Text { text: StudioProps.part-note; font-size: 12px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Rectangle { width: 96px; }
+                    Tri {
+                        horizontal-stretch: 1;
+                        text: StudioProps.mark-texts[0];
+                        checked <=> StudioProps.emphasis;
+                        mixed: StudioProps.emphasis-mixed;
+                        enabled: StudioProps.marks-enabled;
+                        toggled => { StudioProps.mark(0); }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Label { text: StudioProps.labels[5]; }
+                    Tri {
+                        text: StudioProps.mark-texts[1];
+                        checked <=> StudioProps.end-mark;
+                        mixed: StudioProps.end-mixed;
+                        enabled: StudioProps.marks-enabled;
+                        toggled => { StudioProps.mark(1); }
+                    }
+                    Tri {
+                        text: StudioProps.mark-texts[2];
+                        checked <=> StudioProps.info-mark;
+                        mixed: StudioProps.info-mixed;
+                        enabled: StudioProps.marks-enabled;
+                        toggled => { StudioProps.mark(2); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    min-height: PropMetrics.row;
+                    Label { text: StudioProps.labels[6]; }
+                    Text { text: StudioProps.pair; font-size: 12px; vertical-alignment: center; wrap: word-wrap; horizontal-stretch: 1; }
+                }
+            }
+        }
+    }
+}

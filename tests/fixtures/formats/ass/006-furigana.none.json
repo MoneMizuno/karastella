@@ -1,0 +1,87 @@
+{
+  "ext": "ass",
+  "losses": [
+    {
+      "code": "loss.format_attrs",
+      "count": 2,
+      "positions": [
+        {
+          "line": 13,
+          "track": 1
+        },
+        {
+          "line": 21,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.reading",
+      "count": 7,
+      "positions": [
+        {
+          "line": 10,
+          "track": 1,
+          "word": 11
+        },
+        {
+          "line": 13,
+          "track": 1,
+          "word": 14
+        },
+        {
+          "line": 13,
+          "track": 1,
+          "word": 15
+        },
+        {
+          "line": 16,
+          "track": 1,
+          "word": 17
+        },
+        {
+          "line": 16,
+          "track": 1,
+          "word": 20
+        },
+        {
+          "line": 21,
+          "track": 1,
+          "word": 22
+        },
+        {
+          "line": 21,
+          "track": 1,
+          "word": 23
+        }
+      ]
+    },
+    {
+      "code": "loss.reading_time",
+      "count": 1,
+      "positions": [
+        {
+          "line": 10,
+          "track": 1,
+          "word": 11
+        }
+      ]
+    },
+    {
+      "code": "loss.text_as_tag",
+      "count": 1,
+      "positions": [
+        {
+          "line": 16,
+          "track": 1
+        }
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "code": "export.ass_no_bom",
+      "severity": "info"
+    }
+  ]
+}

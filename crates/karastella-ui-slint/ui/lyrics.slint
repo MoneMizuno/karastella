@@ -1,0 +1,1073 @@
+// Karastella 的桌面歌詞畫面（Slint）。放在獨立的檔：翻譯要由 build.rs 的 slint-build
+// 打包進程式。
+
+// 一段同一種文字的字（family＝那種文字字型清單的第一個；空＝系統預設，缺字由 Slint 的備援補）
+// dy：這一段往下移多少（各段字型的上緣不同時對齊基線；Qt 版 WipeLine.qml 的 alignBaselines）
+export struct WRun { text: string, family: string, dy: length }
+// ルビ的一段讀音（各自照自己的時間掃光；Qt 版 WipeLine.qml 的 rubySegs）
+export struct WSeg { text: string, family: string, x: length, w: length, dy: length, start: float, end: float, fade: float }
+// w：量好的寬（0＝量不出來，照 Slint 自己排的寬）
+// size、gap＝這個單位自己的字級與字距（標成伴唱、強調的字可以縮小、放大，基線照樣對齊；PV-570）；fade＝濃度（伴唱淡化）；
+// line-h > 0＝下面加一條線（line-y＝離這一列上緣），line-l、line-r＝左右兩端的外框要多出來多少（相鄰的單位中間是 0）
+export struct WUnit { text: string, runs: [WRun], ruby: string, w: length, start: float, end: float, size: length, gap: length, fade: float, line-y: length, line-h: length, line-l: length, line-r: length }
+// 名牌（singer-display §3.1）：位置與大小由 Rust 算好（名牌區裡靠右、一欄最多兩個上下疊）
+export struct WPSeg { text: string, rt: string, x: length, w: length }
+export struct WPlate { name: string, family: string, weight: int, color: color, ink: color, x: length, y: length, w: length, h: length, fs: length, shadow: color, shadowed: bool, sdx: length, sdy: length, border: color, bw: length, segs: [WPSeg], rfs: length, ny: length, nh: length, ry: length, rh: length }
+export struct WRow { credits: [WCredit], credit-caption: bool, credit-tone: color, plates: [WPlate], gutter: length, pgap: length, units: [WUnit], size: length, weight: int, spacing: length, ruby-size: length, ruby-weight: int, color: color, sung: color, ruby-color: color, ruby-sung: color, ruby-outline: color, ruby-outlined: bool, ruby-outline-w: length, ruby-shadow: color, ruby-shadowed: bool, ruby-shadow-dx: length, ruby-shadow-dy: length, outline: color, outlined: bool, outline-w: length, shadow: color, shadowed: bool, shadow-dx: length, shadow-dy: length, halign: int, opacity: float, ruby-band: bool, wipes: bool, t0: float, t1: float, rsegs: [WSeg], ruby-extent: length, body-h: length, ruby-h: length }
+
+import { TapPanel, TButton, TLine, TUnit, TSeg, TBand, THints } from "tapping.slint";
+import { WCredit, CreditPlate, CreditCaption } from "credits.slint";
+import { TabletSettings, TSRow } from "tablet_settings.slint";
+// 新版的播放器（app-next；docs/design/player.md）
+import { PlayerChrome, Player } from "player.slint";
+import { KTextMenu } from "kit.slint";
+
+// 一個單位的字：每段照自己的字型（Qt 版 WipeLine.qml 的 runs）
+component Runs inherits HorizontalLayout {
+    in property <[WRun]> runs;
+    in property <length> size;
+    in property <int> weight;
+    in property <length> gap;
+    in property <color> color;
+    in property <color> stroke;
+    in property <length> stroke-width;
+    // 一列的高（各段字型的上緣最大＋下緣最大；0＝照 Slint 自己的）
+    in property <length> body-h;
+    // 字框四邊多留的寬：Slint 只畫字框裡的部分，外框沿著字形往外描，左、上那一側會落在字框外被切掉
+    // （主歌詞、ルビ、翻譯的左上被切、「ソ」下面一條直線＝下一個字的外框左緣被切成直線）
+    property <length> bleed: root.stroke-width + 2px;
+    spacing: 0px;
+    for run in root.runs: Rectangle {
+      width: tx.preferred-width;
+      height: root.body-h > 0 ? root.body-h : tx.preferred-height;
+      tx := Text {
+        // 字框比字大一圈（左右各 bleed、上下各 bleed＋半個字高），字置中＝留在原位
+        x: -root.bleed;
+        y: run.dy - root.bleed - root.size * 0.5;
+        width: self.preferred-width + 2 * root.bleed;
+        // 下方多留半個字高：有的字型宣告的下緣比 g、y、p 的字形短（否則基線會被裁）；上方對稱也留，字才置中在原位
+        height: self.preferred-height + root.size + 2 * root.bleed;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        text: run.text;
+        font-family: run.family;
+        font-size: root.size;
+        font-weight: root.weight;
+        letter-spacing: root.gap;
+        color: root.color;
+        stroke: root.stroke;
+        stroke-width: root.stroke-width;
+      }
+    }
+}
+
+// 畫歌詞的那一塊（桌面歌詞的視窗、Studio 主視窗的預覽共用）。
+// 屬性的意思同 LyricsView；四邊的 inset-* 是要讓出的位置（Android 的系統列、新版播放器；桌面 0）
+export component LyricsPane inherits Rectangle {
+    in property <[WRow]> rows;
+    in property <string> message;
+    in property <bool> message-idle;
+    in property <color> message-color: #ffffff;
+    in property <length> message-size: 28.8px;
+    in property <int> cd-row: -1;
+    in property <float> cd-start;
+    in property <float> cd-end;
+    in property <bool> ease;
+    in property <length> side-left: 2px;
+    in property <length> side-right: 2px;
+    // 上下至少留的邊（外框＋陰影往那一邊的位移；PV-436，Rust 的 bleed_y）：上面另外有前奏倒數的點那一段，取大的
+    in property <length> bleed-top: 0px;
+    in property <length> bleed-bottom: 8px;
+    in property <length> line-spacing: 8px;
+    in property <bool> align-bottom: true;
+    in property <bool> playing;
+    in property <int> stamp;
+    in property <length> inset-top;
+    in property <length> inset-bottom;
+    in property <length> inset-left;
+    in property <length> inset-right;
+    out property <length> content-height: content.preferred-height;
+    pure callback lyric-time(duration) -> float;
+    callback frame();
+    // 播放中才跟著動畫節拍每一格重算（一直重畫）；暫停、停止、閒置時只在 Rust 交來新的時間（stamp 變了）時算一次
+    property <float> t: root.playing ? root.lyric-time(animation-tick()) : root.lyric-time(root.stamp * 1ms);
+    changed t => { root.frame(); }
+    content := VerticalLayout {
+        padding: 8px;
+        // 上面預留前奏倒數三個點的位置（Qt 版 contentHeight 加主字級的 0.6 倍）：第一列的點不畫到視窗外
+        // 系統列的安全區（Android 的狀態列、手勢列；桌面都是 0）：歌詞不畫到它們底下
+        // 新版的播放器開著時：歌詞區讓出選單列、控制列與播放清單的位置（歌詞區的 inset-*：LyricsView 交進來）
+        padding-top: max(root.rows.length > 0 ? max(8px, root.rows[0].size * 0.6) : 8px, root.bleed-top) + root.inset-top;
+        padding-bottom: max(8px, root.bleed-bottom) + root.inset-bottom;
+        padding-left: root.side-left + root.inset-left;
+        padding-right: root.side-right + root.inset-right;
+        spacing: root.line-spacing;
+        alignment: root.align-bottom ? end : start;
+        // 沒有歌詞時的一行（曲名、找不到歌詞…）：主字級的 0.6 倍、未唱色、深色外框，閒置時淡一點；太長的截掉（Qt 版 message）
+        if root.message != "": Text {
+            text: root.message;
+            color: root.message-color;
+            stroke: #202020;
+            stroke-width: 1px;
+            font-size: root.message-size;
+            opacity: root.message-idle ? 0.6 : 1.0;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
+        for r[idx] in root.rows: VerticalLayout {
+          spacing: 0px;
+          HorizontalLayout {
+            alignment: r.halign == 0 ? start : r.halign == 2 ? end : center;
+            // 名牌區（同一頁一樣寬，歌詞的開頭對齊）：貼著這一列主歌詞那一條的下緣
+            if r.gutter > 0: VerticalLayout {
+              alignment: end;
+              width: r.gutter + r.pgap;
+              Rectangle {
+                height: r.body-h;
+                for p in r.plates: Rectangle {
+                    x: p.x;
+                    y: p.y;
+                    width: p.w;
+                    height: p.h;
+                    opacity: r.opacity;
+                    // 名牌的陰影（singer-display §3.1、PV-362）：同樣圓角、位移後的長方形畫在名牌後面，只露出外面那一圈
+                    if p.shadowed: Rectangle {
+                        x: p.sdx;
+                        y: p.sdy;
+                        width: parent.width;
+                        height: parent.height;
+                        border-radius: p.h * 0.3;
+                        background: p.shadow;
+                    }
+                    Rectangle {
+                    border-radius: p.h * 0.3;
+                    background: p.color;
+                    // 名牌的邊框（「演唱者名牌」角色的外框粗細與外框色；預設 1.5 px）
+                    border-width: p.bw;
+                    border-color: p.border;
+                    if p.segs.length == 0: Text {
+                        width: parent.width;
+                        height: parent.height;
+                        text: p.name;
+                        font-family: p.family;
+                        font-size: p.fs;
+                        font-weight: p.weight;
+                        color: p.ink;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    // 名字的讀音（singer-display §3.7 藍圖）：畫在名牌裡、名字上方；只有漢字那幾段標
+                    for s in p.segs: Rectangle {
+                        x: s.x;
+                        width: s.w;
+                        Text {
+                            y: p.ry;
+                            width: s.w;
+                            height: p.rh;
+                            text: s.rt;
+                            font-family: p.family;
+                            font-size: p.rfs;
+                            font-weight: p.weight;
+                            color: p.ink;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            y: p.ny;
+                            width: s.w;
+                            height: p.nh;
+                            text: s.text;
+                            font-family: p.family;
+                            font-size: p.fs;
+                            font-weight: p.weight;
+                            color: p.ink;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                    }
+                }
+              }
+            }
+            // 製作資訊名牌：資訊行換成一列名牌（核心給的資料；這一列的字沒有交進來）
+            if r.credits.length > 0: HorizontalLayout {
+                spacing: r.size * 0.4;
+                alignment: start;
+                opacity: r.opacity;
+                for c in r.credits: VerticalLayout {
+                    alignment: center;
+                    if !r.credit-caption: CreditPlate { c: c; fs: r.size * 0.55; weight: r.weight; }
+                    if r.credit-caption: CreditCaption { c: c; fs: r.size * 0.55; weight: r.weight; tone: r.credit-tone; }
+                }
+            }
+            VerticalLayout {
+            spacing: 0px;
+            // 太長的一行（PV-95）：在可用的寬裡裁掉，整行跟著掃光平移，掃到的地方保持在正中間、開頭與結尾不移過頭；
+            // 不掃光的列照那一行自己的時間平移。掃到的位置由正在掃的單位回報（sweep-x），不必在 Rust 量字寬
+            vr := Rectangle {
+              property <length> full: line.preferred-width;
+              // 可用的寬由版面分配（最小 0、最多整行寬）；不直接讀視窗寬（會和版面互相依賴）
+              property <length> view: self.width;
+              property <length> sweep-x: 0px;
+              property <length> w: r.wipes ? self.sweep-x : (r.t1 > r.t0 ? clamp((root.t - r.t0) / (r.t1 - r.t0), 0, 1) * self.full : 0px);
+              // 太長時左右裁：在裡面那一層裁（上下多留半個字高，g、y、p 的下緣不被切）
+              // 前奏倒數的三個點（PV-84）：疊在那一列文字的左上方、不佔版面（佔了會把那一句往下擠）；
+              // 已唱色、深色外框；最後 3 秒每秒少一個（右邊的先消失）
+              if idx == root.cd-row: HorizontalLayout {
+                x: 0px;
+                // 整列（含振假名那一條）的上方、行距的一半處（Qt 版 LyricsView 的 dots）
+                y: -r.size * 0.5 - root.line-spacing / 2;
+                alignment: start;
+                spacing: r.size * 0.25;
+                // 點用畫的（不靠字型的 ●）：直徑約 0.26 個字高、在 0.52 字高的格子裡置中（和原本「●」字的位置相近）
+                for k in [0, 1, 2]: Rectangle {
+                    width: r.size * 0.26;
+                    height: r.size * 0.52;
+                    opacity: (root.t >= root.cd-start && root.t < root.cd-end - k * 1000) ? 1 : 0;
+                    Rectangle {
+                        y: (parent.height - parent.width) / 2;
+                        width: parent.width;
+                        height: parent.width;
+                        border-radius: parent.width / 2;
+                        background: r.sung;
+                        border-width: 1px;
+                        border-color: #202020;
+                    }
+                }
+              }
+              min-width: 0px;
+              preferred-width: self.full;
+              max-width: self.full;
+              height: line.preferred-height;
+              Rectangle {
+                x: 0px;
+                y: -r.size * 0.5;
+                width: parent.width;
+                height: parent.height + r.size;
+                clip: vr.full > vr.view;
+              line := VerticalLayout {
+                x: vr.full > vr.view ? max(vr.view - vr.full, min(0px, vr.view / 2 - vr.w)) : 0px;
+                y: r.size * 0.5;
+                width: vr.full;
+                height: self.preferred-height;
+                spacing: 0px;
+                // ルビ那一條（整行一條；位置由 Rust 照量好的寬排，Qt 版 layoutRuby）：這一列有ルビ，或這首有ルビ、這個角色要預留
+                if r.ruby-band || r.rsegs.length > 0: Rectangle {
+                    min-width: r.ruby-extent;
+                    height: r.ruby-h > 0 ? r.ruby-h : probe.preferred-height;
+                    opacity: r.opacity;
+                    probe := Text { text: "あ"; font-size: r.ruby-size; opacity: 0; }
+                    for g in r.rsegs: Rectangle {
+                        property <length> rb: (r.ruby-outlined ? r.ruby-outline-w : 0px) + 2px;
+                        property <float> glin: g.end > g.start ? clamp((root.t - g.start) / (g.end - g.start), 0, 1) : (root.t >= g.start ? 1 : 0);
+                        property <float> gp: root.ease ? (1 - cos(glin * 180deg)) / 2 : glin;
+                        x: g.x;
+                        y: 0px;
+                        width: g.w;
+                        height: parent.height;
+                        // 伴唱的讀音跟著淡化
+                        opacity: g.fade;
+                        // ルビ自己的陰影與外框（照 [overlay.fonts] ruby 的設定，和 Qt 版一樣）
+                        if r.ruby-shadowed: Text { x: r.ruby-shadow-dx - rb; y: g.dy + r.ruby-shadow-dy - rb - r.ruby-size * 0.5; width: self.preferred-width + 2 * rb; height: self.preferred-height + r.ruby-size + 2 * rb; horizontal-alignment: center; vertical-alignment: center; text: g.text; font-family: g.family; font-size: r.ruby-size; font-weight: r.ruby-weight; color: r.ruby-shadow; stroke: r.ruby-shadow; stroke-width: r.ruby-outlined ? r.ruby-outline-w : 0px; }
+                        Text { x: -rb; y: g.dy - rb - r.ruby-size * 0.5; width: self.preferred-width + 2 * rb; height: self.preferred-height + r.ruby-size + 2 * rb; horizontal-alignment: center; vertical-alignment: center; text: g.text; font-family: g.family; font-size: r.ruby-size; font-weight: r.ruby-weight; color: r.ruby-color; stroke: r.ruby-outline; stroke-width: r.ruby-outlined ? r.ruby-outline-w : 0px; }
+                        Rectangle {
+                            // 往左多留 rb（外框的左半圈不被這一層切掉）；還沒唱時寬 0
+                            x: -rb;
+                            // 唱完不剪（字的墨水可能超出量到的寬）
+                            width: gp <= 0 ? 0px : (gp >= 1 ? parent.width + r.ruby-size : parent.width * gp) + rb;
+                            y: -r.ruby-size * 0.5 - rb;
+                            height: parent.height + r.ruby-size + 2 * rb;
+                            clip: true;
+                            Text { x: 0; y: g.dy; width: self.preferred-width + 2 * rb; height: self.preferred-height + r.ruby-size + 2 * rb; horizontal-alignment: center; vertical-alignment: center; text: g.text; font-family: g.family; font-size: r.ruby-size; font-weight: r.ruby-weight; color: r.ruby-sung; stroke: r.ruby-outline; stroke-width: r.ruby-outlined ? r.ruby-outline-w : 0px; }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                spacing: 0px;
+                alignment: start;
+            for u in r.units: VerticalLayout {
+                alignment: end;
+                opacity: r.opacity * u.fade;
+                spacing: 0px;
+                property <float> lin: u.end > u.start ? clamp((root.t - u.start) / (u.end - u.start), 0, 1) : (root.t >= u.start ? 1 : 0);
+                property <float> p: root.ease ? (1 - cos(lin * 180deg)) / 2 : lin;
+                // 掃到哪裡：進度變了、版面位置或寬度算好了、剛建好時都回報（變更處理執行時版面可能還沒算好，
+                // 只在進度變時回報的話，頁面剛換上或暫停中會少算正在掃的那一個單位）
+                function report() { if (self.p > 0) { vr.sweep-x = max(vr.sweep-x, self.x + self.p * self.width); } }
+                changed p => { self.report(); }
+                changed x => { self.report(); }
+                changed width => { self.report(); }
+                init => { self.report(); }
+                cell := Rectangle {
+                    // 外框的粗細（線的外框也照它）
+                    property <length> ow: r.outlined ? r.outline-w : 0px;
+                    min-width: u.w > 0 ? u.w : base.preferred-width;
+                    max-width: u.w > 0 ? u.w : 100000px;
+                    height: base.preferred-height;
+                    // 強調的字下面那條線：陰影與外框在字的下面，線在字的上面（已唱的在裁切框裡，跟著一起掃）
+                    if u.line-h > 0 && r.shadowed: Rectangle { x: r.shadow-dx - u.line-l; y: u.line-y + r.shadow-dy - cell.ow; width: cell.width + u.line-l + u.line-r; height: u.line-h + 2 * cell.ow; background: r.shadow; }
+                    if u.line-h > 0 && r.outlined: Rectangle { x: -u.line-l; y: u.line-y - cell.ow; width: cell.width + u.line-l + u.line-r; height: u.line-h + 2 * cell.ow; background: r.outline; }
+                    // 陰影（PV-102）：位移的第二份文字，只畫在未唱的底層下面、不隨掃光改變
+                    if r.shadowed: Runs {
+                        x: r.shadow-dx;
+                        y: r.shadow-dy;
+                        width: base.preferred-width;
+                        height: base.preferred-height;
+                        runs: u.runs;
+                        body-h: r.body-h;
+                        size: u.size;
+                        weight: r.weight;
+                        gap: u.gap;
+                        color: r.shadow;
+                        stroke: r.shadow;
+                        stroke-width: r.outlined ? r.outline-w : 0px;
+                    }
+                    base := Runs {
+                        x: 0;
+                        y: 0;
+                        width: self.preferred-width;
+                        height: self.preferred-height;
+                        runs: u.runs;
+                        body-h: r.body-h;
+                        size: u.size;
+                        weight: r.weight;
+                        gap: u.gap;
+                        color: r.color;
+                        stroke: r.outline;
+                        stroke-width: r.outlined ? r.outline-w : 0px;
+                    }
+                    if u.line-h > 0: Rectangle { x: 0; y: u.line-y; width: cell.width; height: u.line-h; background: r.color; }
+                    Rectangle {
+                        // 往左多留外框的寬（外框的左半圈不被這一層切掉）；還沒唱時寬 0，不多畫已唱色
+                        property <length> lb: (r.outlined ? r.outline-w : 0px) + 2px;
+                        x: -self.lb;
+                        // 唱完不剪（粗體、外框的墨水可能超出量到的寬，右緣會留一條沒掃到）
+                        width: p <= 0 ? 0px : (p >= 1 ? parent.width + r.size : parent.width * p) + self.lb;
+                        // 上下多留半個字高（g、y 的下緣在字型宣告的下緣以外時不被裁；Qt 版 bleed）
+                        y: -r.size * 0.5;
+                        height: parent.height + r.size;
+                        clip: true;
+                        Runs {
+                            x: parent.lb;
+                            y: r.size * 0.5;
+                            width: base.preferred-width;
+                            height: base.preferred-height;
+                            runs: u.runs;
+                            body-h: r.body-h;
+                            size: u.size;
+                            weight: r.weight;
+                            gap: u.gap;
+                            color: r.sung;
+                            stroke: r.outline;
+                            stroke-width: r.outlined ? r.outline-w : 0px;
+                        }
+                        if u.line-h > 0: Rectangle { x: parent.lb; y: r.size * 0.5 + u.line-y; width: cell.width; height: u.line-h; background: r.sung; }
+                    }
+                }
+            }
+                }
+              }
+              }
+            }
+            }
+          }
+        }
+    }
+}
+
+// 時間微調那一組的按鈕：圓角深色塊、白字；sign＝−1／+1 畫減號／加號（不靠字型）；repeat＝按住連續（0.4 秒後每 0.1 秒一次）
+component NudgeChip inherits Rectangle {
+    in property <length> h: 26px;
+    in property <string> label;
+    in property <int> sign;
+    in property <bool> accent;
+    in property <bool> repeat;
+    // 至少多寬（數字會變的那一顆用：旁邊的按鈕才不會跟著移動）
+    in property <length> least;
+    callback act();
+    property <bool> held;
+    property <int> ticks;
+    height: root.h;
+    width: root.sign != 0 ? root.h : max(root.least, root.h * 1.6, lbl.preferred-width + root.h * 0.9);
+    border-radius: root.h / 2;
+    background: root.accent ? #1f6fd1f0 : (ta.pressed ? #303844f0 : #141820d2);
+    lbl := Text {
+        visible: root.sign == 0;
+        text: root.label;
+        color: #ffffff;
+        font-size: root.h * 0.44;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+    }
+    if root.sign != 0: Rectangle {
+        width: root.h * 0.4;
+        height: max(2px, root.h * 0.08);
+        border-radius: self.height / 2;
+        background: #ffffff;
+    }
+    if root.sign > 0: Rectangle {
+        width: max(2px, root.h * 0.08);
+        height: root.h * 0.4;
+        border-radius: self.width / 2;
+        background: #ffffff;
+    }
+    ta := TouchArea {
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                root.act();
+                root.ticks = 0;
+                root.held = root.repeat;
+            }
+            if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+                root.held = false;
+            }
+        }
+    }
+    Timer {
+        interval: 100ms;
+        running: root.held && ta.pressed;
+        triggered => {
+            root.ticks += 1;
+            if (root.ticks >= 4) {
+                root.act();
+            }
+        }
+    }
+}
+
+export component LyricsView inherits Window {
+    // 有文字框拿到焦點（搜尋框、輸入卡、設定頁的欄位）：Android 這時才讓文字輸入 View 拿焦點、叫出螢幕鍵盤
+    // （平常關著，實體鍵盤的按下才不會被輸入法接走；Android 平板：一直關著，任何地方都打不了字）
+    callback typing-changed(bool);
+    property <bool> typing: TextInputInterface.text-input-focused;
+    changed typing => { root.typing-changed(self.typing); }
+    KTextMenu { }
+    // 視窗與工作列的圖示（程式自己的；否則會是預設圖示）
+    icon: @image-url("../../../assets/icons/lyrics-small.svg");
+    // 視窗標題：Rust 端照核心 brand 設（官方建置才是正式名稱；docs/design/branding.md），沒設時是中性名稱
+    in property <string> window-title: "Desktop Lyrics";
+    title: root.window-title;
+    // 桌面歌詞模式：無邊框、透明底、永遠在最上層（滑鼠穿透另由 set_click_through 設）
+    in property <bool> overlay;
+    // 左右留的邊（Qt 版 LyricsView.qml 的 leftBleed／rightBleed：2 px＋陰影往那一邊的位移）
+    in property <length> side-left: 2px;
+    in property <length> side-right: 2px;
+    // 上下至少留的邊（PV-436）
+    in property <length> bleed-top: 0px;
+    in property <length> bleed-bottom: 8px;
+    // 版面（[overlay.layout]）：列與列的間距；貼著下緣排（上緣的錨點以外）
+    in property <length> line-spacing: 8px;
+    in property <bool> align-bottom: true;
+    // 內容的高（桌面歌詞模式的視窗高度跟著它；上下各 8 px 已算在裡面）。互動模式時至少留出右上角時間微調那一組＋展開的那一排＋
+    // 提示（Android 浮動歌詞實測：視窗照兩行歌詞的高，提示被切掉）——進互動模式時變高一次，之後提示、展開不再忽大忽小
+    out property <length> content-height: root.interactive && root.nudge-text != ""
+        ? max(pane.content-height, (root.grips ? 10px : 8px) + root.nudge-h * 3.1 + 12px + 8px)
+        : pane.content-height;
+    // 系統列的安全區左右合計（Android；桌面 0）：打點畫面的換列寬度要扣掉（tap_screen::tap_lines）
+    out property <length> safe-sides: root.safe-area-insets.left + root.safe-area-insets.right;
+
+    no-frame: root.overlay;
+    // 視窗樣式也可以置頂（[overlay] topmost）
+    in property <bool> topmost;
+    always-on-top: root.overlay || root.topmost;
+    // 視窗樣式的背景（[overlay] window_background × opacity；只套在背景上）
+    in property <color> window-bg: #101418;
+    background: root.overlay ? transparent : root.window-bg;
+    preferred-width: 1280px;
+    preferred-height: 440px;
+    in property <[WRow]> rows;
+    in property <string> message;
+    in property <bool> message-idle;
+    in property <color> message-color: #ffffff;
+    in property <length> message-size: 28.8px;
+    // 前奏倒數（PV-84）：倒數給第幾列（-1＝沒有）、倒數的範圍（歌詞的毫秒）
+    in property <int> cd-row: -1;
+    // 掃光方式：true＝每個單位裡慢—快—慢（正弦的緩入緩出）
+    in property <bool> ease;
+    in property <float> cd-start;
+    in property <float> cd-end;
+    pure callback lyric-time(duration) -> float;
+    callback frame();
+    // 按鍵（示範用：空白鍵暫停／繼續、←→ 跳 5 秒；互動模式的 Esc）；回 true＝處理了
+    // 第二個參數：有沒有按 Ctrl；第三個：是不是按住不放的自動重複（手把的「結束」要長按，PV-325）
+    callback key(string, bool, bool) -> bool;
+    // 放開（播放器的焦點用得到：確定鍵放開才算按一下，design/player §6.3）
+    callback key-up(string) -> bool;
+    // 桌面歌詞的互動模式（lyrics-ui §5）：畫外框與一行說明、左鍵按下時交給視窗系統拖移
+    in property <bool> interactive;
+    // 觸控的把手（design/player §5.4 D；藍圖：只在出圖時打開）：畫出看得見的左右把手、感應區加寬到 24 px
+    in property <bool> grips;
+    in property <string> hint;
+    in property <color> frame-color: #40b0ff;
+    // 互動模式的拖移與拉寬度：自己跟著滑鼠移（不交給 Windows 的移動迴圈——那個迴圈在畫面執行緒上跑，歌詞會停）。
+    // 參數是這一步滑鼠相對按下時移了多少（邏輯像素）
+    callback drag-requested();
+    callback drag-moved(length, length);
+    // 本體的右鍵選單（studio-ui §3.3 的 L2）：互動模式中，與視窗樣式（body-menu：一直都能按）；選單鍵、Shift+F10 也是
+    in property <bool> body-menu;
+    callback menu-requested();
+    // 滑鼠穿透關著（`[overlay] click_through = false`）：不在互動模式也可以按住左鍵拖移，不畫外框
+    in property <bool> grabbable;
+    // 互動模式左右兩側的把手（true＝左邊）
+    callback resize-requested(bool);
+    callback resize-moved(bool, length);
+    // 播放中才跟著動畫節拍每一格重算（一直重畫）；暫停、停止、閒置時只在 Rust 交來新的時間（stamp 變了）時算一次，
+    // 不重畫（閒置時整台 CPU 從 0.5% 降下來）
+    in property <bool> playing;
+    in property <int> stamp;
+    keys := FocusScope {
+        width: 0px;
+        height: 0px;
+        key-pressed(e) => {
+            // 平板的設定頁開著時，系統的「返回」（與 Esc）關掉設定頁（不處理的話 Slint 會關掉 App）
+            if (root.settings-mode && (e.text == Key.Back || e.text == Key.Escape)) {
+                if (!e.repeat) { root.ts-back(); }
+                return accept;
+            }
+            if ((root.interactive || root.body-menu) && (e.text == Key.Menu || (e.text == Key.F10 && e.modifiers.shift))) {
+                root.menu-requested();
+                return accept;
+            }
+            return root.key(e.text, e.modifiers.control, e.repeat) ? accept : reject;
+        }
+        key-released(e) => {
+            return root.key-up(e.text) ? accept : reject;
+        }
+    }
+    // 視窗樣式：右鍵選單；滑鼠穿透關著的透明 KTV 另外可以拖移
+    if root.body-menu && !root.interactive: TouchArea {
+        pointer-event(e) => {
+            if (root.grabbable && e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                root.drag-requested();
+            }
+            if (e.kind == PointerEventKind.up && e.button == PointerEventButton.right) {
+                root.menu-requested();
+            }
+        }
+        moved => {
+            if (root.grabbable && self.pressed) {
+                root.drag-moved(self.mouse-x - self.pressed-x, self.mouse-y - self.pressed-y);
+            }
+        }
+    }
+    // 互動模式：整個視窗收左鍵（拖移）、右鍵（選單）；外框與說明畫在最上面
+    if root.interactive: TouchArea {
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                root.drag-requested();
+            }
+            if (e.kind == PointerEventKind.up && e.button == PointerEventButton.right && !root.grips) {
+                root.menu-requested();
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                root.drag-moved(self.mouse-x - self.pressed-x, self.mouse-y - self.pressed-y);
+            }
+        }
+    }
+    if root.interactive: TouchArea {
+        x: 0px;
+        width: root.grips ? 24px : 10px;
+        mouse-cursor: ew-resize;
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                root.resize-requested(true);
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                root.resize-moved(true, self.mouse-x - self.pressed-x);
+            }
+        }
+    }
+    if root.interactive: TouchArea {
+        x: parent.width - self.width;
+        width: root.grips ? 24px : 10px;
+        mouse-cursor: ew-resize;
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                root.resize-requested(false);
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                root.resize-moved(false, self.mouse-x - self.pressed-x);
+            }
+        }
+    }
+    if root.interactive: Rectangle {
+        background: #40000000;
+        border-color: root.frame-color;
+        border-width: 2px;
+        border-radius: 6px;
+        Text {
+            y: 6px;
+            x: root.grips ? 28px : 0px;
+            text: root.hint;
+            color: #ffffff;
+            stroke: #202020;
+            stroke-width: 1px;
+            font-size: 14px;
+            // 觸控（Android）時靠左：右上角留給時間微調那一組（藍圖）
+            horizontal-alignment: root.grips ? left : center;
+            width: parent.width - self.x;
+        }
+    }
+    // 左右的把手：看得到哪裡可以拉（觸控的大一點）
+    if root.interactive: Rectangle {
+        x: root.grips ? 4px : 2px;
+        y: (parent.height - self.height) / 2;
+        width: root.grips ? 8px : 5px;
+        height: root.grips ? 56px : 40px;
+        border-radius: self.width / 2;
+        background: #ffffffe0;
+        border-width: 1px;
+        border-color: #202020;
+    }
+    if root.interactive: Rectangle {
+        x: parent.width - self.width - (root.grips ? 4px : 2px);
+        y: (parent.height - self.height) / 2;
+        width: root.grips ? 8px : 5px;
+        height: root.grips ? 56px : 40px;
+        border-radius: self.width / 2;
+        background: #ffffffe0;
+        border-width: 1px;
+        border-color: #202020;
+    }
+    init => { keys.focus(); }
+    // 鍵盤焦點交還給上面的按鍵處理（Android 平板的冒煙測試：選歌的搜尋框打過字之後，焦點留在收起來的搜尋框，
+    // 之後打點鍵、空白鍵都收不到，要點一下畫面才回來）：選歌、設定頁關掉，進入或離開打點畫面時
+    property <bool> browsing: Player.browse-open;
+    changed browsing => {
+        if (!self.browsing) {
+            keys.focus();
+        }
+    }
+    changed settings-mode => {
+        if (!self.settings-mode) {
+            keys.focus();
+        }
+    }
+    changed tap-mode => { keys.focus(); }
+    // 遙控器離開選歌的搜尋框：焦點交回來，方向鍵才走得動
+    property <int> refocus: Player.refocus;
+    changed refocus => { keys.focus(); }
+
+    pane := LyricsPane {
+        width: parent.width;
+        height: parent.height;
+        rows: root.rows;
+        message: root.message;
+        message-idle: root.message-idle;
+        message-color: root.message-color;
+        message-size: root.message-size;
+        cd-row: root.cd-row;
+        cd-start: root.cd-start;
+        cd-end: root.cd-end;
+        ease: root.ease;
+        side-left: root.side-left;
+        side-right: root.side-right;
+        bleed-top: root.bleed-top;
+        bleed-bottom: root.bleed-bottom;
+        line-spacing: root.line-spacing;
+        align-bottom: root.align-bottom;
+        playing: root.playing;
+        stamp: root.stamp;
+        // 系統列的安全區（Android 的狀態列、手勢列；桌面都是 0）與新版播放器讓出的位置（Player.inset-*；關著時是 0）
+        inset-top: root.safe-area-insets.top + Player.inset-top;
+        inset-bottom: root.safe-area-insets.bottom + Player.inset-bottom;
+        inset-left: root.safe-area-insets.left + Player.inset-left;
+        inset-right: root.safe-area-insets.right + Player.inset-right;
+        lyric-time(d) => { return root.lyric-time(d); }
+        frame => { root.frame(); }
+    }
+    // 時間微調（design/offset-nudge §4.2）：只在互動模式、外框右上角一小組——目前值、−、＋（每次 50 ms，
+    // 按住連續）、對齊…；觸控（有把手）時放大 1.35 倍。點目前值在下面展開一排（±10 細修、歸零、記住這首、加到全域；
+    // Qt 版是彈出的小選單，Rust 版的歌詞視窗太矮、彈出的會被切，改成展開一排，PV-481）。nudge-text 空＝不畫。
+    in property <string> nudge-text;
+    in property <string> nudge-align-text;
+    in property <bool> nudge-aligning;
+    in property <string> nudge-toast;
+    in property <bool> nudge-more;
+    in property <bool> nudge-remembered;
+    // 展開那一排的字：−10、＋10、歸零、記住這首、加到全域
+    in property <[string]> nudge-labels;
+    // minus／plus／value／align／minus10／plus10／reset／remember／global
+    callback nudge(string);
+    property <length> nudge-h: root.grips ? 35px : 26px;
+    // 那一組的範圍（Android 的浮動歌詞：觸控在 Java 那一層，手指按下時先問這個範圍，點在上面才交給 Slint；看不到時寬 0）
+    out property <length> nudge-box-x: nudge-box.x;
+    out property <length> nudge-box-y: nudge-box.y;
+    out property <length> nudge-box-w: nudge-box.visible ? nudge-box.width : 0px;
+    out property <length> nudge-box-h: nudge-box.visible ? nudge-box.height : 0px;
+    nudge-box := Rectangle {
+        visible: root.interactive && root.nudge-text != "";
+        x: parent.width - self.width - (root.grips ? 30px : 14px);
+        y: root.grips ? 10px : 8px;
+        width: nudge-col.preferred-width;
+        height: nudge-col.preferred-height;
+        nudge-col := VerticalLayout {
+            spacing: 6px;
+            alignment: start;
+            HorizontalLayout {
+                spacing: 6px;
+                alignment: end;
+                NudgeChip { h: root.nudge-h; least: root.nudge-h * 4.4; label: root.nudge-text; act => { root.nudge("value"); } }
+                NudgeChip { h: root.nudge-h; sign: -1; repeat: true; act => { root.nudge("minus"); } }
+                NudgeChip { h: root.nudge-h; sign: 1; repeat: true; act => { root.nudge("plus"); } }
+                NudgeChip {
+                    h: root.nudge-h;
+                    label: root.nudge-align-text;
+                    accent: root.nudge-aligning;
+                    act => { root.nudge("align"); }
+                }
+            }
+            if root.nudge-more: HorizontalLayout {
+                spacing: 6px;
+                alignment: end;
+                NudgeChip { h: root.nudge-h; label: root.nudge-labels[0]; act => { root.nudge("minus10"); } }
+                NudgeChip { h: root.nudge-h; label: root.nudge-labels[1]; act => { root.nudge("plus10"); } }
+                NudgeChip { h: root.nudge-h; label: root.nudge-labels[2]; act => { root.nudge("reset"); } }
+                NudgeChip {
+                    h: root.nudge-h;
+                    label: root.nudge-labels[3];
+                    accent: root.nudge-remembered;
+                    act => { root.nudge("remember"); }
+                }
+                NudgeChip { h: root.nudge-h; label: root.nudge-labels[4]; act => { root.nudge("global"); } }
+            }
+            if root.nudge-toast != "": HorizontalLayout {
+                alignment: end;
+                Rectangle {
+                    height: root.nudge-h * 1.1;
+                    width: toast-text.preferred-width + self.height;
+                    border-radius: self.height / 2;
+                    background: #141820d2;
+                    toast-text := Text {
+                        text: root.nudge-toast;
+                        color: #ffffff;
+                        font-size: root.nudge-h * 0.42;
+                        vertical-alignment: center;
+                        horizontal-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+    // 平板的觸控（暫定 PV-145）：點一下＝暫停／繼續、往右滑＝前進 5 秒、往左滑＝倒退 5 秒
+    // （照播放進度條的方向）；交給 Rust 照鍵盤同一套處理。只在 Android 打開。
+    // 長按（0.7 秒、手指沒有移動）＝叫出系統的選檔畫面（暫定，PV-146）
+    in property <bool> touch;
+    callback tap();
+    callback swipe(bool);
+    callback long-press();
+    property <length> touch-x;
+    property <length> touch-y;
+    property <bool> pressing;
+    property <bool> long-fired;
+    Timer {
+        interval: 700ms;
+        running: root.pressing;
+        triggered => {
+            root.pressing = false;
+            root.long-fired = true;
+            // 新版的播放器：長按歌詞區＝時間微調列（選檔照舊走「歌詞 ▸ 改選歌詞…」）；陽春版照舊叫出選檔畫面
+            if (Player.on) {
+                Player.nudge-open = true;
+                root.app-nudge("open");
+            } else {
+                root.long-press();
+            }
+        }
+    }
+    if root.touch: TouchArea {
+        moved => {
+            if (abs(self.mouse-x - root.touch-x) > 24px || abs(self.mouse-y - root.touch-y) > 24px) {
+                root.pressing = false;
+            }
+        }
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) {
+                root.touch-x = self.mouse-x;
+                root.touch-y = self.mouse-y;
+                root.long-fired = false;
+                root.pressing = true;
+            }
+            if (e.kind == PointerEventKind.cancel) {
+                root.pressing = false;
+            }
+            if (e.kind == PointerEventKind.up) {
+                root.pressing = false;
+                if (root.long-fired) {
+                    // 長按已經叫出選檔畫面：放開不算點一下
+                } else if (self.mouse-x - root.touch-x > 80px) {
+                    root.swipe(true);
+                } else if (root.touch-x - self.mouse-x > 80px) {
+                    root.swipe(false);
+                } else {
+                    root.tap();
+                }
+            }
+        }
+    }
+    // Android 的桌面歌詞畫面右上角：開檔（系統的選檔畫面）、打點（暫定，PV-148）
+    in property <bool> show-buttons;
+    callback open-picker();
+    callback open-tap();
+    if root.show-buttons && !root.tap-mode && !root.settings-mode && !Player.on: HorizontalLayout {
+        x: parent.width - self.preferred-width - 12px - root.safe-area-insets.right;
+        y: 12px + root.safe-area-insets.top;
+        width: self.preferred-width;
+        height: 48px;
+        spacing: 8px;
+        TButton {
+            text: @tr("TapTablet" => "開檔");
+            clicked => { root.open-picker(); }
+        }
+        TButton {
+            text: @tr("TapTablet" => "打點");
+            clicked => { root.open-tap(); }
+        }
+        TButton {
+            text: @tr("TapTablet" => "設定");
+            clicked => { root.open-settings(); }
+        }
+    }
+    // 新版的播放器（ui/player.slint）：疊在歌詞上；打點與設定頁開著時讓它們蓋在上面
+    if Player.on && !root.tap-mode && !root.settings-mode: PlayerChrome {
+        // 畫面留邊（design/player §6.4）：整個往內縮
+        x: Player.safe-x;
+        y: Player.safe-y;
+        width: parent.width - 2 * Player.safe-x;
+        height: parent.height - 2 * Player.safe-y;
+        inset-top: root.safe-area-insets.top;
+        inset-bottom: root.safe-area-insets.bottom;
+        inset-left: root.safe-area-insets.left;
+        inset-right: root.safe-area-insets.right;
+    }
+    // App 內建歌詞的時間微調列（藍圖 s66d-nudge-app）：歌詞區頂端浮出、不蓋歌詞、歌照播；點別處收起。
+    // 目前值、−50、＋50、對齊…、⋯（打開和桌面歌詞同一組：±10 細修、歸零、記住這首、加到全域）；字與狀態和桌面歌詞那一組共用
+    // （nudge-*；App 裡沒有互動模式，那一組不畫）。動作走 app-nudge（名字同 nudge）。
+    callback app-nudge(string);
+    in-out property <bool> app-nudge-menu;
+    if Player.nudge-open && !root.tap-mode && !root.settings-mode: TouchArea {
+        // 點別處收起：看「按下」不看放開——打開它的那一下（選單項目、長按）放開時會落在這一層，照 clicked 會當成點了一下、
+        // 一打開就收起
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) {
+                Player.nudge-open = false;
+                root.app-nudge-menu = false;
+                root.app-nudge("close");
+            }
+        }
+    }
+    if Player.nudge-open && !root.tap-mode && !root.settings-mode: Rectangle {
+        x: 16px + root.safe-area-insets.left + Player.inset-left;
+        y: 16px + root.safe-area-insets.top + Player.inset-top;
+        width: min(parent.width - self.x - 16px - root.safe-area-insets.right - Player.inset-right, app-row.preferred-width + 32px);
+        height: 64px;
+        border-radius: 12px;
+        background: #20242ceb;
+        TouchArea { }
+        app-row := HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 16px;
+            padding-top: 12px;
+            padding-bottom: 12px;
+            spacing: 8px;
+            alignment: start;
+            Text {
+                // 留夠寬：數字變長時右邊的按鈕不會移走（連按時才一直按得到）
+                min-width: 150px;
+                text: root.nudge-text;
+                color: #ffffff;
+                font-size: 16px;
+                vertical-alignment: center;
+            }
+            Rectangle { width: 8px; }
+            NudgeChip { h: 40px; label: "\u{2212}50"; repeat: true; act => { root.app-nudge("minus"); } }
+            NudgeChip { h: 40px; label: "+50"; repeat: true; act => { root.app-nudge("plus"); } }
+            NudgeChip {
+                h: 40px;
+                label: root.nudge-align-text;
+                accent: root.nudge-aligning;
+                act => { root.app-nudge("align"); }
+            }
+            more := NudgeChip {
+                h: 40px;
+                sign: 0;
+                label: "";
+                act => { root.app-nudge-menu = !root.app-nudge-menu; }
+                // ⋯：三個點（畫的，不靠字型）
+                for i in 3: Rectangle {
+                    x: parent.width / 2 - 9px + i * 7px;
+                    y: parent.height / 2 - 2px;
+                    width: 4px;
+                    height: 4px;
+                    border-radius: 2px;
+                    background: #ffffff;
+                }
+            }
+        }
+        // 「⋯」的選單：±10 細修、歸零、記住這首、加到全域（字和桌面歌詞展開的那一排同一組）
+        if root.app-nudge-menu: Rectangle {
+            x: more.x + more.width - self.width + 16px;
+            y: parent.height + 8px;
+            width: 260px;
+            height: app-menu.preferred-height;
+            border-radius: 8px;
+            background: #fafafcfa;
+            border-width: 1px;
+            border-color: #b9c2cf;
+            app-menu := VerticalLayout {
+                padding: 4px;
+                for item[i] in [
+                    { a: "minus10", t: root.nudge-labels[0] },
+                    { a: "plus10", t: root.nudge-labels[1] },
+                    { a: "reset", t: root.nudge-labels[2] },
+                    { a: "remember", t: root.nudge-labels[3] },
+                    { a: "global", t: root.nudge-labels[4] },
+                ]: Rectangle {
+                    height: 40px;
+                    // 記住這首勾著時整列淡強調色（不靠字型的勾號）
+                    background: ta-item.pressed ? #1f6fd140 : (item.a == "remember" && root.nudge-remembered ? #1f6fd122 : transparent);
+                    Text {
+                        x: 12px;
+                        text: item.t;
+                        color: #1d2228;
+                        font-size: 15px;
+                        vertical-alignment: center;
+                    }
+                    ta-item := TouchArea {
+                        clicked => {
+                            root.app-nudge-menu = false;
+                            root.app-nudge(item.a);
+                        }
+                    }
+                }
+            }
+        }
+        // 提示（微調列下面）
+        if root.nudge-toast != "" && !root.app-nudge-menu: Rectangle {
+            x: 0px;
+            y: parent.height + 8px;
+            height: 36px;
+            width: app-toast.preferred-width + 32px;
+            border-radius: 18px;
+            background: #141820e0;
+            app-toast := Text {
+                text: root.nudge-toast;
+                color: #ffffff;
+                font-size: 14px;
+                vertical-alignment: center;
+                horizontal-alignment: center;
+            }
+        }
+    }
+    // 打點畫面：蓋在桌面歌詞上面
+    in property <bool> tap-mode;
+    in property <[TLine]> tap-lines;
+    in property <int> tap-current;
+    in property <TBand> tap-band;
+    in property <int> tap-seq;
+    in property <THints> tap-hints;
+    in property <int> tap-target: 1;
+    in property <string> tap-status;
+    in property <string> tap-title;
+    in property <string> tap-clock;
+    in property <bool> tap-playing;
+    in property <bool> tap-can-share;
+    callback tap-share();
+    in property <bool> tap-calibrating;
+    callback tap-calibrate();
+    in property <bool> tap-looping;
+    callback tap-toggle-loop();
+    in property <bool> tap-restored;
+    callback tap-start-over();
+    in property <string> tap-speed: "1.0×";
+    callback tap-cycle-speed();
+    callback tap-press();
+    callback tap-set-target(int);
+    callback tap-undo();
+    callback tap-redo();
+    callback tap-save();
+    callback tap-play();
+    callback tap-seek(bool);
+    callback tap-unit(int, int);
+    callback tap-back();
+    callback tap-relayout();
+    if root.tap-mode: TapPanel {
+        width: parent.width;
+        height: parent.height;
+        inset-top: root.safe-area-insets.top;
+        inset-bottom: root.safe-area-insets.bottom;
+        inset-left: root.safe-area-insets.left;
+        inset-right: root.safe-area-insets.right;
+        lines: root.tap-lines;
+        current: root.tap-current;
+        band: root.tap-band;
+        seq: root.tap-seq;
+        hints: root.tap-hints;
+        target: root.tap-target;
+        status: root.tap-status;
+        title: root.tap-title;
+        clock: root.tap-clock;
+        playing: root.tap-playing;
+        can-share: root.tap-can-share;
+        share => { root.tap-share(); }
+        calibrating: root.tap-calibrating;
+        calibrate => { root.tap-calibrate(); }
+        looping: root.tap-looping;
+        toggle-loop => { root.tap-toggle-loop(); }
+        restored: root.tap-restored;
+        start-over => { root.tap-start-over(); }
+        speed: root.tap-speed;
+        cycle-speed => { root.tap-cycle-speed(); }
+        press => { root.tap-press(); }
+        set-target(k) => { root.tap-set-target(k); }
+        undo => { root.tap-undo(); }
+        redo => { root.tap-redo(); }
+        save => { root.tap-save(); }
+        play => { root.tap-play(); }
+        seek(f) => { root.tap-seek(f); }
+        unit(l, u) => { root.tap-unit(l, u); }
+        back => { root.tap-back(); }
+        relayout => { root.tap-relayout(); }
+    }
+    // 平板的設定頁（ui/tablet_settings.slint；接線在 src/tablet_settings.rs，只在 Android）：蓋在桌面歌詞上面；桌面沒有東西會打開它
+    in property <bool> settings-mode;
+    in property <[TSRow]> ts-rows;
+    in property <string> ts-title;
+    in property <string> ts-status;
+    in property <bool> ts-loading;
+    in property <string> ts-reset-text;
+    callback open-settings();
+    callback ts-choose(int, int);
+    callback ts-toggle(int);
+    callback ts-step(int, int);
+    callback ts-reset(int);
+    callback ts-edit(int, string);
+    callback ts-singer(int, int, int, string);
+    callback ts-back();
+    if root.settings-mode: TabletSettings {
+        width: parent.width;
+        height: parent.height;
+        inset-top: root.safe-area-insets.top;
+        inset-bottom: root.safe-area-insets.bottom;
+        inset-left: root.safe-area-insets.left;
+        inset-right: root.safe-area-insets.right;
+        rows: root.ts-rows;
+        title: root.ts-title;
+        status: root.ts-status;
+        loading: root.ts-loading;
+        reset-text: root.ts-reset-text;
+        choose(r, k) => { root.ts-choose(r, k); }
+        toggle(r) => { root.ts-toggle(r); }
+        step(r, d) => { root.ts-step(r, d); }
+        reset(r) => { root.ts-reset(r); }
+        edit(r, t) => { root.ts-edit(r, t); }
+        singer(r, op, k, n) => { root.ts-singer(r, op, k, n); }
+        back => { root.ts-back(); }
+    }
+}

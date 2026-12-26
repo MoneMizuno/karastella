@@ -1,0 +1,129 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "album": "B",
+    "artists": [
+      "A"
+    ],
+    "by": "C",
+    "edited_by": "D",
+    "offset": {
+      "ms": 0,
+      "origin": "spec",
+      "raw": "0"
+    },
+    "tags": [
+      {
+        "key": "Title",
+        "origin": "spec",
+        "raw": "@Title=T",
+        "value": "T"
+      },
+      {
+        "key": "artist",
+        "origin": "spec",
+        "raw": "  @artist = A",
+        "value": "A"
+      },
+      {
+        "key": "Album",
+        "origin": "spec",
+        "raw": "@Album\t=\tB",
+        "value": "B"
+      },
+      {
+        "key": "TaggingBy",
+        "origin": "spec",
+        "raw": "@TaggingBy=C",
+        "value": "C"
+      },
+      {
+        "key": "EditedBy",
+        "origin": "spec",
+        "raw": "@EditedBy=D",
+        "value": "D"
+      },
+      {
+        "key": "Bgfile",
+        "origin": "spec",
+        "raw": "@Bgfile=bg.png",
+        "value": "bg.png"
+      },
+      {
+        "key": "Bgfolder",
+        "origin": "spec",
+        "raw": "@Bgfolder=img",
+        "value": "img"
+      },
+      {
+        "key": "Offset",
+        "origin": "spec",
+        "raw": "@Offset=0",
+        "value": "0"
+      },
+      {
+        "key": "Unknown",
+        "origin": "spec",
+        "raw": "@Unknown=?",
+        "value": "?"
+      },
+      {
+        "after_line": 6,
+        "key": "Title",
+        "origin": "spec",
+        "raw": "@Title=again",
+        "value": "again"
+      }
+    ],
+    "title": "T"
+  },
+  "next_id": 8,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "spec",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "@NoEquals",
+          "words": [
+            {
+              "id": 3,
+              "text": "@NoEquals"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "raw": "@Na-me=x",
+          "words": [
+            {
+              "id": 5,
+              "text": "@Na-me=x"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "raw": "[00:01:00]a",
+          "start": 1000,
+          "words": [
+            {
+              "id": 7,
+              "text": "a"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

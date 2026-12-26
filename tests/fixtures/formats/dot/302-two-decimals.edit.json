@@ -1,0 +1,10 @@
+{
+  "ext": "lrc",
+  "losses": [],
+  "notices": [
+    {
+      "code": "export.precision_raised",
+      "severity": "info"
+    }
+  ]
+}

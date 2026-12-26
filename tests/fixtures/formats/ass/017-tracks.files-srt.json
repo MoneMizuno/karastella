@@ -1,0 +1,149 @@
+{
+  "ext": "srt",
+  "losses": [
+    {
+      "code": "loss.track",
+      "count": 1,
+      "positions": [
+        {
+          "line": 39,
+          "track": 36
+        }
+      ]
+    },
+    {
+      "code": "loss.unit_boundary",
+      "count": 11,
+      "positions": [
+        {
+          "line": 5,
+          "track": 1,
+          "word": 3
+        },
+        {
+          "line": 5,
+          "track": 1,
+          "word": 4
+        },
+        {
+          "line": 9,
+          "track": 1,
+          "word": 7
+        },
+        {
+          "line": 9,
+          "track": 1,
+          "word": 8
+        },
+        {
+          "line": 15,
+          "track": 1,
+          "word": 13
+        },
+        {
+          "line": 15,
+          "track": 1,
+          "word": 14
+        },
+        {
+          "line": 39,
+          "track": 36,
+          "word": 38
+        },
+        {
+          "line": 31,
+          "track": 25,
+          "word": 27
+        },
+        {
+          "line": 31,
+          "track": 25,
+          "word": 28
+        },
+        {
+          "line": 31,
+          "track": 25,
+          "word": 29
+        },
+        {
+          "line": 31,
+          "track": 25,
+          "word": 30
+        }
+      ]
+    },
+    {
+      "code": "loss.word_end",
+      "count": 1,
+      "positions": [
+        {
+          "line": 9,
+          "track": 1,
+          "word": 8
+        }
+      ]
+    },
+    {
+      "code": "loss.word_time",
+      "count": 11,
+      "positions": [
+        {
+          "line": 5,
+          "track": 1,
+          "word": 3
+        },
+        {
+          "line": 5,
+          "track": 1,
+          "word": 4
+        },
+        {
+          "line": 9,
+          "track": 1,
+          "word": 7
+        },
+        {
+          "line": 9,
+          "track": 1,
+          "word": 8
+        },
+        {
+          "line": 15,
+          "track": 1,
+          "word": 13
+        },
+        {
+          "line": 15,
+          "track": 1,
+          "word": 14
+        },
+        {
+          "line": 39,
+          "track": 36,
+          "word": 38
+        },
+        {
+          "line": 31,
+          "track": 25,
+          "word": 27
+        },
+        {
+          "line": 31,
+          "track": 25,
+          "word": 28
+        },
+        {
+          "line": 31,
+          "track": 25,
+          "word": 29
+        },
+        {
+          "line": 31,
+          "track": 25,
+          "word": 30
+        }
+      ]
+    }
+  ],
+  "notices": []
+}

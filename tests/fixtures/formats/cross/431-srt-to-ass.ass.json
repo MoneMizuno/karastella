@@ -1,0 +1,41 @@
+{
+  "ext": "ass",
+  "losses": [
+    {
+      "code": "loss.format_attrs",
+      "count": 1,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.rounding",
+      "count": 1,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        }
+      ]
+    },
+    {
+      "code": "loss.text_as_tag",
+      "count": 1,
+      "positions": [
+        {
+          "line": 2,
+          "track": 1
+        }
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "code": "export.ass_no_bom",
+      "severity": "info"
+    }
+  ]
+}

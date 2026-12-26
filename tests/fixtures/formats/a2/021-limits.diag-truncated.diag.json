@@ -1,0 +1,37 @@
+[
+  {
+    "at": {
+      "line": 2,
+      "src_col": 1,
+      "src_line": 1
+    },
+    "code": "time.malformed_tag",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 4,
+      "src_col": 1,
+      "src_line": 2
+    },
+    "code": "time.malformed_tag",
+    "severity": "error"
+  },
+  {
+    "at": {
+      "line": 6,
+      "src_col": 1,
+      "src_line": 3
+    },
+    "code": "time.malformed_tag",
+    "severity": "error"
+  },
+  {
+    "args": {
+      "code": "time.malformed_tag",
+      "dropped": 2
+    },
+    "code": "diag.truncated",
+    "severity": "info"
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "diagnostics": [],
+  "items": [
+    {
+      "item": "moved",
+      "line": 11,
+      "pair": 2,
+      "track": 18
+    },
+    {
+      "item": "moved",
+      "line": 13,
+      "pair": 4,
+      "track": 18
+    },
+    {
+      "item": "moved",
+      "line": 15,
+      "pair": 6,
+      "track": 18
+    },
+    {
+      "item": "moved",
+      "line": 17,
+      "pair": 8,
+      "track": 18
+    },
+    {
+      "cue": 2,
+      "item": "cue_line",
+      "line": 11,
+      "row": 1
+    },
+    {
+      "cue": 4,
+      "item": "cue_line",
+      "line": 13,
+      "row": 1
+    },
+    {
+      "cue": 6,
+      "item": "cue_line",
+      "line": 15,
+      "row": 1
+    },
+    {
+      "cue": 8,
+      "item": "cue_line",
+      "line": 17,
+      "row": 1
+    }
+  ]
+}

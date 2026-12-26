@@ -1,0 +1,15 @@
+[
+  {
+    "args": {
+      "form": "minute_digits"
+    },
+    "at": {
+      "line": 4,
+      "src_col": 22,
+      "src_line": 2,
+      "word": 6
+    },
+    "code": "time.nonstandard_tag",
+    "severity": "info"
+  }
+]

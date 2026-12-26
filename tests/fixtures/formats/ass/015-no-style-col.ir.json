@@ -1,0 +1,79 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "after_line": 2,
+        "key": "ScriptType",
+        "origin": "ass",
+        "raw": "ScriptType: v4.00+",
+        "value": "v4.00+"
+      }
+    ]
+  },
+  "next_id": 9,
+  "source": {
+    "bom": false,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "ass",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "[Script Info]"
+        },
+        {
+          "id": 3,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "id": 4,
+          "kind": "passthrough",
+          "raw": "[Events]"
+        },
+        {
+          "id": 5,
+          "kind": "passthrough",
+          "raw": "Format: Start, End, Text"
+        },
+        {
+          "end": 3000,
+          "format_attrs": {
+            "ass.markup": "{\\k100}春{\\k100}風"
+          },
+          "id": 6,
+          "raw": "Dialogue: 0:00:01.00,0:00:03.00,{\\k100}春{\\k100}風",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 7,
+              "text": "春"
+            },
+            {
+              "format_attrs": {
+                "ass.k": "k"
+              },
+              "id": 8,
+              "start": 2000,
+              "text": "風"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

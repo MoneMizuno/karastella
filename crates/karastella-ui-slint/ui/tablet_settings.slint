@@ -1,0 +1,393 @@
+import { LineEdit, ListView } from "std-widgets.slint";
+// 平板的設定頁（Android 沒有桌面版那種另開的設定視窗；和桌面歌詞、打點畫面同一個視窗，蓋在上面）。
+// 資料驅動：每一列由 Rust（src/tablet_settings.rs）照欄位表給，按了什麼交回 Rust，Rust 經核心的設定模組寫進設定檔；
+// 示範程式每秒看設定檔、改了即時套用。字全由 Rust 照介面語言交進來（標籤沿用桌面設定畫面 LyricsSettings 情境的翻譯）。
+// 配色照打點畫面（深色底、TButton）。
+import { TButton } from "tapping.slint";
+import { PLoading, Player } from "player.slint";
+
+// 一列。kind：0＝選一個（options、current）；1＝開關（on；value-text 是「開／關」的字）；
+// 2＝步進（value-text 是目前的值，− ＋）；3＝色塊（colors、current＝選中的那一個，-1＝都不是）；
+// 4＝按鈕列（value-text 是一行說明，例：目前的歌詞資料夾；options 是按鈕）；
+// 5＝從清單挑（選項多、排不成一排的：字型。value-text 是目前選的；點了蓋一層清單，每一項用它自己的字型寫出名稱）；
+// 6＝改選歌詞（浮動歌詞通知列帶來的這首；永遠是最後一列，畫在頁面最上面、清單裡不畫；current＝現在用的那一份）
+// extra：種類 9（演唱者顏色表）的「移除」「加入」與名字欄的提示字
+export struct TSRow { label: string, kind: int, options: [string], current: int, on: bool, value-text: string, colors: [color], extra: [string] }
+
+export component TabletSettings inherits Rectangle {
+    in property <[TSRow]> rows;
+    in property <string> title;
+    // 狀態列（存好了、存不了的原因）
+    in property <string> status;
+    // 音樂資料夾還在背景讀（「開檔」的選歌清單）：先開這一頁、只畫讀取中的圖案；返回＝不選了
+    in property <bool> loading;
+    // 「預設」鈕的字（色塊列；拿掉這個鍵＝回到預設）
+    in property <string> reset-text;
+    // 系統列的安全區（和打點畫面一樣，由 LyricsView 照 Window 的 safe-area-insets 傳進來）
+    in property <length> inset-top;
+    in property <length> inset-bottom;
+    in property <length> inset-left;
+    in property <length> inset-right;
+    callback choose(int, int);
+    callback toggle(int);
+    callback step(int, int);
+    callback reset(int);
+    // 文字欄（種類 8）改了：第幾列、新的字
+    callback edit(int, string);
+    // 演唱者顏色表（種類 9）：第幾列、做什麼（0＝加入、1＝換下一個顏色、2＝移除）、第幾位、名字（加入時）
+    callback singer(int, int, int, string);
+    callback back();
+    // 正在挑的那一列（kind 5；-1＝沒有在挑）
+    property <int> picking: -1;
+    // 改選歌詞那一區的上限照頁面高（Slint 1.19 起，上限直接寫 root.height 會和排版互相依賴（綁定循環，以後可能在執行時當掉））
+    property <length> host-height;
+    init => { self.host-height = self.height; }
+    changed height => { self.host-height = self.height; }
+    background: #101418;
+    // 吃掉沒有按到東西的觸控（不讓下面桌面歌詞的「點一下暫停」收到）
+    TouchArea { }
+    VerticalLayout {
+        padding: 12px;
+        padding-top: 12px + root.inset-top;
+        padding-bottom: 12px + root.inset-bottom;
+        padding-left: 12px + root.inset-left;
+        padding-right: 12px + root.inset-right;
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            TButton {
+                icon: "back";
+                text: @tr("TapTablet" => "顯示");
+                clicked => { root.back(); }
+            }
+            Text {
+                text: root.title;
+                color: #ffffff;
+                font-size: 20px;
+                vertical-alignment: center;
+            }
+        }
+        // 改選歌詞（種類 6，最後一列）：畫在最上面，候選多時自己捲
+        if root.rows.length > 0 && root.rows[root.rows.length - 1].kind == 6: VerticalLayout {
+            spacing: 6px;
+            Text {
+                text: root.rows[root.rows.length - 1].label;
+                color: #ffffff;
+                font-size: 18px;
+                overflow: elide;
+            }
+            // 只建看得到的列：選歌清單可能有上萬首（每列 48px＋間隔 6px）
+            ListView {
+                height: min(root.rows[root.rows.length - 1].options.length * 54px, root.host-height * 0.4);
+                mouse-drag-pan-enabled: true;
+                vertical-scrollbar-policy: ScrollBarPolicy.always-off;
+                horizontal-scrollbar-policy: ScrollBarPolicy.always-off;
+                for o[k] in root.rows[root.rows.length - 1].options: Rectangle {
+                    height: 54px;
+                    Rectangle {
+                        y: 0;
+                        height: 48px;
+                        border-radius: 6px;
+                        background: k == root.rows[root.rows.length - 1].current ? #2f6fb0
+                            : (cta.pressed ? #3a4450 : #262d36);
+                        Text {
+                            x: 14px;
+                            width: parent.width - 28px;
+                            height: parent.height;
+                            text: o;
+                            color: #ffffff;
+                            font-size: 18px;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        cta := TouchArea {
+                            clicked => { root.choose(root.rows.length - 1, k); }
+                        }
+                    }
+                }
+            }
+        }
+        if root.loading: VerticalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+            spacing: 10px;
+            HorizontalLayout {
+                alignment: center;
+                PLoading {
+                    width: 56px; height: 56px;
+                    style: Player.loading-style;
+                    still: Player.loading-still;
+                }
+            }
+            Text {
+                text: @tr("Player" => "正在讀取資料夾…");
+                color: #ffffff;
+                font-size: 18px;
+                horizontal-alignment: center;
+            }
+            Text {
+                text: @tr("Player" => "可按「返回」離開，讀取作業將於背景停止。");
+                color: #c8d0d8;
+                font-size: 14px;
+                wrap: word-wrap;
+                horizontal-alignment: center;
+            }
+        }
+        flick := Flickable {
+            visible: !root.loading;
+            vertical-stretch: root.loading ? 0 : 1;
+            content-height: col.preferred-height;
+            col := VerticalLayout {
+                width: flick.width;
+                spacing: 16px;
+                for row[i] in root.rows: VerticalLayout {
+                    spacing: 6px;
+                    // 改選歌詞那一列畫在上面，這裡不畫
+                    // 長的標籤換行（不換行時最小寬撐開整個捲動區：整頁右偏、右邊被切掉）
+                    if row.kind != 6: Text {
+                        text: row.label;
+                        color: #c8d0d8;
+                        font-size: 16px;
+                        wrap: word-wrap;
+                    }
+                    if row.kind == 0: HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        for o[k] in row.options: TButton {
+                            text: o;
+                            on: k == row.current;
+                            clicked => { root.choose(i, k); }
+                        }
+                    }
+                    // 演唱者顏色表（種類 9）：一位一行（色塊按一下換色盤的下一個顏色、名字、移除），最後一行輸入名字加入。
+                    // 手機上不打色碼（桌面歌詞設定是名字＋色碼的表格）
+                    if row.kind == 9: VerticalLayout {
+                        spacing: 6px;
+                        // 空狀態：還沒指定任何一位時寫一行灰字（同桌面的「（無資料）」）
+                        if row.options.length == 0: Text {
+                            height: 48px;
+                            text: row.extra[3];
+                            color: #8a939c;
+                            font-size: 16px;
+                            vertical-alignment: center;
+                        }
+                        for n[k] in row.options: HorizontalLayout {
+                            spacing: 8px;
+                            height: 48px;
+                            Rectangle {
+                                width: 48px;
+                                border-radius: 6px;
+                                background: row.colors[k];
+                                TouchArea { clicked => { root.singer(i, 1, k, ""); } }
+                            }
+                            Text {
+                                horizontal-stretch: 1;
+                                text: n;
+                                color: #ffffff;
+                                font-size: 18px;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                            TButton {
+                                text: row.extra[0];
+                                clicked => { root.singer(i, 2, k, ""); }
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            name-in := LineEdit {
+                                height: 48px;
+                                horizontal-stretch: 1;
+                                font-size: 18px;
+                                placeholder-text: row.extra[2];
+                            }
+                            TButton {
+                                text: row.extra[1];
+                                clicked => {
+                                    root.singer(i, 0, 0, name-in.text);
+                                    name-in.text = "";
+                                }
+                            }
+                        }
+                    }
+                    // 一行文字（種類 8；間奏的自訂提示）：改一個字寫一次，不重畫整頁（免得焦點被拿走）
+                    if row.kind == 8: LineEdit {
+                        height: 48px;
+                        font-size: 18px;
+                        text: row.value-text;
+                        edited(t) => { root.edit(i, t); }
+                    }
+                    // 選項長、一排放不下的單選（種類 7）：一個選項一行（同改選歌詞的候選；藍圖，確認後才接進設定）
+                    if row.kind == 7: VerticalLayout {
+                        spacing: 6px;
+                        for o[k] in row.options: Rectangle {
+                            height: 44px;
+                            border-radius: 6px;
+                            background: k == row.current ? #2f6fb0 : (lta.pressed ? #3a4450 : #262d36);
+                            Text {
+                                x: 14px;
+                                width: parent.width - 28px;
+                                height: parent.height;
+                                text: o;
+                                color: #ffffff;
+                                font-size: 18px;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                            lta := TouchArea {
+                                clicked => { root.choose(i, k); }
+                            }
+                        }
+                    }
+                    if row.kind == 1: HorizontalLayout {
+                        alignment: start;
+                        TButton {
+                            text: row.value-text;
+                            on: row.on;
+                            clicked => { root.toggle(i); }
+                        }
+                    }
+                    if row.kind == 2: HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        TButton {
+                            text: "−";
+                            clicked => { root.step(i, -1); }
+                        }
+                        Text {
+                            text: row.value-text;
+                            min-width: 96px;
+                            color: #ffffff;
+                            font-size: 18px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TButton {
+                            text: "+";
+                            clicked => { root.step(i, 1); }
+                        }
+                    }
+                    if row.kind == 4: HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        Text {
+                            text: row.value-text;
+                            color: #ffffff;
+                            font-size: 16px;
+                            vertical-alignment: center;
+                        }
+                        for o[k] in row.options: TButton {
+                            text: o;
+                            clicked => { root.choose(i, k); }
+                        }
+                    }
+                    if row.kind == 5: HorizontalLayout {
+                        alignment: start;
+                        TButton {
+                            text: row.value-text;
+                            clicked => { root.picking = i; }
+                        }
+                    }
+                    if row.kind == 3: HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        for c[k] in row.colors: Rectangle {
+                            width: 48px;
+                            height: 48px;
+                            border-radius: 6px;
+                            background: c;
+                            border-width: k == row.current ? 3px : 1px;
+                            border-color: k == row.current ? #ffffff : #3a4450;
+                            TouchArea {
+                                clicked => { root.choose(i, k); }
+                            }
+                        }
+                        TButton {
+                            text: root.reset-text;
+                            clicked => { root.reset(i); }
+                        }
+                    }
+                }
+            }
+        }
+        if root.status != "": Text {
+            text: root.status;
+            color: #f0c040;
+            font-size: 14px;
+            wrap: word-wrap;
+        }
+    }
+    if root.picking >= 0: Rectangle {
+        background: #000000c0;
+        // 點清單外面＝不改、關掉
+        TouchArea {
+            clicked => { root.picking = -1; }
+        }
+        Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: root.inset-top + 24px;
+            width: min(parent.width - 48px - root.inset-left - root.inset-right, 560px);
+            height: parent.height - root.inset-top - root.inset-bottom - 48px;
+            background: #1a2028;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: #3a4450;
+            // 吃掉清單框裡沒按到項目的觸控（不當成點外面）
+            TouchArea { }
+            VerticalLayout {
+                padding: 12px;
+                spacing: 8px;
+                Text {
+                    text: root.picking >= 0 ? root.rows[root.picking].label : "";
+                    color: #c8d0d8;
+                    font-size: 16px;
+                }
+                pick := Flickable {
+                    vertical-stretch: 1;
+                    content-height: list.preferred-height;
+                    list := VerticalLayout {
+                        width: pick.width;
+                        spacing: 6px;
+                        for o[k] in root.rows[root.picking].options: Rectangle {
+                            height: 52px;
+                            border-radius: 6px;
+                            background: root.picking >= 0 && k == root.rows[root.picking].current ? #2f6fb0
+                                : (ota.pressed ? #3a4450 : #262d36);
+                            Text {
+                                x: 14px;
+                                width: parent.width - 28px;
+                                height: parent.height;
+                                text: o;
+                                // 第 0 項是「系統預設」：用預設字型；其他用那個字型家族本身
+                                font-family: k == 0 ? "" : o;
+                                color: #ffffff;
+                                font-size: 20px;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                            ota := TouchArea {
+                                clicked => {
+                                    root.choose(root.picking, k);
+                                    root.picking = -1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // 打開時捲到目前選的那一項（放在第二格的位置；每項 52px＋間隔 6px）。清單項目展開、排好之後才捲得準，
+        // 所以打開後的下一刻才做一次
+        Timer {
+            interval: 1ms;
+            running: true;
+            triggered => {
+                self.running = false;
+                pick.content-y = -max(0px, min(
+                    root.rows[root.picking].current * 58px - 58px,
+                    list.preferred-height - pick.height));
+            }
+        }
+    }
+}

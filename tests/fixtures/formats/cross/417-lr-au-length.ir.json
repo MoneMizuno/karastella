@@ -1,0 +1,67 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "credits": [
+      {
+        "role": "lyrics",
+        "value": "L"
+      },
+      {
+        "label": "au",
+        "role": "other",
+        "value": "A"
+      }
+    ],
+    "length_ms": 180000,
+    "tags": [
+      {
+        "key": "lr",
+        "origin": "lrc",
+        "raw": "[lr:L]",
+        "value": "L"
+      },
+      {
+        "key": "au",
+        "origin": "lrc",
+        "raw": "[au:A]",
+        "value": "A"
+      },
+      {
+        "key": "length",
+        "origin": "lrc",
+        "raw": "[length:03:00]",
+        "value": "03:00"
+      }
+    ]
+  },
+  "next_id": 4,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "raw": "[00:01.00]a",
+          "start": 1000,
+          "words": [
+            {
+              "id": 3,
+              "text": "a"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

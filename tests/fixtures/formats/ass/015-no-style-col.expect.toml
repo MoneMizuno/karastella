@@ -1,0 +1,7 @@
+# 015 原檔的 Format: 沒有 Style 欄（ass §7.3）：標了聲部也寫不出 → 不寫 \r，列 loss.part。
+format = "ass"
+roundtrip = "lossless"
+[[write]]
+id = "part"
+to = "ass"
+set_part = [[4, 1, "backing"]]

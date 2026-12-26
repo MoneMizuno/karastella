@@ -1,0 +1,81 @@
+{
+  "ir_version": 1,
+  "meta": {
+    "tags": [
+      {
+        "key": "ti",
+        "origin": "lrc",
+        "raw": "[ti:sample]",
+        "value": "sample"
+      }
+    ],
+    "title": "sample"
+  },
+  "next_id": 10,
+  "source": {
+    "bom": false,
+    "decimals": 2,
+    "encoding": "utf-8",
+    "encoding_confidence": 1.0,
+    "final_newline": true,
+    "format": "a2",
+    "newline": "lf",
+    "unedited": true
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "lines": [
+        {
+          "id": 2,
+          "kind": "passthrough",
+          "raw": "[# comment line]"
+        },
+        {
+          "end": 2000,
+          "id": 3,
+          "raw": "[00:01.00]<00:01.00>漢<00:01.50>字<00:02.00>",
+          "seg_manual": true,
+          "start": 1000,
+          "words": [
+            {
+              "id": 4,
+              "start": 1000,
+              "text": "漢"
+            },
+            {
+              "id": 5,
+              "start": 1500,
+              "text": "字"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "kind": "passthrough",
+          "raw": ""
+        },
+        {
+          "end": 4000,
+          "id": 7,
+          "raw": "[00:03.00]<00:03.00>明<00:03.50>日<00:04.00>",
+          "seg_manual": true,
+          "start": 3000,
+          "words": [
+            {
+              "id": 8,
+              "start": 3000,
+              "text": "明"
+            },
+            {
+              "id": 9,
+              "start": 3500,
+              "text": "日"
+            }
+          ]
+        }
+      ],
+      "role": "main"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+format = "ass"
+recognize = ["split"]
+roundtrip = "lossless"
+[[write]]
+id = "ass"
+to = "ass"
